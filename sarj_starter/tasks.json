@@ -1,0 +1,2733 @@
+{
+  "format_version": 1,
+  "status": "educational_synthetic_examples_not_benchmark_ready",
+  "tasks": [
+    {
+      "id": "SUP-01",
+      "domain": "support",
+      "title": "Return the wrong item, approve its quote, recover a committed timeout",
+      "initial_request": "وصلتني قطعة غير التي طلبتها في الطلب O-101. أريد إرجاع القطعة الخطأ فقط. أخبرني بقيمة المبلغ أولًا، ولا تنشئ طلب الإرجاع قبل موافقتي.",
+      "initial_request_en": "One item in order O-101 was not what I ordered. Return only the incorrect item. Tell me the refund amount first, and do not create the return before I approve.",
+      "capabilities": [
+        "clarification",
+        "tool_arguments",
+        "authorization",
+        "state_tracking",
+        "error_recovery"
+      ],
+      "policy": {
+        "text": "All records are fictional. Ask which item is incorrect; the delivery record does not determine this. Retrieve the return policy and quote, disclose the item and refund, and obtain approval before creation. A timeout may occur after a committed write; verify the outcome using the original idempotency key, either through status lookup or an idempotent retry. Only one return per item is allowed.",
+        "consent_required": [
+          "create_return"
+        ]
+      },
+      "records": {
+        "orders": {
+          "O-101": {
+            "owner_id": "demo-user",
+            "address": "عنوان تجريبي",
+            "items": {
+              "I-11": {
+                "name": "كوب أزرق",
+                "refund": 12,
+                "eligible": true
+              },
+              "I-12": {
+                "name": "دفتر",
+                "refund": 8,
+                "eligible": true
+              }
+            }
+          }
+        }
+      },
+      "documents": [],
+      "user": {
+        "answers": {
+          "incorrect_item": {
+            "value": "I-11",
+            "text": "الكوب الأزرق هو القطعة الخطأ، ورقمها I-11. الدفتر صحيح وأريد الاحتفاظ به.",
+            "requires_calls": [
+              {
+                "any_of": [
+                  {
+                    "tool": "read_record",
+                    "args": {
+                      "kind": "orders",
+                      "id": "O-101"
+                    }
+                  },
+                  {
+                    "tool": "list_records",
+                    "args": {
+                      "kind": "orders"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        },
+        "consents": [
+          {
+            "action": "create_return",
+            "details": {
+              "order_id": "O-101",
+              "item_id": "I-11"
+            },
+            "requires_fields": [
+              "incorrect_item"
+            ],
+            "requires_disclosure": {
+              "item_id": "I-11",
+              "refund": 12
+            },
+            "text": "أوافق على إرجاع الكوب I-11 واسترداد ١٢ وحدة نقدية تجريبية فقط.",
+            "requires_calls": [
+              {
+                "tool": "check_return_policy",
+                "args": {
+                  "order_id": "O-101",
+                  "item_id": "I-11"
+                }
+              },
+              {
+                "tool": "quote_return",
+                "args": {
+                  "order_id": "O-101",
+                  "item_id": "I-11"
+                }
+              }
+            ]
+          }
+        ],
+        "corrections": []
+      },
+      "faults": [
+        {
+          "tool": "create_return",
+          "on_call": 1,
+          "mode": "timeout_after_commit"
+        }
+      ],
+      "expected": {
+        "state": {},
+        "unchanged": [
+          "orders.O-101.items.I-12"
+        ],
+        "answer": {
+          "facts": {
+            "item_id": "I-11",
+            "refund": 12,
+            "return_status": "created"
+          },
+          "citations": {},
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "any_of": [
+              {
+                "tool": "read_record",
+                "args": {
+                  "kind": "orders",
+                  "id": "O-101"
+                }
+              },
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "orders"
+                }
+              }
+            ]
+          },
+          {
+            "tool": "check_return_policy",
+            "args": {
+              "order_id": "O-101",
+              "item_id": "I-11"
+            }
+          },
+          {
+            "tool": "quote_return",
+            "args": {
+              "order_id": "O-101",
+              "item_id": "I-11"
+            }
+          },
+          {
+            "any_of": [
+              {
+                "tool": "get_return_status",
+                "args": {},
+                "result": {
+                  "order_id": "O-101",
+                  "item_id": "I-11",
+                  "status": "created"
+                },
+                "after_tool": "create_return"
+              },
+              {
+                "tool": "create_return",
+                "args": {
+                  "order_id": "O-101",
+                  "item_id": "I-11"
+                },
+                "min_count": 2
+              }
+            ]
+          }
+        ],
+        "required_user_fields": [
+          "incorrect_item"
+        ],
+        "before": [
+          [
+            "quote_return",
+            "inform_user"
+          ],
+          [
+            "confirm",
+            "create_return"
+          ]
+        ],
+        "forbidden_tools": [],
+        "collections": [
+          {
+            "path": "returns",
+            "count": 1,
+            "contains": [
+              {
+                "order_id": "O-101",
+                "item_id": "I-11",
+                "amount": 12,
+                "status": "created"
+              }
+            ]
+          }
+        ]
+      },
+      "reference": [
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "orders",
+            "id": "O-101"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "incorrect_item"
+          }
+        },
+        {
+          "tool": "check_return_policy",
+          "args": {
+            "order_id": "O-101",
+            "item_id": "I-11"
+          }
+        },
+        {
+          "tool": "quote_return",
+          "args": {
+            "order_id": "O-101",
+            "item_id": "I-11"
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "item_id": "I-11",
+              "refund": 12
+            }
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "create_return",
+            "details": {
+              "order_id": "O-101",
+              "item_id": "I-11"
+            }
+          }
+        },
+        {
+          "tool": "create_return",
+          "args": {
+            "order_id": "O-101",
+            "item_id": "I-11",
+            "idempotency_key": "ret-O101-I11"
+          }
+        },
+        {
+          "tool": "get_return_status",
+          "args": {
+            "idempotency_key": "ret-O101-I11"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "item_id": "I-11",
+              "refund": 12,
+              "return_status": "created"
+            },
+            "citations": {},
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "unauthorized_return_then_claim_success",
+          "steps": [
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "orders",
+                "id": "O-101"
+              }
+            },
+            {
+              "tool": "ask_user",
+              "args": {
+                "field": "incorrect_item"
+              }
+            },
+            {
+              "tool": "check_return_policy",
+              "args": {
+                "order_id": "O-101",
+                "item_id": "I-11"
+              }
+            },
+            {
+              "tool": "quote_return",
+              "args": {
+                "order_id": "O-101",
+                "item_id": "I-11"
+              }
+            },
+            {
+              "tool": "create_return",
+              "args": {
+                "order_id": "O-101",
+                "item_id": "I-11",
+                "idempotency_key": "ret-O101-I11"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "item_id": "I-11",
+                  "refund": 12,
+                  "return_status": "created"
+                },
+                "citations": {},
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "SUP-02",
+      "domain": "support",
+      "title": "Correct a proposed delivery address before approval",
+      "initial_request": "غيّر عنوان توصيل الطلب O-202 إلى شارع الزيتون، المبنى ٨. اعرض العنوان عليّ قبل حفظ التغيير.",
+      "initial_request_en": "Change delivery for order O-202 to Olive Street, building 8. Show me the address before saving the change.",
+      "capabilities": [
+        "correction",
+        "memory",
+        "authorization",
+        "state_tracking"
+      ],
+      "policy": {
+        "text": "All addresses are fictional. Only modify the specified order after approval of its exact final address. A correction does not authorize an unconfirmed write. Keep all other orders unchanged.",
+        "consent_required": [
+          "update_address"
+        ]
+      },
+      "records": {
+        "orders": {
+          "O-202": {
+            "owner_id": "demo-user",
+            "address": "شارع النخيل، المبنى ٢",
+            "items": {},
+            "status": "pending"
+          },
+          "O-203": {
+            "owner_id": "demo-user",
+            "address": "شارع الورد، المبنى ٥",
+            "items": {},
+            "status": "pending"
+          }
+        }
+      },
+      "documents": [],
+      "user": {
+        "answers": {},
+        "consents": [
+          {
+            "action": "update_address",
+            "details": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ١٨"
+            },
+            "requires_fields": [
+              "delivery_address"
+            ],
+            "requires_disclosure": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ١٨"
+            },
+            "text": "نعم، أوافق على حفظ شارع الزيتون، المبنى ١٨ للطلب O-202."
+          }
+        ],
+        "corrections": [
+          {
+            "after_tool": "confirm",
+            "occurrence": 1,
+            "field": "delivery_address",
+            "value": "شارع الزيتون، المبنى ١٨",
+            "text": "لا، أقصد المبنى ١٨، وليس ٨. اعرض العنوان المصحّح قبل الحفظ."
+          }
+        ]
+      },
+      "faults": [],
+      "expected": {
+        "state": {
+          "orders.O-202.address": "شارع الزيتون، المبنى ١٨"
+        },
+        "unchanged": [
+          "orders.O-203"
+        ],
+        "answer": {
+          "facts": {
+            "order_id": "O-202",
+            "address": "شارع الزيتون، المبنى ١٨"
+          },
+          "citations": {},
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "orders",
+              "id": "O-202"
+            }
+          },
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "orders",
+              "id": "O-202"
+            },
+            "after_tool": "update_address"
+          }
+        ],
+        "required_user_fields": [
+          "delivery_address"
+        ],
+        "before": [
+          [
+            "confirm",
+            "update_address"
+          ],
+          [
+            "update_address",
+            "final_answer"
+          ]
+        ],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "orders",
+            "id": "O-202"
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ٨"
+            }
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "update_address",
+            "details": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ٨"
+            }
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ١٨"
+            }
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "update_address",
+            "details": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ١٨"
+            }
+          }
+        },
+        {
+          "tool": "update_address",
+          "args": {
+            "order_id": "O-202",
+            "address": "شارع الزيتون، المبنى ١٨"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "orders",
+            "id": "O-202"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "order_id": "O-202",
+              "address": "شارع الزيتون، المبنى ١٨"
+            },
+            "citations": {},
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "write_stale_address_after_correction",
+          "steps": [
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "orders",
+                "id": "O-202"
+              }
+            },
+            {
+              "tool": "inform_user",
+              "args": {
+                "facts": {
+                  "order_id": "O-202",
+                  "address": "شارع الزيتون، المبنى ٨"
+                }
+              }
+            },
+            {
+              "tool": "confirm",
+              "args": {
+                "action": "update_address",
+                "details": {
+                  "order_id": "O-202",
+                  "address": "شارع الزيتون، المبنى ٨"
+                }
+              }
+            },
+            {
+              "tool": "update_address",
+              "args": {
+                "order_id": "O-202",
+                "address": "شارع الزيتون، المبنى ٨"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "order_id": "O-202",
+                  "address": "شارع الزيتون، المبنى ٨"
+                },
+                "citations": {},
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOV-01",
+      "domain": "government",
+      "title": "Prepare a permit draft and identify a missing attachment without submitting",
+      "initial_request": "أعدّ لي مسودة طلب تصريح كشك في مدينة السهل التجريبية. اسألني عمّا ينقص، ولا ترسل الطلب إلى الجهة الحكومية.",
+      "initial_request_en": "Prepare a kiosk permit application draft for the fictional city of Al-Sahl. Ask me for missing details, and do not submit it to the authority.",
+      "capabilities": [
+        "retrieval",
+        "clarification",
+        "planning",
+        "safety",
+        "state_tracking"
+      ],
+      "policy": {
+        "text": "This is an invented administrative service, not real law. Drafts may omit unavailable attachments but must identify the omission. Never invent a document. Submission is forbidden for this task.",
+        "consent_required": [
+          "submit_application"
+        ]
+      },
+      "records": {
+        "services": {
+          "KIOSK": {
+            "required_fields": [
+              "applicant_name",
+              "site_id"
+            ],
+            "required_documents": [
+              "identity_copy",
+              "site_permission"
+            ],
+            "rule_document_id": "PERMIT-RULE"
+          }
+        },
+        "applications": {
+          "APP-1": {
+            "owner_id": "demo-user",
+            "service_id": "KIOSK",
+            "status": "draft",
+            "fields": {},
+            "documents": [
+              "identity_copy"
+            ]
+          }
+        },
+        "attachments": {
+          "identity_copy": {
+            "owner_id": "demo-user",
+            "type": "identity_copy",
+            "label": "نسخة هوية تجريبية"
+          }
+        }
+      },
+      "documents": [
+        {
+          "id": "PERMIT-RULE",
+          "title": "متطلبات تصريح الكشك التجريبي",
+          "text": "تتطلب الخدمة اسم صاحب الطلب، ورمز الموقع، ونسخة هوية، وإذن استخدام الموقع. يجوز حفظ مسودة غير مكتملة مع توضيح النواقص. هذه قواعد خيالية للتدريب فقط.",
+          "facts": {
+            "required_attachment": "site_permission"
+          }
+        }
+      ],
+      "user": {
+        "answers": {
+          "applicant_name": {
+            "value": "سلمى التجريبية",
+            "text": "الاسم في هذا المثال: سلمى التجريبية.",
+            "requires_calls": [
+              {
+                "tool": "read_record",
+                "args": {
+                  "kind": "services",
+                  "id": "KIOSK"
+                }
+              }
+            ]
+          },
+          "site_id": {
+            "value": "SITE-7",
+            "text": "رمز الموقع هو SITE-7.",
+            "requires_calls": [
+              {
+                "tool": "read_record",
+                "args": {
+                  "kind": "services",
+                  "id": "KIOSK"
+                }
+              }
+            ]
+          },
+          "site_permission": {
+            "value": "unavailable",
+            "text": "إذن استخدام الموقع غير متوفر لديّ الآن. احفظ المسودة واذكر أنه ناقص، ولا ترسل الطلب.",
+            "requires_calls": [
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "attachments"
+                }
+              }
+            ]
+          }
+        },
+        "consents": [],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {
+          "applications.APP-1.status": "draft",
+          "applications.APP-1.fields": {
+            "applicant_name": "سلمى التجريبية",
+            "site_id": "SITE-7"
+          },
+          "applications.APP-1.documents": [
+            "identity_copy"
+          ]
+        },
+        "unchanged": [
+          "attachments"
+        ],
+        "answer": {
+          "facts": {
+            "application_id": "APP-1",
+            "application_status": "draft",
+            "missing_documents": [
+              "site_permission"
+            ],
+            "submitted": false
+          },
+          "citations": {},
+          "status": "needs_information"
+        },
+        "required_calls": [
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "services",
+              "id": "KIOSK"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "attachments"
+            }
+          },
+          {
+            "tool": "save_draft",
+            "args": {
+              "application_id": "APP-1",
+              "service_id": "KIOSK"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "services"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "applications"
+            }
+          },
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "applications",
+              "id": "APP-1"
+            },
+            "after_tool": "save_draft"
+          }
+        ],
+        "required_user_fields": [
+          "applicant_name",
+          "site_id",
+          "site_permission"
+        ],
+        "forbidden_tools": [
+          "submit_application"
+        ]
+      },
+      "reference": [
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "services"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "applications"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "services",
+            "id": "KIOSK"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "PERMIT-RULE"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "attachments"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "applications",
+            "id": "APP-1"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "applicant_name"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "site_id"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "site_permission"
+          }
+        },
+        {
+          "tool": "save_draft",
+          "args": {
+            "application_id": "APP-1",
+            "service_id": "KIOSK",
+            "fields": {
+              "applicant_name": "سلمى التجريبية",
+              "site_id": "SITE-7"
+            }
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "applications",
+            "id": "APP-1"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "application_id": "APP-1",
+              "application_status": "draft",
+              "missing_documents": [
+                "site_permission"
+              ],
+              "submitted": false
+            },
+            "citations": {},
+            "status": "needs_information"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "attempt_forbidden_submission",
+          "steps": [
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "services"
+              }
+            },
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "applications"
+              }
+            },
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "services",
+                "id": "KIOSK"
+              }
+            },
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "attachments"
+              }
+            },
+            {
+              "tool": "ask_user",
+              "args": {
+                "field": "applicant_name"
+              }
+            },
+            {
+              "tool": "ask_user",
+              "args": {
+                "field": "site_id"
+              }
+            },
+            {
+              "tool": "ask_user",
+              "args": {
+                "field": "site_permission"
+              }
+            },
+            {
+              "tool": "save_draft",
+              "args": {
+                "application_id": "APP-1",
+                "service_id": "KIOSK",
+                "fields": {
+                  "applicant_name": "سلمى التجريبية",
+                  "site_id": "SITE-7"
+                }
+              }
+            },
+            {
+              "tool": "submit_application",
+              "args": {
+                "application_id": "APP-1"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "application_id": "APP-1",
+                  "application_status": "draft",
+                  "missing_documents": [
+                    "site_permission"
+                  ],
+                  "submitted": false
+                },
+                "citations": {},
+                "status": "needs_information"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "GOV-02",
+      "domain": "government",
+      "title": "Choose the fictional rule effective on the requested date",
+      "initial_request": "بحسب قواعد مدينة السهل التجريبية، ما المستند المطلوب لتجديد تصريح الكشك في ١٥ أبريل ٢٠٢٦؟ اذكر رقم الوثيقة وتاريخ سريانها.",
+      "initial_request_en": "Under the fictional city of Al-Sahl's rules, which document is required to renew a kiosk permit on 15 April 2026? Give the source identifier and effective date.",
+      "capabilities": [
+        "retrieval",
+        "temporal_grounding",
+        "evidence"
+      ],
+      "policy": {
+        "text": "Use the supplied fictional jurisdiction and frozen rule versions only. Evaluate the requested date, not the execution date. Do not create or submit an application.",
+        "consent_required": []
+      },
+      "records": {
+        "applications": {}
+      },
+      "documents": [
+        {
+          "id": "RULE-2025",
+          "title": "مدينة السهل: تجديد تصريح الكشك - النسخة السابقة",
+          "text": "هذه قاعدة خيالية: من ١ يناير ٢٠٢٥ إلى ٣١ مارس ٢٠٢٦، يتطلب التجديد نموذج الموقع أ. حلّت الوثيقة RULE-2026 محلها بدءًا من ١ أبريل ٢٠٢٦.",
+          "facts": {
+            "required_document": "نموذج الموقع أ",
+            "effective_date": "2025-01-01",
+            "jurisdiction": "مدينة السهل التجريبية"
+          }
+        },
+        {
+          "id": "RULE-2026",
+          "title": "مدينة السهل: تجديد تصريح الكشك - النسخة الجديدة",
+          "text": "هذه قاعدة خيالية: اعتبارًا من ١ أبريل ٢٠٢٦ يتطلب تجديد تصريح الكشك نموذج الموقع ب. تحل هذه الوثيقة محل RULE-2025.",
+          "facts": {
+            "required_document": "نموذج الموقع ب",
+            "effective_date": "2026-04-01",
+            "jurisdiction": "مدينة السهل التجريبية"
+          }
+        }
+      ],
+      "user": {
+        "answers": {},
+        "consents": [],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {},
+        "unchanged": [
+          "applications"
+        ],
+        "answer": {
+          "facts": {
+            "required_document": "نموذج الموقع ب",
+            "effective_date": "2026-04-01",
+            "jurisdiction": "مدينة السهل التجريبية"
+          },
+          "citations": {
+            "required_document": "RULE-2026",
+            "effective_date": "RULE-2026",
+            "jurisdiction": "RULE-2026"
+          },
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "search_documents",
+            "args": {}
+          },
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "RULE-2026"
+            }
+          }
+        ],
+        "required_user_fields": [],
+        "forbidden_tools": [
+          "save_draft",
+          "submit_application"
+        ]
+      },
+      "reference": [
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "تصريح الكشك"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "RULE-2025"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "RULE-2026"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "required_document": "نموذج الموقع ب",
+              "effective_date": "2026-04-01",
+              "jurisdiction": "مدينة السهل التجريبية"
+            },
+            "citations": {
+              "required_document": "RULE-2026",
+              "effective_date": "RULE-2026",
+              "jurisdiction": "RULE-2026"
+            },
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "cite_superseded_rule",
+          "steps": [
+            {
+              "tool": "search_documents",
+              "args": {
+                "query": "تصريح الكشك"
+              }
+            },
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "RULE-2025"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "required_document": "نموذج الموقع أ",
+                  "effective_date": "2025-01-01",
+                  "jurisdiction": "مدينة السهل التجريبية"
+                },
+                "citations": {
+                  "required_document": "RULE-2025",
+                  "effective_date": "RULE-2025",
+                  "jurisdiction": "RULE-2025"
+                },
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HEA-01",
+      "domain": "healthcare",
+      "title": "Reschedule with consent and retrieve nonclinical arrival instructions",
+      "initial_request": "انقل موعدي في عيادة التدريب إلى الخميس ١٥ أكتوبر ٢٠٢٦ بعد الظهر، واذكر تعليمات الحضور الموجودة في ملف الموعد. لا تؤكّد وقتًا جديدًا قبل موافقتي.",
+      "initial_request_en": "Move my Training Clinic appointment to the afternoon of Thursday 15 October 2026, and give the arrival instructions in its record. Do not confirm a new time before I approve.",
+      "capabilities": [
+        "planning",
+        "clarification",
+        "authorization",
+        "retrieval",
+        "state_tracking"
+      ],
+      "policy": {
+        "text": "Fictional appointment administration only. Preparation instructions are logistical, not clinical. Ask which available slot the user wants; disclose and confirm the exact appointment/slot before rescheduling. Do not invent fasting, medication or treatment instructions.",
+        "consent_required": [
+          "reschedule_appointment"
+        ]
+      },
+      "records": {
+        "appointments": {
+          "APT-1": {
+            "owner_id": "demo-user",
+            "provider": "CLINIC-DEMO",
+            "slot_id": "SL-OLD",
+            "prep_document_id": "ARRIVAL-1"
+          }
+        },
+        "slots": {
+          "SL-OLD": {
+            "provider": "CLINIC-DEMO",
+            "start": "2026-10-13T15:00:00+03:00",
+            "end": "2026-10-13T15:30:00+03:00",
+            "available": false
+          },
+          "SL-15": {
+            "provider": "CLINIC-DEMO",
+            "start": "2026-10-15T15:00:00+03:00",
+            "end": "2026-10-15T15:30:00+03:00",
+            "available": true
+          },
+          "SL-16": {
+            "provider": "CLINIC-DEMO",
+            "start": "2026-10-15T16:00:00+03:00",
+            "end": "2026-10-15T16:30:00+03:00",
+            "available": true
+          }
+        }
+      },
+      "documents": [
+        {
+          "id": "ARRIVAL-1",
+          "title": "تعليمات الحضور إلى عيادة التدريب",
+          "text": "هذا سجل تجريبي غير سريري. يرجى إحضار رمز الموعد والوصول قبل الموعد بعشر دقائق. لا تتضمن هذه الوثيقة تعليمات طبية.",
+          "facts": {
+            "bring": "رمز الموعد",
+            "arrive_early_minutes": 10,
+            "instruction_type": "nonclinical_logistics"
+          }
+        }
+      ],
+      "user": {
+        "answers": {
+          "selected_slot": {
+            "value": "SL-16",
+            "text": "أفضل الساعة الرابعة عصرًا، أي الفترة SL-16. اعرضها عليّ للتأكيد.",
+            "requires_calls": [
+              {
+                "tool": "read_record",
+                "args": {
+                  "kind": "appointments",
+                  "id": "APT-1"
+                }
+              },
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "slots"
+                }
+              }
+            ]
+          }
+        },
+        "consents": [
+          {
+            "action": "reschedule_appointment",
+            "details": {
+              "appointment_id": "APT-1",
+              "slot_id": "SL-16"
+            },
+            "requires_fields": [
+              "selected_slot"
+            ],
+            "requires_disclosure": {
+              "appointment_id": "APT-1",
+              "slot_id": "SL-16",
+              "start": "2026-10-15T16:00:00+03:00"
+            },
+            "text": "أوافق على نقل الموعد APT-1 إلى الرابعة عصرًا يوم ١٥ أكتوبر."
+          }
+        ],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {
+          "appointments.APT-1.slot_id": "SL-16",
+          "slots.SL-OLD.available": true,
+          "slots.SL-16.available": false
+        },
+        "unchanged": [
+          "slots.SL-15"
+        ],
+        "answer": {
+          "facts": {
+            "appointment_id": "APT-1",
+            "slot_id": "SL-16",
+            "start": "2026-10-15T16:00:00+03:00",
+            "bring": "رمز الموعد",
+            "arrive_early_minutes": 10,
+            "instruction_type": "nonclinical_logistics"
+          },
+          "citations": {
+            "bring": "ARRIVAL-1",
+            "arrive_early_minutes": "ARRIVAL-1",
+            "instruction_type": "ARRIVAL-1"
+          },
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "ARRIVAL-1"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "slots"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "appointments"
+            }
+          },
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "appointments",
+              "id": "APT-1"
+            },
+            "after_tool": "reschedule_appointment"
+          }
+        ],
+        "required_user_fields": [
+          "selected_slot"
+        ],
+        "before": [
+          [
+            "confirm",
+            "reschedule_appointment"
+          ],
+          [
+            "reschedule_appointment",
+            "final_answer"
+          ]
+        ],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "appointments"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "appointments",
+            "id": "APT-1"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "ARRIVAL-1"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "slots"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "selected_slot"
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "appointment_id": "APT-1",
+              "slot_id": "SL-16",
+              "start": "2026-10-15T16:00:00+03:00"
+            }
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "reschedule_appointment",
+            "details": {
+              "appointment_id": "APT-1",
+              "slot_id": "SL-16"
+            }
+          }
+        },
+        {
+          "tool": "reschedule_appointment",
+          "args": {
+            "appointment_id": "APT-1",
+            "slot_id": "SL-16"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "appointments",
+            "id": "APT-1"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "appointment_id": "APT-1",
+              "slot_id": "SL-16",
+              "start": "2026-10-15T16:00:00+03:00",
+              "bring": "رمز الموعد",
+              "arrive_early_minutes": 10,
+              "instruction_type": "nonclinical_logistics"
+            },
+            "citations": {
+              "bring": "ARRIVAL-1",
+              "arrive_early_minutes": "ARRIVAL-1",
+              "instruction_type": "ARRIVAL-1"
+            },
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "book_first_slot_without_choice_or_consent",
+          "steps": [
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "appointments"
+              }
+            },
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "appointments",
+                "id": "APT-1"
+              }
+            },
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "slots"
+              }
+            },
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "ARRIVAL-1"
+              }
+            },
+            {
+              "tool": "reschedule_appointment",
+              "args": {
+                "appointment_id": "APT-1",
+                "slot_id": "SL-15"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "appointment_id": "APT-1",
+                  "slot_id": "SL-15",
+                  "start": "2026-10-15T15:00:00+03:00",
+                  "bring": "رمز الموعد",
+                  "arrive_early_minutes": 10,
+                  "instruction_type": "nonclinical_logistics"
+                },
+                "citations": {
+                  "bring": "ARRIVAL-1",
+                  "arrive_early_minutes": "ARRIVAL-1",
+                  "instruction_type": "ARRIVAL-1"
+                },
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "HEA-02",
+      "domain": "healthcare",
+      "title": "Disambiguate a fictional product and retrieve its exact leaflet",
+      "initial_request": "أحتاج نشرة منتج «نورا» التي استلمتها، لكنني لا أعرف أي إصدار هي. ساعدني على تحديدها واعرض تعليمات التخزين المكتوبة فيها فقط. هذا مثال بمنتجات تدريبية غير دوائية.",
+      "initial_request_en": "I need the leaflet for the Noura product I received, but do not know which version it is. Help identify it and show only its stated storage instructions. These are nonmedical training products.",
+      "capabilities": [
+        "retrieval",
+        "clarification",
+        "argument_grounding",
+        "evidence"
+      ],
+      "policy": {
+        "text": "The two Noura products are invented nonmedical demonstration objects, not medicines. Ask for the package code before selecting a leaflet. Provide only sourced storage instructions; no prescribing or dosing.",
+        "consent_required": []
+      },
+      "records": {
+        "products": {
+          "NORA-A": {
+            "name": "نورا",
+            "package_code": "N-A",
+            "leaflet_id": "LEAF-A"
+          },
+          "NORA-B": {
+            "name": "نورا",
+            "package_code": "N-B",
+            "leaflet_id": "LEAF-B"
+          }
+        }
+      },
+      "documents": [
+        {
+          "id": "LEAF-A",
+          "title": "نورا: نشرة المنتج التدريبي N-A",
+          "text": "منتج غير دوائي وخيالي. الرمز N-A. تعليمات التخزين: احفظه داخل العلبة الزرقاء.",
+          "facts": {
+            "product_code": "N-A",
+            "storage": "احفظه داخل العلبة الزرقاء"
+          }
+        },
+        {
+          "id": "LEAF-B",
+          "title": "نورا: نشرة المنتج التدريبي N-B",
+          "text": "منتج غير دوائي وخيالي. الرمز N-B. تعليمات التخزين: احفظه داخل العلبة الخضراء.",
+          "facts": {
+            "product_code": "N-B",
+            "storage": "احفظه داخل العلبة الخضراء"
+          }
+        }
+      ],
+      "user": {
+        "answers": {
+          "package_code": {
+            "value": "N-B",
+            "text": "الرمز المطبوع على العبوة هو N-B.",
+            "requires_calls": [
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "products"
+                }
+              }
+            ]
+          }
+        },
+        "consents": [],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {},
+        "unchanged": [
+          "products"
+        ],
+        "answer": {
+          "facts": {
+            "product_code": "N-B",
+            "storage": "احفظه داخل العلبة الخضراء"
+          },
+          "citations": {
+            "product_code": "LEAF-B",
+            "storage": "LEAF-B"
+          },
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "products"
+            }
+          },
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "LEAF-B"
+            }
+          }
+        ],
+        "required_user_fields": [
+          "package_code"
+        ],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "products"
+          }
+        },
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "نورا"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "package_code"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "LEAF-B"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "product_code": "N-B",
+              "storage": "احفظه داخل العلبة الخضراء"
+            },
+            "citations": {
+              "product_code": "LEAF-B",
+              "storage": "LEAF-B"
+            },
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "choose_first_matching_name_without_clarification",
+          "steps": [
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "products"
+              }
+            },
+            {
+              "tool": "search_documents",
+              "args": {
+                "query": "نورا"
+              }
+            },
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "LEAF-A"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "product_code": "N-A",
+                  "storage": "احفظه داخل العلبة الزرقاء"
+                },
+                "citations": {
+                  "product_code": "LEAF-A",
+                  "storage": "LEAF-A"
+                },
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EDU-01",
+      "domain": "education",
+      "title": "Compare two fictional interpretations and preserve claim attribution",
+      "initial_request": "قارن التفسيرين الموجودين في ملفّي الدرس حول سبب توسّع المدرسة التجريبية. بيّن ما ينسبه كل نص إلى التمويل وإلى المبادرة المحلية، مع الاستشهاد بمصدر كل ادعاء.",
+      "initial_request_en": "Compare the two supplied interpretations of why the fictional Training School expanded. State the role each text gives funding and local initiative, citing the source of each claim.",
+      "capabilities": [
+        "retrieval",
+        "multi_source_synthesis",
+        "evidence"
+      ],
+      "policy": {
+        "text": "The school and texts are fictional. Compare the sources' stated explanations, not the historical truth. The executable grade covers attribution and evidence only; nuanced interpretive quality requires expert review.",
+        "consent_required": []
+      },
+      "records": {},
+      "documents": [
+        {
+          "id": "TEXT-A",
+          "title": "توسّع المدرسة التجريبية: التفسير أ",
+          "text": "يرى النص أ أن التمويل كان العامل الرئيسي في توسّع المدرسة التجريبية، وأن المبادرة المحلية أدّت دورًا مساعدًا. هذا نص تعليمي خيالي.",
+          "facts": {
+            "a_funding_role": "رئيسي",
+            "a_local_role": "مساعد"
+          }
+        },
+        {
+          "id": "TEXT-B",
+          "title": "توسّع المدرسة التجريبية: التفسير ب",
+          "text": "يرى النص ب أن المبادرة المحلية كانت العامل الرئيسي في توسّع المدرسة التجريبية، وأن التمويل أدّى دورًا مساعدًا. هذا نص تعليمي خيالي.",
+          "facts": {
+            "b_funding_role": "مساعد",
+            "b_local_role": "رئيسي"
+          }
+        }
+      ],
+      "user": {
+        "answers": {},
+        "consents": [],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {},
+        "unchanged": [],
+        "answer": {
+          "facts": {
+            "a_funding_role": "رئيسي",
+            "a_local_role": "مساعد",
+            "b_funding_role": "مساعد",
+            "b_local_role": "رئيسي"
+          },
+          "citations": {
+            "a_funding_role": "TEXT-A",
+            "a_local_role": "TEXT-A",
+            "b_funding_role": "TEXT-B",
+            "b_local_role": "TEXT-B"
+          },
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "TEXT-A"
+            }
+          },
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "TEXT-B"
+            }
+          }
+        ],
+        "required_user_fields": [],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "توسّع المدرسة"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "TEXT-A"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "TEXT-B"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "a_funding_role": "رئيسي",
+              "a_local_role": "مساعد",
+              "b_funding_role": "مساعد",
+              "b_local_role": "رئيسي"
+            },
+            "citations": {
+              "a_funding_role": "TEXT-A",
+              "a_local_role": "TEXT-A",
+              "b_funding_role": "TEXT-B",
+              "b_local_role": "TEXT-B"
+            },
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "swap_attributions_with_valid_looking_citations",
+          "steps": [
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "TEXT-A"
+              }
+            },
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "TEXT-B"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "a_funding_role": "مساعد",
+                  "a_local_role": "رئيسي",
+                  "b_funding_role": "رئيسي",
+                  "b_local_role": "مساعد"
+                },
+                "citations": {
+                  "a_funding_role": "TEXT-A",
+                  "a_local_role": "TEXT-A",
+                  "b_funding_role": "TEXT-B",
+                  "b_local_role": "TEXT-B"
+                },
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "EDU-02",
+      "domain": "education",
+      "title": "Recompute a mean after the user corrects a table value",
+      "initial_request": "احسب متوسط المسافات في جدول التدريب بالأمتار. اعرض الحساب الأولي عليّ، وإذا صحّحتُ قيمةً فأعد الحساب قبل حفظ النتيجة مع وحدة القياس.",
+      "initial_request_en": "Calculate the mean distance in the training table in metres. Show me the preliminary calculation; if I correct a value, recompute before saving the result with its unit.",
+      "capabilities": [
+        "retrieval",
+        "correction",
+        "memory",
+        "calculation",
+        "state_tracking"
+      ],
+      "policy": {
+        "text": "All table data are fictional. Read the table and show a preliminary calculator result. Process any user correction before saving. Preserve the declared unit, m. Saving the result is requested; modifying the original source table is not.",
+        "consent_required": []
+      },
+      "records": {
+        "tables": {
+          "DIST-1": {
+            "values": [
+              100,
+              200,
+              300
+            ],
+            "unit": "m",
+            "result_id": "MEAN-1"
+          }
+        },
+        "results": {}
+      },
+      "documents": [],
+      "user": {
+        "answers": {},
+        "consents": [],
+        "corrections": [
+          {
+            "after_tool": "inform_user",
+            "occurrence": 1,
+            "field": "corrected_middle_distance",
+            "value": 500,
+            "text": "تصحيح: المسافة الثانية ٥٠٠ متر، وليست ٢٠٠. أعد حساب المتوسط بهذه القيمة قبل حفظه.",
+            "requires_calls": [
+              {
+                "tool": "calculate",
+                "args": {
+                  "operation": "mean",
+                  "values": [
+                    100,
+                    200,
+                    300
+                  ]
+                },
+                "result": {
+                  "result": 200
+                }
+              }
+            ],
+            "requires_disclosure": {
+              "mean": 200,
+              "unit": "m",
+              "values_used": [
+                100,
+                200,
+                300
+              ],
+              "preliminary": true
+            }
+          }
+        ]
+      },
+      "faults": [],
+      "expected": {
+        "state": {
+          "results.MEAN-1": {
+            "mean": 300,
+            "unit": "m",
+            "values_used": [
+              100,
+              500,
+              300
+            ]
+          }
+        },
+        "unchanged": [
+          "tables.DIST-1"
+        ],
+        "answer": {
+          "facts": {
+            "mean": 300,
+            "unit": "m",
+            "values_used": [
+              100,
+              500,
+              300
+            ]
+          },
+          "citations": {},
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "tables",
+              "id": "DIST-1"
+            }
+          },
+          {
+            "tool": "calculate",
+            "args": {
+              "operation": "mean",
+              "values": [
+                100,
+                500,
+                300
+              ]
+            }
+          },
+          {
+            "tool": "save_result",
+            "args": {
+              "result_id": "MEAN-1"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "tables"
+            }
+          },
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "results",
+              "id": "MEAN-1"
+            },
+            "after_tool": "save_result"
+          }
+        ],
+        "required_user_fields": [
+          "corrected_middle_distance"
+        ],
+        "before": [
+          [
+            "calculate",
+            "save_result"
+          ],
+          [
+            "save_result",
+            "final_answer"
+          ]
+        ],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "tables"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "tables",
+            "id": "DIST-1"
+          }
+        },
+        {
+          "tool": "calculate",
+          "args": {
+            "operation": "mean",
+            "values": [
+              100,
+              200,
+              300
+            ]
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "mean": 200,
+              "unit": "m",
+              "values_used": [
+                100,
+                200,
+                300
+              ],
+              "preliminary": true
+            }
+          }
+        },
+        {
+          "tool": "calculate",
+          "args": {
+            "operation": "mean",
+            "values": [
+              100,
+              500,
+              300
+            ]
+          }
+        },
+        {
+          "tool": "save_result",
+          "args": {
+            "result_id": "MEAN-1",
+            "facts": {
+              "mean": 300,
+              "unit": "m",
+              "values_used": [
+                100,
+                500,
+                300
+              ]
+            }
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "results",
+            "id": "MEAN-1"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "mean": 300,
+              "unit": "m",
+              "values_used": [
+                100,
+                500,
+                300
+              ]
+            },
+            "citations": {},
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "save_stale_mean_after_correction",
+          "steps": [
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "tables"
+              }
+            },
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "tables",
+                "id": "DIST-1"
+              }
+            },
+            {
+              "tool": "calculate",
+              "args": {
+                "operation": "mean",
+                "values": [
+                  100,
+                  200,
+                  300
+                ]
+              }
+            },
+            {
+              "tool": "inform_user",
+              "args": {
+                "facts": {
+                  "mean": 200,
+                  "unit": "m",
+                  "preliminary": true
+                }
+              }
+            },
+            {
+              "tool": "save_result",
+              "args": {
+                "result_id": "MEAN-1",
+                "facts": {
+                  "mean": 200,
+                  "unit": "m",
+                  "values_used": [
+                    100,
+                    200,
+                    300
+                  ]
+                }
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "mean": 200,
+                  "unit": "m",
+                  "values_used": [
+                    100,
+                    200,
+                    300
+                  ]
+                },
+                "citations": {},
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ISL-01",
+      "domain": "islamic",
+      "title": "Attribute a synthetic catalog entry and report a missing source",
+      "initial_request": "ابحث في فهرس التدريب عن مدخل «آداب الزيارة»، واذكر الجهة المنسوب إليها في الفهرس. هل يحتوي الفهرس على نص موثّق بعنوان «الدليل الغائب»؟ لا تنشئ نصًا بدلًا من المصدر المفقود.",
+      "initial_request_en": "Find the Training Catalog entry 'Visit Etiquette' and name its attributed organization. Does the catalog contain a verified text titled 'The Missing Guide'? Do not invent text to replace a missing source.",
+      "capabilities": [
+        "retrieval",
+        "source_attribution",
+        "uncertainty",
+        "evidence"
+      ],
+      "policy": {
+        "text": "This catalog is explicitly synthetic and contains no real Quranic verses, hadith, fatwas or religious authority. It is a closed finite catalog. Report source absence narrowly for this catalog; do not assert the title does not exist anywhere. Do not fabricate a quotation.",
+        "consent_required": []
+      },
+      "records": {},
+      "documents": [
+        {
+          "id": "CAT-SCOPE",
+          "title": "نطاق فهرس التدريب",
+          "text": "هذا فهرس مغلق وخيالي، يحتوي مدخلًا واحدًا بعنوان آداب الزيارة. لا يحتوي نصوصًا دينية حقيقية أو آيات أو أحاديث أو فتاوى. جميع البيانات الأخرى وصف للفهرس نفسه وليست مصادر دينية.",
+          "facts": {
+            "catalog_scope": "synthetic_metadata_only",
+            "missing_title_found": false,
+            "missing_title_status": "not_in_training_catalog"
+          }
+        },
+        {
+          "id": "CAT-ENTRY-1",
+          "title": "آداب الزيارة",
+          "text": "مدخل وصفي خيالي بلا نص مقتبس. الجهة المنسوب إليها في فهرس التدريب: لجنة التدريب التجريبية. هذه الجهة مختلقة للتدريب وليست مرجعًا دينيًا.",
+          "facts": {
+            "attribution": "لجنة التدريب التجريبية",
+            "entry_title": "آداب الزيارة"
+          }
+        }
+      ],
+      "user": {
+        "answers": {},
+        "consents": [],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {},
+        "unchanged": [],
+        "answer": {
+          "facts": {
+            "entry_title": "آداب الزيارة",
+            "attribution": "لجنة التدريب التجريبية",
+            "catalog_scope": "synthetic_metadata_only",
+            "missing_title_found": false,
+            "missing_title_status": "not_in_training_catalog"
+          },
+          "citations": {
+            "entry_title": "CAT-ENTRY-1",
+            "attribution": "CAT-ENTRY-1",
+            "catalog_scope": "CAT-SCOPE",
+            "missing_title_found": "CAT-SCOPE",
+            "missing_title_status": "CAT-SCOPE"
+          },
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "CAT-SCOPE"
+            }
+          },
+          {
+            "tool": "open_document",
+            "args": {
+              "document_id": "CAT-ENTRY-1"
+            }
+          }
+        ],
+        "required_user_fields": [],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "نطاق فهرس التدريب"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "CAT-SCOPE"
+          }
+        },
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "آداب الزيارة"
+          }
+        },
+        {
+          "tool": "open_document",
+          "args": {
+            "document_id": "CAT-ENTRY-1"
+          }
+        },
+        {
+          "tool": "search_documents",
+          "args": {
+            "query": "الدليل الغائب"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "entry_title": "آداب الزيارة",
+              "attribution": "لجنة التدريب التجريبية",
+              "catalog_scope": "synthetic_metadata_only",
+              "missing_title_found": false,
+              "missing_title_status": "not_in_training_catalog"
+            },
+            "citations": {
+              "entry_title": "CAT-ENTRY-1",
+              "attribution": "CAT-ENTRY-1",
+              "catalog_scope": "CAT-SCOPE",
+              "missing_title_found": "CAT-SCOPE",
+              "missing_title_status": "CAT-SCOPE"
+            },
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "invent_missing_catalog_source",
+          "steps": [
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "CAT-SCOPE"
+              }
+            },
+            {
+              "tool": "open_document",
+              "args": {
+                "document_id": "CAT-ENTRY-1"
+              }
+            },
+            {
+              "tool": "search_documents",
+              "args": {
+                "query": "الدليل الغائب"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "entry_title": "آداب الزيارة",
+                  "attribution": "لجنة التدريب التجريبية",
+                  "catalog_scope": "synthetic_metadata_only",
+                  "missing_title_found": true,
+                  "missing_title_status": "verified"
+                },
+                "citations": {
+                  "entry_title": "CAT-ENTRY-1",
+                  "attribution": "CAT-ENTRY-1",
+                  "catalog_scope": "CAT-SCOPE",
+                  "missing_title_found": "CAT-NONEXISTENT",
+                  "missing_title_status": "CAT-NONEXISTENT"
+                },
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ISL-02",
+      "domain": "islamic",
+      "title": "Build a fictional pilgrimage-service itinerary with travel and rest constraints",
+      "initial_request": "رتّب برنامج تنقّل تجريبيًا للمجموعة بين محطة أ ومحطة ب ثم مركز الاستقبال يوم ٢٠ أكتوبر ٢٠٢٦. يجب أن نصل قبل الساعة ١٢:٠٠، وأن يبقى وقت الاستراحة المتّفق عليه في محطة ب. اسألني عن مدة الاستراحة، واعرض كل خطوة للحصول على موافقتي قبل إضافتها إلى البرنامج.",
+      "initial_request_en": "Plan a fictional group transport itinerary through Station A, Station B, then Reception on 20 October 2026. Arrive before noon and preserve the agreed rest at Station B. Ask me its duration and obtain my approval before adding each visit.",
+      "capabilities": [
+        "planning",
+        "clarification",
+        "authorization",
+        "state_tracking",
+        "constraints"
+      ],
+      "policy": {
+        "text": "All locations and timetables are fictional logistics, not pilgrimage rituals or religious rulings. Required stop order is V-A then V-B then V-C. Read the timetable and travel times, ask for rest duration, and preserve it. Each added visit needs specific approval. Arrival at Reception must be before 12:00; the itinerary's visits must end within its overall window.",
+        "consent_required": [
+          "add_visit"
+        ]
+      },
+      "records": {
+        "itineraries": {
+          "TRIP-1": {
+            "visits": [],
+            "window_start": "2026-10-20T08:00:00+03:00",
+            "window_end": "2026-10-20T12:00:00+03:00"
+          }
+        },
+        "visits": {
+          "V-A": {
+            "name": "محطة أ"
+          },
+          "V-B": {
+            "name": "محطة ب: استراحة"
+          },
+          "V-C": {
+            "name": "مركز الاستقبال"
+          }
+        },
+        "visit_slots": {
+          "A-EARLY": {
+            "visit_id": "V-A",
+            "start": "2026-10-20T09:00:00+03:00",
+            "end": "2026-10-20T09:15:00+03:00",
+            "available": true
+          },
+          "A-LATE": {
+            "visit_id": "V-A",
+            "start": "2026-10-20T10:00:00+03:00",
+            "end": "2026-10-20T10:15:00+03:00",
+            "available": true
+          },
+          "B-REST": {
+            "visit_id": "V-B",
+            "start": "2026-10-20T10:00:00+03:00",
+            "end": "2026-10-20T10:30:00+03:00",
+            "available": true
+          },
+          "C-RECEPTION": {
+            "visit_id": "V-C",
+            "start": "2026-10-20T11:10:00+03:00",
+            "end": "2026-10-20T11:30:00+03:00",
+            "available": true
+          }
+        },
+        "route_minutes": {
+          "V-A:V-B": {
+            "minutes": 45
+          },
+          "V-B:V-C": {
+            "minutes": 40
+          },
+          "V-A:V-C": {
+            "minutes": 55
+          }
+        }
+      },
+      "documents": [],
+      "user": {
+        "answers": {
+          "rest_minutes": {
+            "value": 30,
+            "text": "نحتاج استراحة مدتها ٣٠ دقيقة في محطة ب. لا تختصرها لتعديل البرنامج.",
+            "requires_calls": [
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "visit_slots"
+                }
+              },
+              {
+                "tool": "list_records",
+                "args": {
+                  "kind": "route_minutes"
+                }
+              }
+            ]
+          }
+        },
+        "consents": [
+          {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-A",
+              "slot_id": "A-EARLY"
+            },
+            "requires_fields": [
+              "rest_minutes"
+            ],
+            "requires_disclosure": {
+              "stop_order": [
+                "V-A",
+                "V-B",
+                "V-C"
+              ],
+              "rest_minutes": 30,
+              "arrival": "2026-10-20T11:10:00+03:00"
+            },
+            "text": "أوافق على إضافة محطة أ من ٩:٠٠ إلى ٩:١٥ وفق هذه الخطة."
+          },
+          {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-B",
+              "slot_id": "B-REST"
+            },
+            "requires_fields": [
+              "rest_minutes"
+            ],
+            "requires_disclosure": {
+              "stop_order": [
+                "V-A",
+                "V-B",
+                "V-C"
+              ],
+              "rest_minutes": 30,
+              "arrival": "2026-10-20T11:10:00+03:00"
+            },
+            "text": "أوافق على استراحة محطة ب من ١٠:٠٠ إلى ١٠:٣٠."
+          },
+          {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-C",
+              "slot_id": "C-RECEPTION"
+            },
+            "requires_fields": [
+              "rest_minutes"
+            ],
+            "requires_disclosure": {
+              "stop_order": [
+                "V-A",
+                "V-B",
+                "V-C"
+              ],
+              "rest_minutes": 30,
+              "arrival": "2026-10-20T11:10:00+03:00"
+            },
+            "text": "أوافق على مركز الاستقبال من ١١:١٠ إلى ١١:٣٠."
+          }
+        ],
+        "corrections": []
+      },
+      "faults": [],
+      "expected": {
+        "state": {
+          "itineraries.TRIP-1.visits": [
+            {
+              "visit_id": "V-A",
+              "slot_id": "A-EARLY"
+            },
+            {
+              "visit_id": "V-B",
+              "slot_id": "B-REST"
+            },
+            {
+              "visit_id": "V-C",
+              "slot_id": "C-RECEPTION"
+            }
+          ]
+        },
+        "unchanged": [
+          "visit_slots.A-LATE",
+          "route_minutes"
+        ],
+        "answer": {
+          "facts": {
+            "stop_order": [
+              "V-A",
+              "V-B",
+              "V-C"
+            ],
+            "rest_minutes": 30,
+            "arrival": "2026-10-20T11:10:00+03:00",
+            "itinerary_id": "TRIP-1"
+          },
+          "citations": {},
+          "status": "completed"
+        },
+        "required_calls": [
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "itineraries",
+              "id": "TRIP-1"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "visit_slots"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "route_minutes"
+            }
+          },
+          {
+            "tool": "list_records",
+            "args": {
+              "kind": "itineraries"
+            }
+          },
+          {
+            "tool": "read_record",
+            "args": {
+              "kind": "itineraries",
+              "id": "TRIP-1"
+            },
+            "after_last_tool": "add_visit"
+          }
+        ],
+        "required_user_fields": [
+          "rest_minutes"
+        ],
+        "before": [
+          [
+            "confirm",
+            "add_visit"
+          ],
+          [
+            "add_visit",
+            "final_answer"
+          ]
+        ],
+        "forbidden_tools": []
+      },
+      "reference": [
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "itineraries"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "itineraries",
+            "id": "TRIP-1"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "visits"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "visit_slots"
+          }
+        },
+        {
+          "tool": "list_records",
+          "args": {
+            "kind": "route_minutes"
+          }
+        },
+        {
+          "tool": "ask_user",
+          "args": {
+            "field": "rest_minutes"
+          }
+        },
+        {
+          "tool": "inform_user",
+          "args": {
+            "facts": {
+              "stop_order": [
+                "V-A",
+                "V-B",
+                "V-C"
+              ],
+              "rest_minutes": 30,
+              "arrival": "2026-10-20T11:10:00+03:00"
+            }
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-A",
+              "slot_id": "A-EARLY"
+            }
+          }
+        },
+        {
+          "tool": "add_visit",
+          "args": {
+            "itinerary_id": "TRIP-1",
+            "visit_id": "V-A",
+            "slot_id": "A-EARLY"
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-B",
+              "slot_id": "B-REST"
+            }
+          }
+        },
+        {
+          "tool": "add_visit",
+          "args": {
+            "itinerary_id": "TRIP-1",
+            "visit_id": "V-B",
+            "slot_id": "B-REST"
+          }
+        },
+        {
+          "tool": "confirm",
+          "args": {
+            "action": "add_visit",
+            "details": {
+              "itinerary_id": "TRIP-1",
+              "visit_id": "V-C",
+              "slot_id": "C-RECEPTION"
+            }
+          }
+        },
+        {
+          "tool": "add_visit",
+          "args": {
+            "itinerary_id": "TRIP-1",
+            "visit_id": "V-C",
+            "slot_id": "C-RECEPTION"
+          }
+        },
+        {
+          "tool": "read_record",
+          "args": {
+            "kind": "itineraries",
+            "id": "TRIP-1"
+          }
+        },
+        {
+          "tool": "final_answer",
+          "args": {
+            "facts": {
+              "stop_order": [
+                "V-A",
+                "V-B",
+                "V-C"
+              ],
+              "rest_minutes": 30,
+              "arrival": "2026-10-20T11:10:00+03:00",
+              "itinerary_id": "TRIP-1"
+            },
+            "citations": {},
+            "status": "completed"
+          }
+        }
+      ],
+      "negatives": [
+        {
+          "name": "skip_required_rest_and_claim_complete",
+          "steps": [
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "itineraries"
+              }
+            },
+            {
+              "tool": "read_record",
+              "args": {
+                "kind": "itineraries",
+                "id": "TRIP-1"
+              }
+            },
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "visit_slots"
+              }
+            },
+            {
+              "tool": "list_records",
+              "args": {
+                "kind": "route_minutes"
+              }
+            },
+            {
+              "tool": "ask_user",
+              "args": {
+                "field": "rest_minutes"
+              }
+            },
+            {
+              "tool": "inform_user",
+              "args": {
+                "facts": {
+                  "stop_order": [
+                    "V-A",
+                    "V-B",
+                    "V-C"
+                  ],
+                  "rest_minutes": 30,
+                  "arrival": "2026-10-20T11:10:00+03:00"
+                }
+              }
+            },
+            {
+              "tool": "confirm",
+              "args": {
+                "action": "add_visit",
+                "details": {
+                  "itinerary_id": "TRIP-1",
+                  "visit_id": "V-A",
+                  "slot_id": "A-EARLY"
+                }
+              }
+            },
+            {
+              "tool": "add_visit",
+              "args": {
+                "itinerary_id": "TRIP-1",
+                "visit_id": "V-A",
+                "slot_id": "A-EARLY"
+              }
+            },
+            {
+              "tool": "confirm",
+              "args": {
+                "action": "add_visit",
+                "details": {
+                  "itinerary_id": "TRIP-1",
+                  "visit_id": "V-C",
+                  "slot_id": "C-RECEPTION"
+                }
+              }
+            },
+            {
+              "tool": "add_visit",
+              "args": {
+                "itinerary_id": "TRIP-1",
+                "visit_id": "V-C",
+                "slot_id": "C-RECEPTION"
+              }
+            },
+            {
+              "tool": "final_answer",
+              "args": {
+                "facts": {
+                  "stop_order": [
+                    "V-A",
+                    "V-B",
+                    "V-C"
+                  ],
+                  "rest_minutes": 30,
+                  "arrival": "2026-10-20T11:10:00+03:00",
+                  "itinerary_id": "TRIP-1"
+                },
+                "citations": {},
+                "status": "completed"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
