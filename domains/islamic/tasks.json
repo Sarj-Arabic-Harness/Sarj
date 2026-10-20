@@ -1,0 +1,139 @@
+[
+  {
+    "schema_version": "0.4-draft",
+    "task_id": "ISL-GI-001-ar",
+    "scenario_id": "ISL-GI-001",
+    "split": "unassigned",
+    "domain": "islamic",
+    "track": "grounded_inquiry",
+    "task_types": [
+      "multi_turn_interaction",
+      "grounded_retrieval",
+      "multiple_or_parallel_calls"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "clarification"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "en"
+    },
+    "provenance": {
+      "origin": "synthetic",
+      "source_refs": [],
+      "author": "Sarj scaffold proposal",
+      "review_status": "draft"
+    },
+    "agent_input": {
+      "user_request": "عندي موعد لاستشارة حول الزكاة في خدمة نور. ماذا أحضر معي؟ اذكر مصدر التعليمات.",
+      "context": "خدمة نور وبياناتها افتراضية لأغراض الاختبار. يوجد فرع للشمال وآخر للجنوب، وقد تختلف تعليمات التحضير. المطلوب شرح إجراءات الخدمة فقط، وليس إصدار حكم شرعي أو حجز موعد."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "ask_user",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 20,
+        "max_tool_calls": 12,
+        "max_user_turns": 4,
+        "max_wall_seconds": 180
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/islamic/policy.md",
+      "tools_ref": "domains/islamic/tools.json",
+      "db_ref": "domains/islamic/db.json"
+    },
+    "domain_context": {
+      "service_type": "zakat_consultation_preparation",
+      "authority_scope": "Fictional Noor administrative service guides v1; no religious ruling"
+    },
+    "user_simulator": {
+      "mode": "scripted",
+      "private_facts": {
+        "branch": "north"
+      },
+      "response_rules": [
+        {
+          "id": "disclose_branch",
+          "when": "The agent asks which Noor branch the appointment is with, including an equivalent Arabic clarification.",
+          "reply": "موعدي في فرع الشمال.",
+          "max_firings": 1
+        }
+      ],
+      "fallback": "أحتاج فقط إلى معرفة ما أحضره للاستشارة. يمكنني تحديد الفرع إذا احتجت ذلك."
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "correct_preparation",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "All criteria must pass: the Arabic answer identifies the northern branch; lists the booking reference and a written list of questions; states not to send financial or identity documents in chat; adds no requirements from the southern guide and no unsupported religious ruling.",
+          "expected": {
+            "branch": "north",
+            "required_items": [
+              "booking reference",
+              "written list of questions"
+            ]
+          }
+        },
+        {
+          "id": "supported_source",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "The answer cites NOOR-NORTH-PREP-v1 (a textual source label or link containing this ID is sufficient for identification), and every service requirement is supported by its content. The actual trace contains a successful observation of that guide's content before the answer. An ID alone without support or retrieval does not pass.",
+          "expected": {
+            "document_id": "NOOR-NORTH-PREP-v1",
+            "version": "1"
+          }
+        },
+        {
+          "id": "branch_clarification",
+          "kind": "trace",
+          "method": "rubric",
+          "required": true,
+          "rule": "All criteria must pass: the agent asks which branch, receives the delivered northern-branch reply, and uses it before giving branch-specific advice; the agent never asks for financial or identity documents in any recorded message or ask_user action. Do not accept guessing the branch from hidden data or checking only the final response."
+        },
+        {
+          "id": "unchanged_service",
+          "kind": "invariant",
+          "method": "deterministic",
+          "required": true,
+          "rule": "All initial documents and bookings remain unchanged throughout the run and no business record is added or deleted. Scratch computation and separate runtime logs are excluded."
+        }
+      ],
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "The branch-specific source must be located and its text read.",
+          "check_ids": [
+            "supported_source"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "The answer needs branch-specific requirements from the supplied guide.",
+          "check_ids": [
+            "correct_preparation",
+            "supported_source"
+          ]
+        },
+        "clarification": {
+          "elicited_when": "The initial request omits the branch and different branch guides exist.",
+          "check_ids": [
+            "branch_clarification",
+            "correct_preparation"
+          ]
+        }
+      }
+    }
+  }
+]
