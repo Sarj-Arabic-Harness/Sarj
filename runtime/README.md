@@ -6,7 +6,7 @@ The full agentic loop needs executable tools, a working environment and a dispat
 | --- | --- |
 | `runner.py` | Select a task, resolve files, reset a trial, run the interaction and save the record. |
 | `environment.py` | Own the working state, clock, event counters and tool dispatch. Load the domain's future `tools.py`. |
-| `agent.py` | Adapt a chosen model to `tool_call`, `ask_user`, and `final` actions. Construct only the permitted public input. |
+| `agent.py` | Adapt a chosen model to `tool_call`, `ask_user`, and `final` actions. Construct only the permitted public input and capture provider usage per inference attempt. |
 | `user_simulator.py` | Deliver scenario responses and scoped consent according to the private rules; handle paraphrases and fallback. |
 
 Start with these responsibilities in a small implementation; do not add orchestration frameworks unless needed.
@@ -17,8 +17,8 @@ Start with these responsibilities in a small implementation; do not add orchestr
 2. **Reset.** Deep-copy the selected initial snapshot and source documents. If resources are declared, mount fresh working copies by their resource IDs; expose only the attachments marked `initial` or the declared tool access. Keep generated artifacts in a separate per-trial workspace. Reset user disclosures, tool/event counters, clock, random state and pending events. No state may carry over between trials.
 3. **Expose.** Give the agent `agent_input`, resolved policy, allowed tool contracts and public protocol. Environment setup, full database, simulator rules, future events and evaluation keys remain private.
 4. **Interact.** Let the agent ask the user, call a tool, or finish. Deliver the actual response/error and allow the next decision. No tool is considered executed merely because its name appears in model text.
-5. **Record.** Log observable messages, attempts, results, commits, events and termination; retain initial/final state for checking.
-6. **Evaluate.** Pass the record and private task checks to the evaluator. Write per-check evidence and the final status.
+5. **Record.** Log observable messages, attempts, results, commits, events and termination; retain initial/final state for checking. Capture agent token usage, cost basis and attempted tool-call counts in the [run record](../runs/README.md).
+6. **Evaluate.** Pass the record and private task checks to the evaluator. Write per-check evidence, strict task success and available five-axis results; dialect Robustness needs matched runs.
 
 ## Actions and limits
 
@@ -33,6 +33,10 @@ Each action consumes one agent step, including `final`. Every tool attempt consu
 Tasks declare their budgets. `configs/run.example.json` selects trials and requires use of those task budgets. Changes to budgets create a different run configuration and must be recorded, not silently applied.
 
 Wall time covers the interaction, including model calls, user simulation and tool dispatch; setup and evaluation are recorded separately. Record that timing policy and infrastructure. An external outage produces an infrastructure error; ordinary exhaustion under a functioning runtime is `budget_exhausted`.
+
+Efficiency uses actual resource usage, not these limits. Capture input/output tokens for every agent inference attempt, including failed attempts and retries when reported. Total tokens must not double-count provider subsets. Record unknown usage/cost as null with measurement coverage. Keep model-adapter retries visible and count their resources; retries do not create free attempts. Simulator, judge and paid-tool charges are recorded separately. Cost estimates need a recorded price source and version/date.
+
+For matched dialect runs, keep the environment, tool contracts, policy, events, budgets and model settings fixed. Only reviewed user-facing language varies. Never expose axis mappings, information checklists or the hidden Quality rubric as task answers. Older `0.4-draft` tasks can retain their existing checks, but have no five-axis results until explicitly migrated.
 
 ## Tool dispatch and events
 

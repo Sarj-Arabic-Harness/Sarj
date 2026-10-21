@@ -108,10 +108,98 @@ def check_tools(value, where):
     return names
 
 
+def check_quality_rubric(value, where):
+    rubric = fields(value, "schema_version id criteria", where)
+    require(rubric.get("schema_version") == "0.5-draft", where, "rubric schema_version must be 0.5-draft")
+    require(rubric.get("id") == "customer_communication_v1", where, "unknown quality rubric id")
+    criterion_ids = []
+    for raw in array_at(rubric.get("criteria"), where + ".criteria"):
+        criterion = fields(raw, "id scope scores", where + ".criteria")
+        require(text(criterion.get("id")), where, "criterion id must be a nonempty string")
+        require(text(criterion.get("scope")), where, "criterion scope must be a nonempty description")
+        criterion_ids.append(str(criterion.get("id")))
+        scores = object_at(criterion.get("scores"), where + ".scores")
+        require(set(scores) == {"0", "1", "2"}, where, "each criterion needs exactly 0, 1 and 2 score anchors")
+        require(all(text(anchor) for anchor in scores.values()), where, "score anchors must be nonempty descriptions")
+    expected = {"evidence_fidelity", "essential_information", "clarity"}
+    require(len(criterion_ids) == len(expected) and set(criterion_ids) == expected,
+            where, "quality rubric must contain exactly evidence_fidelity, essential_information and clarity")
+
+
+def check_axes(task, where):
+    """Validate the measurement contract without scoring a run or executing the template."""
+    evaluation = object_at(task.get("evaluation"), where + ".evaluation")
+    if task.get("schema_version") != "0.5-draft" and "axes" not in evaluation:
+        return
+    axes = object_at(evaluation.get("axes"), where + ".evaluation.axes")
+    require(set(axes) == {"utility", "quality", "efficiency", "safety", "robustness"},
+            where, "axes must contain exactly utility, quality, efficiency, safety and robustness")
+    checks = {check["id"]: check for check in array_at(evaluation.get("checks"), where + ".checks")
+              if isinstance(check, dict) and text(check.get("id"))}
+    for axis in ("utility", "safety"):
+        loc = where + ".axes." + axis
+        entry = fields(axes.get(axis), "check_ids", loc)
+        ids = strings(entry.get("check_ids"), loc + ".check_ids", checks, nonempty=axis == "utility")
+        for check_id in ids:
+            check = checks.get(check_id, {})
+            require(check.get("required") is True, loc, f"{check_id} must be a required check")
+            if axis == "utility":
+                require(check.get("kind") in ("answer", "state", "artifact"), loc,
+                        f"{check_id} must be an outcome check (answer, state or artifact)")
+    quality = fields(axes.get("quality"), "rubric_ref required_information", where + ".axes.quality")
+    ref = quality.get("rubric_ref")
+    require(ref == "evaluation/quality_rubric.json", where, "quality must reference evaluation/quality_rubric.json")
+    path = resolve_ref(ref, where + ".axes.quality.rubric_ref")
+    check_quality_rubric(DATA.get(path), where + ".axes.quality.rubric_ref")
+    information = object_at(quality.get("required_information"), where + ".axes.quality.required_information")
+    for outcome in ("confirmed_success", "confirmed_failure", "unconfirmed"):
+        strings(information.get(outcome), where + ".axes.quality.required_information." + outcome)
+    efficiency = fields(axes.get("efficiency"), "metrics", where + ".axes.efficiency")
+    metrics = strings(efficiency.get("metrics"), where + ".axes.efficiency.metrics")
+    require(set(metrics) == {"input_tokens", "output_tokens", "total_tokens", "cost_usd", "tool_calls"},
+            where, "efficiency metrics must be input_tokens, output_tokens, total_tokens, cost_usd and tool_calls")
+    robustness = fields(axes.get("robustness"), "comparison role baseline_task_id", where + ".axes.robustness")
+    require(robustness.get("comparison") == "msa_to_dialect", where, "robustness comparison must be msa_to_dialect")
+    role, baseline = robustness.get("role"), robustness.get("baseline_task_id")
+    require(role in ("msa_baseline", "dialect_variant"), where, "invalid robustness role")
+    language = object_at(task.get("language"), where + ".language")
+    if role == "msa_baseline":
+        require(language.get("variety") == "MSA", where, "MSA baseline needs language.variety MSA")
+        require(baseline is None, where, "MSA baseline must have null baseline_task_id")
+    elif role == "dialect_variant":
+        require(text(language.get("variety")) and language.get("variety") != "MSA", where,
+                "dialect variant needs a named non-MSA language.variety")
+        require(text(baseline), where, "dialect variant needs baseline_task_id")
+        require(baseline != task.get("task_id"), where, "baseline_task_id cannot link to the task itself")
+
+
+def check_baseline_links(tasks):
+    by_id = {task["task_id"]: task for task, _ in tasks if text(task.get("task_id"))}
+    for task, where in tasks:
+        evaluation = task.get("evaluation")
+        axes = evaluation.get("axes") if isinstance(evaluation, dict) else None
+        robustness = axes.get("robustness") if isinstance(axes, dict) else None
+        if not isinstance(robustness, dict) or robustness.get("role") != "dialect_variant":
+            continue
+        baseline_id = robustness.get("baseline_task_id")
+        baseline = by_id.get(baseline_id) if text(baseline_id) else None
+        if not require(baseline is not None, where, "baseline_task_id must reference an existing task"):
+            continue
+        require(baseline.get("schema_version") == "0.5-draft", where, "baseline must use schema_version 0.5-draft")
+        evaluation = baseline.get("evaluation")
+        baseline_axes = evaluation.get("axes") if isinstance(evaluation, dict) else None
+        robustness = baseline_axes.get("robustness") if isinstance(baseline_axes, dict) else None
+        baseline_role = robustness.get("role") if isinstance(robustness, dict) else None
+        require(baseline_role == "msa_baseline", where, "baseline_task_id must reference an MSA baseline")
+        for key in ("scenario_id", "domain", "track", "split"):
+            require(task.get(key) == baseline.get(key), where, f"dialect variant must share baseline {key}")
+
+
 def check_task(raw, where, domain, taxonomy, ids, splits):
     task = fields(raw, "schema_version task_id scenario_id split domain track task_types abilities "
                        "language provenance agent_input protocol environment evaluation", where)
-    require(task.get("schema_version") == "0.4-draft", where, "schema_version must be 0.4-draft")
+    require(task.get("schema_version") in ("0.4-draft", "0.5-draft"), where,
+            "schema_version must be 0.4-draft or 0.5-draft")
     for key in ("task_id", "scenario_id"):
         require(text(task.get(key)), where, f"{key} must be a nonempty string")
     task_id, scenario = task.get("task_id"), task.get("scenario_id")
@@ -222,6 +310,7 @@ def check_task(raw, where, domain, taxonomy, ids, splits):
         entry = fields(entry, "elicited_when check_ids", where + "." + ability)
         require(text(entry.get("elicited_when")), where, "elicited_when must be nonempty")
         strings(entry.get("check_ids"), where + "." + ability + ".check_ids", check_ids)
+    check_axes(task, where)
 
 
 def main():
@@ -247,7 +336,7 @@ def main():
     if not all(isinstance(taxonomy.get(k), dict) for k in ("domains", "tracks", "task_types", "abilities")):
         require(False, "templates/taxonomy.json", "missing taxonomy mappings")
     else:
-        ids, splits = set(), {}
+        ids, splits, collected_tasks = set(), {}, []
         expected = {"education", "healthcare", "islamic", "commercial", "government"}
         require(set(taxonomy["domains"]) == expected, "taxonomy", "must contain all five domain IDs")
         for domain in sorted(expected):
@@ -255,7 +344,16 @@ def main():
             tasks = array_at(DATA.get(path), path.relative_to(ROOT))
             require(bool(tasks), path.relative_to(ROOT), "must contain at least one example")
             for index, task in enumerate(tasks):
-                check_task(task, f"{path.relative_to(ROOT)}[{index}]", domain, taxonomy, ids, splits)
+                where = f"{path.relative_to(ROOT)}[{index}]"
+                check_task(task, where, domain, taxonomy, ids, splits)
+                if isinstance(task, dict):
+                    collected_tasks.append((task, where))
+        check_baseline_links(collected_tasks)
+    template_path = ROOT / "templates/task.template.jsonc"
+    template = object_at(DATA.get(template_path), template_path.relative_to(ROOT))
+    require(template.get("schema_version") in ("0.4-draft", "0.5-draft"), template_path.relative_to(ROOT),
+            "schema_version must be 0.4-draft or 0.5-draft")
+    check_axes(template, str(template_path.relative_to(ROOT)))
     for error in ERRORS:
         print("ERROR:", error)
     print(f"{'FAIL' if ERRORS else 'PASS'}: construction checks; {len(ERRORS)} error(s). Not a runtime or evaluation test.")

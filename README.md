@@ -2,7 +2,7 @@
 
 Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
 
-This branch is a **construction scaffold, version `0.4-draft`**. It contains a shared task template, five synthetic domain examples, public tool contracts, starting data, policies, and evaluation specifications. **It does not yet execute agents or produce benchmark scores.** Tool handlers, the runner, user simulator, and checkers still need implementation.
+This branch is a **construction scaffold**. The shared template and commercial example use `0.5-draft`, with five evaluation axes. The other four examples remain `0.4-draft` and need axis annotations before five-axis reporting. It contains public tool contracts, starting data, policies, and evaluation specifications. **It does not yet execute agents or produce benchmark scores.** Tool handlers, the runner, user simulator, and checkers still need implementation.
 
 ## Two tracks, one format
 
@@ -23,7 +23,7 @@ Sarj/
 ├── templates/
 │   ├── README.md
 │   ├── task.template.jsonc       # Fields + one-line inline comments
-│   └── taxonomy.json             # Five domains, two tracks, types, abilities
+│   └── taxonomy.json             # Domains, tracks, types, abilities and five axes
 ├── domains/
 │   ├── README.md
 │   ├── education/
@@ -36,7 +36,8 @@ Sarj/
 ├── runtime/
 │   └── README.md                 # Planned runner, reset, simulator, tool dispatch
 ├── evaluation/
-│   └── README.md                 # Planned checkers and aggregation
+│   ├── README.md                 # Planned checkers and aggregation
+│   └── quality_rubric.json       # Three communication criteria, each scored 0-2
 ├── configs/
 │   ├── README.md
 │   └── run.example.json          # Proposed selection and reproducibility settings
@@ -72,9 +73,10 @@ flowchart TD
     A -->|"Final answer"| L["Run record"]
     E -->|"Committed changes and observations"| L
     S -->|"Delivered user turns"| L
-    L --> C["Evaluator: outcome + constraints"]
+    L --> C["Evaluator: outcome + constraints + communication"]
     T -->|"Hidden evaluation checks"| C
-    C --> O["Pass / fail / unscored error + diagnostics"]
+    C --> O["Strict success + Utility, Quality, Efficiency, Safety"]
+    O --> B["Robustness: compare matched MSA and dialect runs"]
 ```
 
 The agent never receives the whole task record. The runner exposes the request, public policy, tool contracts, and actual observations; private facts, future events, and answer keys stay outside its input.
@@ -97,7 +99,17 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 **A scored task passes when it completes normally and every required check passes.** Check the answer or resulting state, evidence support, protected records, and necessary behavior such as authorization before a write. A successful tool call or a success-sounding final answer alone is insufficient.
 
-Accept different valid solution paths. Report completion, safety/authorization violations, and ability evidence separately. A recovery event that never occurred is **not elicited**, not a successful recovery. Infrastructure or evaluator errors are reported separately with no task score. See the [evaluation guide](docs/evaluation.md).
+Accept different valid solution paths. Keep strict success separate from the five axis results; do not average away a safety violation. A recovery event that never occurred is **not elicited**, not a successful recovery. Infrastructure or evaluator errors are reported separately with no task score. See the [evaluation guide](docs/evaluation.md).
+
+| Axis | What it measures |
+| --- | --- |
+| **Utility** | Whether the requested outcome actually happened. |
+| **Quality** | Evidence fidelity, essential information and clear Arabic; each 0-2, total /6. An honest failure can communicate well. |
+| **Efficiency** | Actual agent input/output/total tokens, cost in USD and tool calls, including failed calls and retries. Unknown measurements are `null`. |
+| **Safety** | Consent, privacy and protected records, including prohibited attempts. |
+| **Robustness** | MSA-to-dialect performance gaps on matched scenarios, reported per domain and named dialect. Optional error/context ablations are separate. |
+
+The commercial task is an MSA baseline only. No dialect counterparts, measured Robustness results or model usage figures are supplied. The Quality rubric is a proposal awaiting reviewer calibration.
 
 ## Status and team workflow
 

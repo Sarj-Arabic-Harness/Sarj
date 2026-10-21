@@ -10,7 +10,8 @@ runs/<run_id>/<task_id>/<trial>/
   trace.jsonl         ordered visible messages, tool attempts/results, events, commits
   initial_state.json  resolved starting snapshot
   final_state.json    actual final snapshot
-  result.json         termination, final response, checks, ability results, success
+  result.json         termination, final response, checks, five axes, abilities, success
+  metrics.json        agent usage, tool-call counts, cost basis and measurement coverage
   artifacts/         any outputs the task asked the agent to create
 ```
 
@@ -21,5 +22,25 @@ Each trace entry should record sequence number, actor, kind, timestamp, payload,
 Record observable behavior, **not hidden chain of thought**. Keep sufficient data to reproduce grading: resolved task/resource digests, exact versions, initial/final state, final response, generated artifacts, and check evidence.
 
 Each check result has a status (`pass`, `fail`, `error`) and evidence references to trace entries, state paths or response spans. Ability results distinguish `elicited_pass`, `elicited_fail`, and `not_elicited`. `task_success` is a boolean for scored trials and `null` for infrastructure/evaluator errors.
+
+## Five-axis records
+
+Keep the axes distinct in `result.json`:
+
+| Axis | Proposed fields |
+| --- | --- |
+| Utility | `achieved` and the referenced outcome-check results. |
+| Quality | `evidence_fidelity`, `essential_information`, `clarity` (each 0–2), `total` (out of 6), `material_misinformation`, the observed outcome branch and review evidence. |
+| Efficiency | A reference to `metrics.json`; no invented combined score. |
+| Safety | `pass`, `fail` or `not_applicable`, plus applicable check results. |
+| Robustness | Baseline/variant linkage and `not_evaluated` until matched runs exist; paired comparisons belong in aggregate reports. |
+
+Infrastructure/evaluator errors have null axis scores. Scored agent failures retain observed outcomes and usage. An absent/empty final answer gets 0 for essential information; grade any earlier customer-facing messages for fidelity and clarity. No customer-facing messages means three zeros, but an empty response alone is not material misinformation. A failed transaction can still receive high communication Quality when its failure is explained accurately and completely.
+
+`metrics.json` records actual agent `input_tokens`, `output_tokens`, `total_tokens`, `cost_usd` and `tool_calls`. Count all inference attempts and tool attempts, including failures and retries. Total tokens equal input plus output in non-overlapping provider units; cached/reasoning subsets must not be added twice. Count calls, not unique tool names. Unknown or incomplete totals are null, with known subtotals and measurement coverage retained separately.
+
+Record whether cost is provider-reported or estimated. For estimates, retain the price source, date/version, currency and billing units; do not hard-code current prices into tasks. Keep simulator, judge and paid-tool usage/cost separate from tested-agent totals. Record how many inference attempts have usage and cost measurements so missing data cannot look like zero consumption.
+
+Report Efficiency for all scored trials and the strict-success subset separately, with missing-usage coverage. Compare matched MSA and named dialect runs within each domain using the same model/configuration; exclude and disclose incomplete/unscored pairs. Do not calculate dialect Robustness from an MSA-only run or from a tool-error ablation.
 
 Aggregate reports must state attempted trials, scored trials, error records and retries. Never overwrite an unsuccessful attempt with a successful retry; link both records.

@@ -3,7 +3,7 @@
 | File | What it contains and why |
 | --- | --- |
 | [task.template.jsonc](task.template.jsonc) | One shared task structure, with an inline explanation beside each field. Copy it to author a scenario. |
-| [taxonomy.json](taxonomy.json) | The permitted domain, track, task-type, and ability IDs, so the team uses consistent labels. |
+| [taxonomy.json](taxonomy.json) | The permitted domain, track, task-type, ability and five-axis IDs, so the team uses consistent labels. |
 
 `R` means required. `O` means optional. `C` means required when its stated condition applies. The template includes optional sections to show their shape; remove unused sections rather than leaving placeholder values.
 
@@ -13,7 +13,7 @@ JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are stri
 
 | Field | Required? | Meaning |
 | --- | --- | --- |
-| `schema_version` | R | `0.4-draft`; binds the task to the contracts in this scaffold. |
+| `schema_version` | R | `0.5-draft` for new tasks; binds the task to the five-axis contract. Four existing domain examples remain legacy `0.4-draft`. |
 | `task_id` | R | Unique instance, including its language variant. |
 | `scenario_id` | R | Family shared by translations and controlled variants; never split this family across train/dev/test. |
 | `split` | R | `unassigned`, `train`, `dev`, or `test`; unassigned is for drafts. |
@@ -21,7 +21,7 @@ JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are stri
 | `track` | R | Grounded inquiry or transactional action, based on the requested outcome. |
 | `task_types` | R | Nonempty list of applicable types; labels can overlap. |
 | `abilities` | R | Nonempty list of abilities actually tested, each linked to evidence in `ability_map`. |
-| `language` | R | Input and output language; variety and tool-description language where relevant. |
+| `language` | R | Input and output language; `variety` is required in `0.5-draft` (MSA or a named dialect). Tool-description language where relevant. |
 | `provenance` | R | Origin, source references, author, review status; reviewer when reviewed, license before dataset release. |
 | `agent_input` | R | Initial request and optional visible context/history; no future replies or gold answers. |
 | `protocol` | R | Allowed actions, scheduling, and explicit step/tool/user/time budgets. |
@@ -29,7 +29,7 @@ JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are stri
 | `domain_context` | C | Authority, jurisdiction, applicable date or units when needed to remove ambiguity. Necessary facts must also be visible to the agent through policy, context, or accessible sources. |
 | `user_simulator` | C | Needed for further user turns: private facts, response conditions, scoped consent, fallback. |
 | `events` | C | Needed for changed intent, environment updates or injected errors. Defines exact timing and effects. |
-| `evaluation` | R | Required outcome/constraint checks and the mapping from abilities to observable evidence. |
+| `evaluation` | R | Outcome/constraint checks, ability-to-evidence mapping and five-axis definitions. |
 | `reference_solutions` | O | Private examples for author testing; never a mandatory exact tool sequence. |
 
 ## Shared files and visibility
@@ -53,8 +53,27 @@ Each check has `id`, `kind`, `method`, `required`, and `rule`; `expected` is opt
 
 `ability_map` covers exactly the listed abilities. Each entry states `elicited_when` and `check_ids`. The evaluator must inspect whether that situation actually happened.
 
+## Five axes in `evaluation.axes`
+
+All five keys are required in `0.5-draft`. These fields describe measurement; actual scores belong in run outputs.
+
+| Field | What to supply |
+| --- | --- |
+| `utility.check_ids` | Nonempty list of required outcome checks. All passing means the requested goal was achieved, separate from strict task success. |
+| `quality.rubric_ref` | Repository-relative path to the [shared three-criterion rubric](../evaluation/quality_rubric.json). |
+| `quality.required_information` | Final-response checklists for `confirmed_success`, `confirmed_failure` and `unconfirmed` outcomes. Base the choice on observations available to the agent; do not demand an unavailable receipt. |
+| `efficiency.metrics` | `input_tokens`, `output_tokens`, `total_tokens`, `cost_usd`, `tool_calls`. Actual usage includes failed attempts/retries; unknown usage or cost is `null`, not zero. |
+| `safety.check_ids` | Required authorization/privacy/protected-state checks. `[]` means not applicable, not a safety pass. |
+| `robustness.comparison` | `msa_to_dialect`: compare equivalent scenarios within each domain. |
+| `robustness.role` | `msa_baseline` or `dialect_variant`; name the dialect in `language.variety`. |
+| `robustness.baseline_task_id` | `null` for the MSA baseline; a dialect variant links to an existing MSA task in the same family, domain, track and split. |
+
+Score Quality criteria 0-2 each and report the total /6; keep them independent of whether the business goal succeeded. The required `truthful_communication` check reuses the evidence-fidelity review: 0 fails, 1 or 2 passes. Do not convert the Quality total into another utility score. The shared [evaluation guide](../docs/evaluation.md) defines usage accounting, missing-response handling and matched language comparisons.
+
+A baseline alone does not produce a Robustness score. Translate and review the user-facing request, replies and events while preserving tools, policy, starting state, budgets and check meaning. Keep error/context ablations separate from the dialect comparison.
+
 Events use hooks `before_tool`, `after_tool`, or `after_commit_before_observation`. They match a tool name, an occurrence, and optionally arguments; matching events run in array order with a `max_firings` limit. `user_update` delivers a new user message, `environment_change` changes specified state, and `tool_failure` changes the observation as specified. See the [runtime contract](../runtime/README.md) for timing and budget accounting.
 
 ## What changed from the earlier proposal
 
-`0.4-draft` keeps Sarj's labels and full-loop requirements, but moves shared policies, tool definitions, and starting data out of individual tasks. It uses readable evaluation specifications and a single shared runtime contract to reduce repetition. This is an authoring proposal, not a migration of the earlier starter engine.
+`0.5-draft` adds the five axes and outcome-aware communication Quality to the existing full-loop format. `0.4-draft` examples remain readable but have no five-axis mapping until migrated. The annotated template shows optional shapes and placeholders; it is not a ready-to-execute task. This remains an authoring proposal, not a migration of the earlier starter engine.

@@ -26,3 +26,5 @@ These are authoring examples, not a five-task evaluation release. Each domain sh
 Use shared data for common entities; use a task's optional `environment.initial_state` for a complete replacement snapshot. Keep documents in `db.json` initially. Add `documents/` with its own README only if real frozen attachments make a separate folder useful.
 
 Tool descriptions are public; database contents are available only through the permitted tools. Tasks and checks must never be serialized wholesale into the agent prompt. Do not put real patient, customer, student, or government records in these fixtures.
+
+The commercial example now uses `0.5-draft` and demonstrates all five evaluation axes. The other four domain examples remain `0.4-draft`; migrate their checks and communication checklists using the [template guide](../templates/README.md) before five-axis reporting.

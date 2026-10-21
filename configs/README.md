@@ -15,3 +15,5 @@
 | `output_dir` | Location for records and metrics; generated contents are ignored by Git. |
 
 Keep credentials outside configuration and Git. When simulator or automated judge models are introduced, record their exact versions, prompts, settings and validated grading policy too.
+
+The configuration is `0.5-draft`. Record actual agent usage and its cost basis in run outputs, not budget estimates in tasks. Keep simulator/judge/tool charges separate. Fix model settings and trial counts across matched MSA/dialect tasks; report per-domain, per-dialect results only for completed pairs. The commercial example is currently an MSA baseline without dialect counterparts, so Robustness remains unmeasured. Legacy `0.4-draft` tasks need explicit axis annotations before five-axis reporting.

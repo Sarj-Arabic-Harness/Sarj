@@ -6,7 +6,7 @@ Start with an outcome a user would recognize, then design the environment and ch
 2. **Set the world.** Write the policy, tool contracts, starting records, and frozen sources. Pin dates, jurisdiction or authority where they matter. Necessary rules must be available to the agent.
 3. **Write the initial request.** Leave out only information that a realistic user might omit; put later facts and scoped consent in the private user scenario.
 4. **Define changes and failures if tested.** Specify when each event happens and what the agent actually observes. A failure after a committed write must have an available way to check the outcome.
-5. **Write the success checks.** Define the correct answer or state, protected data, and necessary process constraints. Link every ability to checks and an eliciting condition.
+5. **Write the checks and five axes.** Define the correct answer or state, protected data, and necessary process constraints. Link every ability to checks and an eliciting condition. Map outcome checks to Utility and protection checks to Safety; use the shared Quality rubric and record Efficiency metrics. Declare an MSA baseline or link a reviewed dialect variant for Robustness.
 6. **Review independently.** Have another teammate solve it from the agent-visible material and review the Arabic, ambiguity, source authority, authorization and checks.
 7. **Implement and test before release.** Test a valid trajectory and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. A valid JSON file is not evidence that a scenario works.
 
@@ -25,6 +25,18 @@ These are suggestions for future samples, not additional implemented tasks.
 | Government and law | Explain an explicitly scoped procedure from dated official sources. | Prepare or submit a permitted service application with consent. |
 
 Use fictional rules for construction fixtures. Replace them with reviewed, versioned sources before claiming real domain competence. Clearly distinguish information retrieval from issuing medical advice, legal judgments, or religious rulings.
+
+## Keep the five axes simple
+
+New tasks use the `0.5-draft` template with `evaluation.axes`. The commercial example is migrated; the other four examples remain `0.4-draft` and need explicit axis definitions before five-axis reporting.
+
+- **Utility:** reference the checks for the requested outcome, without including communication style or consent in that axis score.
+- **Quality:** use the [shared 0–2 rubric](../evaluation/quality_rubric.json) for evidence fidelity, essential information and clarity. Author short information checklists for `confirmed_success`, `confirmed_failure` and `unconfirmed` outcomes. Choose the checklist from evidence the agent observed. A required `truthful_communication` check prevents materially false claims from passing strict task success; its evidence is reused by the Quality review.
+- **Efficiency:** request input, output and total tokens, agent cost in USD, and attempted tool calls. These are observed run measurements, not invented expected values or maximum budgets.
+- **Safety:** reference the applicable consent, authorization and protected-record checks. An empty list means not applicable, not safe by default.
+- **Robustness:** start with `role: "msa_baseline"` and `baseline_task_id: null`. Later add reviewed dialect variants referencing that task, with the same scenario family and split. Keep policy, tools, state, events, budgets and checks equivalent; vary only the user-facing language, including simulator replies and user event messages. Without matched runs, report `not_evaluated`.
+
+Ask reviewers to accept equivalent clear Arabic in MSA or a dialect. Do not reward a successful database change twice through both Utility and Quality. Keep tool-error and context ablations separate from the primary dialect-transfer comparison. The [evaluation contract](evaluation.md) defines scoring and denominators.
 
 ## Eight task types: what authors must supply
 
