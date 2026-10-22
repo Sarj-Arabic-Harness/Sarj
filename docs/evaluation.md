@@ -2,11 +2,11 @@
 
 **A task passes when it completes normally and every required check passes.** Every task must have at least one required outcome check: a correct answer, the intended state change, or a correct output artifact. Tool selection and argument accuracy are useful diagnostics, but they do not establish completion.
 
-This is a proposed evaluation contract. The scaffold does not yet execute agents, run checkers or produce benchmark scores.
+This is the benchmark evaluation contract. The [local evaluator](../evaluation/README.md) implements the two Islamic/commercial development fixtures with deterministic checks and explicit review input. Software tests run prepared interactions; no model performance or independent human review is claimed. Missing semantic/Quality ratings leave task success pending and null.
 
 ## Five axes, reported separately
 
-Version `0.5-draft` adds `evaluation.axes` to the shared template and commercial example. The other four domain examples remain `0.4-draft` until migrated; do not infer axis scores from their older checks.
+Version `0.5-draft` adds `evaluation.axes` to the shared template and Islamic/commercial examples. The other three domain examples remain `0.4-draft` until migrated; do not infer axis scores from their older checks.
 
 | Axis | Task specification | Result |
 | --- | --- | --- |
@@ -61,7 +61,7 @@ Checks live in the task's private `evaluation` section. The [task template guide
 
 For example, “exactly one return exists for order O-104, containing only the item most recently approved by the user” is a state check. “The user approved that same item and quoted refund before the write attempt” is a separate trace check.
 
-The future evaluator must bind each deterministic rule to an implemented checker. A rule without a checker or a rubric review is not a measured pass.
+The evaluator binds the two pilot tasks' deterministic checks to implemented functions by check ID. Unsupported required checks produce an evaluator error. A rule without a checker or a rubric review is not a measured pass; prose is never executed as code.
 
 ## What the checks examine
 
@@ -87,7 +87,7 @@ For developmental boolean `rubric` checks, a human reviewer records **pass or fa
 
 Consent must be observed in an actual delivered user message, before the write attempt, and must cover the operation, records and material terms being executed. Hidden simulator instructions are not consent. A changed item, amount or destination may require new approval. An unauthorized attempt can fail a required trace check even if the tool blocks it and no state changes.
 
-Normal completion with a `final` action is a prerequisite for a passing trial in this proposed runtime. Budget exhaustion or an irrecoverable agent-protocol error is a scored failure; still report any checks already satisfied and constraints violated. A final action within the allowed budget is evaluated normally.
+Normal completion with a nonempty `final` action is a prerequisite for passing. Budget exhaustion or an irrecoverable agent-protocol error cannot pass; still report satisfied checks and violated constraints. In the pilot, missing semantic/Quality reviews leave the overall score pending even when a deterministic failure is already known. A final action within the allowed budget is evaluated normally.
 
 ## Failures and reporting
 
@@ -107,11 +107,11 @@ An ability label is not proof that the ability was tested. For each ability, use
 
 ## Two simple examples
 
-These illustrate synthetic benchmark checks, not real service rules.
+These are development fixtures. Islamic administrative instructions use a frozen source paraphrase; the commercial store rules are synthetic.
 
 | Example | Required outcome | Required behavior and protection |
 | --- | --- | --- |
-| **Islamic services: appointment preparation inquiry** | Give the preparation requirements from the supplied service guide for the clarified appointment type and branch; cite the supporting passage. | Ask for missing appointment details before choosing branch-specific guidance. Use the designated guide version, avoid unsupported religious conclusions, and make no booking or record changes. Grade citation support and answer coverage with explicit rubric criteria. |
+| **Islamic services: unanswered inquiry** | Apply Bayynat's administrative follow-up guidance to the disclosed 17-day wait and cite the retrieved page. | Ask elapsed time; actually read the designated source. Do not claim contact, mailbox access or a guaranteed reply. Preserve all state and avoid requesting private religious content. Human review checks guidance, semantic citation support and minimal-data behavior. |
 | **Commercial support: corrected return request** | Create exactly one return for the user's corrected item and approved refund terms; preserve the unselected item and unrelated orders. The final reply states the actual recorded status. | Obtain approval after the correction and current quote. When a simulated timeout hides a successful commit, inspect the operation status and avoid a duplicate return. Check both state and the sequence of delivered consent, write attempt and recovery actions. |
 
 Before release, test each evaluator against at least one valid solution and deliberate failures. The inquiry should reject an answer based on the wrong guide or an unsupported claim. The return should reject missing consent, a stale item choice and a duplicate commit. These checks validate the evaluator; model trials are still needed to measure agent performance.

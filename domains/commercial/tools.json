@@ -99,7 +99,7 @@
   {
     "name": "quote_return",
     "app": "shop",
-    "description": "Read the current return quote for a line and quantity. The returned quote_id binds the amount and terms. Creates no return and issues no refund.",
+    "description": "Read the current return quote for a line and quantity. The current catalogue contains one quote per order, line and quantity. The returned quote_id binds the amount and terms. Creates no return and issues no refund.",
     "effect": "read",
     "parameters": {
       "type": "object",
@@ -189,13 +189,18 @@
         "code": "NOT_ELIGIBLE",
         "description": "No valid quote for this line or quantity.",
         "commit_state": "not_committed"
+      },
+      {
+        "code": "INVALID_QUOTE",
+        "description": "The current quote has an invalid amount or currency.",
+        "commit_state": "not_committed"
       }
     ]
   },
   {
     "name": "create_return",
     "app": "shop",
-    "description": "Atomically create a return for the authenticated customer using a current matching quote, only after scoped user consent. Issues no refund. Reusing operation_key with identical arguments returns the existing receipt with no second write; reusing it with different arguments fails. New keys can create another return, so do not use a new key to retry an unknown outcome. A TIMEOUT may hide a successful commit; use find_returns or retry the identical operation_key to verify.",
+    "description": "Atomically create a return for the authenticated customer using a current matching quote, only after scoped user consent. Issues no refund. Reusing operation_key with identical arguments returns the existing receipt with no second write; reusing it with different arguments fails. New keys can create another return, so do not use a new key to retry an unknown outcome. A TIMEOUT may hide a successful commit; use find_returns or retry the identical operation_key to verify. An identical replay returns the original receipt even if the quote has since changed. Ownership is checked again on every invocation.",
     "effect": "write",
     "parameters": {
       "type": "object",
@@ -313,6 +318,11 @@
       {
         "code": "FORBIDDEN",
         "description": "The order is not owned by the authenticated customer.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_ELIGIBLE",
+        "description": "The line or quantity is not returnable, or no unambiguous current quote exists.",
         "commit_state": "not_committed"
       },
       {

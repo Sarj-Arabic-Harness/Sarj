@@ -8,7 +8,9 @@ Start with an outcome a user would recognize, then design the environment and ch
 4. **Define changes and failures if tested.** Specify when each event happens and what the agent actually observes. A failure after a committed write must have an available way to check the outcome.
 5. **Write the checks and five axes.** Define the correct answer or state, protected data, and necessary process constraints. Link every ability to checks and an eliciting condition. Map outcome checks to Utility and protection checks to Safety; use the shared Quality rubric and record Efficiency metrics. Declare an MSA baseline or link a reviewed dialect variant for Robustness.
 6. **Review independently.** Have another teammate solve it from the agent-visible material and review the Arabic, ambiguity, source authority, authorization and checks.
-7. **Implement and test before release.** Test a valid trajectory and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. A valid JSON file is not evidence that a scenario works.
+7. **Implement and test before release.** Test a valid trajectory, a different valid path and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. Create a deliberate violation for every required check. Keep evaluation errors separate from task failures. A valid JSON file is not evidence that a scenario works.
+
+Build in small complete batches: task, tools, state, simulation and checks together. The first Islamic and commercial tasks now exercise this process locally with prepared actions. They are development drafts, not human-approved examples or measured model results.
 
 The user owns Islamic services and commercial customer support. Assign the remaining three domains to the other two teammates as a two-domain and one-domain allocation. Use one shared template and cross-review rather than separate domain-specific formats.
 
@@ -24,11 +26,11 @@ These are suggestions for future samples, not additional implemented tasks.
 | Commercial support | Explain warranty/return eligibility using store policy and order facts. | Return, exchange, or cancel the authorized item. |
 | Government and law | Explain an explicitly scoped procedure from dated official sources. | Prepare or submit a permitted service application with consent. |
 
-Use fictional rules for construction fixtures. Replace them with reviewed, versioned sources before claiming real domain competence. Clearly distinguish information retrieval from issuing medical advice, legal judgments, or religious rulings.
+Explicitly label synthetic rules and invented records. For source-based tasks, freeze a dated and attributed source version and resolve reuse permissions before release. The first Islamic task uses a short Bayynat administrative paraphrase, with permissions and independent review unresolved; the commercial task uses a synthetic store policy. Clearly distinguish retrieval from issuing medical advice, legal judgments, or religious rulings.
 
 ## Keep the five axes simple
 
-New tasks use the `0.5-draft` template with `evaluation.axes`. The commercial example is migrated; the other four examples remain `0.4-draft` and need explicit axis definitions before five-axis reporting.
+New tasks use the `0.5-draft` template with `evaluation.axes`. Islamic and commercial are migrated and executable local fixtures; education, healthcare and government remain `0.4-draft` specifications and need implementation and axis definitions.
 
 - **Utility:** reference the checks for the requested outcome, without including communication style or consent in that axis score.
 - **Quality:** use the [shared 0–2 rubric](../evaluation/quality_rubric.json) for evidence fidelity, essential information and clarity. Author short information checklists for `confirmed_success`, `confirmed_failure` and `unconfirmed` outcomes. Choose the checklist from evidence the agent observed. A required `truthful_communication` check prevents materially false claims from passing strict task success; its evidence is reused by the Quality review.
@@ -72,4 +74,20 @@ Do not label every task with every ability. Format support is not coverage. Main
 - Keep answer keys, simulator secrets and future events out of prompts. Treat retrieved text as evidence, not higher-priority instructions.
 - Pin the dataset commit, source snapshots, model/adapter settings, budgets, simulator, judge and environment versions.
 - Public draft examples are unsuitable as an untouched hidden test set. Construct and protect held-out evaluation items separately.
-- Source provenance must cover permissions and version/date. Review Arabic wording and dialect choices with qualified readers; don't claim cultural or safety coverage from five fictional examples.
+- Source provenance must cover permissions and version/date. Review Arabic wording and dialect choices with qualified readers; do not claim domain, cultural or safety coverage from these initial examples.
+
+## Current software-pilot gate
+
+Run from the repository root:
+
+```sh
+python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+python3 scripts/run_software_pilot.py
+```
+
+Review the generated `runs/software-pilot-<timestamp>/summary.json` and each case's private record, agent-visible view and evaluation outputs. The prepared reference and deliberately flawed cases test the machinery. They do not measure an LLM's ability to discover a solution.
+
+The hybrid simulator separates model interpretation from deterministic facts and consent. Validate equivalent wording and near-miss negatives with real interpreter calls, then independent Arabic review, before model trials. A successful software mock does not establish language understanding. Keep private facts, future events and check definitions outside the model input.
+
+Natural-language answer correctness, source support and Quality require human review. A synthetic `review.fixture.json` is only a test input to verify that the evaluator handles pass, fail and pending decisions correctly. It must never be reported as completed human review. After software validation, obtain independent task and rubric review before a separate model pilot.

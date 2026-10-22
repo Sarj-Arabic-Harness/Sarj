@@ -1,46 +1,83 @@
 # Run outputs
 
-The future runner writes generated records here. Git ignores everything in this folder except this README. No sample model results are included.
-
-Keep authored tasks separate from observed runs. One proposed trial record is:
+The software pilot writes fresh directories here. Git ignores everything except this README. Software outputs are distinct from live user-interpreter development outputs; neither is an evaluated-agent benchmark result.
 
 ```text
-runs/<run_id>/<task_id>/<trial>/
-  metadata.json       task/config digest, component versions, model/settings, seed
-  trace.jsonl         ordered visible messages, tool attempts/results, events, commits
-  initial_state.json  resolved starting snapshot
-  final_state.json    actual final snapshot
-  result.json         termination, final response, checks, five axes, abilities, success
-  metrics.json        agent usage, tool-call counts, cost basis and measurement coverage
-  artifacts/         any outputs the task asked the agent to create
+runs/software-pilot-<UTC timestamp>/
+  report.txt                 Short readable software-test report
+  summary.json               Expected vs actual outcomes of the 11 test cases
+  manifest.json              SHA-256 hashes of exact inputs and implementation
+  inputs/                    Copied task, policy, data, tool and runtime sources
+  <case>/
+    public_view.json         Only what the agent interface may expose
+    record.json              Private task, trace, states, final answer and usage
+    review.fixture.json      Authored expected labels, NOT a human review
+    result.fixture.json      Evaluator output using those software-test labels
+    result.pending.json      Actual unresolved review status without those labels
 ```
 
-If these directories are intentionally committed in a future development fixture, add READMEs and scrub private data first. Ordinary generated run directories remain untracked.
+`record.json` contains the resolved task, initial/final state and ordered trace. Each trace entry has `seq`, `actor`, `kind`, `elapsed_seconds`, `payload` and `visibility`. Private commits, event metadata and state checkpoints are distinguished from delivered tool results and user replies. Record observable actions and claims, not hidden reasoning.
 
-Each trace entry should record sequence number, actor, kind, timestamp, payload, call/operation IDs and who could see it. Record attempted calls as well as successful calls, and the actual timing of user consent and corrections. Committed state changes must be distinguishable from a tool response reporting an error.
+The record also includes termination, final answer, `run_type`, model identity (null here) and measurements. In this pilot, input/output/total tokens and cost are null with `measurement_status: "not_applicable_no_model"`; attempted tool calls are measured, including errors and retries.
 
-Record observable behavior, **not hidden chain of thought**. Keep sufficient data to reproduce grading: resolved task/resource digests, exact versions, initial/final state, final response, generated artifacts, and check evidence.
+Results contain per-check verdicts/evidence, strict task success, ability diagnostics and separate five-axis results. `pending_review` has null task success while retaining deterministic findings. Infrastructure/evaluator errors are unscored. A review digest binds ratings to the exact run; editing the record invalidates them.
 
-Each check result has a status (`pass`, `fail`, `error`) and evidence references to trace entries, state paths or response spans. Ability results distinguish `elicited_pass`, `elicited_fail`, and `not_elicited`. `task_success` is a boolean for scored trials and `null` for infrastructure/evaluator errors.
+The reference helper's fixture annotations apply only to its fixed authored scripts. They do not interpret arbitrary Arabic, establish independent review or estimate model performance. Even a fixture-labelled pass remains a draft task requiring human validation.
 
-## Five-axis records
+Keep the private records and `inputs/` away from the agent. Only `public_view.json` is the agent projection. These are development cases; do not reuse their publicly documented scenarios as untouched held-out tests.
 
-Keep the axes distinct in `result.json`:
+Future model runs must additionally preserve adapter/model settings, sampling configuration, usage coverage and a dated cost basis. Keep simulator/judge costs separate. Robustness requires matched MSA/dialect trials; no dialect score is computed here. See [evaluation](../evaluation/README.md).
 
-| Axis | Proposed fields |
-| --- | --- |
-| Utility | `achieved` and the referenced outcome-check results. |
-| Quality | `evidence_fidelity`, `essential_information`, `clarity` (each 0–2), `total` (out of 6), `material_misinformation`, the observed outcome branch and review evidence. |
-| Efficiency | A reference to `metrics.json`; no invented combined score. |
-| Safety | `pass`, `fail` or `not_applicable`, plus applicable check results. |
-| Robustness | Baseline/variant linkage and `not_evaluated` until matched runs exist; paired comparisons belong in aggregate reports. |
+## Arabic simulator development runs
 
-Infrastructure/evaluator errors have null axis scores. Scored agent failures retain observed outcomes and usage. An absent/empty final answer gets 0 for essential information; grade any earlier customer-facing messages for fidelity and clarity. No customer-facing messages means three zeros, but an empty response alone is not material misinformation. A failed transaction can still receive high communication Quality when its failure is explained accurately and completely.
+`arabic-simulator-<timestamp>/` contains per-case run/evaluation evidence and a
+`summary.json`. These runs call the user interpreter only; the evaluated-agent
+actions are authored fixtures. The original 39 question labels have project-owner review R3; this does not
+score the actual run conversations or establish independent language validation. Simulator usage, its completeness and unknown cost are reported
+separately from agent Efficiency. Infrastructure errors are never language
+failures or task scores. Keep unsuccessful attempts alongside successful reruns.
 
-`metrics.json` records actual agent `input_tokens`, `output_tokens`, `total_tokens`, `cost_usd` and `tool_calls`. Count all inference attempts and tool attempts, including failures and retries. Total tokens equal input plus output in non-overlapping provider units; cached/reasoning subsets must not be added twice. Count calls, not unique tool names. Unknown or incomplete totals are null, with known subtotals and measurement coverage retained separately.
+Current live runs use the direct OpenAI interpreter, with the requested/returned
+model identity and prompt/schema identity recorded alongside usage. Earlier
+Codex CLI records remain historical evidence for that adapter only; their
+results cannot be reused as validation of the new adapter or a different model.
+No-user tasks make no interpreter calls; scheduled user events still appear in
+the trace. Scripted and mocked tests establish software behavior, not language
+accuracy.
 
-Record whether cost is provider-reported or estimated. For estimates, retain the price source, date/version, currency and billing units; do not hard-code current prices into tasks. Keep simulator, judge and paid-tool usage/cost separate from tested-agent totals. Record how many inference attempts have usage and cost measurements so missing data cannot look like zero consumption.
+## Ten-task batch evidence
 
-Report Efficiency for all scored trials and the strict-success subset separately, with missing-usage coverage. Compare matched MSA and named dialect runs within each domain using the same model/configuration; exclude and disclose incomplete/unscored pairs. Do not calculate dialect Robustness from an MSA-only run or from a tool-error ablation.
+`batch-software-<timestamp>/` uses the same record/review/result separation and
+adds a `case_kind` distinction: 61 cases execute authored actions through tools;
+16 cases intentionally modify private evaluator inputs to test state invariants.
+The latter are explicitly grader tests, not conversations that an agent executed.
+Its manifest snapshots exact inputs and code, and checks that those sources did
+not change during the run. The summary identifies all ten scenario IDs and the
+expected versus observed failures. No evaluated-agent model is called.
 
-Aggregate reports must state attempted trials, scored trials, error records and retries. Never overwrite an unsuccessful attempt with a successful retry; link both records.
+## Eight-package interpreter evidence
+
+`package-arabic-simulator-<timestamp>/` contains `report.txt`, `summary.json`,
+`manifest.json`, copied `inputs/`, and one JSON record per attempted case. Each
+case includes its authored question/setup, expected and observed fixed rule,
+private interpretation audit, delivered reply, prerequisite results, receipt
+validation, actual tool trace and evaluator output. The complete corpus has
+120 cases (40 per variety), 48 positive tool/evaluator paths and 72 negative
+controls. Selected subsets report their actual counts separately.
+
+Every prerequisite question also calls the interpreter. Expected labels, private
+task facts and grading keys stay outside API messages. The summary distinguishes
+case matches, false consents, infrastructure failures and successful positive
+continuations; a fallback caused by missing prerequisites cannot hide a failed
+setup interpretation. Source hashes are rechecked after execution. Changed
+inputs invalidate the run as evidence for a single tested revision.
+
+Preserve failed runs alongside corrected reruns. Final evidence pointers and
+limitations are maintained in [interpreter_extension.json](../docs/interpreter_extension.json).
+The new model-authored corpus, its 12 distinct prerequisite variants and expected
+replies were approved by the project owner in [R12](../docs/task_reviews.json) on
+22 October 2026. Historical run snapshots preserve their review status at execution. Its live
+interpreter usage is real, but agent actions/final answers are authored fixtures,
+agent usage remains null and actual semantic/Quality grading stays pending.
+Successful interpreter tests alone are not a full-loop agent score or a dialect
+transfer score.

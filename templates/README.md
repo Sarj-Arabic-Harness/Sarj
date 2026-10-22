@@ -7,13 +7,13 @@
 
 `R` means required. `O` means optional. `C` means required when its stated condition applies. The template includes optional sections to show their shape; remove unused sections rather than leaving placeholder values.
 
-JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are strict JSON arrays without comments. The supplied validator can read the annotated template, but the future runner should load the strict task files.
+JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are strict JSON arrays without comments. The validator can read the annotated template; the local pilot runner loads the strict task files.
 
 ## Fields
 
 | Field | Required? | Meaning |
 | --- | --- | --- |
-| `schema_version` | R | `0.5-draft` for new tasks; binds the task to the five-axis contract. Four existing domain examples remain legacy `0.4-draft`. |
+| `schema_version` | R | `0.5-draft` for new tasks; binds the task to the five-axis contract. Three domain scaffolds remain legacy `0.4-draft`. |
 | `task_id` | R | Unique instance, including its language variant. |
 | `scenario_id` | R | Family shared by translations and controlled variants; never split this family across train/dev/test. |
 | `split` | R | `unassigned`, `train`, `dev`, or `test`; unassigned is for drafts. |
@@ -27,10 +27,19 @@ JSONC permits `//` comments. Actual `domains/<domain>/tasks.json` files are stri
 | `protocol` | R | Allowed actions, scheduling, and explicit step/tool/user/time budgets. |
 | `environment` | R | Paths to public policy/tool contracts and private initial data; optional tool subset, replacement snapshot, resources, clock and seed. |
 | `domain_context` | C | Authority, jurisdiction, applicable date or units when needed to remove ambiguity. Necessary facts must also be visible to the agent through policy, context, or accessible sources. |
-| `user_simulator` | C | Needed for further user turns: private facts, response conditions, scoped consent, fallback. |
+| `user_simulator` | C | Required when `ask_user` is offered: private facts, response conditions, scoped consent, fallback. Otherwise omit or use `{"mode":"none"}`. |
 | `events` | C | Needed for changed intent, environment updates or injected errors. Defines exact timing and effects. |
 | `evaluation` | R | Outcome/constraint checks, ability-to-evidence mapping and five-axis definitions. |
 | `reference_solutions` | O | Private examples for author testing; never a mandatory exact tool sequence. |
+
+Use `hybrid` for a model to interpret natural questions while code controls fixed
+replies. Use `scripted` only for explicit offline regressions. With no interactive
+user, omit the section or use `{"mode":"none"}` and exclude `ask_user`. Scheduled
+`user_update` events do not require a simulator, but still count toward
+`max_user_turns`; use zero only when there can be no delivered user messages.
+Keep API credentials and interpreter model settings in the run configuration,
+not in task facts. Neither current executable task can drop conversation without
+changing its clarification or consent requirement.
 
 ## Shared files and visibility
 

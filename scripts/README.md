@@ -1,15 +1,73 @@
-# Local validation
+# Local validation and pilot
 
-Run from the repository root:
+Run these from the repository root; only Python's standard library is needed.
 
 ```sh
 python3 scripts/validate.py
+python3 -m unittest discover -s tests -v
+python3 scripts/run_batch_software.py
 ```
 
-`validate.py` uses Python's standard library. It checks JSON/JSONC syntax, required task fields, taxonomy labels, local file references, tool contracts, check/ability links, unique IDs, consistent family splits, and README presence. It also checks internal Markdown file links.
+| Command | What it establishes |
+| --- | --- |
+| `validate.py` | Authored JSON/JSONC, required fields, taxonomy, references, tool contracts, check/ability links, five-axis structure and folder READMEs are consistent. |
+| `unittest` | Actual tools, reset/isolation, user simulation, event timing, evaluator behavior and negative cases behave as asserted. |
+| [run_batch_software.py](run_batch_software.py) | All ten scenarios: 61 executed scripts and 16 explicit evaluator mutations. Verifies expected check results and saves evidence under `runs/batch-software-<timestamp>/`. |
+| [run_software_pilot.py](run_software_pilot.py) | Retained original two-task regression exporter, with 11 authored conversations. |
 
-For `0.5-draft`, it checks all five axes, Utility/Safety check references, the shared 0-2 Quality rubric and outcome-specific information lists, Efficiency metric names, and MSA/dialect baseline links. It also validates axes in the annotated template without treating placeholder setup as executable. Legacy `0.4-draft` tasks remain supported; their missing axes do not imply measured five-axis results.
+The pilot saves a report, summary, exact source/input snapshots, and per-case public input, private run record, fixture annotations and grading results. It exits unsuccessfully if expected pass/fail checks differ or an unreviewed run receives a task score. Existing outputs are never overwritten.
 
-This is a construction check, **not** a complete JSON Schema implementation, semantic task review, tool executor, or evaluator. Passing it does not establish that a task is solvable or that an agent has passed it.
+The ten implemented tasks are local development fixtures. The three offline commands above make no model, network, payment or inquiry calls. Quality/semantic annotations are known software-test labels, not human validation. Without those labels the generated results stay `pending_review`.
 
-Add runtime/checker tests alongside implemented components when they exist. The [runtime contract](../runtime/README.md) and [evaluation plan](../evaluation/README.md) describe the meaningful tests needed before release.
+Construction validation is not a full JSON Schema implementation or evidence of semantic task quality. Independent review and checked interpreter behavior remain necessary before broad model-comparison claims. See [runtime](../runtime/README.md), [evaluation](../evaluation/README.md) and [run records](../runs/README.md).
+
+## Live Arabic interpreter checks
+
+```sh
+# Original two tasks: 39 question cases
+python3 scripts/test_arabic_simulator.py --live
+
+# Eight additional tasks: 120 matched question cases
+python3 scripts/test_package_arabic_simulator.py --live
+```
+
+For the ignored local key file, add `--env-file .env`. This loads only
+`OPENAI_API_KEY` without executing the file; an existing environment value wins.
+
+Configure `OPENAI_API_KEY` in the process environment first; never put it in
+Git or task files. This command makes one direct OpenAI Responses request per
+question and incurs API usage. It defaults to `gpt-5.4-mini-2026-03-17`, with no
+tools and strict structured output. No coding-agent session is launched.
+
+It tests MSA, Lebanese and Iraqi dialogue against unchanged facts and consent
+rules, including contextual approval and wrong/missing terms. Add `--model NAME`
+to select another available model, `--case ID` to select cases, or `--workers 1`
+for serial requests. Missing credentials stop the live run before case execution.
+
+Results preserve every attempted case, infrastructure errors, expected/actual
+behavior, interpreter usage and private receipts. Positive cases continue through
+local task tools and deterministic checks. The agent actions are authored and
+Quality reviews remain pending; these are not agent performance scores. See
+[the simulator guide](../docs/user_simulator.md).
+
+The package command uses `runtime/package_openai_interpreter.py`. Its 120 cases
+are balanced at 40 per variety: 48 positive cases complete the actual local tools
+and deterministic evaluation, while 72 negative controls test rejected questions
+or incomplete/wrong consent. Earlier prerequisite questions also use the live
+interpreter; expected labels and private facts are never sent to it.
+
+Use repeated `--task TASK-ID` or `--case CASE-ID` arguments to select a package
+subset; the two filters intersect. `--workers` accepts 1, 2 or 3. For example:
+
+```sh
+python3 scripts/test_package_arabic_simulator.py --live --env-file .env --task ISL-TA-001-ar --workers 1
+```
+
+The package exporter saves exact code/corpus snapshots and checks that the inputs
+were unchanged during execution. It exits unsuccessfully for a mismatched case,
+false consent, infrastructure error, incomplete positive path, or changed inputs.
+A failed attempt is preserved; a later rerun creates a separate directory. The
+project owner approved the new wording and expected replies in [R12](../docs/task_reviews.json),
+including all 120 targets and 12 distinct prerequisite variants. Consult
+[interpreter_extension.json](../docs/interpreter_extension.json) for recorded
+validation outcomes, rather than treating the available command as a passed test.

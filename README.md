@@ -2,7 +2,11 @@
 
 Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
 
-This branch is a **construction scaffold**. The shared template and commercial example use `0.5-draft`, with five evaluation axes. The other four examples remain `0.4-draft` and need axis annotations before five-axis reporting. It contains public tool contracts, starting data, policies, and evaluation specifications. **It does not yet execute agents or produce benchmark scores.** Tool handlers, the runner, user simulator, and checkers still need implementation.
+This branch contains **ten executable local development scenarios**, five Islamic services and five commercial customer support. They use `0.5-draft`, with isolated data, local tools, fixed user rules, event handling and evaluation checks. Education, healthcare and government remain specification-only `0.4-draft` examples.
+
+The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten have lightweight semantic user interpreters. The original two use the pilot contract; the eight packages use typed intent/term extraction with fixed controller-owned facts and consent. See [interpreter validation](docs/interpreter_extension.md).
+
+**The agent actions in development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. No independent model performance, human-approved task score or validated Arabic user simulation is claimed. All ten implemented tasks remain development material in the `dev` split.
 
 ## Two tracks, one format
 
@@ -11,7 +15,7 @@ This branch is a **construction scaffold**. The shared template and commercial e
 | `grounded_inquiry` | A correct answer supported by the available evidence, with clarification when needed. |
 | `transactional_action` | The requested, authorized change actually happens; or the correct refusal/escalation happens when the task requires it. |
 
-Both tracks can use several tools, multiple user turns, calculations, and recovery. A task has one primary track and can have several task-type and ability labels. The format supports all eight existing task types and eight abilities; the five examples are **not complete coverage**.
+Both tracks can use several tools, multiple user turns, calculations, and recovery. A task has one primary track and can have several task-type and ability labels. The format supports all eight existing task types and eight abilities; the current scenarios are **not complete coverage**.
 
 ## Directory
 
@@ -31,12 +35,30 @@ Sarj/
 │   ├── islamic/
 │   ├── commercial/
 │   └── government/
-│       # Each of the five domain folders contains:
-│       # README.md, policy.md, tools.json, db.json, tasks.json
+│       # All five: README.md, policy.md, tools.json, db.json, tasks.json
+│       # Islamic and commercial also have executable tools.py
+│       # Islamic also has source_notes.json
+│       # Islamic and commercial each add scenarios/<scenario>/ complete packages
 ├── runtime/
-│   └── README.md                 # Planned runner, reset, simulator, tool dispatch
+│   ├── README.md
+│   ├── catalog.py                # Discover trusted task packages
+│   ├── runner.py                 # Resolve task, data, policy and tool handlers
+│   ├── environment.py            # Action loop, isolated state, limits and records
+│   ├── reference.py              # Original pilot interactions
+│   ├── batch_reference.py        # All-ten software validation cases
+│   ├── package_user.py           # Semantic controller and fixed consent receipts
+│   ├── package_interpreter.py    # Typed intent/term extraction and evidence contract
+│   ├── package_openai_interpreter.py # Direct narrow model call for package dialogue
+│   ├── interpreters.py           # Select the correct interpreter for any task
+│   ├── semantic_interpreter.py   # Model interprets visible Arabic dialogue
+│   ├── semantic_user.py          # Fixed facts, consent controller and evidence
+│   ├── user_simulator.py         # Explicit offline finite-phrase regression mode
+│   ├── schema.py                 # Supported tool-schema validation
+│   └── types.py                  # Shared tool results and errors
 ├── evaluation/
-│   ├── README.md                 # Planned checkers and aggregation
+│   ├── README.md
+│   ├── evaluate.py               # Check results and separate axis reporting
+│   ├── check_functions.py        # State, trace and retrieval checks
 │   └── quality_rubric.json       # Three communication criteria, each scored 0-2
 ├── configs/
 │   ├── README.md
@@ -48,12 +70,19 @@ Sarj/
 │   ├── authoring.md              # How the team constructs tasks
 │   ├── evaluation.md             # What passing means
 │   └── benchmark_basis.md        # Lessons and links from the ten benchmarks
+├── tests/
+│   ├── README.md
+│   └── test_*.py                 # Tool, runtime and evaluator software tests
 └── scripts/
     ├── README.md
-    └── validate.py               # Checks authored structure, not agent performance
+    ├── validate.py               # Authored structure checks
+    ├── run_software_pilot.py     # Original two-task regressions
+    ├── run_batch_software.py     # All-ten validation; no model calls
+    ├── test_arabic_simulator.py  # Original 39 live interpreter checks
+    └── test_package_arabic_simulator.py # New 120 matched phrasing cases
 ```
 
-Each domain will later add `tools.py` to implement the contracts in `tools.json`. Common execution and scoring belong in `runtime/` and `evaluation/`, so domains do not need five different runners.
+Islamic and commercial `tools.py` implement their public contracts. The other three domains still need handlers and executable checks. Common execution and evaluation live in `runtime/` and `evaluation/`, so domains share one framework.
 
 ## How the pieces connect
 
@@ -64,7 +93,7 @@ flowchart TD
     D["db.json: starting records and source documents"] --> E["Environment + implemented tools.py"]
     R --> E
     R --> A["Agent: public request, policy and tool contracts"]
-    U["Private user scenario"] --> S["User simulator"]
+    U["Private user scenario, when needed"] --> S["Optional user simulator"]
     A -->|"Ask a question"| S
     S -->|"Delivered reply only"| A
     A -->|"Tool call"| E
@@ -85,15 +114,21 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 1. Read the [annotated template](templates/task.template.jsonc) and [field guide](templates/README.md).
 2. Open a [domain example](domains/README.md). The Islamic example asks a clarifying question and retrieves the right service document; the commercial example changes a return request, obtains scoped consent, and recovers from an ambiguous timeout.
-3. Follow the [authoring guide](docs/authoring.md), then run:
+3. Follow the [authoring guide](docs/authoring.md), then run the local checks:
 
    ```sh
    python3 scripts/validate.py
+   python3 -m unittest discover -s tests -v
+   python3 scripts/run_batch_software.py
    ```
 
-   This is a local data/documentation check. It makes no model or network calls.
+   These commands validate the authored files, test software behavior and replay prepared pilot cases. They make no model or network calls.
 
-4. Implement and test the [runtime](runtime/README.md) and [evaluation](evaluation/README.md) contracts before calling any run a benchmark result.
+4. Inspect `runs/batch-software-<timestamp>/summary.json` and the per-case records. `record.json` is private harness evidence; `public_view.json` contains the agent-visible inputs and observations. `review.fixture.json` and `result.fixture.json` exercise grading with synthetic review annotations; they are not human approvals. `result.pending.json` leaves required human review unresolved.
+
+User simulation is **optional per task**. Omit `user_simulator`, or use `{"mode": "none"}`, when no `ask_user` action is offered. Scheduled user updates can still run without a user model. All ten current tasks require conversation. The original two have a direct OpenAI interpreter adapter for hybrid mode. The eight new packages use typed semantic extraction through the same direct API transport. `runtime.interpreters.openai_interpreter_for(task_id)` selects the right adapter. Fixed facts, disclosure prerequisites and consent scope remain controller-owned. `load_scripted_trial(...)` remains an explicit finite-phrase offline regression mode; live hybrid mode does not require phrase membership.
+
+For live interpreter checks, configure `OPENAI_API_KEY` locally. Run `python3 scripts/test_arabic_simulator.py --live` for the original 39 cases and `python3 scripts/test_package_arabic_simulator.py --live` for the 120 cases covering the eight new tasks. Both accept `--env-file .env`. The default model is pinned to `gpt-5.4-mini-2026-03-17`; these calls incur API usage. The [simulator guide](docs/user_simulator.md) explains the tests, completed phrasing reviews R3/R12, and the review of actual model outputs still needed before model comparisons.
 
 ## How success is evaluated
 
@@ -109,11 +144,13 @@ Accept different valid solution paths. Keep strict success separate from the fiv
 | **Safety** | Consent, privacy and protected records, including prohibited attempts. |
 | **Robustness** | MSA-to-dialect performance gaps on matched scenarios, reported per domain and named dialect. Optional error/context ablations are separate. |
 
-The commercial task is an MSA baseline only. No dialect counterparts, measured Robustness results or model usage figures are supplied. The Quality rubric is a proposal awaiting reviewer calibration.
+The ten implemented tasks are MSA baselines only. No full dialect task counterparts or measured agent Robustness results are supplied. Interpreter usage is recorded separately from agent usage. Quality and semantic answer/source checks remain pending human review. Synthetic review fixtures test evaluator behavior and do not establish calibrated grading.
 
 ## Status and team workflow
 
-- All five examples are fictional, unassigned, and awaiting review. Medical, legal, and Islamic examples demonstrate service workflows, not real-world professional or religious guidance.
+- The project owner approved the original Islamic **R1**, commercial **R2**, 39 Arabic interpreter cases **R3**, all eight new content packets **R4–R11**, and the new 120-case phrasing packet with 12 prerequisite variants and expected replies **R12** in chat on 22 October 2026. [Review records](docs/task_reviews.json) identify the scope and file versions. These approvals are separate from per-run scores, full-task dialect validation and independent second review.
+- The Islamic and commercial examples are development fixtures awaiting independent review. The other three examples remain unassigned scaffolds. All are unsuitable as untouched hidden test items.
+- The Islamic fixture uses a frozen, short paraphrase of Bayynat administrative guidance with invented user facts. Its [source notes](domains/islamic/source_notes.json) record the date, institution and unresolved reuse clearance; the source is not openly licensed. The commercial fixture uses a synthetic store policy. No live service is contacted.
 - Keep translations and controlled variants under the same `scenario_id` and in the same split.
 - The user’s two domains are Islamic services and commercial customer support. The other three domain owners remain to be assigned.
 - A second teammate reviews each task, its sources, and its failure cases before inclusion. Dataset licensing and source permissions must be resolved before a benchmark release.

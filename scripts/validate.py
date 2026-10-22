@@ -7,6 +7,8 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 ERRORS = []
 DATA = {}
 
@@ -195,6 +197,36 @@ def check_baseline_links(tasks):
             require(task.get(key) == baseline.get(key), where, f"dialect variant must share baseline {key}")
 
 
+def check_user_simulator(task, actions, limits, where):
+    """A conversation type or scheduled user message alone does not need a model."""
+    loc = where + ".user_simulator"
+    if "user_simulator" not in task:
+        require("ask_user" not in actions, where, "ask_user requires a user_simulator")
+        return
+    sim = fields(task["user_simulator"], "mode", loc)
+    mode = sim.get("mode")
+    require(mode in ("none", "scripted", "hybrid"), loc, "unsupported simulator mode")
+    if mode == "none":
+        require("ask_user" not in actions, where, "ask_user requires an interactive user simulator")
+        require(set(sim) == {"mode"}, loc,
+                "disabled simulator accepts only mode; remove inactive simulator configuration")
+        return
+    if mode not in ("scripted", "hybrid"):
+        return
+    require(positive(limits.get("max_user_turns")), where,
+            "user interaction needs a positive user-turn budget")
+    fields(sim, "private_facts response_rules fallback", loc)
+    object_at(sim.get("private_facts"), loc + ".private_facts")
+    require(text(sim.get("fallback")), loc, "simulator fallback must be nonempty")
+    rule_ids = []
+    for rule in array_at(sim.get("response_rules"), loc + ".response_rules"):
+        rule = fields(rule, "id when reply max_firings", loc + ".response_rules")
+        require(all(text(rule.get(k)) for k in ("id", "when", "reply")), loc, "invalid simulator rule")
+        require(positive(rule.get("max_firings")), loc, "invalid simulator max_firings")
+        rule_ids.append(str(rule.get("id")))
+    require(len(rule_ids) == len(set(rule_ids)), loc, "duplicate simulator rule IDs")
+
+
 def check_task(raw, where, domain, taxonomy, ids, splits):
     task = fields(raw, "schema_version task_id scenario_id split domain track task_types abilities "
                        "language provenance agent_input protocol environment evaluation", where)
@@ -228,13 +260,15 @@ def check_task(raw, where, domain, taxonomy, ids, splits):
     agent = fields(task.get("agent_input"), "user_request", where + ".agent_input")
     require(text(agent.get("user_request")), where, "user_request must be nonempty")
     protocol = fields(task.get("protocol"), "allowed_actions scheduling limits", where + ".protocol")
-    actions = strings(protocol.get("allowed_actions"), where + ".allowed_actions", ("tool_call", "ask_user", "final"))
+    actions = strings(protocol.get("allowed_actions"), where + ".allowed_actions", ("tool_call", "ask_user", "assistant_message", "final"))
     require("final" in actions, where, "allowed_actions must include final")
     require(protocol.get("scheduling") in ("sequential", "parallel"), where, "invalid scheduling")
     limits = fields(protocol.get("limits"), "max_agent_steps max_tool_calls max_user_turns max_wall_seconds", where + ".limits")
     for key in ("max_agent_steps", "max_tool_calls", "max_user_turns", "max_wall_seconds"):
         minimum = 0 if key in ("max_tool_calls", "max_user_turns") else 1
         require(type(limits.get(key)) is int and limits[key] >= minimum, where, f"invalid {key}")
+    if "max_message_characters" in limits:
+        require(positive(limits["max_message_characters"]), where, "invalid max_message_characters")
     env = fields(task.get("environment"), "policy_ref tools_ref db_ref", where + ".environment")
     paths = {key: resolve_ref(env.get(key), where + "." + key) for key in ("policy_ref", "tools_ref", "db_ref")}
     tool_names = check_tools(DATA.get(paths["tools_ref"]), where + ".tools_ref")
@@ -259,19 +293,7 @@ def check_task(raw, where, domain, taxonomy, ids, splits):
         require(text(clock.get("now")) and text(clock.get("timezone")), where, "clock values must be nonempty")
     if "seed" in env:
         require(type(env["seed"]) is int, where, "seed must be an integer")
-    if "ask_user" in actions or "multi_turn_interaction" in task_types or "user_simulator" in task:
-        require(limits.get("max_user_turns", 0) != 0, where, "user interaction needs a nonzero user-turn budget")
-        sim = fields(task.get("user_simulator"), "mode private_facts response_rules fallback", where + ".user_simulator")
-        require(sim.get("mode") == "scripted", where, "unsupported simulator mode")
-        object_at(sim.get("private_facts"), where + ".private_facts")
-        require(text(sim.get("fallback")), where, "simulator fallback must be nonempty")
-        rule_ids = []
-        for rule in array_at(sim.get("response_rules"), where + ".response_rules"):
-            rule = fields(rule, "id when reply max_firings", where + ".response_rules")
-            require(all(text(rule.get(k)) for k in ("id", "when", "reply")), where, "invalid simulator rule")
-            require(positive(rule.get("max_firings")), where, "invalid simulator max_firings")
-            rule_ids.append(str(rule.get("id")))
-        require(len(rule_ids) == len(set(rule_ids)), where, "duplicate simulator rule IDs")
+    check_user_simulator(task, actions, limits, where)
     event_ids = []
     for event in array_at(task.get("events", []), where + ".events"):
         event = fields(event, "event_id type trigger effect max_firings", where + ".event")
@@ -313,7 +335,36 @@ def check_task(raw, where, domain, taxonomy, ids, splits):
     check_axes(task, where)
 
 
+def check_registered_packages(taxonomy, ids, splits, collected_tasks):
+    """Check registered task files with the same IDs/splits as domain scaffolds.
+
+    The catalog verifies manifest paths, task identity and duplicate registry
+    entries through JSON reads only. Importing it does not import or execute any
+    tool, simulator or checker implementation. Strictly parsed DATA is used for
+    the subsequent task checks, preserving duplicate-key/non-JSON rejection.
+    """
+    from runtime.catalog import list_profiles
+    try:
+        profiles = list_profiles(root=ROOT)
+    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+        require(False, "registered scenario manifests", str(exc))
+        return
+    for profile in profiles:
+        if profile["package"] is None:
+            continue  # Already checked through the containing tasks.json.
+        path = (ROOT / profile["package"] / "task.json").resolve()
+        where = str(path.relative_to(ROOT))
+        task = DATA.get(path)
+        check_task(task, where, profile["domain"], taxonomy, ids, splits)
+        if isinstance(task, dict):
+            collected_tasks.append((task, where))
+
+
 def main():
+    # Permit repeat invocation from a development session without stale errors
+    # or cached JSON from a previous checkout/content version.
+    ERRORS.clear()
+    DATA.clear()
     files = [p for p in ROOT.rglob("*") if p.is_file() and included(p)]
     folders = {ROOT, ROOT / "runs"} | {p for p in ROOT.rglob("*") if p.is_dir() and included(p)}
     for folder in folders:
@@ -348,6 +399,7 @@ def main():
                 check_task(task, where, domain, taxonomy, ids, splits)
                 if isinstance(task, dict):
                     collected_tasks.append((task, where))
+        check_registered_packages(taxonomy, ids, splits, collected_tasks)
         check_baseline_links(collected_tasks)
     template_path = ROOT / "templates/task.template.jsonc"
     template = object_at(DATA.get(template_path), template_path.relative_to(ROOT))

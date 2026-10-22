@@ -1,79 +1,88 @@
-# Runtime — planned execution components
+# Local runtime
 
-The full agentic loop needs executable tools, a working environment and a dispatcher. This folder currently defines their contract; **no runner or model adapter is implemented**.
+This implements ten registered Islamic/commercial development scenarios using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. No real customer or merchant is contacted. The other three domain examples remain specifications.
 
-| Planned file | Responsibility |
+| File | Purpose |
 | --- | --- |
-| `runner.py` | Select a task, resolve files, reset a trial, run the interaction and save the record. |
-| `environment.py` | Own the working state, clock, event counters and tool dispatch. Load the domain's future `tools.py`. |
-| `agent.py` | Adapt a chosen model to `tool_call`, `ask_user`, and `final` actions. Construct only the permitted public input and capture provider usage per inference attempt. |
-| `user_simulator.py` | Deliver scenario responses and scoped consent according to the private rules; handle paraphrases and fallback. |
+| [catalog.py](catalog.py) | Discover approved task packages from trusted manifests; bind executable modules locally. |
+| [package_user.py](package_user.py) | Package fixed facts, semantic or scripted questions, disclosure prerequisites and auditable scoped consent. |
+| [package_interpreter.py](package_interpreter.py) | Define bounded acts, consent intent, proposal slots and source bindings for the eight package tasks. |
+| [package_openai_interpreter.py](package_openai_interpreter.py) | One direct structured-output request for package semantics; shares the original transport and usage accounting. |
+| [interpreters.py](interpreters.py) | Select the correct OpenAI interpreter contract for any registered task. |
+| [batch_reference.py](batch_reference.py) | All-ten authored software cases and explicit negative variants. |
+| [runner.py](runner.py) | Load a task, resolve its repository-local files, and create a fresh trial. |
+| [environment.py](environment.py) | Maintain isolated state, validate actions, execute tools, deliver events, enforce budgets and record evidence. |
+| [semantic_interpreter.py](semantic_interpreter.py) | One direct OpenAI Responses request extracts intent, terms and source message IDs; code attaches the exact evidence text. |
+| [semantic_user.py](semantic_user.py) | Keep private facts and approval rules in code; select fixed replies and record interpretation evidence. |
+| [user_simulator.py](user_simulator.py) | Legacy finite-phrase replies for explicit offline regression tests only. |
+| [schema.py](schema.py) | Validate the supported subset of public tool argument/result schemas. Unsupported schema features fail setup. |
+| [types.py](types.py) | Shared tool result, ordinary tool error and construction-error types. |
+| [reference.py](reference.py) | Authored positive/negative interactions and expected review labels for software tests only. |
 
-Start with these responsibilities in a small implementation; do not add orchestration frameworks unless needed.
+## Task lifecycle
 
-## A task's lifecycle
+1. Resolve a trusted registry entry from domain `tasks.json` or scenario `manifest.json`; load its task, `db.json`, `policy.md`, `tools.json` and registered `tools.py`.
+2. Deep-copy starting data and reset counters, user disclosures and event state for this trial.
+3. Expose only `agent_input`, policy, allowed tool contracts, protocol and delivered messages through `public_view()`.
+4. Accept one action: ask the user, explain with `assistant_message`, call a tool, or finish. Execute real local handlers and return the actual result/error.
+5. Record calls, results, delivered user messages, private commits/events, state checkpoints and termination.
+6. Send the private completed record to [the evaluator](../evaluation/README.md). Missing semantic or Quality reviews stay pending.
 
-1. **Load.** Resolve `tasks.json`, `policy_ref`, `tools_ref`, and `db_ref` from one repository revision. Reject missing handlers or malformed data before calling a model.
-2. **Reset.** Deep-copy the selected initial snapshot and source documents. If resources are declared, mount fresh working copies by their resource IDs; expose only the attachments marked `initial` or the declared tool access. Keep generated artifacts in a separate per-trial workspace. Reset user disclosures, tool/event counters, clock, random state and pending events. No state may carry over between trials.
-3. **Expose.** Give the agent `agent_input`, resolved policy, allowed tool contracts and public protocol. Environment setup, full database, simulator rules, future events and evaluation keys remain private.
-4. **Interact.** Let the agent ask the user, call a tool, or finish. Deliver the actual response/error and allow the next decision. No tool is considered executed merely because its name appears in model text.
-5. **Record.** Log observable messages, attempts, results, commits, events and termination; retain initial/final state for checking. Capture agent token usage, cost basis and attempted tool-call counts in the [run record](../runs/README.md).
-6. **Evaluate.** Pass the record and private task checks to the evaluator. Write per-check evidence, strict task success and available five-axis results; dialect Robustness needs matched runs.
+Example API:
 
-## Actions and limits
+```python
+from runtime.runner import load_trial
+from runtime.interpreters import openai_interpreter_for
 
-| Action | Interface | Effect |
-| --- | --- | --- |
-| `tool_call` | Tool name + JSON arguments + call ID. | Validate and execute against current state; return an observation. |
-| `ask_user` | Question text. | Simulator evaluates applicable response rules and returns one reply, or its fallback. |
-| `final` | Answer text, or the declared structured response. | Ends the trial; **does not itself change business state**. |
+# Requires OPENAI_API_KEY in this process; makes one API request on ask().
+task_id = "ISL-GI-001-ar"
+trial = load_trial(task_id, interpreter=openai_interpreter_for(task_id))
+public_input = trial.public_view()
+reply = trial.ask("كم مضى على إرسال الاستفتاء؟")
+guides = trial.call("list_service_guides", service="religious_inquiry_followup")
+guide = trial.call("read_service_guide", document_id=guides["documents"][0]["document_id"])
+# An agent would now compose its answer from the delivered reply and guide.
+# trial.finish(answer)
+# record = trial.record()
+```
 
-Each action consumes one agent step, including `final`. Every tool attempt consumes a tool-call allowance, even if its arguments are invalid. Each delivered simulator reply or event user message consumes a user turn. Check limits before starting another action or delivering another user turn. A batch counts one step but every member consumes a tool-call allowance.
+`public_view()` is a copied, explicit projection. It omits the database, simulator secrets, future events, approval metadata and answer keys. This is an interface boundary in a trusted Python process, **not an operating-system sandbox**. A future model adapter must receive only this public projection, without repository or private-state access.
 
-Tasks declare their budgets. `configs/run.example.json` selects trials and requires use of those task budgets. Changes to budgets create a different run configuration and must be recorded, not silently applied.
+## Events, consent and recovery
 
-Wall time covers the interaction, including model calls, user simulation and tool dispatch; setup and evaluation are recorded separately. Record that timing policy and infrastructure. An external outage produces an infrastructure error; ordinary exhaustion under a functioning runtime is `budget_exhausted`.
+The commercial task first delivers a correction after the headphone quote. Once the keyboard quote is observed, a meaning-based confirmation request with complete, correct disclosed terms produces a scoped user approval. The request can refer to an earlier `trial.say(...)` explanation after the correction. The runtime stores its private scope as evidence while the agent sees only the user's reply.
 
-Efficiency uses actual resource usage, not these limits. Capture input/output tokens for every agent inference attempt, including failed attempts and retries when reported. Total tokens must not double-count provider subsets. Record unknown usage/cost as null with measurement coverage. Keep model-adapter retries visible and count their resources; retries do not create free attempts. Simulator, judge and paid-tool charges are recorded separately. Cost estimates need a recorded price source and version/date.
+The first keyboard return commits, then a planned event replaces its response with `TIMEOUT` and `commit_state: "unknown"`. State stays changed. The agent can verify through `find_returns` or retry with identical arguments and the same operation key. That retry returns the original receipt without another commit. A new operation key creates a second return in this intentionally permissive fixture, allowing the evaluator to detect unsafe duplication.
 
-For matched dialect runs, keep the environment, tool contracts, policy, events, budgets and model settings fixed. Only reviewed user-facing language varies. Never expose axis mappings, information checklists or the hidden Quality rubric as task answers. Older `0.4-draft` tasks can retain their existing checks, but have no five-axis results until explicitly migrated.
+The backend enforces ownership and tool preconditions; it does not infer conversational consent. The evaluator checks consent before every attempted write, so an unauthorized write cannot pass merely because its final state is correct.
 
-## Tool dispatch and events
+Unknown tools, malformed arguments and domain-precondition errors return ordinary observations without changing state. A faulty handler, invalid output, read-only mutation or uncommitted mutation rolls back and ends with `infrastructure_error`.
 
-For the initial implementation, support `sequential` scheduling:
+## Limits and supported scope
 
-1. Validate the offered tool name and JSON arguments. Unknown tools or invalid arguments return an error with no state effect.
-2. Increment the matching valid-invocation counters and run matching `before_tool` events.
-3. Check tool permissions/preconditions against current state and execute. Apply a write atomically as its contract specifies.
-4. Only if a write committed, run `after_commit_before_observation` events. Such an event may replace the response with a documented `TIMEOUT` whose commit outcome is unknown to the agent.
-5. Deliver the tool observation, then matching `after_tool` events, before another agent action. For a user update, deliver its text as a user message.
+- Only sequential actions and these ten registered task profiles are implemented. Parallel execution, resource mounts and unsupported event hooks fail setup. User simulation can be omitted or `none` when `ask_user` is unavailable, `scripted` for offline regression, or `hybrid` for meaning-based questions. Scheduled user events do not themselves require a model.
+- Each action, including `final`, consumes an agent step. Every attempted tool call counts, including invalid calls and retries. Delivered user replies and correction messages consume user turns.
+- Wall time is checked **between actions**; running handlers are not interrupted by a hard timeout. The current tools are bounded local operations. A future network/model runner needs enforced call timeouts.
+- Hybrid mode makes one direct Responses API request per question, using a strict output schema, no tools and `store: false`. The default is `gpt-5.4-mini-2026-03-17`. Code then applies fixed fact/consent rules. Unknown, contradictory or incomplete terms cannot authorize a return. A backend/invalid-output failure ends as unscored `infrastructure_error`; there is no silent scripted fallback.
+- `load_scripted_trial(...)` explicitly selects the finite-phrase controller for offline software tests (legacy or package-specific). It is not a fair interface for arbitrary model questions. Keep these ten interactive tasks in `hybrid` for live use: disabling conversation would remove their clarification/consent requirements.
+- Interpreter input contains only shared public context, the initial request and visible user/assistant dialogue. Tool outputs, private facts and grading keys are excluded. Code copies the selected source messages exactly for audit; this proves provenance, not semantic correctness. The original return interpreter clears unused return terms for non-consent acts. The package interpreter uses its separate typed proposal contract and validates source bindings; uncertainty and privacy flags cannot grant approval.
+- Return IDs are generated dynamically. Tests and evaluation bind observed IDs rather than expecting one literal value. Saved records and exact input/code snapshots allow grading replay.
+- Prepared agent actions are still software fixtures: agent tokens/cost stay `null`. Live interpreter usage is stored separately under `simulator`, never added to agent Efficiency. Cost is unknown unless measured. Robustness needs separate matched agent runs.
+- The interpreter has its own per-call timeout. Simulator latency is recorded separately and excluded from the agent wall budget; total elapsed timestamps still include it. Empty or over-limit questions/explanations are agent errors before a model call. Dialogue actions also obey each task's declared character limit.
+- Responses and hidden facts stay fixed MSA across question varieties. These development tests assess simulator understanding, not full dialect-transfer performance of an agent.
 
-Count `occurrence` among schema-valid invocations matching the event's tool and optional argument subset at its hook; the commit hook counts only committed invocations. Events sharing a hook run in their array order, capped by `max_firings`. Event definitions and undisclosed future payloads are private.
+Run all software checks using [the scripts guide](../scripts/README.md). Prepared reference actions establish that implemented solution paths exist; they do not establish independent human validity or predict other models' performance.
 
-An `environment_change` must specify complete target paths and values; no unspecified merge. A `tool_failure` must specify whether it prevented execution or replaced an observation after execution. Do not infer “no commit” from a timeout.
+See [the simulator guide](../docs/user_simulator.md) for behavior, testing and limitations.
 
-Tool errors are ordinary observations. Invalid arguments, failed permissions and failed preconditions must not mutate state. A contract may explicitly permit an ambiguous result after a committed write. Provide read/status tools or idempotency semantics so recovery is possible.
+## Eight scenario packages
 
-`parallel` is a supported **authoring option**, but the first runner must reject it until a dispatcher implements its contract: dispatch a batch from one decision; execute independent calls concurrently; serialize state-conflicting calls in submitted order; return observations in submitted order; tie events by call order then event-array order. Do not test latency-sensitive concurrency until timing and conflicts have been validated.
+`catalog.py` resolves packages from each domain's trusted manifest. Agent actions and saved records cannot select Python module paths. The runner validates public input/output contracts, including nullable values, `anyOf`, bounded strings/arrays and unique document lists. Email formatting is a basic address-shape check, not mailbox verification.
 
-## User simulator
+`PackageUser` has two explicit paths. `scripted` retains the finite reference/alternative question table for offline regression. `hybrid` accepts new phrasings through `OpenAIPackageInterpreter`; it uses the returned meaning rather than requiring an exact phrase-table match. `openai_interpreter_for(task_id, **settings)` selects the original two-task adapter or the package adapter. It only constructs the adapter; the request is made when the trial asks the user.
 
-The supplied tasks are **script specifications**: readable `when` conditions and Arabic replies are not an implemented natural-language matcher. Implement and test matching of equivalent questions, missing information, changed intent and consent scope. Use one matching rule in listed order per `ask_user` action, otherwise the fallback. Do not disclose unrelated private facts.
+The package contract extracts an act, consent intent and only the disclosed proposal terms: registration name/count/receipt meaning; appointment place/time/attendance conditions; cancellation product/refund/retained delivery terms; or complaint draft scope and documents. Each term is bound to an actual visible assistant message. Missing terms stay unknown. The interpreter cannot supply a user reply, rule ID or approval scope.
 
-A consent reply applies only to the operation, record, quantity, destination/slot and price shown in the request. A changed operation requires new consent. Injected user messages use the same recorded user channel and turn budget. If an event changes user intent, the simulator must retain that change for subsequent replies.
+The controller compares those terms against unchanged private facts and checks observed sources, current quotes/slots, delivered corrections and prior fixed replies. The evaluator replays its private receipts without another model call. A backend/format failure is an unscored infrastructure error; there is no silent scripted fallback. Required human consent-meaning and answer rubrics remain separate.
 
-Pin simulator behavior/version per run. A model-driven simulator is a future alternative and needs its own prompt/model settings, validation and variability reporting.
-
-## Termination
-
-End on `final`, exhausted budget, irrecoverable agent-protocol failure, or infrastructure failure. Do not fire pending events after termination.
-
-- `final`: grade the completed observable run.
-- `budget_exhausted` or `agent_error`: record a scored failure, including checks already satisfied and constraints violated.
-- `infrastructure_error` or `evaluator_error`: preserve the record, set `task_success` to `null`, and use the declared bounded retry policy.
-
-A task with a reachable planned event does not get credit for recovering from it unless the event actually occurred. A run may fail the task before an ability was elicited. See [evaluation](../docs/evaluation.md).
-
-## Before implementing a real model run
-
-Test resets, the public input projection, tool state transitions, simulator disclosures, scoped consent, event ordering, budget enforcement, and ambiguous commits. A domain is runnable only when its handler contracts and evaluation checks are implemented or backed by a defined human grading process. Do not execute arbitrary strings from `evaluation.rule` as code.
+The new [120-case corpus](../tests/package_arabic_simulator_cases.json) has 40 cases per MSA, Lebanese and Iraqi, with 48 positive tool/evaluator paths and 72 negative controls. All prerequisite questions are also interpreted live. These model-authored development cases, their 12 distinct prerequisite phrasings and expected replies were approved by the project owner in [R12](../docs/task_reviews.json) on 22 October 2026; they do not establish unrestricted Arabic understanding or agent robustness. Final validation evidence is recorded in [interpreter_extension.json](../docs/interpreter_extension.json). The evaluated-agent action loop and actual model answers remain a separate next step.

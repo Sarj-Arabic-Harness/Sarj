@@ -27,13 +27,14 @@
     "history": [] // O: Actual prior visible role/content messages; never future simulator replies.
   },
   "protocol": { // R: Public interaction rules; common semantics are in runtime/README.md.
-    "allowed_actions": ["tool_call", "ask_user", "final"], // R: Allowed agent action channels.
+    "allowed_actions": ["tool_call", "ask_user", "assistant_message", "final"], // R: Allowed actions; assistant_message explains without requesting a reply.
     "scheduling": "sequential", // R: sequential or parallel; parallel needs a defined dispatcher before use.
     "limits": { // R: Limits checked before starting another action.
       "max_agent_steps": 20, // R: Maximum actions, including questions and final response.
       "max_tool_calls": 12, // R: Maximum attempted calls, including invalid calls.
-      "max_user_turns": 4, // R: Maximum delivered simulator/event user replies.
-      "max_wall_seconds": 180 // R: Runtime time budget under the declared timing policy.
+      "max_user_turns": 4, // R: Maximum simulator/event replies; 0 only when neither can occur.
+      "max_wall_seconds": 180, // R: Runtime time budget; the local pilot excludes simulator latency.
+      "max_message_characters": 2000 // O: Per-question/explanation limit; local pilot default 2000.
     },
     "response_schema": {} // C: JSON Schema when a structured final answer is required; otherwise omit.
   },
@@ -57,10 +58,10 @@
     "effective_date": "2026-10-20", // C: Date when source applicability matters.
     "units": {"currency": "USD", "money": "integer cents"} // C: Units for numerical or financial values.
   },
-  "user_simulator": { // C: Required when allowed user interaction can continue.
-    "mode": "scripted", // R: Proposed scripted responses; implementation must handle valid paraphrases.
-    "private_facts": {"wanted_item": "K1"}, // R: Facts withheld until the user is asked.
-    "response_rules": [ // R: Conditions for disclosure and scoped authorization.
+  "user_simulator": { // C: Required with ask_user; otherwise omit or use {"mode":"none"}.
+    "mode": "hybrid", // R: hybrid = direct model interpretation + fixed replies; scripted = offline regression; none = no ask_user.
+    "private_facts": {"wanted_item": "K1"}, // R in active modes: Facts withheld until the user is asked.
+    "response_rules": [ // R in active modes: Conditions for disclosure and scoped authorization.
       {
         "id": "identify_item", // R: Unique response-rule identifier.
         "when": "Agent asks which item to return.", // R: Observable condition; implement and test matching.
@@ -68,7 +69,7 @@
         "max_firings": 1 // R: Maximum times this rule may produce a reply.
       }
     ],
-    "fallback": "يرجى توضيح سؤالك." // R: Behavior for questions that match no rule.
+    "fallback": "يرجى توضيح سؤالك." // R in active modes: Reply for questions matching no rule.
   },
   "events": [ // C: Include only for dynamic scenarios; omit if none.
     {
