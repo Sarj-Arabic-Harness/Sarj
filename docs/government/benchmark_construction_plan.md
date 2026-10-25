@@ -10,7 +10,7 @@ The intended construct is completing a scoped information or preparation request
 
 Task 1 is an implemented development pilot. It validates source access, tool-language conditions, observable model execution and evaluation plumbing. One procedure and two language conditions do not define domain coverage. The earlier two-task authoring batch was a manageable pilot, not a sampling plan or final benchmark size.
 
-The [coverage matrix](coverage_matrix.md), its [structured specification](coverage_matrix.json), and the [task-selection protocol](task_selection_protocol.md) now define the proposed country/family/capability design. The next milestone is to populate candidate cells with inspected service evidence and reuse candidates, then select a justified batch. Source availability is an admission requirement, but the easiest website to retrieve must not silently determine coverage.
+The [coverage matrix](coverage_matrix.md), its [structured specification](coverage_matrix.json), and the [task-selection protocol](task_selection_protocol.md) now define the proposed country/family/capability design. The [first candidate audit](candidate_shortlist.md) now provides three Lebanese research candidates and eight exact upstream examples. Five countries remain blocked at source access; inspect their actual service evidence and complete complexity/rights checks before selecting a justified batch. Source availability is an admission requirement, but the easiest website to retrieve must not silently determine coverage.
 
 ## Three routes for task construction
 
@@ -71,7 +71,7 @@ For every candidate service/procedure family, record:
 
 Prefer candidates that add a distinct procedure or genuinely elicited capability. Do not create many paraphrases of the same DGCS procedure and count them as independent coverage. Do not assign every taxonomy ability to every task. A missing deadline in a real source can test uncertainty; an invented missing deadline cannot be presented as documentary evidence.
 
-The proposed first country audit slate is **Lebanon, Jordan, Egypt, Saudi Arabia, the United Arab Emirates and Morocco**. This is a manageable design proposal spanning several jurisdictions and Arabic-language contexts, not a claim to represent all Arab countries. Only the Lebanese pilot has captured task evidence so far; the other countries remain source-audit candidates. Country selection and reviewer capacity must be revisited when the candidate evidence is known.
+The proposed first country audit slate is **Lebanon, Jordan, Egypt, Saudi Arabia, the United Arab Emirates and Morocco**. This is a manageable design proposal spanning several jurisdictions and Arabic-language contexts, not a claim to represent all Arab countries. Lebanon now has pilot evidence and three source-backed research candidates; discovery requests for the other five countries were blocked by the environment proxy, so their procedural evidence remains uninspected. Country selection and reviewer capacity must be revisited when the candidate evidence is known.
 
 The matrix organizes six complex archetypes:
 
