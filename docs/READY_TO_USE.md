@@ -14,6 +14,7 @@ From this repository:
 
 ```sh
 uv sync --locked
+git fetch origin b85315bc57a95a4ced88361a273cccbf50b512c8
 uv run python scripts/sarj.py check --config configs/run.all.json
 uv run python -m unittest discover -s tests -q
 ```

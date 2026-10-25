@@ -10,6 +10,7 @@ Start operating the implemented framework with [READY_TO_USE.md](docs/READY_TO_U
 
 ```sh
 uv sync --locked
+git fetch origin b85315bc57a95a4ced88361a273cccbf50b512c8
 uv run python scripts/sarj.py check --config configs/run.all.json
 uv run python scripts/sarj.py run --config configs/run.all.json
 ```

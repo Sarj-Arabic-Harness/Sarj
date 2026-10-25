@@ -14,7 +14,7 @@ The normalized report applies Sarj's common strict rule: a known required failur
 uv run python scripts/sarj.py run --config configs/run.team.json
 ```
 
-This default configuration uses scripted users and reference agents, requiring no model credentials or network. The required Git object is already present; another clone must supply the pinned object before running.
+This default configuration uses scripted users and reference agents, requiring no model credentials or inference network calls. A new or single-branch clone must first supply the pinned Git object with `git fetch origin b85315bc57a95a4ced88361a273cccbf50b512c8`. This downloads the dependency without checking it out. Once that object is available, the bridge itself runs offline.
 
 For real agents use [run.team.hybrid.json](../../configs/run.team.hybrid.json), with `SARJ_MODEL`, `SARJ_USER_MODEL` and `OPENAI_API_KEY` in the environment. The user model must be an explicit `openai/MODEL` because the team's original interpreter uses the official OpenAI Responses endpoint. Agent and simulator models are configured separately, even if the same model snapshot is chosen.
 
