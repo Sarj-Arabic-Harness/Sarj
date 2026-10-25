@@ -1,8 +1,8 @@
 # Lebanon government benchmark construction
 
-This directory records construction of the Lebanon municipal and civil-registration development benchmark. The working branch is `government-domain`, based on `full-agentic-loop-structure` at `b85315bc57a95a4ced88361a273cccbf50b512c8`.
+This directory records construction of a multi-country Arabic government benchmark. Lebanon municipal/civil-registration tasks supplied the initial development pilot. The working branch is `government-domain`, based on `full-agentic-loop-structure` at `b85315bc57a95a4ced88361a273cccbf50b512c8`.
 
-The user selected Lebanon first and municipal/civil-registration services. The user also requires actual source material: missing, inaccessible, conflicting, or incomplete evidence must never be replaced with invented government facts, documents, procedures, or records.
+The user expanded the benchmark to several Arab countries, task types and capabilities, with carefully selected complex tasks. The proposed first audit slate is Lebanon, Jordan, Egypt, Saudi Arabia, UAE and Morocco; it is not verified task coverage. The user also requires actual source material: missing, inaccessible, conflicting, or incomplete evidence must never be replaced with invented government facts, documents, procedures, or records.
 
 Current status: **Task 1 revision 2.0 completed an actual Arabic/English tool-interface API pair with `gpt-6-astra`; both episodes passed automatic checks; formal human review and scoring are deferred at the user’s request while benchmark sourcing and reuse are planned**. See [live pilot 02](live_pilot_02.md) for final answers, exact API walkthroughs, usage and AI review notes. Six original DGCS resources are retained; four support this development task. Zero tasks have independent release admission. The historical guided-v1 pair remains separate, and municipal sourcing remains outstanding. The [revision rationale](task1_revision_2.md) explains the minimal Arabic prompt.
 
@@ -11,7 +11,9 @@ Current status: **Task 1 revision 2.0 completed an actual Arabic/English tool-in
 | [Construction blueprint](benchmark_construction_plan.md) | Reuse, adaptation, real-source authoring, coverage and split decisions before adding more tasks. |
 | [Initial reuse inventory](reuse_inventory.json) | Eleven inspected candidates, primary links, limits and inclusion/exclusion reasoning; no direct imports approved. |
 | [scope.md](scope.md) | Confirmed scope, construction decisions, and unanswered questions. |
-| [coverage_matrix.json](coverage_matrix.json) | Two proposed task slots and the evidence each requires. These are not benchmark task records. |
+| [Coverage matrix](coverage_matrix.md), [structured matrix](coverage_matrix.json) | Six proposed countries × six task archetypes, capability contracts and explicit source/implementation gaps. |
+| [Task-selection protocol](task_selection_protocol.md) | Causal complexity gates, observable evidence for each ability, legitimate inputs and admission rules. |
+| [Historical Lebanon pilot slots](lebanon_pilot_coverage.json) | Preserved pre-expansion planning; these two slots are not the full sampling frame. |
 | [review_register.json](review_register.json) | Explicit review status; no source or task approval is claimed. |
 | [release_protocol.md](release_protocol.md) | Conditions for admitting sources, constructing packets, and validating development tasks. |
 | [Civil-extract candidate](civil_extract_candidate.md) | Proposed inquiry, exact evidence locations, published fee discrepancy, and review gaps. |
@@ -25,7 +27,7 @@ Current status: **Task 1 revision 2.0 completed an actual Arabic/English tool-in
 
 The existing [fictional government example](../../domains/government/README.md) remains a format illustration. Its invented municipality, documents, fee, and processing time are excluded from the Lebanese source register and candidate tasks.
 
-The active next milestone is to join an inspected reuse inventory to a service-family coverage matrix, then justify the next batch. Formal human scoring is deferred; no additional task is selected by this planning step.
+The matrix now defines 36 research cells, not 36 selected tasks. The next milestone is to populate those cells with real services, source evidence and reuse/adaptation decisions, then select a balanced batch through the complexity gates. Formal human scoring is deferred; no additional task is selected by this planning step.
 
 The first task concerns the electronic individual civil extract, using the actual DGCS page, leaflet, blank form and civil-office entry. Their statements must be described within their source scope: differing published stamp amounts and unknown effective dates prevent claiming a verified current tariff. Municipal service selection still requires actual authoritative instructions and a form. DGCS links the Ministry at `www.moim.gov.lb`; access additions for that host and its bare counterpart were saved as a draft, not confirmed runtime access.
 

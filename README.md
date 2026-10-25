@@ -10,6 +10,8 @@ The [first ten-task batch](docs/batch_01.md) is content-approved and integrated.
 
 Task 1 government inquiry is now revision **2.0**: a natural Arabic question, short shared Arabic instruction, and evidence checks accepting sufficient alternative source paths. The [actual v2 pair](docs/government/live_pilot_02.md) completed both tool-language conditions with all automatic checks passed; independent human grading remains pending. The earlier guided-v1 pair remains historical evidence. See the [revision rationale](docs/government/task1_revision_2.md) and [current validation](docs/government/task1_validation.md).
 
+The government [coverage matrix](docs/government/coverage_matrix.md) now plans complex tasks across six proposed Arab countries, with explicit tests for retrieval, planning, multi-turn interaction, memory/state, correction and recovery. This design does not claim that the additional countries or task families are already implemented.
+
 ## Two tracks, one format
 
 | Track | Successful outcome |
