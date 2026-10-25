@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Local Sarj framework CLI; no model requests in packs/tasks/check commands."""
+from __future__ import annotations
+
+import argparse
+from copy import deepcopy
+from datetime import datetime, timezone
+import importlib.metadata
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from runtime.adapters import strict_json
+from runtime.experiments import resolve_config, registry_for, select_tasks, preflight, run_experiment, write_json, grade_record, provenance
+from runtime.packs import builtin_registry
+from evaluation.check_functions import review_template
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+    packs = sub.add_parser("packs")
+    packs.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+    tasks = sub.add_parser("tasks")
+    tasks.add_argument("--pack", action="append")
+    tasks.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+    for name in ("check", "run"):
+        command = sub.add_parser(name)
+        command.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+        command.add_argument("--pack", action="append")
+        command.add_argument("--family", action="append")
+        command.add_argument("--task", action="append")
+        command.add_argument("--model")
+        command.add_argument("--base-url")
+        command.add_argument("--trials", type=int)
+        if name == "run":
+            command.add_argument("--output", type=Path)
+    grade = sub.add_parser("grade")
+    grade.add_argument("--record", type=Path, required=True)
+    grade.add_argument("--reviews", type=Path)
+    grade.add_argument("--output", type=Path, required=True)
+    grade.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json", help="Required for custom trusted plugins")
+    args = parser.parse_args(argv)
+    if args.command in {"packs", "tasks"}:
+        config = strict_json(args.config.read_text(encoding="utf-8"))
+        # Discovery loads explicit trusted registrations without requiring model credentials.
+        discovery = deepcopy(config)
+        discovery["agent"] = {"type": "reference"}
+        discovery["user_simulator"] = {"mode": "scripted"}
+        registry = registry_for(resolve_config(discovery))
+        if args.command == "packs":
+            print(json.dumps([p.validate() for p in registry.packs()], ensure_ascii=False, indent=2))
+            return 0
+        selected = [registry.get(p) for p in (args.pack or config["packs"])]
+        print(json.dumps([{"pack": p.id, "task_id": t["task_id"], "mode": p.mode(t), "status": p.manifest["status"]}
+                          for p in selected for t in p.tasks()], ensure_ascii=False, indent=2))
+        return 0
+    config = strict_json(args.config.read_text(encoding="utf-8"))
+    if args.command == "grade":
+        registry = registry_for(resolve_config(config))
+        record = strict_json(args.record.read_text(encoding="utf-8"))
+        pack = registry.get(record["pack_id"])
+        task = record["task_snapshot"]
+        reviews = strict_json(args.reviews.read_text(encoding="utf-8")) if args.reviews else None
+        result = grade_record(pack, task, record, reviews)
+        if result.get("termination") == "evaluator_error":
+            raise ValueError("Review or grader validation failed; no new score written")
+        from evaluation.check_functions import digest
+        current = provenance(ROOT)
+        result["grading_provenance"] = current
+        result["grading_environment_changed"] = bool(record.get("provenance_sha256") and digest(current) != record["provenance_sha256"])
+        write_json(args.output, result)
+        print(str(args.output.resolve()))
+        return 0
+    if args.pack:
+        config["packs"] = args.pack
+    if args.family:
+        config["families"] = args.family
+    if args.task:
+        config["task_ids"] = args.task
+    if args.model:
+        config["agent"] = {"type": "inspect", "model": args.model, "request_timeout": 60,
+                           "generation": {"max_tokens": 1600}}
+    if args.base_url:
+        config["agent"]["base_url"] = args.base_url
+    if args.trials is not None:
+        config["trials_per_task"] = args.trials
+    config = resolve_config(config)
+    registry = registry_for(config)
+    if args.command == "check":
+        result = preflight(config, registry)
+        from scripts.benchmark_data import validate_corpus
+        result["corpus"] = validate_corpus(ROOT)
+        result["versions"] = {name: importlib.metadata.version(name) for name in ("inspect-ai", "jsonschema", "openai", "anthropic")}
+        print(json.dumps(result, ensure_ascii=False, indent=2))
+        return 0
+    output = args.output or ROOT / "runs" / ("sarj-" + datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S%fZ"))
+    result = run_experiment(config, output, registry=registry)
+    print(json.dumps({"output": str(output.resolve()), "trials": result["trials"],
+                      "strict_scored": result["strict_scored"], "pending_review": result["pending_review"],
+                      "infrastructure_attempts": result["infrastructure_attempts"],
+                      "execution_kinds": result["execution_kinds"]}, indent=2))
+    return 1 if result["infrastructure_attempts"] or result["unscored"] else 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except Exception as exc:
+        # Validation is safe to explain; provider errors are retained by type only.
+        print("Sarj setup error: " + str(exc), file=sys.stderr)
+        raise SystemExit(2)

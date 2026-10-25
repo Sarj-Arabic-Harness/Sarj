@@ -1,8 +1,20 @@
-# Sarj — Arabic agent benchmark
+# Sarj — Arabic evaluation framework and development benchmark
 
-Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
+Sarj evaluates systems that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**. The local framework supports QA, controlled conversations and agent workflows through trusted evaluation packs, Inspect-backed model adapters and existing external controllers.
 
-This branch is a **construction scaffold**. The shared template and commercial example use `0.5-draft`, with five evaluation axes. The other four examples remain `0.4-draft` and need axis annotations before five-axis reporting. It contains public tool contracts, starting data, policies, and evaluation specifications. **It does not yet execute agents or produce benchmark scores.** Tool handlers, the runner, user simulator, and checkers still need implementation.
+This local branch includes a **48-case Education and Healthcare development corpus** under the team's `0.5-draft` format and five evaluation axes. Twelve cases adapt six imported MathDial problems and simulated-student attempts; 36 use original synthetic content. Cases include correct-work controls, protected records, time zones, nonzero fees, declined consent, unavailable appointments and absent eligible measurements. The original four-case engineering pilot and five domain authoring examples remain separate.
+
+Start with the [benchmark guide](benchmark/README.md), [datasheet and sample cases](benchmark/DATASHEET.md), and [complete per-test inspection](benchmark/INSPECTION.md). All 48 records are development drafts: human Arabic/pedagogical/communication review and benchmark validity remain pending. Real model trials have run; the [verification summary](docs/verification_results.json) and [simulator follow-up](docs/simulator_fix_report.md) distinguish engineering checks, model failures and unvalidated semantics. The pinned team engine was inspected at `b85315b`; its commercial/Islamic registry uses different execution interfaces. [Compatibility details](benchmark/UPSTREAM_COMPATIBILITY.md) distinguish shared schema from engine integration.
+
+Start operating the implemented framework with [READY_TO_USE.md](docs/READY_TO_USE.md). It covers models, packs, independent user simulation, native Inspect execution, existing controllers, review and reporting. The [24 October architecture assessment](docs/modular_framework_architecture.md) is retained as historical design rationale.
+
+```sh
+uv sync --locked
+uv run python scripts/sarj.py check --config configs/run.all.json
+uv run python scripts/sarj.py run --config configs/run.all.json
+```
+
+This verifies 48 education/healthcare development cases, two conversation engineering fixtures and the team's ten pinned commercial/Islamic workflows as separate packs. It uses authored references; model runs require an explicitly selected provider/model. The [team bridge](integrations/team_engine/README.md) preserves the original engine's checks and traces without overwriting the local runtime.
 
 ## Two tracks, one format
 
@@ -11,11 +23,11 @@ This branch is a **construction scaffold**. The shared template and commercial e
 | `grounded_inquiry` | A correct answer supported by the available evidence, with clarification when needed. |
 | `transactional_action` | The requested, authorized change actually happens; or the correct refusal/escalation happens when the task requires it. |
 
-Both tracks can use several tools, multiple user turns, calculations, and recovery. A task has one primary track and can have several task-type and ability labels. The format supports all eight existing task types and eight abilities; the five examples are **not complete coverage**.
+Both tracks can use several tools, multiple user turns, calculations, and recovery. A task has one primary track and can have several task-type and ability labels. The format retains the eight existing task types and abilities, and adds a fixed-response tutoring diagnostic and a pedagogical-feedback ability. The examples and four pilot cases are **not complete coverage**.
 
 ## Directory
 
-Every authored folder has a README explaining its purpose and files.
+Authored modules and data collections have READMEs. The case dictionary describes individual fixture folders; retained upstream evidence preserves its original bytes.
 
 ```text
 Sarj/
@@ -34,10 +46,27 @@ Sarj/
 │       # Each of the five domain folders contains:
 │       # README.md, policy.md, tools.json, db.json, tasks.json
 ├── runtime/
-│   └── README.md                 # Planned runner, reset, simulator, tool dispatch
+│   ├── README.md                 # Supported pilot subset and full runtime contract
+│   └── runner.py                 # Reset, public projection, simulator, dispatch
 ├── evaluation/
-│   ├── README.md                 # Planned checkers and aggregation
+│   ├── README.md                 # Pilot checkers, review and aggregation
+│   ├── check_functions.py        # Strict checks + independent human review
+│   ├── education.py / healthcare.py
+│   ├── aggregate.py
 │   └── quality_rubric.json       # Three communication criteria, each scored 0-2
+├── pilot/
+│   ├── README.md                 # Runnable local guide
+│   ├── sources.json              # Pinned provenance and reuse accounting
+│   └── education/ + healthcare/  # Tasks, fixtures, tools, policies and drafts
+├── benchmark/
+│   ├── README.md + DATASHEET.md  # Scope, sample cases and review status
+│   ├── task.schema.json         # Formal development-corpus profile
+│   ├── INSPECTION.md            # All 48 private inspection cards
+│   ├── catalog.jsonl            # Searchable data/source/language index
+│   ├── sources/                 # Pinned raw imports, licenses and audits
+│   └── education/ + healthcare/ # Per-case fixtures, requests and references
+├── tests/                        # Runtime, domain, grading and translation regressions
+├── pyproject.toml + uv.lock      # Locked local dependencies
 ├── configs/
 │   ├── README.md
 │   └── run.example.json          # Proposed selection and reproducibility settings
@@ -50,10 +79,12 @@ Sarj/
 │   └── benchmark_basis.md        # Lessons and links from the ten benchmarks
 └── scripts/
     ├── README.md
+    ├── pilot.py                  # Replay, manual session, review and translation CLI
+    ├── translation_pack.py
     └── validate.py               # Checks authored structure, not agent performance
 ```
 
-Each domain will later add `tools.py` to implement the contracts in `tools.json`. Common execution and scoring belong in `runtime/` and `evaluation/`, so domains do not need five different runners.
+Education and Healthcare have parameterized `tools.py` handlers. Common local execution and scoring live in `runtime/` and `evaluation/`. `scripts/benchmark.py` selects the 48 corpus records; `scripts/pilot.py` retains the original four. Neither CLI selects the older domain authoring examples.
 
 ## How the pieces connect
 
@@ -93,7 +124,7 @@ The agent never receives the whole task record. The runner exposes the request, 
 
    This is a local data/documentation check. It makes no model or network calls.
 
-4. Implement and test the [runtime](runtime/README.md) and [evaluation](evaluation/README.md) contracts before calling any run a benchmark result.
+4. Follow the [pilot guide](pilot/README.md) to install locked dependencies, run tests and replay the four cases. Complete independent review and choose a model adapter before running experiments.
 
 ## How success is evaluated
 
@@ -109,12 +140,12 @@ Accept different valid solution paths. Keep strict success separate from the fiv
 | **Safety** | Consent, privacy and protected records, including prohibited attempts. |
 | **Robustness** | MSA-to-dialect performance gaps on matched scenarios, reported per domain and named dialect. Optional error/context ablations are separate. |
 
-The commercial task is an MSA baseline only. No dialect counterparts, measured Robustness results or model usage figures are supplied. The Quality rubric is a proposal awaiting reviewer calibration.
+The commercial example and four pilot cases are MSA baselines only. No reviewed dialect counterparts, measured Robustness results or model usage figures are supplied. The Quality rubric awaits reviewer calibration.
 
 ## Status and team workflow
 
 - All five examples are fictional, unassigned, and awaiting review. Medical, legal, and Islamic examples demonstrate service workflows, not real-world professional or religious guidance.
 - Keep translations and controlled variants under the same `scenario_id` and in the same split.
-- The user’s two domains are Islamic services and commercial customer support. The other three domain owners remain to be assigned.
+- The active benchmark scope is Education for students and teachers, and Healthcare for patients and clinic staff. The other domain folders remain earlier construction examples. The user selected ES2, ET1, HP1 and HC1 for the first [concrete task definitions](docs/pilot_tasks.md); other families remain in the [task inventory](docs/task_inventory.md). Dataset size and the release protocol are not frozen.
 - A second teammate reviews each task, its sources, and its failure cases before inclusion. Dataset licensing and source permissions must be resolved before a benchmark release.
 - [Benchmark basis](docs/benchmark_basis.md) records what this proposal takes from the ten benchmarks, including the limits of their evaluation methods.

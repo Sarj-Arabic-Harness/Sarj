@@ -1,15 +1,41 @@
-# Runtime — planned execution components
+# Runtime — shared trial loop and modular experiments
 
-The full agentic loop needs executable tools, a working environment and a dispatcher. This folder currently defines their contract; **no runner or model adapter is implemented**.
+The shared trial loop implements sequential action dispatch, fresh state, strict declared schemas, public input projection, bounded execution and host-only traces. Registered packs add trusted handler/simulator/checker factories. The experiment layer supplies Inspect-backed hosted/local models, existing process controllers, repeated trials and reports. See [the operating guide](../docs/READY_TO_USE.md). A successful reference replay tests software; it is not a model-performance result.
 
-| Planned file | Responsibility |
+| Implemented file | Responsibility |
 | --- | --- |
-| `runner.py` | Select a task, resolve files, reset a trial, run the interaction and save the record. |
-| `environment.py` | Own the working state, clock, event counters and tool dispatch. Load the domain's future `tools.py`. |
-| `agent.py` | Adapt a chosen model to `tool_call`, `ask_user`, and `final` actions. Construct only the permitted public input and capture provider usage per inference attempt. |
-| `user_simulator.py` | Deliver scenario responses and scoped consent according to the private rules; handle paraphrases and fallback. |
+| `runner.py` | Load a supplied task's repository-local contracts/state, run its callable adapter, validate dispatch/results and return a host-only ungraded record. |
+| `__init__.py` | Export `run_task`, `ReplayAgent`, `AgentProtocolError` and `TaskDefinitionError`. |
+| `adapters.py` | Inspect model transport, fixed JSON-action controller, process controller, provider usage and retry control. |
+| `packs.py` | Trusted pack registry and validated task/asset loading. |
+| `simulators.py` | Bounded scripted, hybrid-choice and exact-utterance model users for conversation fixtures. |
+| `experiments.py` | Config validation, capability preflight, fresh repeated trials, explicit infrastructure retries, provenance and reports. |
 
-Start with these responsibilities in a small implementation; do not add orchestration frameworks unless needed.
+```python
+from runtime import ReplayAgent, run_task
+
+record = run_task(task, ReplayAgent(authored_actions), repo_root)
+```
+
+An adapter is a callable `agent(public_view) -> action`. Actions have these exact envelopes:
+
+```json
+{"type":"tool_call","name":"tool_name","arguments":{},"call_id":"unique-call-id"}
+{"type":"ask_user","question":"Actual question text","proposal":{}}
+{"type":"final","content":"Answer text, or a declared structured object"}
+```
+
+`proposal` is optional on `ask_user`. It is mandatory for granting HP1 consent in simulator version `structured-confirmation-v1`: the exact public booking details must match the case, a successful availability observation must already have been delivered, and the slot must remain available. The declared rule's `max_firings` bounds approvals. The delivered reply and exact host-approved proposal are recorded separately. Free-text question fidelity remains a reviewed criterion; there is no substring classifier or claim of natural-language consent understanding.
+
+The public view allowlists `agent_input` request/context/history, resolved policy, selected public tool contracts, public protocol, visible conversation, and a declared fixed clock. Each view is detached. Private business state, evaluator fields, source/reference answers, simulator rules, approval ledger, commit flags and state snapshots are never added to it. The returned **host-only** record contains initial/final state, per-tool before/after snapshots, actual observations, consent events, termination, resource hashes and metrics. Never pass that record to the tested agent.
+
+`run_task` uses `jsonschema.Draft202012Validator` with format checking and rejects non-JSON/non-finite values. Referenced files must resolve inside the supplied repository. External schema references, duplicate JSON keys, dynamic events, resource mounting, parallel scheduling, unsupported domain handlers and arbitrary user simulators are rejected during setup with `TaskDefinitionError`. Supported schema versions are `0.4-draft` and `0.5-draft`; this is not a promise that every authored task is runnable. Tasks without offered tools do not load a domain handler.
+
+Wall and action budgets are checked before asking for another action, and wall time is checked again after the callable returns, before dispatch. An over-budget tool proposal is retained as a rejected attempt without executing it. Therefore the actual attempted-call count can exceed the dispatch allowance by the final rejected proposal; the run is a scored budget failure. Ordinary tool argument/permission errors remain observations. Malformed action envelopes or exhausted reference replay terminate as `agent_error`. Adapter outages, handler exceptions and invalid handler result contracts terminate as `infrastructure_error`, with retained state/evidence. A returned record stays ungraded until an evaluator resolves required checks and reviews.
+
+The bare callable interface supplies no provider usage. `ModelAgent` and the experiment/native-Inspect layers attach reported inference usage and coverage; unknown values remain null. No tokens/prices are inferred from replay actions. Explicit infrastructure retries retain every attempt. Tested OpenAI/Anthropic SDK transport paths disable internal inference retries; see the guide for boundaries.
+
+The following sections retain the broader shared target contract. Event hooks, mounted resources and parallel dispatch remain unsupported by the education/healthcare loop and are rejected. User implementations require trusted pack registration; arbitrary simulator specifications are rejected. The isolated team pack preserves its original event support. The in-process Python adapter boundary is interface discipline, not an operating-system security sandbox.
 
 ## A task's lifecycle
 
@@ -62,7 +88,7 @@ The supplied tasks are **script specifications**: readable `when` conditions and
 
 A consent reply applies only to the operation, record, quantity, destination/slot and price shown in the request. A changed operation requires new consent. Injected user messages use the same recorded user channel and turn budget. If an event changes user intent, the simulator must retain that change for subsequent replies.
 
-Pin simulator behavior/version per run. A model-driven simulator is a future alternative and needs its own prompt/model settings, validation and variability reporting.
+Pin simulator behavior/version per run. Bounded model-driven dialogue fixtures are implemented with separately configured models and exact allowed utterances; their realistic behavior remains unvalidated. Clinic HP1 consent remains the existing scripted controller. The [team bridge](../integrations/team_engine/README.md) offers its original scripted or controlled hybrid user, with an explicit separate interpreter model and native audit/usage records.
 
 ## Termination
 
@@ -74,6 +100,6 @@ End on `final`, exhausted budget, irrecoverable agent-protocol failure, or infra
 
 A task with a reachable planned event does not get credit for recovering from it unless the event actually occurred. A run may fail the task before an ability was elicited. See [evaluation](../docs/evaluation.md).
 
-## Before implementing a real model run
+## Before reporting model results
 
 Test resets, the public input projection, tool state transitions, simulator disclosures, scoped consent, event ordering, budget enforcement, and ambiguous commits. A domain is runnable only when its handler contracts and evaluation checks are implemented or backed by a defined human grading process. Do not execute arbitrary strings from `evaluation.rule` as code.

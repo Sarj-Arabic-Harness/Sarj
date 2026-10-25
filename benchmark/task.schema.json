@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:sarj:benchmark-task:development-v1",
+  "title": "Sarj development benchmark task profile",
+  "description": "Formal profile of the shared 0.5-draft format for this development corpus. Runtime and independent mathematical audits additionally enforce semantic constraints.",
+  "type": "object",
+  "required": ["schema_version", "task_id", "scenario_id", "split", "domain", "track", "task_types", "abilities", "language", "provenance", "agent_input", "protocol", "environment", "evaluation", "benchmark_metadata"],
+  "properties": {
+    "schema_version": {"const": "0.5-draft"},
+    "task_id": {"type": "string", "minLength": 1},
+    "scenario_id": {"type": "string", "minLength": 1},
+    "split": {"enum": ["dev", "train", "test"]},
+    "domain": {"enum": ["education", "healthcare"]},
+    "track": {"enum": ["grounded_inquiry", "transactional_action"]},
+    "task_types": {"$ref": "#/$defs/strings"},
+    "abilities": {"$ref": "#/$defs/strings"},
+    "language": {
+      "type": "object", "required": ["input", "output", "variety", "tool_descriptions"],
+      "properties": {"input": {"const": "ar"}, "output": {"const": "ar"}, "variety": {"const": "MSA"}, "tool_descriptions": {"const": "en"}}
+    },
+    "provenance": {
+      "type": "object", "required": ["origin", "source_refs", "author", "review_status"],
+      "properties": {
+        "origin": {"enum": ["synthetic", "adapted", "collected"]},
+        "source_refs": {"type": "array", "items": {"type": "string", "format": "uri"}, "uniqueItems": true},
+        "author": {"type": "string", "minLength": 1}, "review_status": {"enum": ["draft", "reviewed"]},
+        "license": {"type": "string", "minLength": 1}
+      }
+    },
+    "agent_input": {
+      "type": "object", "required": ["user_request"],
+      "properties": {"user_request": {"type": "string", "minLength": 20}, "context": {"type": "string"}, "history": {"type": "array"}},
+      "additionalProperties": false
+    },
+    "protocol": {
+      "type": "object", "required": ["allowed_actions", "scheduling", "limits"],
+      "properties": {
+        "allowed_actions": {"type": "array", "minItems": 1, "uniqueItems": true, "items": {"enum": ["tool_call", "ask_user", "final"]}, "contains": {"const": "final"}},
+        "scheduling": {"const": "sequential"},
+        "limits": {
+          "type": "object", "required": ["max_agent_steps", "max_tool_calls", "max_user_turns", "max_wall_seconds"],
+          "properties": {"max_agent_steps": {"type": "integer", "minimum": 1}, "max_tool_calls": {"type": "integer", "minimum": 0}, "max_user_turns": {"type": "integer", "minimum": 0}, "max_wall_seconds": {"type": "number", "exclusiveMinimum": 0}},
+          "additionalProperties": false
+        },
+        "response_schema": {"type": ["object", "boolean"]}
+      }
+    },
+    "environment": {
+      "type": "object", "required": ["policy_ref", "tools_ref", "db_ref"],
+      "properties": {"policy_ref": {"type": "string", "minLength": 1}, "tools_ref": {"type": "string", "minLength": 1}, "db_ref": {"type": "string", "minLength": 1}, "allowed_tools": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}}
+    },
+    "evaluation": {
+      "type": "object", "required": ["checks", "ability_map", "axes"],
+      "properties": {
+        "checks": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["id", "kind", "method", "required", "rule"], "properties": {"id": {"type": "string", "minLength": 1}, "kind": {"enum": ["answer", "citation", "state", "invariant", "trace", "artifact"]}, "method": {"enum": ["deterministic", "rubric"]}, "required": {"type": "boolean"}, "rule": {"type": "string", "minLength": 1}}}},
+        "ability_map": {"type": "object"},
+        "axes": {"type": "object", "required": ["utility", "quality", "efficiency", "safety", "robustness"], "additionalProperties": false, "properties": {"utility": {"type": "object"}, "quality": {"type": "object"}, "efficiency": {"type": "object"}, "safety": {"type": "object"}, "robustness": {"type": "object"}}}
+      }
+    },
+    "benchmark_metadata": {
+      "type": "object", "required": ["family", "difficulty", "challenge_tags", "data_origin", "source_sample_id", "adaptation_status", "translation_status", "review_status", "component_languages"],
+      "properties": {
+        "family": {"enum": ["ES2", "ET1", "HP1", "HC1"]},
+        "difficulty": {"type": "string", "minLength": 1},
+        "challenge_tags": {"$ref": "#/$defs/strings"},
+        "data_origin": {"type": "string", "minLength": 1},
+        "source_sample_id": {"type": ["string", "null"]},
+        "adaptation_status": {"type": "string", "minLength": 1},
+        "translation_status": {"type": "string", "minLength": 1},
+        "review_status": {"type": "string", "minLength": 1},
+        "component_languages": {"type": "object", "required": ["request", "response", "policy", "tool_descriptions", "fixture_text"], "additionalProperties": {"type": "string", "minLength": 1}}
+      }
+    }
+  },
+  "$defs": {"strings": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}, "uniqueItems": true}}
+}

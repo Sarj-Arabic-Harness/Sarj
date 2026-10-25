@@ -1,6 +1,8 @@
 # Run outputs
 
-The future runner writes generated records here. Git ignores everything in this folder except this README. No sample model results are included.
+The modular framework writes `experiment.json`, `summary.json`, `results.csv`, `REPORT.md` and per-pack/task/trial/attempt records. Every infrastructure attempt is retained; reference/mock execution is labelled separately from evaluated agents. Native Inspect runs also create `.eval` logs. The team bridge retains native evidence inside `record.team_record`. See [the operating guide](../docs/READY_TO_USE.md). All generated runs/caches remain ignored by Git and contain host-only evaluator material.
+
+The local pilot runner writes generated records here. Git ignores everything in this folder except this README. Raw model records are not committed; a [shareable engineering summary](../docs/verification_results.json) is published separately. Each current pilot task directory contains `record.json` (private trace, before/after states, hashes, timing and usage coverage), `evaluation.json` and a blank `review_template.json`; its parent has `summary.json`. Authored replays carry an explicit execution-kind label. The larger layout below remains a future format proposal.
 
 Keep authored tasks separate from observed runs. One proposed trial record is:
 
@@ -21,7 +23,7 @@ Each trace entry should record sequence number, actor, kind, timestamp, payload,
 
 Record observable behavior, **not hidden chain of thought**. Keep sufficient data to reproduce grading: resolved task/resource digests, exact versions, initial/final state, final response, generated artifacts, and check evidence.
 
-Each check result has a status (`pass`, `fail`, `error`) and evidence references to trace entries, state paths or response spans. Ability results distinguish `elicited_pass`, `elicited_fail`, and `not_elicited`. `task_success` is a boolean for scored trials and `null` for infrastructure/evaluator errors.
+Each pilot check has `pass`, `fail` or `pending_review` status with evidence. Strict `task_success` is boolean when resolved, and `null` for pending human judgments or infrastructure/evaluator errors; the separate status distinguishes those cases. Ability labels/maps remain authored metadata; the pilot does not publish elicitation metrics. A future ability report should distinguish `elicited_pass`, `elicited_fail`, and `not_elicited`.
 
 ## Five-axis records
 

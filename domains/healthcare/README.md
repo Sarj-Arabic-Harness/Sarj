@@ -2,7 +2,7 @@
 
 This folder proposes a healthcare service environment. The included Arabic example is only administrative scheduling with fictional patients and slots. It provides no diagnosis, treatment recommendation or real booking.
 
-These are **authoring examples, not an executable benchmark**. `tools.py`, the runtime and automated evaluators are not implemented. The consent and state rules describe behavior that must later be implemented and tested.
+The files listed below remain **legacy authoring examples**. The new `tools.py` implements the separate [HP1/HC1 pilot contracts](../../pilot/healthcare/README.md), selected through the shared local runner. HP1 retains this fixture while adding an enforced approval ledger and explicit structured finals; this older task file is not automatically selected or migrated.
 
 | File | What belongs here and why |
 | --- | --- |

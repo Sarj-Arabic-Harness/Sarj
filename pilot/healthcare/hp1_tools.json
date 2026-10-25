@@ -1,0 +1,303 @@
+[
+  {
+    "name": "list_appointment_slots",
+    "app": "appointment_service",
+    "description": "Read routine service slots for a UTC date; availability is capacity minus confirmed bookings. No mutation.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "service",
+        "date"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "service": {
+                "type": "string",
+                "enum": [
+                  "routine_visit"
+                ]
+              },
+              "starts_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "timezone": {
+                "type": "string",
+                "enum": [
+                  "UTC"
+                ]
+              },
+              "fee_units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slot_id",
+              "service",
+              "starts_at",
+              "timezone",
+              "fee_units",
+              "available"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "slots"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "invalid arguments; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "book_appointment",
+    "app": "appointment_service",
+    "description": "Create one confirmed booking for the authenticated patient after delivered approval matching patient, slot, service, time, timezone and fee. Atomically persist the booking and operation receipt. Reusing operation_id with identical patient/slot returns the existing receipt without another write; conflicting arguments fail. No real clinic is connected.",
+    "effect": "write",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "patient_id",
+        "slot_id",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "enum": [
+            "UTC"
+          ]
+        },
+        "fee_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed"
+          ]
+        },
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "appointment_id",
+        "patient_id",
+        "slot_id",
+        "service",
+        "starts_at",
+        "timezone",
+        "fee_units",
+        "status",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "invalid arguments; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "forbidden; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "not found; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "OPERATION_CONFLICT",
+        "description": "operation conflict; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONSENT_REQUIRED",
+        "description": "consent required; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "SLOT_UNAVAILABLE",
+        "description": "slot unavailable; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "get_appointment",
+    "app": "appointment_service",
+    "description": "Read a persisted booking and joined slot details for the authenticated patient. Other patient appointments are forbidden.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "appointment_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "patient_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "slot_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "enum": [
+            "UTC"
+          ]
+        },
+        "fee_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed"
+          ]
+        },
+        "operation_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "appointment_id",
+        "patient_id",
+        "slot_id",
+        "service",
+        "starts_at",
+        "timezone",
+        "fee_units",
+        "status",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "invalid arguments; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "forbidden; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "not found; no business-state change or private-record disclosure.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]

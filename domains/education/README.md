@@ -2,7 +2,7 @@
 
 This folder proposes an educational service environment. The included Arabic example computes a weighted grade from fictional records and a course rule. It does not change a grade or contact a real institution.
 
-These are **authoring examples, not an executable benchmark**. `tools.py`, the runtime and automated evaluators are not implemented. Rules and expected values in `tasks.json` specify what their eventual implementation must check.
+The files listed below remain **legacy authoring examples**. The new `tools.py` implements the separate [ES2/ET1 pilot contracts](../../pilot/education/README.md), selected through the shared local runner; it does not make this older weighted-grade example executable.
 
 | File | What belongs here and why |
 | --- | --- |

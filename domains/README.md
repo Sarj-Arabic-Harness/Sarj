@@ -21,7 +21,7 @@ These are authoring examples, not a five-task evaluation release. Each domain sh
 | `tools.json` | Public tool descriptions, argument/return schemas, app names, effects and errors. |
 | `db.json` | Synthetic starting records and frozen source documents; reset for every trial. |
 | `tasks.json` | Task array: public request, private setup, simulator/events, evaluation checks. |
-| `tools.py` **(planned)** | Executable handlers that read or change the working database as the contracts specify. |
+| `tools.py` | Implemented for Education/Healthcare pilot contracts; other domains remain planned. |
 
 Use shared data for common entities; use a task's optional `environment.initial_state` for a complete replacement snapshot. Keep documents in `db.json` initially. Add `documents/` with its own README only if real frozen attachments make a separate folder useful.
 

@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "packs", "agent", "trials_per_task", "infrastructure_retries"],
+  "properties": {
+    "schema_version": {"const": "sarj-run-v1"},
+    "packs": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1, "uniqueItems": true},
+    "families": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "task_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "plugins": {"type": "array", "items": {"type": "string", "pattern": "^[A-Za-z_][A-Za-z_0-9.]*:[A-Za-z_][A-Za-z_0-9]*$"}, "uniqueItems": true},
+    "trials_per_task": {"type": "integer", "minimum": 1, "maximum": 100},
+    "infrastructure_retries": {"type": "integer", "minimum": 0, "maximum": 3},
+    "agent": {
+      "type": "object", "additionalProperties": false, "required": ["type"],
+      "properties": {
+        "type": {"enum": ["reference", "inspect", "command"]},
+        "model": {"type": "string", "minLength": 3},
+        "base_url": {"type": ["string", "null"]},
+        "command": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+        "request_timeout": {"type": "number", "exclusiveMinimum": 0, "maximum": 600},
+        "generation": {
+          "type": "object", "additionalProperties": false,
+          "properties": {
+            "temperature": {"type": "number", "minimum": 0, "maximum": 2},
+            "max_tokens": {"type": "integer", "minimum": 1},
+            "top_p": {"type": "number", "minimum": 0, "maximum": 1},
+            "seed": {"type": "integer"}
+          }
+        }
+      },
+      "allOf": [
+        {"if": {"properties": {"type": {"const": "inspect"}}}, "then": {"required": ["model"]}},
+        {"if": {"properties": {"type": {"const": "command"}}}, "then": {"required": ["command"]}}
+      ]
+    },
+    "user_simulator": {
+      "type": "object", "additionalProperties": false, "required": ["mode"],
+      "properties": {
+        "mode": {"enum": ["scripted", "hybrid", "llm"]},
+        "model": {"type": "string", "minLength": 3},
+        "base_url": {"type": ["string", "null"]},
+        "request_timeout": {"type": "number", "minimum": 1, "maximum": 60},
+        "max_output_tokens": {"type": "integer", "minimum": 256, "maximum": 8192}
+      },
+      "if": {"properties": {"mode": {"enum": ["hybrid", "llm"]}}},
+      "then": {"required": ["model"]}
+    }
+  }
+}

@@ -1,0 +1,289 @@
+"""One local experiment path for QA, conversation and stateful workflow packs."""
+from __future__ import annotations
+
+from collections import Counter, defaultdict
+from copy import deepcopy
+from datetime import datetime, timezone
+import csv
+import hashlib
+import importlib
+import importlib.metadata
+import json
+import os
+from pathlib import Path
+import subprocess
+import uuid
+from urllib.parse import urlsplit
+
+from jsonschema import Draft202012Validator
+from jsonschema.exceptions import ValidationError
+
+from evaluation.aggregate import summarize
+from evaluation.check_functions import digest, review_template
+from runtime.adapters import CommandAgent, InspectTransport, ModelAgent, attach_agent_usage, strict_json
+from runtime.packs import ROOT, builtin_registry
+from runtime.simulators import DialogueUser
+
+
+def write_json(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("x", encoding="utf-8") as out:
+        json.dump(value, out, ensure_ascii=False, indent=2, allow_nan=False)
+        out.write("\n")
+
+
+def resolve_config(config, root=ROOT):
+    config = deepcopy(config)
+    schema = strict_json((Path(root) / "configs/run.schema.json").read_text(encoding="utf-8"))
+    try:
+        Draft202012Validator(schema).validate(config)
+    except ValidationError as exc:
+        raise ValueError("Invalid run configuration at " + ".".join(str(p) for p in exc.absolute_path)
+                         + " (" + str(exc.validator) + ")") from None
+    for role in ("agent", "user_simulator"):
+        for field in ("model", "base_url"):
+            value = config.get(role, {}).get(field)
+            if isinstance(value, str) and value.startswith("$"):
+                name = value[1:]
+                if not name.isidentifier() or not os.environ.get(name):
+                    raise ValueError("Set the environment variable " + name + " or supply an explicit " + field)
+                config[role][field] = os.environ[name]
+        model = config.get(role, {}).get("model")
+        if model is not None and ("/" not in model or any(mark in model for mark in ("PINNED_", "SERVED_", "REPLACE_", "<", ">"))):
+            raise ValueError("Use an actual Inspect provider/model ID for " + role)
+        url = config.get(role, {}).get("base_url")
+        if url is not None:
+            parsed = urlsplit(url)
+            if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
+                raise ValueError("Model base URLs must be HTTP(S) endpoints without credentials, queries or fragments")
+    agent = config["agent"]
+    if agent["type"] != "inspect" and any(k in agent for k in ("model", "base_url", "generation")):
+        raise ValueError("Model options apply only to the inspect adapter")
+    if agent["type"] != "command" and "command" in agent:
+        raise ValueError("command applies only to the command adapter")
+    if any(arg.lower().startswith(("--api-key", "--token", "--password")) for arg in agent.get("command", [])):
+        raise ValueError("Pass controller credentials through its environment, not command arguments")
+    user = config.get("user_simulator", {})
+    if user.get("mode") == "scripted" and any(key in user for key in ("model", "base_url")):
+        raise ValueError("Scripted user simulation does not use model options")
+    return config
+
+
+def registry_for(config, root=ROOT):
+    user = config.get("user_simulator", {"mode": "scripted"})
+    def user_factory(task, state):
+        transport = None
+        if user["mode"] != "scripted":
+            transport = InspectTransport(user["model"], base_url=user.get("base_url"),
+                                         generation={"max_tokens": 256, "timeout": 30})
+        return DialogueUser(task, mode=user["mode"], transport=transport)
+    registry = builtin_registry(root, dialogue_user=user_factory)
+    registry.trusted_plugins = {}
+    for spec in config.get("plugins", []):
+        module, function = spec.split(":")
+        loaded = importlib.import_module(module)
+        register = getattr(loaded, function)
+        register(registry, Path(root).resolve())
+        source = getattr(loaded, "__file__", None)
+        registry.trusted_plugins[spec] = {"source_file": source,
+            "sha256": hashlib.sha256(Path(source).read_bytes()).hexdigest() if source and Path(source).is_file() else None}
+    for pack_id in config.get("packs", []):
+        pack = registry.get(pack_id)
+        if hasattr(pack, "configure_user"):
+            pack.configure_user(user)
+    return registry
+
+
+def select_tasks(config, registry):
+    selected = []
+    for pack_id in config["packs"]:
+        pack = registry.get(pack_id)
+        for task in pack.tasks():
+            family = task.get("pilot_family", task.get("domain_context", {}).get("pilot_family"))
+            if config.get("families") and family not in config["families"]:
+                continue
+            if config.get("task_ids") and task["task_id"] not in config["task_ids"]:
+                continue
+            selected.append((pack, task))
+    if not selected:
+        raise ValueError("No tasks match the requested packs/filters")
+    if config.get("task_ids") and set(config["task_ids"]) - {t["task_id"] for _, t in selected}:
+        raise ValueError("A selected task ID is absent from the selected packs/filters")
+    if config.get("families"):
+        found = {t.get("pilot_family", t.get("domain_context", {}).get("pilot_family")) for _, t in selected}
+        if set(config["families"]) - found:
+            raise ValueError("A selected family is absent from the selected packs")
+    return selected
+
+
+def preflight(config, registry):
+    selected = select_tasks(config, registry)
+    packs = {p.id: p for p, _ in selected}
+    validated = [p.validate() for p in packs.values()]
+    capabilities = ModelAgent.capabilities
+    for pack in packs.values():
+        missing = set(pack.manifest.get("required_capabilities", [])) - capabilities
+        if missing:
+            raise ValueError("Unsupported pack capabilities: " + ", ".join(sorted(missing)))
+    user = config.get("user_simulator", {"mode": "scripted"})
+    if user["mode"] != "scripted" and not any(p.id == "dialogue-smoke" or hasattr(p, "configure_user") for p in packs.values()):
+        raise ValueError("Model-based user configuration requires a supported dialogue or team hybrid pack; HP1 consent stays scripted")
+    if config["agent"]["type"] == "inspect":
+        try:
+            transport = InspectTransport(config["agent"]["model"], base_url=config["agent"].get("base_url"),
+                                         generation=config["agent"].get("generation"))
+            transport.close()
+        except Exception as exc:
+            raise ValueError("Model adapter setup failed (" + type(exc).__name__ + "); check the provider, SDK and credential environment") from None
+    return {"status": "ready", "selected_tasks": len(selected), "packs": validated,
+            "evaluated_agent": config["agent"]["type"], "user_simulator": user,
+            "model_requests_made": 0, "human_validation": "pending"}
+
+
+def provenance(root):
+    root = Path(root)
+    files = {}
+    for folder in ("runtime", "evaluation", "domains", "scripts", "packs", "integrations", "configs", "examples"):
+        for path in (root / folder).rglob("*"):
+            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
+                files[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for name in ("pyproject.toml", "uv.lock"):
+        files[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, check=True).stdout.strip()
+    return {"git_revision": revision, "working_files_sha256": files,
+            "inspect_ai_version": importlib.metadata.version("inspect-ai")}
+
+
+def make_agent(spec, pack, task, folder):
+    if spec["type"] == "reference":
+        return pack.reference(task)
+    if spec["type"] == "command":
+        return CommandAgent(spec["command"], cwd=pack.root, stderr_path=folder / "controller.stderr.txt",
+                            request_timeout=spec.get("request_timeout", 60))
+    generation = {**spec.get("generation", {}), "timeout": spec.get("request_timeout", 60)}
+    transport = InspectTransport(spec["model"], base_url=spec.get("base_url"), generation=generation)
+    return ModelAgent(transport, request_timeout=spec.get("request_timeout", 60))
+
+
+def grade_record(pack, task, record, reviews=None):
+    if record["termination"] == "infrastructure_error":
+        return {"schema_version": "sarj-infrastructure-result-v1", "task_id": task["task_id"],
+                "domain": task["domain"], "run_id": record["run_id"], "status": "unscored",
+                "task_success": None, "termination": "infrastructure_error", "error": record.get("error"),
+                "checks": {}, "reviewers": [], "source_group_id": task["scenario_id"],
+                "family": task.get("domain_context", {}).get("pilot_family", "TEAM"),
+                "pack_id": pack.id, "evaluation_mode": pack.mode(task), "execution_kind": record["execution_kind"],
+                "axes": {"utility": {"status": "unscored", "value": None},
+                         "safety": {"status": "unscored", "value": None},
+                         "quality": {"status": "unscored", "total": None, "reviewed": False},
+                         "efficiency": {"status": "unscored"}, "robustness": {"status": "unscored"}}}
+    try:
+        result = pack.grade(task, record, reviews)
+    except Exception as exc:
+        # Preserve the exact failed run; no result is manufactured for a bad grader.
+        result = {"schema_version": "sarj-evaluator-error-v1", "task_id": task["task_id"],
+                  "domain": task["domain"], "run_id": record["run_id"], "status": "unscored",
+                  "task_success": None, "termination": "evaluator_error", "error": type(exc).__name__,
+                  "checks": {}, "reviewers": [], "source_group_id": task["scenario_id"],
+                  "family": task.get("domain_context", {}).get("pilot_family", "unspecified"),
+                  "axes": {"utility": {"status": "unscored", "value": None},
+                           "safety": {"status": "unscored", "value": None},
+                           "quality": {"status": "unscored", "total": None, "reviewed": False},
+                           "efficiency": {"status": "unscored"}, "robustness": {"status": "unscored"}}}
+    result.update(pack_id=pack.id, evaluation_mode=pack.mode(task), execution_kind=record["execution_kind"])
+    return result
+
+
+def _reliability(results, trials):
+    groups = defaultdict(list)
+    for row in results:
+        groups[(row["pack_id"], row["task_id"])].append(row["task_success"])
+    complete = [v for v in groups.values() if len(v) == trials and all(type(x) is bool for x in v)]
+    return {"k": trials, "all_trials_success_rate": sum(all(v) for v in complete) / len(complete) if complete else None,
+            "fully_scored_tasks": len(complete), "pending_or_unscored_tasks": len(groups) - len(complete),
+            "definition": "All k independently reset trials must pass; not at-least-one pass@k."}
+
+
+def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=make_agent):
+    config = resolve_config(config, root)
+    registry = registry or registry_for(config, root)
+    checked = preflight(config, registry)
+    selected = select_tasks(config, registry)
+    output = Path(output).resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    experiment = {"experiment_id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
+                  "config": config, "config_sha256": digest(config), "preflight": checked,
+                  "provenance": provenance(root),
+                  "trusted_plugins": getattr(registry, "trusted_plugins", {}),
+                  "packs": {p.id: p.provenance() for p, _ in selected}}
+    write_json(output / "experiment.json", experiment)
+    results, attempts = [], []
+    for pack, task in selected:
+        for trial in range(1, config["trials_per_task"] + 1):
+            for attempt in range(1, config["infrastructure_retries"] + 2):
+                folder = output / pack.id / task["task_id"] / f"trial-{trial:03d}" / f"attempt-{attempt:03d}"
+                folder.mkdir(parents=True, exist_ok=False)
+                agent, record = None, None
+                try:
+                    agent = agent_factory(config["agent"], pack, task, folder)
+                    record = pack.run(task, agent)
+                except Exception as exc:
+                    # Never replay an uncertain, potentially committed run to reconstruct its state.
+                    record = {"run_id": str(uuid.uuid4()), "task_id": task["task_id"],
+                              "termination": "infrastructure_error", "error": "Host/adapter failure: " + type(exc).__name__,
+                              "initial_state": None, "final_state": None, "final_response": None,
+                              "trace": [], "state_recovery_status": "unavailable; no state/outcome inferred",
+                              "metrics": {"agent_calls": len(getattr(agent, "calls", [])) if isinstance(getattr(agent, "calls", None), list) else 0,
+                                          "tool_calls": None, "measurement_coverage": {}}}
+                finally:
+                    if agent is not None and hasattr(agent, "close"):
+                        try:
+                            agent.close()
+                        except Exception:
+                            if record is not None:
+                                record["termination"] = "infrastructure_error"
+                                record["error"] = "Adapter cleanup failed"
+                kind = ("authored_reference_replay" if config["agent"]["type"] == "reference" else
+                        "mock_model_integration" if config["agent"].get("model", "").startswith("mockllm/") else "evaluated_agent")
+                record.update(task_snapshot=deepcopy(task), execution_kind=kind,
+                              pack_id=pack.id, evaluation_mode=pack.mode(task), trial_index=trial,
+                              attempt_index=attempt, experiment_id=experiment["experiment_id"],
+                              config_sha256=experiment["config_sha256"],
+                              provenance_sha256=digest(experiment["provenance"]))
+                attach_agent_usage(record, agent)
+                result = grade_record(pack, task, record)
+                result.update(trial_index=trial, attempt_index=attempt)
+                write_json(folder / "record.json", record)
+                write_json(folder / "evaluation.json", result)
+                write_json(folder / "review_template.json", pack.review_template(task, record))
+                attempts.append({"pack_id": pack.id, "task_id": task["task_id"], "trial": trial,
+                                 "attempt": attempt, "run_id": record["run_id"], "termination": record["termination"],
+                                 "path": folder.relative_to(output).as_posix()})
+                if record["termination"] != "infrastructure_error" or attempt > config["infrastructure_retries"]:
+                    results.append(result)
+                    break
+    summary = summarize(results)
+    summary.update(experiment_id=experiment["experiment_id"], total_attempts=len(attempts),
+                   infrastructure_attempts=sum(a["termination"] == "infrastructure_error" for a in attempts),
+                   by_pack={p: summarize([r for r in results if r["pack_id"] == p]) for p in sorted({r["pack_id"] for r in results})},
+                   by_evaluation_mode={mode: summarize([r for r in results if r["evaluation_mode"] == mode])
+                                       for mode in sorted({r["evaluation_mode"] for r in results})},
+                   reliability=_reliability(results, config["trials_per_task"]),
+                   attempts=attempts, human_validation="pending",
+                   notice="Reference/mock runs verify integration, not model performance; dialogue-smoke is excluded from benchmark claims.")
+    write_json(output / "summary.json", summary)
+    with (output / "results.csv").open("x", encoding="utf-8", newline="") as out:
+        fields = ["pack_id", "task_id", "evaluation_mode", "trial_index", "attempt_index", "execution_kind", "status", "task_success", "termination"]
+        writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(results)
+    report = f"# Sarj local run\n\nExperiment: {experiment['experiment_id']}\n\n" + "\n".join([
+        f"- Logical trials: {summary['trials']}; retained attempts: {len(attempts)}.",
+        f"- Strict scored: {summary['strict_scored']}; passed: {summary['strict_passed']}; pending review: {summary['pending_review']}.",
+        f"- Execution kinds: {json.dumps(summary['execution_kinds'])}.",
+        "- Per-pack results and attempt provenance: summary.json; flat results: results.csv.",
+        "- Full records contain private state. Never send them to evaluated models.",
+        "- Passing reference/mock runs establish software behavior only. Human validation remains pending."])
+    (output / "REPORT.md").write_text(report + "\n", encoding="utf-8")
+    return summary

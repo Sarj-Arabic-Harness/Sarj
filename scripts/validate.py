@@ -317,6 +317,12 @@ def main():
     files = [p for p in ROOT.rglob("*") if p.is_file() and included(p)]
     folders = {ROOT, ROOT / "runs"} | {p for p in ROOT.rglob("*") if p.is_dir() and included(p)}
     for folder in folders:
+        rel = folder.relative_to(ROOT).parts
+        # The parent data dictionaries document these asset leaves. Retained
+        # upstream evidence is data, not a new repository documentation tree.
+        if (len(rel) >= 4 and rel[0] == "benchmark" and rel[2] == "cases") or (
+                len(rel) >= 3 and rel[:2] == ("benchmark", "sources")):
+            continue
         require((folder / "README.md").is_file(), folder.relative_to(ROOT), "missing README.md")
     for path in files:
         if path.suffix in (".json", ".jsonc"):
@@ -327,6 +333,8 @@ def main():
             except (OSError, ValueError) as exc:
                 require(False, path.relative_to(ROOT), str(exc))
         elif path.suffix == ".md":
+            if path.relative_to(ROOT).parts[:3] == ("benchmark", "sources", "evidence"):
+                continue  # Preserve upstream Markdown bytes and their own relative links.
             for target in re.findall(r'!?\[[^\]]*\]\(([^)\n]+)\)', path.read_text(encoding="utf-8")):
                 target = target.strip().split(' "')[0].strip("<>")
                 parsed = urlsplit(target)
@@ -348,6 +356,23 @@ def main():
                 check_task(task, where, domain, taxonomy, ids, splits)
                 if isinstance(task, dict):
                     collected_tasks.append((task, where))
+        for domain in ("education", "healthcare"):
+            path = ROOT / "pilot" / domain / "tasks.json"
+            tasks = array_at(DATA.get(path), path.relative_to(ROOT))
+            require(len(tasks) == 2, path.relative_to(ROOT), "pilot must contain the two selected MSA development tasks")
+            for index, task in enumerate(tasks):
+                where = f"{path.relative_to(ROOT)}[{index}]"
+                check_task(task, where, domain, taxonomy, ids, splits)
+                if isinstance(task, dict):
+                    collected_tasks.append((task, where))
+        for domain in ("education", "healthcare"):
+            path = ROOT / "benchmark" / domain / "tasks.json"
+            if path.is_file():
+                for index, task in enumerate(array_at(DATA.get(path), path.relative_to(ROOT))):
+                    where = f"{path.relative_to(ROOT)}[{index}]"
+                    check_task(task, where, domain, taxonomy, ids, splits)
+                    if isinstance(task, dict):
+                        collected_tasks.append((task, where))
         check_baseline_links(collected_tasks)
     template_path = ROOT / "templates/task.template.jsonc"
     template = object_at(DATA.get(template_path), template_path.relative_to(ROOT))

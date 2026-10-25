@@ -1,18 +1,18 @@
 # Evaluation
 
-This folder holds the shared Quality rubric and the plan for evaluation code. **The evaluator is proposed, not implemented in this scaffold.** Each task supplies its own success criteria and axis mappings; shared code will apply them consistently.
+This folder holds the team's shared Quality rubric and the implemented evaluator for the four [local pilot cases](../pilot/README.md). `education.py` and `healthcare.py` bind deterministic assertions. `check_functions.py` combines those results with two independent evidence-cited human reviews; `aggregate.py` reports explicit denominators. Rule strings are never executed. Legacy examples do not acquire executable graders merely by sharing the format.
 
 | Existing file | What it contains | Why |
 | --- | --- | --- |
 | [quality_rubric.json](quality_rubric.json) | Evidence fidelity, essential information and clear Arabic, each scored 0–2 with review instructions. | Separate communication Quality from achieved Utility, using the same rubric across domains and dialects. |
 
-| File to add | What it should contain | Why |
+| Component | Responsibility | Why |
 | --- | --- | --- |
-| `check_functions.py` | Deterministic checks over final state, visible conversation, tool attempts, events and output artifacts. | Verify outcomes and necessary behavior without demanding one exact tool sequence. |
-| `rubrics.json` | Additional task-specific boolean criteria, such as citation support and consent, with examples. | Make human review consistent where simple comparisons are insufficient. |
-| `aggregate.py` | Utility, Quality, Efficiency, Safety and dialect Robustness summaries, plus strict success and ability results. | Report distinct scores, denominators and missing data without compensating for a required failure. |
+| `check_functions.py` | Task/run binding, human-review validation, strict success and five-axis records. | Pending judgments stay pending; fidelity and truthfulness share one judgment. |
+| `education.py`, `healthcare.py` | Explicit deterministic task bindings, with evidence for manual criteria. | Check actual state, attempted access and delivered observations; allow equivalent paths. |
+| `aggregate.py` | Strict, Utility and Safety denominators plus reviewed Quality count. | No blended score; dialect Robustness remains not evaluated. |
 
-Do not add empty files that imply these checks already work. Start by implementing the checks needed for the first reviewed samples.
+The task-specific boolean rubrics are authored inside each pilot task; no uncalibrated automatic prose judge is used. Generated review forms have blank votes and bind to exact run/task hashes. Tests use explicitly synthetic review records only; those are not independent reviews of the pilot.
 
 For each trial, the evaluator needs the task's private `evaluation` specification, initial and final environment state, the recorded interaction, and produced artifacts. These private criteria and references must never be sent to the tested agent.
 

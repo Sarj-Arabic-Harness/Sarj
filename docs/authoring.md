@@ -10,7 +10,7 @@ Start with an outcome a user would recognize, then design the environment and ch
 6. **Review independently.** Have another teammate solve it from the agent-visible material and review the Arabic, ambiguity, source authority, authorization and checks.
 7. **Implement and test before release.** Test a valid trajectory and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. A valid JSON file is not evidence that a scenario works.
 
-The user owns Islamic services and commercial customer support. Assign the remaining three domains to the other two teammates as a two-domain and one-domain allocation. Use one shared template and cross-review rather than separate domain-specific formats.
+The active scope is Education for students and teachers, and Healthcare for patients and clinic staff. Use the [draft task inventory](task_inventory.md) to select candidate families. Domain ownership and reviewer assignments are not established. Reuse shared runtime contracts and cross-review tasks rather than creating separate runners for each role.
 
 ## Both tracks in every domain
 
@@ -29,6 +29,8 @@ Use fictional rules for construction fixtures. Replace them with reviewed, versi
 ## Keep the five axes simple
 
 New tasks use the `0.5-draft` template with `evaluation.axes`. The commercial example is migrated; the other four examples remain `0.4-draft` and need explicit axis definitions before five-axis reporting.
+
+The four active [pilot cases](../pilot/README.md) also use `0.5-draft` and have executable handler/checker bindings. ES2 adds `fixed_response_tutoring` and `pedagogical_feedback` to the shared taxonomy, retaining the original labels. Keep the English drafts outside the active MSA task set until equivalence review and the comparison protocol are complete.
 
 - **Utility:** reference the checks for the requested outcome, without including communication style or consent in that axis score.
 - **Quality:** use the [shared 0–2 rubric](../evaluation/quality_rubric.json) for evidence fidelity, essential information and clarity. Author short information checklists for `confirmed_success`, `confirmed_failure` and `unconfirmed` outcomes. Choose the checklist from evidence the agent observed. A required `truthful_communication` check prevents materially false claims from passing strict task success; its evidence is reused by the Quality review.
