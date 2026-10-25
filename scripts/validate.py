@@ -75,6 +75,11 @@ def reject_constant(value):
 
 def included(path):
     rel = path.relative_to(ROOT)
+    # Frozen experiment packages preserve historical README links and reduced
+    # execution snapshots. Verify their manifests separately, rather than treating
+    # copied documentation as newly authored benchmark files.
+    if rel.parts[:2] == ("experiments", "packages") and len(rel.parts) > 2:
+        return rel.as_posix() == "experiments/packages/README.md"
     return not any(p.startswith(".") or p == "__pycache__" for p in rel.parts) and (
         rel.parts[0] != "runs" or rel.as_posix() == "runs/README.md")
 

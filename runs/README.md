@@ -1,6 +1,12 @@
 # Run outputs
 
-The software pilot writes fresh directories here. Git ignores everything except this README. Software outputs are distinct from live user-interpreter development outputs; neither is an evaluated-agent benchmark result.
+The selected [25 October final pilot](pilot_2026_10_25/README.md) is versioned:
+three immutable exports covering four models and 40 task attempts, plus separate
+assistant-led audits. Earlier probes remain local and ignored. Newly generated
+software or model runs are also ignored unless explicitly curated for publication.
+
+The software pilot writes fresh directories here. Its outputs are distinct from
+live user-interpreter checks and evaluated-agent model runs.
 
 ```text
 runs/software-pilot-<UTC timestamp>/

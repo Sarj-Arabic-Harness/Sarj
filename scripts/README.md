@@ -1,5 +1,9 @@
 # Local validation and pilot
 
+For the final model runs use the [Colab entrypoints](../experiments/colab/README.md).
+`check_final_artifacts.py` verifies the retained frozen packages and final result
+archives offline. The commands below remain useful benchmark construction checks.
+
 Run these from the repository root; only Python's standard library is needed.
 
 ```sh

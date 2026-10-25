@@ -12,6 +12,11 @@ test annotations exercise their plumbing and are explicitly labelled
 
 These are development cases. Keep them separate from a future held-out dataset.
 
+The final serving adapters have additional offline suites inside
+[experiments/packages/](../experiments/packages/README.md): 75 Qwen runner tests,
+85 ALLaM runner tests and 167 API-v2 tests. Run each suite from its package root;
+these use mocked serving/interpreter responses and make no paid model calls.
+
 `test_semantic_interpreter.py` uses mocked Responses API output to check the
 request contract, schema, provenance, failure handling and usage. Optional
 simulation tests check that no-user tasks need no interpreter, while interactive

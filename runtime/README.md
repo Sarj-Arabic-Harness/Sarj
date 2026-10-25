@@ -2,6 +2,8 @@
 
 This implements ten registered Islamic/commercial development scenarios using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. No real customer or merchant is contacted. The other three domain examples remain specifications.
 
+The final evaluated-agent loops are preserved as [frozen experiment packages](../experiments/README.md), with exact model requests, replies, tool observations and user-interpreter records. This main runtime remains the authoring and offline-validation baseline. `semantic_interpreter.py` accepts an injected response reader so the final runners can record interpreter responses without changing its fixed-fact or consent rules.
+
 | File | Purpose |
 | --- | --- |
 | [catalog.py](catalog.py) | Discover approved task packages from trusted manifests; bind executable modules locally. |

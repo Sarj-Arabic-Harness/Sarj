@@ -10,7 +10,9 @@ Start with an outcome a user would recognize, then design the environment and ch
 6. **Review independently.** Have another teammate solve it from the agent-visible material and review the Arabic, ambiguity, source authority, authorization and checks.
 7. **Implement and test before release.** Test a valid trajectory, a different valid path and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. Create a deliberate violation for every required check. Keep evaluation errors separate from task failures. A valid JSON file is not evidence that a scenario works.
 
-Build in small complete batches: task, tools, state, simulation and checks together. The first Islamic and commercial tasks now exercise this process locally with prepared actions. They are development drafts, not human-approved examples or measured model results.
+Build in small complete batches: task, tools, state, simulation and checks together. The first ten Islamic and commercial tasks have project-owner content review, offline validation and a four-model development pilot. Actual outputs have assistant-led audits; independent per-run human grading and rubric calibration remain separate. See the [final pilot evidence](../runs/pilot_2026_10_25/README.md).
+
+The target is **100 base tasks per domain: 200 in total** for Islamic services and commercial customer support. The current five per domain leave 95 per domain to curate. Dialect variants remain matched versions of a base scenario, not additional independent tasks.
 
 The user owns Islamic services and commercial customer support. Assign the remaining three domains to the other two teammates as a two-domain and one-domain allocation. Use one shared template and cross-review rather than separate domain-specific formats.
 

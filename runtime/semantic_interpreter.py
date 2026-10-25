@@ -444,7 +444,7 @@ class OpenAIInterpreter:
         return _audit_candidate(value, messages)
 
     def __init__(self, model=DEFAULT_MODEL, timeout_seconds=45, api_key=None,
-                 max_output_tokens=2048, reasoning_effort=None):
+                 max_output_tokens=2048, reasoning_effort=None, response_reader=None):
         if type(model) is not str or not re.fullmatch(r"[A-Za-z0-9_.:/-]{1,200}", model):
             raise ValueError("model must be a nonempty OpenAI model name")
         if (type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds)
@@ -460,6 +460,7 @@ class OpenAIInterpreter:
         if (type(api_key) is not str or len(api_key) > 1024
                 or not api_key.isascii() or any(c.isspace() for c in api_key)):
             raise ValueError("OPENAI_API_KEY must contain one nonempty ASCII credential")
+        self._response_reader = response_reader
         self.model = model
         self.timeout_seconds = timeout_seconds
         self.max_output_tokens = max_output_tokens
@@ -579,7 +580,8 @@ class OpenAIInterpreter:
                "input_sha256": hashlib.sha256(json.dumps(messages, ensure_ascii=False, sort_keys=True).encode()).hexdigest()}
         usage_seen = False
         try:
-            raw = _read_response(request, self.timeout_seconds)
+            reader = self._response_reader or _read_response
+            raw = reader(request, self.timeout_seconds)
             if type(raw) is not bytes or len(raw) > MAX_RESPONSE_BYTES:
                 raise SimulatorError("OpenAI interpreter response exceeded its size limit")
             try:

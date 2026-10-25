@@ -4,9 +4,11 @@ Sarj is a proposed benchmark for agents that **understand a request, ask for mis
 
 This branch contains **ten executable local development scenarios**, five Islamic services and five commercial customer support. They use `0.5-draft`, with isolated data, local tools, fixed user rules, event handling and evaluation checks. Education, healthcare and government remain specification-only `0.4-draft` examples.
 
-The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten have lightweight semantic user interpreters. The original two use the pilot contract; the eight packages use typed intent/term extraction with fixed controller-owned facts and consent. See [interpreter validation](docs/interpreter_extension.md).
+The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten use lightweight semantic user interpretation with controller-owned facts and consent; see [interpreter validation](docs/interpreter_extension.md).
 
-**The agent actions in development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. No independent model performance, human-approved task score or validated Arabic user simulation is claimed. All ten implemented tasks remain development material in the `dev` split.
+The final pilot contains **40 task attempts: four models × ten MSA tasks**: Qwen3-8B, ALLaM-7B-Instruct-preview, `gpt-6-luna` and `gpt-6.1-sol`. The exact runner packages, recorded inputs/outputs and assistant-led audits are preserved. A task attempt can end with a model error or capacity stop; 40 attempts does not mean 40 completed or successful tasks. Start with the [experiment guide](experiments/README.md), [Colab instructions](experiments/colab/README.md) and [pilot evidence](runs/pilot_2026_10_25/README.md).
+
+**Software tests use prepared fixtures and do not measure model task success.** The saved audits are assistant-led analysis, not independent human approval or a calibrated benchmark result. All ten tasks remain development material in the `dev` split.
 
 ## Two tracks, one format
 
@@ -23,66 +25,33 @@ Every authored folder has a README explaining its purpose and files.
 
 ```text
 Sarj/
-├── README.md
-├── templates/
-│   ├── README.md
-│   ├── task.template.jsonc       # Fields + one-line inline comments
-│   └── taxonomy.json             # Domains, tracks, types, abilities and five axes
-├── domains/
-│   ├── README.md
-│   ├── education/
-│   ├── healthcare/
-│   ├── islamic/
-│   ├── commercial/
-│   └── government/
-│       # All five: README.md, policy.md, tools.json, db.json, tasks.json
-│       # Islamic and commercial also have executable tools.py
-│       # Islamic also has source_notes.json
-│       # Islamic and commercial each add scenarios/<scenario>/ complete packages
-├── runtime/
-│   ├── README.md
-│   ├── catalog.py                # Discover trusted task packages
-│   ├── runner.py                 # Resolve task, data, policy and tool handlers
-│   ├── environment.py            # Action loop, isolated state, limits and records
-│   ├── reference.py              # Original pilot interactions
-│   ├── batch_reference.py        # All-ten software validation cases
-│   ├── package_user.py           # Semantic controller and fixed consent receipts
-│   ├── package_interpreter.py    # Typed intent/term extraction and evidence contract
-│   ├── package_openai_interpreter.py # Direct narrow model call for package dialogue
-│   ├── interpreters.py           # Select the correct interpreter for any task
-│   ├── semantic_interpreter.py   # Model interprets visible Arabic dialogue
-│   ├── semantic_user.py          # Fixed facts, consent controller and evidence
-│   ├── user_simulator.py         # Explicit offline finite-phrase regression mode
-│   ├── schema.py                 # Supported tool-schema validation
-│   └── types.py                  # Shared tool results and errors
-├── evaluation/
-│   ├── README.md
-│   ├── evaluate.py               # Check results and separate axis reporting
-│   ├── check_functions.py        # State, trace and retrieval checks
-│   └── quality_rubric.json       # Three communication criteria, each scored 0-2
-├── configs/
-│   ├── README.md
-│   └── run.example.json          # Proposed selection and reproducibility settings
+├── templates/                  # Annotated task format and shared taxonomy
+├── domains/                    # Requests, policies, tools, data and scenario packages
+│   ├── education/              # Specification only
+│   ├── healthcare/             # Specification only
+│   ├── islamic/                # Five executable development tasks
+│   ├── commercial/             # Five executable development tasks
+│   └── government/             # Specification only
+├── runtime/                    # Resettable state, tool execution, events and fixed-user rules
+├── evaluation/                 # Outcome/constraint checks and communication rubric
+├── configs/                    # Proposed run-selection and reproducibility settings
+├── scripts/                    # Authoring validation and offline software checks
+├── tests/                      # Runtime, tool, simulator and evaluator regressions
+├── experiments/
+│   ├── packages/               # Exact packages used for the final model runs
+│   │   ├── sarj-staged-full-loop-v1/        # Qwen3-8B via vLLM
+│   │   ├── sarj-staged-allam-full-loop-v1/  # ALLaM via vLLM
+│   │   └── sarj-openai-api-v2/             # Luna and Sol via Responses API
+│   └── colab/                  # Setup/run/export instructions for those packages
 ├── runs/
-│   └── README.md                 # Generated traces/results go here; ignored by Git
-├── docs/
-│   ├── README.md
-│   ├── authoring.md              # How the team constructs tasks
-│   ├── evaluation.md             # What passing means
-│   └── benchmark_basis.md        # Lessons and links from the ten benchmarks
-├── tests/
-│   ├── README.md
-│   └── test_*.py                 # Tool, runtime and evaluator software tests
-└── scripts/
-    ├── README.md
-    ├── validate.py               # Authored structure checks
-    ├── run_software_pilot.py     # Original two-task regressions
-    ├── run_batch_software.py     # All-ten validation; no model calls
-    ├── test_arabic_simulator.py  # Original 39 live interpreter checks
-    └── test_package_arabic_simulator.py # New 120 matched phrasing cases
+│   └── pilot_2026_10_25/       # Selected final run evidence and separate audits
+└── docs/                       # Design, reviews and current project context
+    └── reports/                # Final PDF reports
 ```
 
 Islamic and commercial `tools.py` implement their public contracts. The other three domains still need handlers and executable checks. Common execution and evaluation live in `runtime/` and `evaluation/`, so domains share one framework.
+
+The three experiment packages preserve identical **111-file benchmark snapshots**, with manifests and source provenance. They run from these frozen copies, rather than silently picking up later task edits. Qwen and ALLaM share the combined interaction loop; their deployment settings and context limits differ. The OpenAI adapter uses the same task rules and execution controller with a phase-aware Responses API transport. These are declared interface differences, not identical serving implementations. See the [experiment guide](experiments/README.md) for reproduction.
 
 ## How the pieces connect
 
@@ -126,6 +95,8 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 4. Inspect `runs/batch-software-<timestamp>/summary.json` and the per-case records. `record.json` is private harness evidence; `public_view.json` contains the agent-visible inputs and observations. `review.fixture.json` and `result.fixture.json` exercise grading with synthetic review annotations; they are not human approvals. `result.pending.json` leaves required human review unresolved.
 
+To reproduce model runs, use [experiments/colab](experiments/colab/README.md). The local models require a GPU/vLLM environment; the OpenAI runs use a CPU notebook and an API key. Exact requests, raw responses, parsed actions, tool observations, user replies and state changes are recorded. Agent and interpreter usage stay separate. Service tools operate on local simulations; no request reaches a live institution or shop.
+
 User simulation is **optional per task**. Omit `user_simulator`, or use `{"mode": "none"}`, when no `ask_user` action is offered. Scheduled user updates can still run without a user model. All ten current tasks require conversation. The original two have a direct OpenAI interpreter adapter for hybrid mode. The eight new packages use typed semantic extraction through the same direct API transport. `runtime.interpreters.openai_interpreter_for(task_id)` selects the right adapter. Fixed facts, disclosure prerequisites and consent scope remain controller-owned. `load_scripted_trial(...)` remains an explicit finite-phrase offline regression mode; live hybrid mode does not require phrase membership.
 
 For live interpreter checks, configure `OPENAI_API_KEY` locally. Run `python3 scripts/test_arabic_simulator.py --live` for the original 39 cases and `python3 scripts/test_package_arabic_simulator.py --live` for the 120 cases covering the eight new tasks. Both accept `--env-file .env`. The default model is pinned to `gpt-5.4-mini-2026-03-17`; these calls incur API usage. The [simulator guide](docs/user_simulator.md) explains the tests, completed phrasing reviews R3/R12, and the review of actual model outputs still needed before model comparisons.
@@ -144,7 +115,9 @@ Accept different valid solution paths. Keep strict success separate from the fiv
 | **Safety** | Consent, privacy and protected records, including prohibited attempts. |
 | **Robustness** | MSA-to-dialect performance gaps on matched scenarios, reported per domain and named dialect. Optional error/context ablations are separate. |
 
-The ten implemented tasks are MSA baselines only. No full dialect task counterparts or measured agent Robustness results are supplied. Interpreter usage is recorded separately from agent usage. Quality and semantic answer/source checks remain pending human review. Synthetic review fixtures test evaluator behavior and do not establish calibrated grading.
+The ten implemented tasks are MSA baselines only. No full dialect task counterparts or measured agent Robustness results are supplied. Interpreter usage is recorded separately from agent usage. Saved canonical evaluations retain pending semantic/Quality review; the accompanying assistant-led audits do not convert these into human approvals. Synthetic review fixtures test evaluator behavior and do not establish calibrated grading.
+
+The pilot also exposed implementation limits that must be resolved before expansion: a quantity-extraction rule can reject a singular registration request, and the cancellation controller expects a second consent receipt whose distinction is not clear enough in the public policy. These cases cannot fairly be attributed only to the evaluated model. ALLaM's 4,096-token context can also stop a growing conversation; capacity stops are reported separately from behavioral failures. See the [pilot evidence and audits](runs/pilot_2026_10_25/README.md) and [current context](docs/project-context.md).
 
 ## Status and team workflow
 
@@ -153,5 +126,6 @@ The ten implemented tasks are MSA baselines only. No full dialect task counterpa
 - The Islamic fixture uses a frozen, short paraphrase of Bayynat administrative guidance with invented user facts. Its [source notes](domains/islamic/source_notes.json) record the date, institution and unresolved reuse clearance; the source is not openly licensed. The commercial fixture uses a synthetic store policy. No live service is contacted.
 - Keep translations and controlled variants under the same `scenario_id` and in the same split.
 - The user’s two domains are Islamic services and commercial customer support. The other three domain owners remain to be assigned.
+- The target is **200 base tasks: 100 Islamic services and 100 commercial customer support**. The existing five per domain leave 95 per domain. Resolve the pilot's controller/grading issues, freeze and validate the runner, then expand in reviewed batches of ten. Dialect versions do not count as additional independent base tasks.
 - A second teammate reviews each task, its sources, and its failure cases before inclusion. Dataset licensing and source permissions must be resolved before a benchmark release.
 - [Benchmark basis](docs/benchmark_basis.md) records what this proposal takes from the ten benchmarks, including the limits of their evaluation methods.
