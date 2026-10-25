@@ -76,7 +76,8 @@ class PackageOpenAITests(unittest.TestCase):
 
     def test_factory_selects_all_ten_without_network(self):
         with patch("runtime.semantic_interpreter._read_response") as network:
-            profiles = list_profiles()
+            profiles = [profile for profile in list_profiles()
+                        if "ask_user" in profile["task"]["protocol"]["allowed_actions"]]
             self.assertEqual(len(profiles), 10)
             for p in profiles:
                 adapter = openai_interpreter_for(p["task"]["task_id"], api_key="test-credential")

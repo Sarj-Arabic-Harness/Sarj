@@ -1,8 +1,10 @@
 # Government and law
 
+The Lebanon construction work is tracked in [docs/government](../../docs/government/README.md) and the [actual-source register](sources/README.md). Actual DGCS documents support the executable [civil-extract development task](scenarios/lb_civil_extract_inquiry/README.md), pending independent administrative/Arabic review; municipal sourcing remains unresolved. The fictional domain-level example below is excluded from that work; its invented facts must not be reused as Lebanese administrative rules.
+
 This folder proposes a government and law service environment. The example answers a procedural question about a wholly fictional municipality. Its fees, documents and processing time are invented training facts, not legal guidance or a description of an actual jurisdiction.
 
-These are **authoring examples, not an executable benchmark**. `tools.py`, the runtime and automated evaluators are not implemented. Natural-language check rules are specifications for the later evaluator.
+The domain-level files listed below are **authoring examples, not an executable benchmark**. Their handlers and automated evaluators are not implemented. The separate package under `scenarios/` has actual sources, tools and checks bound to the shared runtime.
 
 | File | What belongs here and why |
 | --- | --- |

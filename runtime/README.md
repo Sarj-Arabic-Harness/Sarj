@@ -1,10 +1,10 @@
 # Local runtime
 
-This implements ten registered Islamic/commercial development scenarios using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. No real customer or merchant is contacted. The other three domain examples remain specifications.
+This implements ten registered Islamic/commercial development scenarios and one government inquiry using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. The government inquiry has no simulator and uses captured actual DGCS documents; its independent content review is pending. The education/healthcare and older fictional government domain-level examples remain specifications.
 
 | File | Purpose |
 | --- | --- |
-| [catalog.py](catalog.py) | Discover approved task packages from trusted manifests; bind executable modules locally. |
+| [catalog.py](catalog.py) | Discover registered task packages from trusted manifests; bind executable modules locally. Registration and independent content approval are separate. |
 | [package_user.py](package_user.py) | Package fixed facts, semantic or scripted questions, disclosure prerequisites and auditable scoped consent. |
 | [package_interpreter.py](package_interpreter.py) | Define bounded acts, consent intent, proposal slots and source bindings for the eight package tasks. |
 | [package_openai_interpreter.py](package_openai_interpreter.py) | One direct structured-output request for package semantics; shares the original transport and usage accounting. |
@@ -58,11 +58,13 @@ The backend enforces ownership and tool preconditions; it does not infer convers
 
 Unknown tools, malformed arguments and domain-precondition errors return ordinary observations without changing state. A faulty handler, invalid output, read-only mutation or uncommitted mutation rolls back and ends with `infrastructure_error`.
 
+A trusted task loader may supply an optional `tool_error_messages` map keyed by stable error codes. The runtime applies it before logging/returning the public error, retaining native diagnostics privately. Government language conditions use this for equivalent Arabic/English error prose. Without a map, existing tasks preserve their original error behavior; successful results, codes and state effects do not change.
+
 ## Limits and supported scope
 
-- Only sequential actions and these ten registered task profiles are implemented. Parallel execution, resource mounts and unsupported event hooks fail setup. User simulation can be omitted or `none` when `ask_user` is unavailable, `scripted` for offline regression, or `hybrid` for meaning-based questions. Scheduled user events do not themselves require a model.
+- Only sequential actions and the eleven registered task profiles are implemented. Parallel execution, resource mounts and unsupported event hooks fail setup. User simulation can be omitted or `none` when `ask_user` is unavailable, `scripted` for offline regression, or `hybrid` for meaning-based questions. Scheduled user events do not themselves require a model.
 - Each action, including `final`, consumes an agent step. Every attempted tool call counts, including invalid calls and retries. Delivered user replies and correction messages consume user turns.
-- Wall time is checked **between actions**; running handlers are not interrupted by a hard timeout. The current tools are bounded local operations. A future network/model runner needs enforced call timeouts.
+- Wall time is checked **between actions**; running handlers are not interrupted by a hard timeout. The current tools are bounded local operations. The optional government API runner additionally bounds each API request by its configured timeout and the remaining task wall budget.
 - Hybrid mode makes one direct Responses API request per question, using a strict output schema, no tools and `store: false`. The default is `gpt-5.4-mini-2026-03-17`. Code then applies fixed fact/consent rules. Unknown, contradictory or incomplete terms cannot authorize a return. A backend/invalid-output failure ends as unscored `infrastructure_error`; there is no silent scripted fallback.
 - `load_scripted_trial(...)` explicitly selects the finite-phrase controller for offline software tests (legacy or package-specific). It is not a fair interface for arbitrary model questions. Keep these ten interactive tasks in `hybrid` for live use: disabling conversation would remove their clarification/consent requirements.
 - Interpreter input contains only shared public context, the initial request and visible user/assistant dialogue. Tool outputs, private facts and grading keys are excluded. Code copies the selected source messages exactly for audit; this proves provenance, not semantic correctness. The original return interpreter clears unused return terms for non-consent acts. The package interpreter uses its separate typed proposal contract and validates source bindings; uncertainty and privacy flags cannot grant approval.

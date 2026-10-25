@@ -15,7 +15,7 @@ def _read(path):
 def list_profiles(root=ROOT):
     root = Path(root).resolve()
     profiles = []
-    for domain in ("islamic", "commercial"):
+    for domain in ("islamic", "commercial", "government"):
         base = root / "domains" / domain
         for task in _read(base / "tasks.json"):
             if task["task_id"] in LEGACY_IDS:

@@ -8,7 +8,7 @@ The same task format and runtime contract serve all five domains.
 | [healthcare](healthcare/README.md) | Arrange a fictional routine appointment with explicit consent. | Transactional action |
 | [islamic](islamic/README.md) | Clarify elapsed time and retrieve Bayynat's administrative inquiry-follow-up guidance. | Grounded inquiry |
 | [commercial](commercial/README.md) | Follow changed return intent and recover from a write timeout without a duplicate. | Transactional action |
-| [government](government/README.md) | Explain a fictional public-service procedure using the correct source. | Grounded inquiry |
+| [government](government/README.md) | Actual-source Lebanon civil-extract development inquiry, plus a separate unregistered fictional authoring example. | Grounded inquiry |
 
 These are authoring examples, not a five-task evaluation release. Each domain should eventually include both tracks and a reviewed spread of task types and abilities.
 
@@ -21,7 +21,7 @@ These are authoring examples, not a five-task evaluation release. Each domain sh
 | `tools.json` | Public tool descriptions, argument/return schemas, app names, effects and errors. |
 | `db.json` | Synthetic starting records and frozen source documents; reset for every trial. |
 | `tasks.json` | Task array: public request, private setup, simulator/events, evaluation checks. |
-| `tools.py` | Executable handlers for Islamic and commercial tasks; still to be implemented for the other domains. |
+| `tools.py` | Executable handlers for Islamic/commercial tasks and the government scenario package; the remaining domain-level examples are specifications. |
 
 Use shared data for common entities; use a task's optional `environment.initial_state` for a complete replacement snapshot. Keep documents in `db.json` initially. Add `documents/` with its own README only if real frozen attachments make a separate folder useful.
 
@@ -35,4 +35,4 @@ shared runner and validated by offline software tests. See the
 [first-batch inventory](../docs/batch_01.json) and
 [package file guide](../docs/batch_01.md).
 
-Islamic and commercial use `0.5-draft` and are executable local development fixtures with all five axis definitions. Human semantic/Quality review is pending, and dialect Robustness is unmeasured. The other three domain examples remain `0.4-draft` specifications; migrate their checks and communication checklists using the [template guide](../templates/README.md) and implement their tools before evaluation.
+Islamic/commercial tasks and the new [government inquiry](government/scenarios/lb_civil_extract_inquiry/README.md) use `0.5-draft` and are executable development material with all five axis definitions. Human run-level semantic/Quality review is pending, and dialect Robustness is unmeasured. The government package additionally awaits independent administrative/Arabic source review. Education, healthcare and the older fictional government domain-level example remain `0.4-draft` specifications.

@@ -31,8 +31,11 @@ class BatchConstructionTests(unittest.TestCase):
     def test_all_eight_registered_package_files_receive_full_task_checks(self):
         collected, ids = self.check_packages()
         self.assertEqual(construction.ERRORS, [])
-        self.assertEqual(ids, set(PACKAGES))
-        self.assertEqual({task["task_id"] for task, _ in collected}, set(PACKAGES))
+        legacy_packages = {task["task_id"] for task, _ in collected
+                           if task["domain"] in {"islamic", "commercial"}}
+        self.assertEqual(legacy_packages, set(PACKAGES))
+        self.assertEqual(ids, set(PACKAGES) | {"GOV-GI-LB-001-ar"})
+        self.assertEqual({task["task_id"] for task, _ in collected}, ids)
         data = deepcopy(self.data)
         path = ROOT / PACKAGES["COM-GI-001-ar"] / "task.json"
         data[path]["task_types"] = ["nonexistent_task_type"]

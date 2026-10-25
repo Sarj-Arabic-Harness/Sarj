@@ -9,9 +9,16 @@ from .user_simulator import ScriptedUser
 
 class Trial:
     def __init__(self, task, state, policy, tools, handler, *, monotonic=time.monotonic,
-                 interpreter=None, simulator_mode=None, package_profile=False):
+                 interpreter=None, simulator_mode=None, package_profile=False,
+                 tool_error_messages=None):
         self.task, self.initial_state, self.state = deepcopy(task), deepcopy(state), deepcopy(state)
         self.policy, self.handler = policy, handler
+        self.tool_error_messages = deepcopy({} if tool_error_messages is None else tool_error_messages)
+        if (not isinstance(self.tool_error_messages, dict) or
+                any(not isinstance(code, str) or not code.strip() or
+                    not isinstance(message, str) or not message.strip()
+                    for code, message in self.tool_error_messages.items())):
+            raise ConstructionError("Tool error messages must map nonempty codes to nonempty text")
         self.clock = monotonic
         self.started = monotonic()
         self.simulator_seconds = 0.0
@@ -169,6 +176,10 @@ class Trial:
             if not text.strip() or len(text) > self.task["protocol"]["limits"].get("max_message_characters", 2000):
                 self._end("agent_error", "Empty or over-limit dialogue action")
                 return None
+        if (kind == "final" and len(action["content"]) >
+                self.task["protocol"]["limits"].get("max_message_characters", 2000)):
+            self._end("agent_error", "Over-limit final response")
+            return None
         if not self._budget(tool=kind == "tool_call", user=kind == "ask_user"):
             return None
         self.steps += 1
@@ -231,7 +242,11 @@ class Trial:
             result, committed = deepcopy(outcome.data), outcome.committed
         except ToolError as exc:
             self.state = before
-            result = {"error": {"code": exc.code, "message": exc.message, "commit_state": "not_committed"}}
+            message = self.tool_error_messages.get(exc.code, exc.message)
+            if exc.code in self.tool_error_messages:
+                self._log("runtime", "tool_error_diagnostic", {
+                    "call_id": call_id, "code": exc.code, "native_message": exc.message}, "private")
+            result = {"error": {"code": exc.code, "message": message, "commit_state": "not_committed"}}
         except Exception as exc:
             self.state = before
             self._log("runtime", "infrastructure_error", {"error_type": type(exc).__name__, "message": str(exc)}, "private")

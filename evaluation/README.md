@@ -1,6 +1,6 @@
 # Evaluation
 
-The ten-task development batch has an executable evaluator. It evaluates trusted run records from the local runtime, with scripted or live-interpreted user replies; it does not call a model or automatically judge Arabic meaning. Benchmark-wide aggregation and the other three domains remain unimplemented.
+The original ten-task development batch and the government inquiry share this executable evaluator. It evaluates trusted run records from the local runtime, with scripted/live-interpreted user replies or no simulator as the task requires; it does not call a model or automatically judge Arabic meaning. Benchmark-wide aggregation and the remaining specification-only domain examples are unimplemented. The government [evaluation protocol](../domains/government/scenarios/lb_civil_extract_inquiry/evaluation_protocol.md) defines its evidence checks and pending human judgments.
 
 | File | Purpose |
 | --- | --- |

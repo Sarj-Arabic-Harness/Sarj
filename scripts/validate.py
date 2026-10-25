@@ -79,6 +79,25 @@ def included(path):
         rel.parts[0] != "runs" or rel.as_posix() == "runs/README.md")
 
 
+def check_markdown_links(path, content):
+    run_root = (ROOT / "runs").resolve()
+    for target in re.findall(r'!?\[[^\]]*\]\(([^)\n]+)\)', content):
+        target = target.strip().split(' "')[0].strip("<>")
+        parsed = urlsplit(target)
+        if parsed.scheme or parsed.netloc or not parsed.path:
+            continue
+        candidate = (path.parent / unquote(parsed.path)).resolve()
+        # Generated run artifacts are deliberately ignored by Git and may be
+        # absent in a clean checkout. The tracked runs/README.md and ordinary
+        # repository links still require targets; resolve before checking so
+        # traversal or symlinks outside runs cannot inherit this exemption.
+        generated_run = (run_root.is_relative_to(ROOT.resolve()) and
+                         candidate.is_relative_to(run_root) and
+                         candidate not in (run_root, run_root / "README.md"))
+        require(generated_run or candidate.exists(), path.relative_to(ROOT),
+                f"broken local link: {target}")
+
+
 def resolve_ref(value, where):
     if not require(text(value), where, "must be a repository-relative path"):
         return None
@@ -378,11 +397,7 @@ def main():
             except (OSError, ValueError) as exc:
                 require(False, path.relative_to(ROOT), str(exc))
         elif path.suffix == ".md":
-            for target in re.findall(r'!?\[[^\]]*\]\(([^)\n]+)\)', path.read_text(encoding="utf-8")):
-                target = target.strip().split(' "')[0].strip("<>")
-                parsed = urlsplit(target)
-                if not parsed.scheme and not parsed.netloc and parsed.path:
-                    require((path.parent / unquote(parsed.path)).exists(), path.relative_to(ROOT), f"broken local link: {target}")
+            check_markdown_links(path, path.read_text(encoding="utf-8"))
     taxonomy = object_at(DATA.get(ROOT / "templates/taxonomy.json"), "templates/taxonomy.json")
     if not all(isinstance(taxonomy.get(k), dict) for k in ("domains", "tracks", "task_types", "abilities")):
         require(False, "templates/taxonomy.json", "missing taxonomy mappings")
