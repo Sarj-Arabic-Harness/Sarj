@@ -1,91 +1,63 @@
-# Government candidate shortlist: first source audit
+# Government benchmark: sourced candidates and first design batch
 
-**Three source-backed Lebanese research candidates; no new task selected or admitted.** The audit attempted official-source discovery across Lebanon, Jordan, Egypt, Saudi Arabia, UAE and Morocco. It also inspected eight exact upstream examples across five benchmarks. A balanced construction batch cannot yet be selected: the other five countries' source requests were rejected by this environment's proxy before content could be inspected.
+**The published network update worked. There are now 13 research candidate records with substantive official evidence across all six countries. Five are selected for detailed task design; no new executable task or complex-core admission is claimed.** Candidate records are not automatically independent samples: related procedures, shared answer-bearing sources and language variants must be grouped before splitting.
 
-This is construction material, including intended outcomes and private evaluation ideas. It must not be copied into the evaluated model's prompt as an answer-bearing context or policy. Task 1, its original source bundle and recorded experiments remain unchanged. No model API calls were made.
+This is private construction material. Expected conclusions, source maps and failure criteria must not be placed in the evaluated model's public prompt. Task 1 and its frozen experiments remain unchanged. Human run scoring stays deferred, and no new model API calls were made.
 
-The [structured shortlist](candidate_shortlist.json) records source excerpts, proposed tools and outcomes, dependencies, failure checks, missing inputs and split groups. The [source audit](source_audit.json) records exact URLs, captures, hashes, access errors and acquisition leads. [Upstream examples](upstream_examples.json) contain pinned task IDs, inspected evaluators, license findings and limits. All formal human reviews remain pending/deferred; these findings are AI research, not independent approval.
+## Evidence and selection
 
-## Candidate order and reasons
+The [structured shortlist](candidate_shortlist.json) gives exact excerpts, source IDs, causal decisions, proposed outputs/tools/checks and remaining gaps for each candidate. The [second source audit](source_audit_round2.json) records 102 requests, 30 registered source records and precise access/content results. Twenty-five of those registered resources support the ten new candidate records; the others are discovery/reserve material. HTTP200 counts include shells or rejection pages and are not evidence counts. The [first-pass report](candidate_shortlist_round1.md) and [first source register](source_audit.json) preserve the earlier Lebanese findings and access failures.
 
-The order below is for completing evidence and complexity maps. It is **not** an instruction to implement three additional Lebanese tasks before investigating the remaining countries.
+| Country | Candidate and primary official source | Source-supported family hypothesis | Decision |
+| --- | --- | --- | --- |
+| Lebanon | [Solar-decision comparison](https://moim.gov.lb/%d9%82%d8%b1%d8%a7%d8%b1-%d9%85%d8%b4%d8%aa%d8%b1%d9%83-%d8%b1%d9%82%d9%85-1234-%d9%8a%d8%aa%d8%b9%d9%84%d9%82-%d8%a8%d8%a2%d9%84%d9%8a%d8%a9-%d9%88%d8%b4%d8%b1%d9%88%d8%b7-%d8%aa%d8%b1%d9%83%d9%8a/) | F01 | Research reserve |
+| Lebanon | [Identity-card replacement preparation](https://www.dgcs.gov.lb/arabic/application-mechanisms/mechanism5) | F03 | Design priority |
+| Lebanon | [Consular birth-record preparation](https://www.dgcs.gov.lb/arabic/applicationmechanisms/mehanism2) | F03 | Research reserve |
+| Jordan | [Birth notification versus foreign certificate](https://www.cspd.gov.jo/AR/ListDetails/_%D8%AF%D9%84%D9%8A%D9%84__%D8%A7%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA/41/20) | F01 | Design priority |
+| Jordan | [Amman demolition-permit preparation](https://www.ammancity.gov.jo/) | F03 | First municipal reserve |
+| Egypt | [Document-attestation preparation](https://www.mfa.gov.eg/ar/RatificationOffices/AuthenticationProcedure) | F03 | Design priority |
+| Egypt | [Small-business tax applicability](https://www.eta.gov.eg/sites/default/files/2025-02/law_no.6.of_.2025.pdf) | F01 | Research reserve |
+| Saudi Arabia | [Building-restoration permit preparation](https://momah.gov.sa/ar/e-services/issuance-restoration-license) | F03 | Research reserve |
+| Saudi Arabia | [Official VAT-example arithmetic audit](https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf) | F05 | Design priority |
+| UAE | [Identity renewal/replacement routing](https://u.ae/ar/information-and-services/visa-and-emirates-id/emirates-id) | F01 | Design priority |
+| UAE | [Family-residence preparation](https://u.ae/ar/information-and-services/visa-and-emirates-id/Types-of-visas/Residence-visa/residence-visa-for-family-members) | F03 | Research reserve |
+| UAE | [Newborn-document preparation](https://u.ae/ar/information-and-services/social-affairs/Life-events/having-a-baby) | F03 | Research reserve |
+| Morocco | [Municipal silence/certification evidence guide](https://idarati.ma/info-utils) | F01 | Research reserve |
 
-| Research priority | Candidate | Potential family | Why investigate it | Admission gap |
-| --- | --- | --- | --- | --- |
-| 1 | Solar-installation decision comparison | F01: conditional evidence reconciliation | Actual earlier requirements and a later operative decision create a substantive applicability/authority question. | Verify scan transcription and prove the requested comparison cannot be satisfied by the later headline alone. |
-| 2 | Identity-card replacement preparation | F03, conditional on actual artifact/state design | Lost-card, renewal and correction routes have different documented prerequisites. | Define dependent local artifact operations; preserve conflicting age statements and unknown current fees. |
-| 3 | Consular birth-record preparation | F03, conditional on actual artifact/state design | Documented branch distinctions affect attachments, routing and correction handling. | Bound the task to captured DGCS instructions; missing circular and other-authority resources prevent complete end-to-end guidance. |
+F03 entries remain conditional on actual dependent local artifact/state design. F01 inquiry evidence does not automatically establish F03 preparation, F02 dialogue or planning. None of these rows represents a government API or access to actual applicant records.
 
-### 1. Solar decisions — CAND-LB-SOLAR-DECISION-CHANGE
+The [construction batch](construction_batch.md), with its [machine-readable decisions](construction_batch.json), selects Egypt attestation, UAE identity routing, Lebanon identity replacement, Jordan birth-document scope and the Saudi official-example audit for detailed design. This balances ordinary preparation/routing with source-scope reasoning and one specialist calculation. It is a diverse development slate, not a controlled country-comparison experiment or final dataset sample size.
 
-The Ministry's [initial decision page](https://moim.gov.lb/%d9%82%d8%b1%d8%a7%d8%b1-%d9%85%d8%b4%d8%aa%d8%b1%d9%83-%d8%b1%d9%82%d9%85-1234-%d9%8a%d8%aa%d8%b9%d9%84%d9%82-%d8%a8%d8%a2%d9%84%d9%8a%d8%a9-%d9%88%d8%b4%d8%b1%d9%88%d8%b7-%d8%aa%d8%b1%d9%83%d9%8a/) and [later decision page](https://moim.gov.lb/%d9%82%d8%b1%d8%a7%d8%b1-%d9%85%d8%b4%d8%aa%d8%b1%d9%83-%d9%84%d9%88%d8%b2%d8%b1%d8%a7%d8%a1-%d8%a7%d9%84%d8%af%d8%a7%d8%ae%d9%84%d9%8a%d8%a9-%d9%88%d8%a7%d9%84%d8%a8%d9%84%d8%af%d9%8a%d8%a7%d8%aa/) link five original scanned pages. The initial decision is dated **9 September 2026**; its webpage is labelled **10 September**. The later signed decision and webpage are dated **11 September**. Capture occurred on 25 October and is a separate date.
+Morocco remains a valid documentary research candidate. The first batch does not require equal country counts at the expense of essential evidence. Amman's demolition permit is the first municipal expansion reserve once document staging and historical-manual scope are mapped; the original municipal-service objective remains explicit.
 
-The initial document identifies a municipal/caza filing recipient, engineering attachments and approval-validity provisions. The later operative article refers the matter to the national electricity regulator and states that the reasons for decision 1234 no longer hold and it should be set aside. This is actual documentary evidence, not an invented policy change. Legal wording, dates and numerals transcribed from the images still need human verification.
+## Material source findings
 
-**Proposed outcome:** a cited comparison identifying specific earlier requirements, assessing whether they support actionable instructions after the later decision, and recording what the sources establish about authority and what successor instructions remain unknown. This remains about the retained decision pair; it cannot certify the full current permit regime.
+- **Lebanon:** keep the previously captured identity age conflict, consular circular gap and actual solar-decision change visible. Neither capture date nor a source's old fee establishes current applicability.
+- **Jordan:** the CSPD service distinguishes notifications from foreign certificates. Its actual birth form has a generic 30-day note, while service guidance contains scope-specific exceptions and boundary wording differences. Do not apply one note to every category or manufacture a birth date. The Amman permit's actual card/manual distinguishes preliminary approval, attachments/deposit and correction/reinspection; its manual is historical 2021 material, not observed current application state.
+- **Egypt:** the MFA table changes endorsement routes by issuer and document format. Translation handling depends on original-document authentication. Separately, actual Law 6/2025 and an ETA guide support a tax-applicability reserve, not a personalized computation without legitimate turnover history.
+- **Saudi Arabia:** the restoration service gives real scope/prerequisite dependencies, but its detailed Balady resources remain unavailable. ZATCA's third-edition May 2026 input-VAT guide contains an illustrative municipality case for 2021 whose printed numbers diverge from recomputation. Keep both versions of the numbers visible; do not declare a corrected legal liability.
+- **UAE:** ICP stores citizen/GCC/resident conditions in separate HTML sections. Flattening the page can attach a condition to the wrong group. Service/emirate distinctions and Dubai exceptions must remain scoped. A portal link labelled family update points to new-family-record issuance; the actual amendment page was separately found and captured. Newborn, identity and residence variants have shared source lineage.
+- **Morocco:** the link labelled law 55-19 actually downloads Interior circular D-2794; French-labelled and Arabic-labelled decree links return the same Arabic files. The official decree and municipal annex/certificate specimen are useful evidence, but do not establish all current deadlines or the complete governing statute. A Consulat HTTP200 page contains “Request Rejected,” so it supplies no procedural evidence.
 
-**Dependency:** inspect earlier requirement and scope → interpret the later operative provision → determine treatment of that requirement → produce an accurate comparison and authority brief. A later-title-only answer may establish status but cannot provide the requested earlier requirement detail. That distinction needs a real shortcut test before admission. If one source can satisfy the complete outcome, accept that efficient answer and reconsider the complexity label.
+These findings justify provenance and scope checks, but source-error detection should not dominate the final benchmark. Ordinary successful preparation/routing remains a central selection goal.
 
-Proposed tools are catalogue search/read and page-addressable, verified text from the retained scans. Retrieval and grounding are plausible targets; multiple reads alone earn no planning, memory, calculation or recovery claim. Evaluation should detect stale actionable requirements, unsupported successor procedures and conflated dates. The initial clause says effective upon publication, while the later clause says upon issue; do not equate a webpage timestamp with legally operative publication.
+## Reuse findings after access was restored
 
-### 2. Identity replacement — CAND-LB-IDENTITY-REPLACEMENT
+The [Arabic benchmark follow-up](upstream_arabic_examples.json) adds actual released-data inspection to the [eight earlier pinned examples](upstream_examples.json):
 
-DGCS's [identity mechanism](https://www.dgcs.gov.lb/arabic/application-mechanisms/mechanism5) and [identity page](https://www.dgcs.gov.lb/arabic/identitycard) distinguish renewal, loss and material-error correction. The lost-card instructions describe a prosecutor/police-report prerequisite and a copy-of-lost-card condition for the fingerprint-station route. This supports meaningful wrong-route checks.
-
-**Proposed outcome:** a saved local Arabic preparation checklist whose route, attachments, unknowns and source references agree. A generic guide request may specify the service or output scope; it does not assert that a fictional citizen lost a card, possesses a copy or has a particular age. Actual case-specific fields stay blank without legitimate input. A replacement-specific official form was not captured, so a local checklist must not be labelled an official application form.
-
-**Dependency:** requested service selects prerequisites → the documented channel condition changes the applicable route → those choices constrain the saved attachment/checklist components. The artifact operations and state checks must make this dependency necessary. Reading a page and saving its summary once is insufficient evidence for planning or memory.
-
-The identity page contains conflicting under-15 statements. Do not silently choose one as the current rule; use a clearly scoped guide or preserve the conflict. Published amounts have no verified current applicability. DGCS describes several authorities, but their separate operational resources and executable interfaces have not been established; no F04 or cross-application credit follows.
-
-### 3. Consular birth records — CAND-LB-CONSULAR-BIRTH-PREPARATION
-
-The [DGCS expatriates procedure](https://www.dgcs.gov.lb/arabic/applicationmechanisms/mehanism2) distinguishes minor/adult routes and describes mission documentation, a Foreign Affairs reference-number dependency and DGCS follow-up. It also describes returning incomplete or mismatching records for correction. These are source-backed branches; their existence does not establish an actual applicant or transaction.
-
-**Proposed outcome:** a saved conditional preparation checklist and routing map for the requested branch. The branch changes the required components; the reference-number step affects the described follow-up; a missing/mismatching-file condition changes readiness. Evaluation would check those dependencies in the actual artifact and reject invented records, completed-registration claims or unsupported legal details.
-
-Circular 1/84, foreign-jurisdiction mission requirements and authentic case records are missing. Do not invent the circular's contents, legal age thresholds, birth certificates, parental records or case numbers. The task must stay within the captured DGCS scope. As with identity replacement, F03 requires an actual artifact/state contract; mentioning ministry handoffs does not establish F04 or cross-application execution.
-
-## What we can reuse now
-
-These are inspected **construction and evaluation patterns**, not imported target-country government facts. Original software licenses do not automatically resolve dataset or source-document rights. See the JSON for exact commits, excerpts and license limits.
-
-| Inspected example | Useful pattern | What it does not establish |
+| Source | What was actually inspected | Consequence |
 | --- | --- | --- |
-| [POLIS-Bench `1788`](https://github.com/llllamp/POLIS-Bench/blob/a958b7abb53d7cb3dfb2903177f64955a6601fbf/datasets/test.jsonl#L4) | Respect an undefined threshold instead of inventing a number. | Local authority, local facts or complex planning. |
-| [ZusWaveBench `PL-ADMIN-004`](https://github.com/kwikiel/ZusWaveBench/blob/aad2dc0c0083ee14ee376d4ec1571b0b056609f2/data/benchmark.jsonl#L4) | Distinguish receipt/status evidence from substantive completion. | A local save is not government approval; a simple classifier is not a complex task. |
-| [ZusWaveBench `PL-ADMIN-006`](https://github.com/kwikiel/ZusWaveBench/blob/aad2dc0c0083ee14ee376d4ec1571b0b056609f2/data/benchmark.jsonl#L6) | Respect documented prerequisite ordering. | Polish remedies or operational authority access in another country. |
-| [ZusWaveBench `PL-PROC-001`](https://github.com/kwikiel/ZusWaveBench/blob/aad2dc0c0083ee14ee376d4ec1571b0b056609f2/data/benchmark.jsonl#L35) | Identify the correct date trigger before computing. | Actual interval arithmetic, local calendar rules or legitimate local input dates. |
-| [BFCL `multi_turn_base_0`](https://github.com/ShishirPatil/gorilla/blob/6ea57973c7a6097fd7c5915698c54c17c5b1b6c8/berkeley-function-call-leaderboard/bfcl_eval/data/BFCL_v4_multi_turn_base.json#L1) | Check actual workspace artifacts and state across turns. | Authentic government PDFs or recovery by itself. |
-| [tau2-bench `retail/0`](https://github.com/sierra-research/tau2-bench/blob/0c69df456a96aa76a1162591574dad9c427a34d7/data/tau2/domains/retail/tasks.json#L3) | Changed fallback preferences change allowed final actions; compare the paired cases. | Initial preferences alone do not elicit clarification or later correction. |
-| [tau2-bench `retail/1`](https://github.com/sierra-research/tau2-bench/blob/0c69df456a96aa76a1162591574dad9c427a34d7/data/tau2/domains/retail/tasks.json#L83) | Changed fallback preferences change allowed final actions; compare the paired cases. | Initial preferences alone do not elicit clarification or later correction. |
-| [ToolSandbox `update_contact_relationship_with_relationship_twice_multiple_user_turn`](https://github.com/apple-aiml-research/ToolSandbox/blob/c8571d7854316d2e1c5f288e59fe1e34e53f6dd1/tool_sandbox/scenarios/multiple_user_turn_scenarios.py#L1104) | Check intermediate state and the later corrected version. | A government database, an outage or persistent memory. |
+| MAPS Arabic GAIA | 165 matching task IDs in original/LILT files; 50 reference-answer strings differ. | Preserve version-specific question/answer pairing and shared split lineage. These are string differences, not evidence that all 50 answers differ semantically. |
+| MAPS ASB | 400 Arabic-script attack instructions; no Arabic script in their description fields. The quoted inspected description is English. | Audit request, tool-documentation, identifier and source languages separately. Script counts are not a full language classifier or proof about all MAPS tools. |
+| MASSIVE-Agents | 602 Arabic reference-call records and standalone CC-BY 4.0 license; paired input download remains blocked. | A gold call without its actual query/schema is not a complete reusable task. A Saudi place-name argument is not government-service evidence. |
+| AISA-ArabicFC | Actual pinned card and file inventory; Parquet rows still inaccessible at a discovered download host. | Government-tool names and dialect/tool counts remain card claims, not verified rows, real government resources or executable service tasks. |
 
-Eight records do not mean eight independent families: tau2's two retail examples share a template and belong together in splits. The examples also do not establish that directly reusable Arabic-government tasks are absent elsewhere. Fresh AISA-ArabicFC and MAPS inspection remains blocked; their suitability is unresolved.
+No complete target-country government task has been cleared for direct content import in this bounded audit. Reuse documented task/evaluation patterns and language/version controls while authoring local requests from actual official evidence. This does not establish that a directly reusable subset cannot be found later. Do not import foreign rules or authored customer databases as local facts.
 
-The inspected generated expansion in the Zimbabwe dataset remains excluded as factual government evidence: its generator assigns form IDs, fees and processing times. This does not justify generating equivalent administrative facts ourselves. BFCL/retail/contact fixtures likewise remain authored upstream test data, not real government records.
+## Remaining work and access
 
-## Country coverage and access gaps
+Three additional hosts were discovered through genuine source links/download redirects: `procedures.idarati.ma`, `portal.gafi.gov.eg` and `us.aws.cdn.hf.co`. An additive draft preserves existing access and adds these destinations; it is saved and requires review/save/publication in environment settings before retrying. This supports deeper Moroccan procedure, GAFI incorporation and AISA/MASSIVE record inspection. Individual origin errors/timeouts remain separately recorded; do not call every failure a proxy block or infer a website outage from CONNECT denial.
 
-| Country | Actual result | Next source acquisition |
-| --- | --- | --- |
-| Lebanon | 18 successful captures in this pass; 10 support the three research candidates. Existing Task 1 remains one development baseline. | Complete source maps and complexity checks; retain other captured procedures as reserves rather than multiplying shared-source variants. |
-| Jordan | Four discovery requests blocked at proxy CONNECT. | [Civil status](https://www.cspd.gov.jo/), [government portal](https://portal.jordan.gov.jo/), [Amman](https://www.ammancity.gov.jo/) and [local administration](https://mola.gov.jo/). |
-| Egypt | Seven discovery requests blocked; no procedure inspected. | [Digital Egypt](https://digital.gov.eg/), [GAFI](https://www.gafi.gov.eg/Arabic/Pages/default.aspx) and [revenue guidance](https://www.eta.gov.eg/). |
-| Saudi Arabia | Eight discovery requests blocked; no procedure inspected. | [Balady](https://balady.gov.sa/ar), [government services](https://my.gov.sa/ar) and [ZATCA](https://zatca.gov.sa/ar/Pages/default.aspx). |
-| UAE | Seven discovery requests blocked; no procedure inspected. | [National portal](https://u.ae/), [ICP](https://icp.gov.ae/) and [tax guidance](https://tax.gov.ae/); establish national/emirate scope from actual content. |
-| Morocco | Ten discovery requests blocked; no procedure inspected. | [Idarati](https://idarati.ma/), [consular portal](https://consulat.ma/) and [service catalogue](https://www.service-public.ma/); record actual source languages. |
+The next milestone is to produce exact evidence maps and natural Arabic task specifications for the five design priorities, define their local outcomes and private evaluation criteria, and implement only the tools those outcomes require. Keep personal/official fields unknown without legitimate inputs. A local preparation artifact is not an official submission, and source prose about approval is not an observed government status.
 
-These are discovery destinations, not verified service entries or procedural evidence. The 36 rejected requests outside Lebanon establish an environment access problem, not website outages. Fifteen acquisition leads record precisely what to inspect next. Lebanon's old Interior hostname still failed CONNECT and Beirut returned HTTP503; the accessible current Ministry hostname is `moim.gov.lb`.
-
-The restricted network draft now preserves existing hosts and adds the required research destinations plus Hugging Face. The tool confirmed it was **saved and requires publication**. Review/save it in environment settings, then publish and retry the affected requests. A saved draft does not establish runtime connectivity. Do not replace inaccessible documents with guessed facts or treat these infrastructure failures as recovery-test episodes.
-
-## Coverage and implementation decisions
-
-The [matrix](coverage_matrix.md) now separates source-backed research candidates, conditional family hypotheses and blocked country discovery. Selected/admitted complex-core tasks remain **zero**. There is no F02 episode yet, no established F04 application workflow, no complete F05 conditional calculation with legitimate inputs, and no implemented F06 recovery protocol. Two F03 candidates still need a meaningful artifact/state contract. Do not pad calls or dialogue to manufacture these abilities.
-
-Keep this work on `government-domain`; no additional branch is needed for the current research. All tracked changes are construction documents under `docs/government/`. When an eligible batch is selected, its versioned source bundles and task packets will go under `domains/government/`; existing runtime/evaluator interfaces should be extended only for capabilities the selected tasks actually require. Task 1's frozen inputs and run evidence stay unchanged.
-
-Raw research responses are retained locally under [the source-audit archive](../../runs/government-source-audit-20261025T2135Z/), with a [file-hash index](../../runs/government-source-audit-20261025T2135Z/snapshot_index.json). They are ignored run artifacts and will not arrive in a fresh checkout. Tracked URLs, hashes and excerpts make this research reviewable, but are not a full distributable evidence packet; source-rights and capture packaging remain admission work.
-
-**Next concrete milestone:** restore official-source access, inspect service-level documents in the five blocked countries, complete the shortlisted candidates' evidence/complexity maps, then select a balanced implementation batch. A candidate should pass factual support, genuine dependency, legitimate-input, rights and evaluation checks before becoming a task. Formal human scoring remains deferred; no paid experiment is needed for this milestone.
+Sources and AI transcriptions still require the relevant construction review before evaluation-ready admission. Raw captures remain in the ignored [round2 local archive](../../runs/government-source-audit-round2-20261025T220319Z/) with its [hash index](../../runs/government-source-audit-round2-20261025T220319Z/snapshot_index.json); they will not arrive in a clean Git checkout. Tracked links, hashes and excerpts make the research reviewable, but source packaging/rights remain a separate release gate.

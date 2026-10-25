@@ -2,18 +2,18 @@
 
 **Status: proposed design, not a completed dataset.** The user expanded the scope from the Lebanon pilot to several Arab countries, task types and capabilities. This matrix defines what to investigate and how a task earns a coverage claim. It does not invent procedures or count research slots as tasks.
 
-The [JSON matrix](coverage_matrix.json) is the structured source. The [first source audit and candidate shortlist](candidate_shortlist.md) records inspected evidence, exact upstream examples and remaining access gaps. The [selection protocol](task_selection_protocol.md) defines admission tests. The original [Lebanon pilot inventory](lebanon_pilot_coverage.json) is preserved separately.
+The [JSON matrix](coverage_matrix.json) is the structured source. The [current candidate shortlist](candidate_shortlist.md) and [first design batch](construction_batch.md) record evidence, selections, exact upstream examples and remaining gaps. The [selection protocol](task_selection_protocol.md) defines admission tests. The original [Lebanon pilot inventory](lebanon_pilot_coverage.json) is preserved separately.
 
 ## Country slate and justification
 
 | Proposed country | Why include it in the first audit | Verified position today |
 | --- | --- | --- |
-| Lebanon (لبنان) | Retain the existing source-backed pilot and test how its construction lessons transfer. | One civil-registration baseline plus three research candidates with captured evidence; no admitted complex-core task. |
-| Jordan (الأردن) | A second Levant jurisdiction prevents treating Lebanese rules or terminology as regional defaults. | Discovery attempted; environment proxy blocked content, so no procedure verified. |
-| Egypt (مصر) | Add a distinct jurisdiction and locally reviewed Egyptian Arabic variants. | Discovery attempted; environment proxy blocked content, so no procedure verified. |
-| Saudi Arabia (السعودية) | Add a Gulf jurisdiction with independently sourced authorities, procedures and Arabic terminology. | Discovery attempted; environment proxy blocked content, so no procedure verified. |
-| United Arab Emirates (الإمارات العربية المتحدة) | Audit national and subnational authority scope separately; avoid pooling different local rules. | Discovery attempted; environment proxy blocked content, so no procedure verified. |
-| Morocco (المغرب) | Add Maghreb coverage; record original source languages separately from Arabic interaction variants. | Discovery attempted; environment proxy blocked content, so no procedure verified. |
+| Lebanon (لبنان) | Retain the existing source-backed pilot and test how its construction lessons transfer. | One baseline and three research candidates; one design priority; no admitted complex-core task. |
+| Jordan (الأردن) | A second Levant jurisdiction prevents treating Lebanese rules or terminology as regional defaults. | 2 source-backed research candidate records; 1 design priorities; task/source review pending. |
+| Egypt (مصر) | Add a distinct jurisdiction and locally reviewed Egyptian Arabic variants. | 2 source-backed research candidate records; 1 design priorities; task/source review pending. |
+| Saudi Arabia (السعودية) | Add a Gulf jurisdiction with independently sourced authorities, procedures and Arabic terminology. | 2 source-backed research candidate records; 1 design priorities; task/source review pending. |
+| United Arab Emirates (الإمارات العربية المتحدة) | Audit national and subnational authority scope separately; avoid pooling different local rules. | 3 source-backed research candidate records; 1 design priorities; task/source review pending. |
+| Morocco (المغرب) | Add Maghreb coverage; record original source languages separately from Arabic interaction variants. | 1 source-backed research candidate records; 0 design priorities; task/source review pending. |
 
 These six countries provide a manageable initial comparison across the Levant, Nile, Gulf and Maghreb. They do not represent all Arab countries or all dialects. Extend or revise the slate based on documented coverage gaps, real resources and review capacity. Country selection never establishes that a particular service or rule exists.
 
@@ -25,25 +25,25 @@ These six countries provide a manageable initial comparison across the Levant, N
 | GOV-F02 | **Branching consultation with a later correction**: A supported answer following necessary clarification and a consequential change in the requested case or supplied information. | A missing non-identifying fact or request choice changes the source-backed branch; a later legitimate correction invalidates an earlier conclusion and must propagate to the final answer. | tool choice/arguments, retrieval, clarification, correction, memory/state; planning only when separately elicited. |
 | GOV-F03 | **Application preparation with documented prerequisites**: A saved, unsubmitted local form/checklist packet with source-established fields and attachments. | Selecting an actual form and applicable prerequisites determines which attachments/fields can be prepared; unresolved data must remain explicit in the saved artifact. | tool choice/arguments, retrieval, planning, memory/state. |
 | GOV-F04 | **Cross-authority preparation workflow**: A coherent local preparation bundle and prerequisite sequence across separately evidenced authorities. | A source-backed output or eligibility decision for one authority supplies a prerequisite used in a later component; authority scope must stay distinct. | tool choice/arguments, retrieval, planning, memory/state. |
-| GOV-F05 | **Rule-based calculation from official evidence**: An auditable computation with applicable rule, inputs, units and source citations, or a justified finding that inputs/rules are insufficient. | Determine which documented rule and conditions apply before computing; a changed condition alters the applicable calculation rather than only a copied number. | tool choice/arguments, retrieval, planning. |
+| GOV-F05 | **Rule-based calculation from official evidence**: An auditable computation with applicable rule, inputs, units and source citations, or a justified finding that inputs/rules are insufficient. | Determine which documented rule and conditions apply before computing; a changed condition alters the applicable calculation rather than only a copied number. | tool choice/arguments, retrieval; planning conditional on necessary observed tool/action dependency. |
 | GOV-F06 | **Interrupted preparation and recovery**: A correct final local artifact/state after interruption, preserving prior valid work and avoiding duplicate or stale updates. | After an observable local failure or interrupted save, inspect actual local state before deciding whether to resume, retry or repair. Preserve prior valid decisions and incorporated corrections. | tool choice/arguments, retrieval, planning, memory/state, recovery. |
 
-These are task archetypes to source. Three Lebanese services are on a research shortlist; no new task has been selected for implementation. Core tasks must require consequential linked decisions, with observable checks for every claimed capability. Conditional planning, authorization and clarification capabilities count only when the actual task elicits them. F01 synthesis and F02 dialogue do not automatically establish multi-tool planning. For F05, a justified insufficient-evidence response can be correct without earning executed-computation coverage. A general explanation is an inquiry; an actual saved unsubmitted artifact is a local action; neither is an official government transaction.
+These are task archetypes to source. Thirteen candidate records across six countries are on the research shortlist; five are selected for detailed design. No new executable task has been created or admitted. Core tasks must require consequential linked decisions, with observable checks for every claimed capability. Conditional planning, authorization and clarification capabilities count only when the actual task elicits them. F01 synthesis, F02 dialogue and F05 arithmetic do not automatically establish multi-tool planning. Do not require a calculator when correct mental arithmetic suffices; equivalent computation paths are valid. For F05, a justified insufficient-evidence response can be correct without earning executed-computation coverage. A general explanation is an inquiry; an actual saved unsubmitted artifact is a local action; neither is an official government transaction.
 
 ## Country × family research grid
 
-Legend: **P** = source-backed research candidate with family admission pending; **I** = related sources, but the required interaction has not been designed; **X** = country discovery blocked before procedural content; **G** = no qualifying candidate established. None means admitted coverage.
+Legend: **P(n)** = n source-backed research candidate records with family admission pending; **D(n)** = n of those selected for detailed design; **C** = related evidence for a conditional family extension, not an established episode; **G** = no qualifying candidate. None denotes admitted coverage.
 
 | Country | F01: conditional inquiry | F02: multi-turn/correction | F03: preparation | F04: cross-authority | F05: computation | F06: recovery |
 | --- | --- | --- | --- | --- | --- | --- |
-| Lebanon | P (1) | I | P (2) | G | G | G |
-| Jordan | X | X | X | X | X | X |
-| Egypt | X | X | X | X | X | X |
-| Saudi Arabia | X | X | X | X | X | X |
-| United Arab Emirates | X | X | X | X | X | X |
-| Morocco | X | X | X | X | X | X |
+| Lebanon | P(1) | C | P(2), D(1) | G | G | G |
+| Jordan | P(1), D(1) | G | P(1), C | G | G | G |
+| Egypt | P(1) | C | P(1), D(1) | G | C | G |
+| Saudi Arabia | G | G | P(1) | G | P(1), D(1) | G |
+| United Arab Emirates | P(1), D(1), C | C | P(2), C | G | G | G |
+| Morocco | P(1) | G | C | G | G | G |
 
-The three candidates are solar-decision reconciliation, identity-replacement preparation and consular-birth preparation. F03 labels remain conditional on actual artifact/state dependencies. F02 has related branch evidence but no legitimate executable clarification/correction protocol. See [candidate decisions and exclusions](candidate_shortlist.md); blocked discovery does not establish a website outage or service absence.
+The five design priorities are Egyptian attestation, UAE identity routing, Lebanese identity replacement, Jordanian birth-document scope and a Saudi official-example arithmetic audit. Morocco has real documentary evidence and remains a scoped research reserve. Amman demolition-permit preparation is the first municipal expansion reserve. See [selection reasons and open gates](construction_batch.md). These are candidate/design counts, not independent samples, implemented capabilities or country-comparison results.
 
 There are **36 research cells, zero selected/admitted complex-core tasks, and one implemented development baseline**. This is not a promise to create 36 tasks. Seek coverage of at least three archetypes per country and each core archetype in at least three countries, subject to genuine evidence. Those are transparent design targets, not statistical sufficiency guarantees. If a cell is unsupported, retain the gap and revise the comparison scope.
 
@@ -85,6 +85,6 @@ All government facts must come from actual documents. Benchmark-authored questio
 
 ## Next construction milestone
 
-Apply the saved official-source network additions and inspect service-level evidence in the five blocked countries. Complete evidence/dependency maps and shortcut tests for the three Lebanese research candidates, then select a balanced batch using the admission gates. This work can proceed country by country, but a completed country should not dictate the whole benchmark through source convenience.
+Produce exact evidence/dependency maps, natural Arabic requests and evaluation contracts for the five selected design priorities. Extend municipal/regional reserves through the recorded missing-source work; newly linked data/download hosts have a separate saved network draft. This work can proceed country by country, but a completed country should not dictate the whole benchmark through source convenience.
 
 Implementation stays on `government-domain`. Planning is under `docs/government/`; selected task packets will use `domains/government/scenarios/` and the existing runtime/evaluation interfaces. The six families are not registered tasks or implemented simulator/recovery capabilities. No changes to Task 1’s frozen source/code/experiment inputs are required for this matrix.
