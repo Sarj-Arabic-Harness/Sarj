@@ -46,6 +46,8 @@ Morocco has genuine decree/annex/circular evidence and a valid bounded documenta
 
 Lebanese solar-decision comparison, consular birth preparation, Egyptian tax applicability, and UAE residence/newborn workflows remain reserves for the recorded scope/completeness/overlap reasons. Source-error and ambiguity tasks should not dominate the eventual benchmark.
 
+The user has set a **human-review checkpoint at approximately ten distinct tasks**. There are currently two: Lebanese civil-extract inquiry and Egyptian attestation. Arabic/English tool conditions and repeated episodes count toward the same task. Continue source mapping, software checks and a frozen API pilot for each new task, then review the accumulated sources, Arabic/interface equivalence, task designs and model outputs together. Formal human scores and admission remain pending; ten is a review checkpoint, not the final benchmark sample size. See the [recorded review policy](review_register.json).
+
 ## What the next construction work must produce
 
 1. **Private evidence and answer map:** every material fact, condition, number and acceptable unresolved outcome mapped to an actual clause/page/category; distinguish quotation, normalized transcription, paraphrase and source-authored illustration.
