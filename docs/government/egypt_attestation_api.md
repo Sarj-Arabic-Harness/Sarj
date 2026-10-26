@@ -50,4 +50,4 @@ python3 scripts/grade_attestation.py --record EPISODE_DIRECTORY/record.json --re
 
 The grader verifies retained/current input hashes, exact task/event/condition, empty initial store and review digest before scoring. It rejects fixture/AI annotations as human ratings, incomplete ratings, stale versions and overwritten outputs. A completed review finding task failure is a valid evaluation result, not a CLI/infrastructure error. Use the original frozen checkout for historical runs; never edit their manifests to match later code.
 
-Reports from completed attempts will be linked here. See the [task explanation](egypt_attestation_task.md) and [evaluation protocol](../../domains/government/scenarios/eg_document_attestation/evaluation_protocol.md).
+The [first actual paired pilot](egypt_attestation_live_pilot_01.md) completed both episodes with six automatic checks passing in each; semantic/Quality grading remains pending. See the [task explanation](egypt_attestation_task.md) and [evaluation protocol](../../domains/government/scenarios/eg_document_attestation/evaluation_protocol.md).
