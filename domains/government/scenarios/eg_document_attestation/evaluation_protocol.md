@@ -1,6 +1,6 @@
 # Evaluation protocol — GOV-TA-EG-001-ar v1.0
 
-Status: executable development draft; independent source/language review and empirical model testing pending. Freeze and hash source bytes, passage mapping, task, conditions, tool implementation, runtime and evaluator before an experiment. An infrastructure or input-version mismatch invalidates an episode; it is not a model failure. Do not change recorded hashes to grade an old run with new code.
+Status: executable development draft; independent source/language review pending. Model experiment status is recorded separately in the [API protocol and run reports](../../../../docs/government/egypt_attestation_api.md). Freeze and hash source bytes, passage mapping, task, conditions, tool implementation, runtime and evaluator before an experiment. An infrastructure or input-version mismatch invalidates an episode; it is not a model failure. Do not change recorded hashes to grade an old run with new code.
 
 ## Public interaction
 
@@ -31,4 +31,4 @@ All required deterministic and semantic checks must pass for task success. Witho
 
 Before admission, independently verify the retained HTML/table associations, Arabic source transcription, translation ambiguity and reference criteria, bilingual tool equivalence, redistribution rights, and the meaningfulness of the correction/state requirement. Keep shared-page variants in one leakage group. Source capture time does not establish an effective date. This is a general local guide, not an authenticated citizen dossier or a certification of current Egyptian law.
 
-Authored negative traces test wrong initial routes, stale final routes, protected-section changes, citations not observed in time, failed saves, forged observations and tampered histories. Semantic failure labels test aggregation only; they do not demonstrate that an automated judge can recognize those mistakes. Actual model runs and evidence-bound human grading are the next experimental gate after task review.
+Authored negative traces test wrong initial routes, stale final routes, protected-section changes, citations not observed in time, failed saves, forged observations and tampered histories. Semantic failure labels test aggregation only; they do not demonstrate that an automated judge can recognize those mistakes. Development API pilots can run while independent human verification is pending; they do not establish task admission or a completed human score. Use `scripts/grade_attestation.py` only with an actual completed human review and the exact retained source/code version. Model failure alone does not imply a construction defect; inspect source, tools, event delivery and grading against the frozen contract.

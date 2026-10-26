@@ -16,7 +16,9 @@ python3 scripts/run_batch_software.py
 | [run_software_pilot.py](run_software_pilot.py) | Retained original two-task regression exporter, with 11 authored conversations. |
 | [run_government_software.py](run_government_software.py) | Eleven authored task-1 cases per Arabic/English tool condition (22 checks by default); actual DGCS captures, no model calls or human ratings. |
 | [run_attestation_software.py](run_attestation_software.py) | Twelve authored Egyptian guide/correction cases per Arabic/English tool condition (24 checks); actual retained MFA source and local saved drafts, no model calls or human ratings. |
-| [run_government_model.py](run_government_model.py) | Optional bounded agent API loop for task 1; requires explicit `--live --model MODEL_ID --tool-language ar` (or `en`). See the [API guide](../docs/government/model_api.md). |
+| [run_government_model.py](run_government_model.py) | Bounded agent API loop; defaults to Lebanese Task1, supports Egyptian Task2 with `--task-id GOV-TA-EG-001-ar`. Requires explicit `--live --model MODEL_ID --tool-language ar` (or `en`). See the [Egypt API protocol](../docs/government/egypt_attestation_api.md). |
+| [export_government_walkthrough.py](export_government_walkthrough.py) | Render exact retained API inputs/outputs and delivered updates without rerunning inference. |
+| [grade_attestation.py](grade_attestation.py) | Apply an actual completed human review to Egyptian Task2 using its exact source/code/condition snapshot. |
 | [grade_government.py](grade_government.py) | Apply a completed, digest-bound human review to saved task-1 evidence using the matching source/code version. |
 
 The pilot saves a report, summary, exact source/input snapshots, and per-case public input, private run record, fixture annotations and grading results. It exits unsuccessfully if expected pass/fail checks differ or an unreviewed run receives a task score. Existing outputs are never overwritten.

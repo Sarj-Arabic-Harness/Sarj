@@ -1,5 +1,7 @@
 # Trying the first task with a model API
 
+The shared runner also supports Egyptian Task2 via `--task-id GOV-TA-EG-001-ar`; see its separate [API protocol](egypt_attestation_api.md). The instructions below describe the Lebanese default task.
+
 `scripts/run_government_model.py` is a small optional model adapter for
 `GOV-GI-LB-001-ar`, task version `2.0`. The task is an information request over four retained original
 DGCS resources. The agent chooses its own actions; the driver executes the local

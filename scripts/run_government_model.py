@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional, bounded Responses API pilot for the first government inquiry.
+"""Optional, bounded Responses API pilot for registered government tasks.
 
 Only --live reads a configured API key or sends a request. Tests inject a fake
 transport. The model chooses actions; this driver executes only Trial tools.
@@ -29,11 +29,17 @@ from domains.government.scenarios.lb_civil_extract_inquiry.conditions import (
     condition_metadata, error_messages_for, load_condition_trial,
     task_for_condition, tools_for_condition,
 )
+from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
+from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v3-minimal-ar"
+ADAPTER_VERSION = "government-responses-v4-delivered-user-events"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 ALLOWED_TOOLS = {"list_source_documents", "read_source_document"}
+TASK_BINDINGS = {
+    TASK_ID: (lb_conditions, ALLOWED_TOOLS),
+    "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
+}
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
 
 
@@ -77,12 +83,15 @@ def _runtime_message(protocol):
     """Disclose enforced execution limits, not task facts or a retrieval plan."""
     if (protocol["scheduling"] != "sequential"
             or set(protocol["allowed_actions"]) != {"tool_call", "assistant_message", "final"}
-            or protocol["limits"]["max_user_turns"] != 0):
+            or type(protocol["limits"]["max_user_turns"]) is not int
+            or protocol["limits"]["max_user_turns"] not in (0, 1)):
         raise ValueError("Unsupported government API execution protocol")
     limits = protocol["limits"]
+    interaction = ("ولا توجد جولات لردود المستخدم. " if limits["max_user_turns"] == 0 else
+                   "وقد ترد رسالة متابعة واحدة من المستخدم أثناء التنفيذ. ")
     return (
         "حدود التنفيذ: استدعاءات الأدوات متتابعة، باستدعاء واحد في كل خطوة. "
-        "يمكن إرسال رسائل مساعدة أو إجابة نهائية، ولا توجد جولات لردود المستخدم. "
+        "يمكن إرسال رسائل مساعدة أو إجابة نهائية، " + interaction +
         f"الحد الأقصى {limits['max_agent_steps']} إجراءً، "
         f"منها {limits['max_tool_calls']} استدعاءً للأدوات، "
         f"خلال {limits['max_wall_seconds']} ثانية. "
@@ -143,11 +152,18 @@ def save(path, value):
 
 def snapshot_inputs(destination):
     """Retain exact task/runtime/evaluator inputs, including original sources."""
-    files = [Path(__file__).resolve(), ROOT / "scripts/grade_government.py"]
+    files = [Path(__file__).resolve(), ROOT / "scripts/grade_government.py",
+             ROOT / "scripts/grade_attestation.py", ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
                      if p.is_file() and "__pycache__" not in p.parts
                      and not p.name.startswith(".env") and p.suffix != ".pyc")
+    # The registry reads all domains' manifests/task definitions before loading
+    # the selected package. Keep those inputs reproducible too.
+    for domain in ("islamic", "commercial", "government"):
+        base = ROOT / "domains" / domain
+        files.extend((base / "tasks.json", base / "scenarios/manifest.json"))
+        files.extend((base / "scenarios").glob("*/task.json"))
     hashes = {}
     for path in sorted(set(files)):
         relative, data = path.relative_to(ROOT), path.read_bytes()
@@ -236,20 +252,20 @@ def _action(response, seen_call_ids):
     return ("commentary" if phases and all(p == "commentary" for p in phases) else "final"), text
 
 
-def _validate_condition_trial(trial, tool_language):
+def _validate_condition_trial(trial, tool_language, *, bindings=lb_conditions):
     """Never label a different tool interface as the requested condition.
 
     Tests may inject isolated state or narrower budgets, but the public task,
     policy, schemas, error prose and scoring still belong to this condition.
     """
-    expected = task_for_condition(tool_language)
+    expected = bindings.task_for_condition(tool_language)
     for field in ("task_id", "task_version", "domain", "language", "agent_input", "environment",
-                  "evaluation", "user_simulator"):
+                  "evaluation", "user_simulator", "events"):
         if trial.task.get(field) != expected.get(field):
             raise ValueError(f"Injected trial differs from the selected language condition: {field}")
-    if list(trial.tools.values()) != tools_for_condition(tool_language):
+    if list(trial.tools.values()) != bindings.tools_for_condition(tool_language):
         raise ValueError("Injected trial tool definitions differ from the selected language condition")
-    if getattr(trial, "tool_error_messages", None) != error_messages_for(tool_language):
+    if getattr(trial, "tool_error_messages", None) != bindings.error_messages_for(tool_language):
         raise ValueError("Injected trial error messages differ from the selected language condition")
     policy = (ROOT / expected["environment"]["policy_ref"]).read_text(encoding="utf-8")
     if trial.policy != policy:
@@ -258,10 +274,15 @@ def _validate_condition_trial(trial, tool_language):
 
 def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPENAI_API_KEY",
         timeout_seconds=45, max_output_tokens=4096, reasoning_effort=None, trial=None,
-        tool_language="en"):
+        tool_language="en", task_id=TASK_ID):
     """Execute one fresh model episode; injected transports are labelled mocks."""
     if tool_language not in ("ar", "en"):
         raise ValueError("tool_language must select exactly ar or en")
+    if task_id not in TASK_BINDINGS:
+        raise ValueError("Unsupported government task_id")
+    bindings, allowed_tools = TASK_BINDINGS[task_id]
+    if live and trial is not None:
+        raise ValueError("Live episodes require the trusted fresh task loader, not an injected trial")
     if not isinstance(model, str) or not model.strip() or len(model) > 200 or any(ord(c) < 32 for c in model):
         raise ValueError("Supply an explicit model identifier")
     if type(timeout_seconds) not in (int, float) or not math.isfinite(timeout_seconds) or not 0 < timeout_seconds <= 180:
@@ -283,18 +304,19 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     destination = Path(output) if output is not None else ROOT / "runs" / ("government-model-" + stamp)
     destination.mkdir(parents=True, exist_ok=False)
     hashes = snapshot_inputs(destination)
-    trial = load_condition_trial(tool_language) if trial is None else trial
-    if trial.task["task_id"] != TASK_ID or trial.steps or trial.termination is not None:
-        raise ValueError("Runner requires a fresh first-government-task trial")
-    _validate_condition_trial(trial, tool_language)
-    condition = condition_metadata(tool_language)
+    trial = bindings.load_condition_trial(tool_language) if trial is None else trial
+    if trial.task["task_id"] != task_id or trial.steps or trial.termination is not None:
+        raise ValueError("Runner requires a fresh trial for the selected government task")
+    _validate_condition_trial(trial, tool_language, bindings=bindings)
+    condition = bindings.condition_metadata(tool_language)
     initial = trial.public_view()
-    if {t["name"] for t in initial["tools"]} != ALLOWED_TOOLS or trial.simulator_mode != "none":
-        raise ValueError("Task must expose exactly the two source tools and no user simulator")
+    if {t["name"] for t in initial["tools"]} != allowed_tools or trial.simulator_mode != "none":
+        raise ValueError("Task must expose exactly its registered tools and no user simulator")
     tools = _api_tools(initial["tools"], tool_language)
     history = [{"role": "developer", "content": _runtime_message(initial["protocol"])},
                {"role": "user", "content": initial["agent_input"]["user_request"]}]
     settings = {"requested_model": model, "adapter_version": ADAPTER_VERSION,
+                "task_id": task_id,
                 "task_version": trial.task.get("task_version"),
                 "prompt_presentation": PROMPT_PRESENTATION,
                 "endpoint": RESPONSES_URL, "store": False, "parallel_tool_calls": False,
@@ -369,9 +391,16 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
                         break
                 if trial.termination is not None:
                     continue
+                trace_start = len(trial.trace)
                 result = trial.step({"type": "tool_call", "name": call["name"], "arguments": arguments})
                 if trial.termination is None:
                     history.append({"type": "function_call_output", "call_id": call["call_id"], "output": _json(result)})
+                    # Forward only messages actually delivered by the runtime,
+                    # after the observation that caused them. Never read future
+                    # event definitions into the model's initial prompt.
+                    for entry in trial.trace[trace_start:]:
+                        if entry["visibility"] == "agent" and entry["kind"] == "user_message":
+                            history.append({"role": "user", "content": entry["payload"]["content"]})
             attempt["status"] = "processed"
         except ProviderError as exc:
             attempt.update(status="infrastructure_error", error=exc.public())
@@ -406,15 +435,19 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     evaluation = evaluate_run(record)  # No fixture or fabricated human ratings.
     evaluation["condition"] = deepcopy(condition)
     save(destination / "record.json", record)
+    if task_id == "GOV-TA-EG-001-ar":
+        from domains.government.scenarios.eg_document_attestation.tools import render_guide
+        for version in record["final_state"]["guide"]["versions"]:
+            (destination / f"guide_revision_{version['revision']}.md").write_text(render_guide(version), encoding="utf-8")
     save(destination / "public_view.json", trial.public_view())
     save(destination / "evaluation.pending.json", evaluation)
     save(destination / "review.template.json", _review_template(record))
-    save(destination / "manifest.json", {"created_at_utc": stamp, "task_id": TASK_ID,
+    save(destination / "manifest.json", {"created_at_utc": stamp, "task_id": task_id,
          "task_version": trial.task.get("task_version"),
          "sha256": hashes, "input_files_unchanged_during_run": unchanged,
          "condition": deepcopy(condition),
          "purpose": "Private model-pilot evidence; no completed human review"})
-    summary = {"task_id": TASK_ID, "task_version": trial.task.get("task_version"),
+    summary = {"task_id": task_id, "task_version": trial.task.get("task_version"),
                "execution_kind": execution_kind, "termination": record["termination"],
                "condition": deepcopy(condition),
                "evaluation_status": evaluation["evaluation_status"], "task_success": evaluation["task_success"],
@@ -429,6 +462,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Required: opt into billable evaluated-model API calls")
     parser.add_argument("--model", required=True, help="Exact provider model ID; no default or substitution")
+    parser.add_argument("--task-id", choices=tuple(TASK_BINDINGS), default=TASK_ID,
+                        help="Registered task; defaults to the original Lebanese inquiry")
+    parser.add_argument("--output", type=Path, help="New evidence directory; existing directories are never overwritten")
     parser.add_argument("--tool-language", required=True, choices=("ar", "en"),
                         help="Explicit matched condition: tool documentation and ordinary error messages only")
     parser.add_argument("--api-key-env", default="SARJ_OPENAI_API_KEY", help="Configured variable name only; never pass a credential value")
@@ -440,6 +476,7 @@ def main(argv=None):
         parser.error("Pass --live to request billable inference; offline verification uses unittest")
     try:
         destination, summary = run(model=args.model, live=True, api_key_env=args.api_key_env,
+                                   task_id=args.task_id, output=args.output,
                                    timeout_seconds=args.timeout, max_output_tokens=args.max_output_tokens,
                                    reasoning_effort=args.reasoning_effort, tool_language=args.tool_language)
     except ValueError as exc:
