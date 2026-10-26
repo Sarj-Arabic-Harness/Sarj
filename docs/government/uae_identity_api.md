@@ -22,3 +22,5 @@ python3 scripts/export_government_walkthrough.py --run-dir EPISODE_DIRECTORY
 Encrypted continuation remains opaque; the walkthrough explains observable inputs, tool choices/results and output, not hidden reasoning. Audit first-request equality to the frozen preview, history ordering, actual tool outputs, input hashes, unchanged state and the three automatic checks. Inspect final answers against U1–U8 separately as AI-assisted notes, without filling human ratings. Formal source/Arabic/equivalence and semantic/Quality review remains deferred to the approximately ten-task batch.
 
 The [evaluation protocol](../../domains/government/scenarios/ae_identity_service_routing/evaluation_protocol.md) defines success and the strict human grading command. Historical runs must be graded from their frozen checkout; changing the shared registry/runner for later tasks does not authorize rewriting recorded hashes.
+
+The [first actual paired pilot](uae_identity_live_pilot_01.md) completed both episodes with three automatic checks passed in each. AI inspection and formal human scoring remain distinct; the latter is pending.

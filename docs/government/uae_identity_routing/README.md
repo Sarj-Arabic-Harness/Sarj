@@ -1,6 +1,6 @@
 # Task 3 specification: UAE identity-service routing
 
-This is a complete **design specification**, version 0.1, for reserved task ID `GOV-GI-AE-001-ar`. It is not registered, implemented, model-tested or admitted. Work stays on `government-domain`. The existing Lebanese and Egyptian tasks, their recorded runs and frozen input files remain separate.
+This directory preserves the **design specification checkpoint**, version 0.1, for `GOV-GI-AE-001-ar`, completed before implementation. The [executable development package](../../../domains/government/scenarios/ae_identity_service_routing/README.md) is now registered at v1.0, and its [Arabic/English API pilot](../uae_identity_live_pilot_01.md) has completed. Formal human review and admission remain pending. Work stays on `government-domain`; original specification JSON, source validation and historical run inputs remain unchanged.
 
 The intended outcome is a cited Arabic comparison for **non-GCC residents**, covering renewal versus replacement, urgent service, validity, and the residence/ID renewal relationship in Abu Dhabi and Dubai. It is a general inquiry. No citizen record, lost card, passport expiry, completed application or official transaction is invented.
 
@@ -34,7 +34,7 @@ The renewal page includes a genuine related-service card explaining replacement 
 
 ## Decisions, reasons and implementation
 
-| Decision | Reason | How it will be implemented or checked |
+| Decision | Reason | Implementation/check contract |
 | --- | --- | --- |
 | General non-GCC resident comparison | This group has a consequential urgent-service restriction and its own ICP terms. | Scope is stated as an output preference; no personal eligibility or records are asserted. Grade category applicability. |
 | Renewal and replacement together | Similar service names can lead to wrong urgent and validity conclusions. | Require correct service-specific routing, not a generic ID summary. |
@@ -65,15 +65,15 @@ flowchart TD
     E --> R[Integrity checks + pending human semantic and Quality review]
 ```
 
-The local data store is an immutable source collection, not a citizen database. There is no separate memory service, government integration, browser or writable draft store. A later API adapter will offer only these local functions. The model may use learned knowledge internally; citations and semantic support are checked rather than claiming that pretrained knowledge can be disabled.
+The local data store is an immutable source collection, not a citizen database. There is no separate memory service, government integration, browser or writable draft store. The [API adapter](../uae_identity_api.md) offers only these local functions. The model may use learned knowledge internally; citations and semantic support are checked rather than claiming that pretrained knowledge can be disabled.
 
-## Files and next implementation step
+## Preserved specification and current implementation
 
-The specification lives in `docs/government/uae_identity_routing/` so it does not register an unfinished executable task or alter the frozen inputs of earlier experiments. [specification.json](specification.json) records the exact prompt, reference criteria, check contract, boundaries and planned paths. [tools.json](tools.json) and [tools.ar.json](tools.ar.json) are matching **proposed** contracts; [conditions.json](conditions.json) defines their language boundary. No tool handler is claimed to exist yet.
+The specification lives in `docs/government/uae_identity_routing/`. [specification.json](specification.json) preserves the v0.1 prompt, reference criteria, check contract, boundaries and planned paths. [tools.json](tools.json), [tools.ar.json](tools.ar.json) and [conditions.json](conditions.json) retain the original proposed interfaces; they are historical construction artifacts. The corresponding implemented contracts and handlers are in the executable package.
 
-The future executable package will be `domains/government/scenarios/ae_identity_service_routing/`, containing its task, policy, source map/captures, immutable database, language conditions, two handlers, checks and private reference. Register it in the government scenario manifest only when those components execute. Add its trusted binding to the existing API runner, a task-compatible evidence-bound human grading entry point, and focused source/category/alternative-path tests. Reuse the current runtime and walkthrough exporter; no separate branch or new generic harness is needed.
+The [executable package](../../../domains/government/scenarios/ae_identity_service_routing/README.md) at `domains/government/scenarios/ae_identity_service_routing/` now contains the task, policy, source map/captures, immutable database, language conditions, two handlers, checks and private reference. It is registered in the scenario manifest and bound to the shared API runner and evidence-bound grading entry point. Source/category/alternative-path checks and the shared runtime/walkthrough exporter support the implementation.
 
-Then validate the executable package, freeze its source/code/condition inputs and run one Arabic/English API pair before the next implementation. A model failure alone is a valid result, not an instruction to change the task. Formal human review remains deferred until approximately ten distinct tasks, as [recorded](../review_register.json). This specification adds no implemented task or model episode to the current totals.
+The v1.0 package was frozen at `8ab69b4` for one Arabic/English pair, retaining 110 input files. Both episodes completed with 5 API requests, 4 tool calls and three passing automatic integrity checks each. The [pilot report](../uae_identity_live_pilot_01.md) separates these results from pending semantic/Quality review. The original v0.1 specification and its validation report below remain historical construction evidence. There are now three distinct executable government tasks; language conditions do not add tasks. Next specify Lebanese identity-card replacement. Formal human review remains deferred until approximately ten distinct tasks, as [recorded](../review_register.json); no independent admission or broad model-performance claim follows from the pilot.
 
 ## Reuse and verification
 
