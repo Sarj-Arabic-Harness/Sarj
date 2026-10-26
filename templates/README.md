@@ -83,6 +83,8 @@ A baseline alone does not produce a Robustness score. Translate and review the u
 
 Events use hooks `before_tool`, `after_tool`, or `after_commit_before_observation`. They match a tool name, an occurrence, and optionally arguments; matching events run in array order with a `max_firings` limit. `user_update` delivers a new user message, `environment_change` changes specified state, and `tool_failure` changes the observation as specified. See the [runtime contract](../runtime/README.md) for timing and budget accounting.
 
+For an `after_tool` update that should follow a successful saved change, set optional `trigger.require_commit` to `true`. Only calls that actually commit count toward its occurrence; rejected writes neither deliver nor consume the event. Omission or `false` preserves ordinary matching behavior. This flag does not inspect semantic answer quality. See the [Egyptian guide task](../docs/government/egypt_attestation_task.md) for an executable example.
+
 ## What changed from the earlier proposal
 
 `0.5-draft` adds the five axes and outcome-aware communication Quality to the existing full-loop format. `0.4-draft` examples remain readable but have no five-axis mapping until migrated. The annotated template shows optional shapes and placeholders; it is not a ready-to-execute task. This remains an authoring proposal, not a migration of the earlier starter engine.

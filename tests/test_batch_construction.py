@@ -28,13 +28,13 @@ class BatchConstructionTests(unittest.TestCase):
             construction.check_registered_packages(self.taxonomy, ids, {}, collected)
         return collected, ids
 
-    def test_all_eight_registered_package_files_receive_full_task_checks(self):
+    def test_all_registered_package_files_receive_full_task_checks(self):
         collected, ids = self.check_packages()
         self.assertEqual(construction.ERRORS, [])
         legacy_packages = {task["task_id"] for task, _ in collected
                            if task["domain"] in {"islamic", "commercial"}}
         self.assertEqual(legacy_packages, set(PACKAGES))
-        self.assertEqual(ids, set(PACKAGES) | {"GOV-GI-LB-001-ar"})
+        self.assertEqual(ids, set(PACKAGES) | {"GOV-GI-LB-001-ar", "GOV-TA-EG-001-ar"})
         self.assertEqual({task["task_id"] for task, _ in collected}, ids)
         data = deepcopy(self.data)
         path = ROOT / PACKAGES["COM-GI-001-ar"] / "task.json"

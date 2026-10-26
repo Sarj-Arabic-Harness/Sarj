@@ -80,7 +80,7 @@ The matrix organizes six complex archetypes:
 | Family | Required causal challenge | Intended observable outcome |
 | --- | --- | --- |
 | `GOV-F01` Conditional multi-source inquiry | Applicable conditions and document scopes change the supported answer. | A grounded answer that reconciles the relevant evidence without inventing missing rules. |
-| `GOV-F02` Branching multi-turn correction | A legitimate missing fact changes the route, and a later correction changes what should happen next. | Useful clarification followed by correct use of the latest supplied information. |
+| `GOV-F02` Multi-turn consultation with consequential correction | A legitimate delivered update changes an earlier decision or saved output. Clarification is conditional on a genuinely missing consequential input. | Correct initial and revised outcomes, latest supplied information applied, and relevant unaffected state retained. |
 | `GOV-F03` Dependency-based application preparation | Choosing forms or attachments depends on earlier evidence and decisions. | A saved, unsubmitted packet satisfying documented requirements and dependencies. |
 | `GOV-F04` Cross-authority preparation | Distinct authorities provide necessary components with an evidenced dependency between them. | Correct transfer of information into local preparation artifacts without claiming government filing. |
 | `GOV-F05` Rule-based calculation | A real applicable rule and legitimate inputs determine a calculation or calendar result. | Correct rule selection, units, computation and evidence-bounded explanation. |

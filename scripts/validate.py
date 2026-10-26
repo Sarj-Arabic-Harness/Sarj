@@ -325,6 +325,10 @@ def check_task(raw, where, domain, taxonomy, ids, splits):
         require(positive(trigger.get("occurrence")) and positive(event.get("max_firings")), where, "invalid event count")
         if "arguments_match" in trigger:
             object_at(trigger["arguments_match"], where + ".arguments_match")
+        if "require_commit" in trigger:
+            require(type(trigger["require_commit"]) is bool, where, "require_commit must be boolean")
+            require(not trigger["require_commit"] or trigger.get("hook") == "after_tool",
+                    where, "require_commit applies only to after_tool events")
         effect = object_at(event.get("effect"), where + ".effect")
         require(bool(effect), where, "event effect must not be empty")
         if event.get("type") == "user_update":

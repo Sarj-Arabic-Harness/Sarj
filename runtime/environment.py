@@ -70,6 +70,9 @@ class Trial:
             check_schema(tool["returns"])
         for event in task.get("events", []):
             hook, typ = event["trigger"]["hook"], event["type"]
+            require_commit = event["trigger"].get("require_commit", False)
+            if type(require_commit) is not bool or (require_commit and hook != "after_tool"):
+                raise ConstructionError("require_commit must be boolean and applies only to after_tool events")
             if (hook, typ) not in {("after_tool", "user_update"), ("after_commit_before_observation", "tool_failure")}:
                 raise ConstructionError("Unsupported event type/hook")
             if event["trigger"]["tool"] not in self.tools:
@@ -134,11 +137,15 @@ class Trial:
                 "tools": deepcopy(list(self.tools.values())), "protocol": deepcopy(self.task["protocol"]),
                 "messages": messages}
 
-    def _events(self, hook, name, arguments):
+    def _events(self, hook, name, arguments, *, committed=False):
         matched = []
         for event in self.task.get("events", []):
             trig, eid = event["trigger"], event["event_id"]
             if trig["hook"] != hook or trig["tool"] != name:
+                continue
+            # Count only qualifying successful commits when requested. A
+            # rejected write must neither deliver nor consume a later update.
+            if trig.get("require_commit", False) and not committed:
                 continue
             if any(arguments.get(k) != v for k, v in trig.get("arguments_match", {}).items()):
                 continue
@@ -260,7 +267,7 @@ class Trial:
         self._log("runtime", "state_snapshot", {"state": self.state}, "private")
         self._log("tool", "tool_result", {"call_id": call_id, "name": name, "result": result})
         if valid:
-            for event in self._events("after_tool", name, arguments):
+            for event in self._events("after_tool", name, arguments, committed=committed):
                 if self.user_turns >= self.task["protocol"]["limits"]["max_user_turns"]:
                     self._end("budget_exhausted", "User-event delivery budget exhausted")
                     break
