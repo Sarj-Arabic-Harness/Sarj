@@ -31,13 +31,15 @@ from domains.government.scenarios.lb_civil_extract_inquiry.conditions import (
 )
 from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
+from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v4-delivered-user-events"
+ADAPTER_VERSION = "government-responses-v5-uae-identity"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 ALLOWED_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
+    "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
     "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
 }
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
@@ -153,7 +155,8 @@ def save(path, value):
 def snapshot_inputs(destination):
     """Retain exact task/runtime/evaluator inputs, including original sources."""
     files = [Path(__file__).resolve(), ROOT / "scripts/grade_government.py",
-             ROOT / "scripts/grade_attestation.py", ROOT / "scripts/export_government_walkthrough.py"]
+             ROOT / "scripts/grade_attestation.py", ROOT / "scripts/grade_uae_identity.py",
+             ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
                      if p.is_file() and "__pycache__" not in p.parts
