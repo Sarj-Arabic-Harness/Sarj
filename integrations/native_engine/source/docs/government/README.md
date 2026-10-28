@@ -1,0 +1,43 @@
+# Arabic government benchmark construction
+
+This directory records construction of a multi-country Arabic government benchmark. Lebanon municipal/civil-registration tasks supplied the initial development pilot. The working branch is `government-domain`, based on `full-agentic-loop-structure` at `b85315bc57a95a4ced88361a273cccbf50b512c8`.
+
+The user expanded the benchmark to several Arab countries, task types and capabilities, with carefully selected complex tasks. The proposed first audit slate is Lebanon, Jordan, Egypt, Saudi Arabia, UAE and Morocco; it is not verified task coverage. The user also requires actual source material: missing, inaccessible, conflicting, or incomplete evidence must never be replaced with invented government facts, documents, procedures, or records.
+
+Current status: **three distinct executable government tasks, each with a completed Arabic/English API pilot using `gpt-6-astra`; formal human review and admission remain pending.** The Lebanese civil-extract baseline (`GOV-GI-LB-001-ar` v2.0) has its [minimal-prompt pilot](live_pilot_02.md). Egypt attestation (`GOV-TA-EG-001-ar` v1.0) has a [paired pilot](egypt_attestation_live_pilot_01.md) with two saved drafts and six passing automatic checks per episode. UAE identity routing (`GOV-GI-AE-001-ar` v1.0) has a [paired pilot](uae_identity_live_pilot_01.md) with three passing automatic integrity checks per episode. These checks do not establish semantic task success. The source audit retains 13 candidate records across six countries and five construction priorities: Egypt and UAE are implemented; three priorities await detailed specifications. Zero tasks have independent release admission. Formal source/task/Arabic/interface and run review is deferred to approximately ten distinct tasks. The historical guided-v1 pair remains separate.
+
+| File | Purpose |
+| --- | --- |
+| [Construction blueprint](benchmark_construction_plan.md) | Reuse, adaptation, real-source authoring, coverage and split decisions before adding more tasks. |
+| [Current candidate shortlist](candidate_shortlist.md), [structured candidates](candidate_shortlist.json), [round2 source/access register](source_audit_round2.json) | Thirteen candidate records across six countries, exact evidence, content/access failures and open gates. |
+| [First construction-design batch](construction_batch.md), [structured decisions](construction_batch.json) | Five construction priorities, two implemented and piloted drafts, reserves and remaining gates; no complex-core admission. |
+| [Egypt attestation task](egypt_attestation_task.md), [software validation](egypt_attestation_validation.md), [actual API pilot](egypt_attestation_live_pilot_01.md) | Actual local guide revisions, consequential correction, retained MFA evidence, paired API exchanges and pending semantic review. |
+| [UAE identity-routing design](uae_identity_routing/README.md), [executable package](../../domains/government/scenarios/ae_identity_service_routing/README.md), [API protocol](uae_identity_api.md), [actual API pilot](uae_identity_live_pilot_01.md) | Three actual sources, category-preserving passages, matched list/read tools, private criteria and two API episodes; formal review pending. |
+| [Arabic benchmark follow-up](upstream_arabic_examples.json) | Actual MAPS versions/fields, MASSIVE gold records and AISA row-access limits. |
+| [Historical first source audit](candidate_shortlist_round1.md), [first source register](source_audit.json) | Preserved first-pass Lebanese findings and pre-publication access failures. |
+| [Exact upstream examples](upstream_examples.json) | Eight pinned example records across five benchmarks; task/evaluator patterns, rights limits and no direct factual imports. |
+| [Initial reuse inventory](reuse_inventory.json) | Eleven inspected candidates, primary links, limits and inclusion/exclusion reasoning; no direct imports approved. |
+| [scope.md](scope.md) | Confirmed scope, construction decisions, and unanswered questions. |
+| [Coverage matrix](coverage_matrix.md), [structured matrix](coverage_matrix.json) | Six proposed countries × six task archetypes, capability contracts and explicit source/implementation gaps. |
+| [Task-selection protocol](task_selection_protocol.md) | Causal complexity gates, observable evidence for each ability, legitimate inputs and admission rules. |
+| [Historical Lebanon pilot slots](lebanon_pilot_coverage.json) | Preserved pre-expansion planning; these two slots are not the full sampling frame. |
+| [review_register.json](review_register.json) | Explicit review status; no source or task approval is claimed. |
+| [release_protocol.md](release_protocol.md) | Conditions for admitting sources, constructing packets, and validating development tasks. |
+| [Civil-extract candidate](civil_extract_candidate.md) | Proposed inquiry, exact evidence locations, published fee discrepancy, and review gaps. |
+| [Task 1 package](../../domains/government/scenarios/lb_civil_extract_inquiry/README.md) | Executable request, two read-only tools, source passages, reference answer and evaluation contract. |
+| [Execution diagram](task1_execution.md) | Model/tool loop, memory, source collection and private grading boundary. |
+| [Model API pilot](model_api.md) | Optional real-model command, secure configuration and retained evidence. |
+| [Tool-language conditions](tool_language_conditions.md) | Arabic and English documentation/error conditions, fixed inputs, review requirements and paired API commands. |
+| [Task 1 validation](task1_validation.md) | Actual checks, counts, local evidence exports and remaining independent reviews. |
+| [First live API pair](live_pilot_01.md) | Actual model behavior, measured usage, technical comparison and separate human-review templates. |
+| [Source register](../../domains/government/sources/manifest.json) | Retrieved source records, unresolved candidates, and the empty list of independently admitted sources. |
+
+The existing [fictional government example](../../domains/government/README.md) remains a format illustration. Its invented municipality, documents, fee, and processing time are excluded from the Lebanese source register and candidate tasks.
+
+The matrix defines 36 research cells, not 36 selected tasks. The pool has 13 candidate records and five construction priorities. Egypt implements consequential correction and local state, with no clarification or planning claimed. UAE implements conditional service/category/emirate inquiry through two read-only tools; it claims tool selection/arguments and retrieval grounding only. Its twenty full passages from three actual HTML captures preserve eight category bindings. Portal plus renewal may suffice, so a third read is not mandatory. Next prepare the Lebanese identity-card replacement specification, followed by the remaining Jordan and Saudi priorities. Continue source mapping, software validation and a frozen API pair before each next implementation. Source mapping, software checks and API execution do not establish independent content approval. Additional Arabic benchmark inspection and targeted source work for reserves remain recorded separately.
+
+The first task concerns the electronic individual civil extract, using the actual DGCS page, leaflet, blank form and civil-office entry. Their statements must be described within their source scope: differing published stamp amounts and unknown effective dates prevent claiming a verified current tariff. The Ministry at `www.moim.gov.lb` now redirects to accessible `moim.gov.lb`; two actual solar decisions and five original scan pages were captured. That supports a research comparison candidate, not a verified current application packet. The published official-domain access was verified by substantive source retrievals across the five additional countries and Hugging Face. Three newly discovered linked hosts—`procedures.idarati.ma`, `portal.gafi.gov.eg`, `us.aws.cdn.hf.co`—are in a further saved additive draft awaiting user save/publication.
+
+Task 1’s package and original run snapshots remain intact. Later scenario registration, the opt-in committed-save guard and API-runner support extend shared code. Historical verification must use each original frozen version and retained snapshots: Task 1 at `3e8b113`, Egypt at `2a27200`, and UAE at `8ab69b4`. Current shared files must not substitute for an earlier experiment’s frozen inputs.
+
+The branch was renamed from `government-benchmark-lebanon` to `government-domain` at the user’s request. Generated API and software-run artifacts remain under ignored `runs/`; tracked reports preserve the measured summaries, while detailed local run links require the original workspace artifacts.

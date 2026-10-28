@@ -1,0 +1,125 @@
+"""Tool-language controls change presentation, never task facts or permissions."""
+from copy import deepcopy
+import hashlib
+import json
+import unittest
+from unittest.mock import patch
+
+from domains.government.scenarios.lb_civil_extract_inquiry import conditions
+from runtime.runner import load_trial
+from runtime.types import ConstructionError
+
+
+class GovernmentConditionTests(unittest.TestCase):
+    def test_both_tasks_have_identical_question_policy_scoring_and_limits(self):
+        arabic = conditions.load_condition_trial("ar")
+        english = conditions.load_condition_trial("en")
+        self.assertEqual(arabic.state, english.state)
+        self.assertEqual(arabic.policy, english.policy)
+        left, right = deepcopy(arabic.task), deepcopy(english.task)
+        for task in (left, right):
+            task["language"].pop("tool_descriptions")
+            task["language"].pop("tool_error_messages")
+            task["environment"].pop("tools_ref")
+        self.assertEqual(left, right)
+        self.assertEqual(arabic.tools, {t["name"]: t for t in conditions.tools_for_condition("ar")})
+        self.assertEqual(english.tools, {t["name"]: t for t in conditions.tools_for_condition("en")})
+
+    def test_catalogs_have_the_same_executable_structure_and_description_coverage(self):
+        arabic = conditions.tools_for_condition("ar")
+        english = conditions.tools_for_condition("en")
+        self.assertEqual(conditions._structure(arabic), conditions._structure(english))
+        self.assertEqual(set(conditions._descriptions(arabic)), set(conditions._descriptions(english)))
+        self.assertNotEqual(arabic, english)
+        self.assertEqual(conditions.condition_metadata("ar")["version"],
+                         conditions.condition_metadata("en")["version"])
+        for language in ("ar", "en"):
+            metadata = conditions.condition_metadata(language)
+            raw = (conditions.ROOT / conditions.EXPECTED_REFS[language]).read_bytes()
+            self.assertEqual(metadata["tools_sha256"], hashlib.sha256(raw).hexdigest())
+
+    def test_successful_observations_are_identical_and_runs_are_isolated(self):
+        trials = [conditions.load_condition_trial(language) for language in ("ar", "en")]
+        listings = [trial.call("list_source_documents") for trial in trials]
+        self.assertEqual(*listings)
+        for source in listings[0]["documents"]:
+            observed = [trial.call("read_source_document", source_id=source["source_id"]) for trial in trials]
+            self.assertEqual(*observed)
+        trials[0].state["test_only_isolation_marker"] = True
+        self.assertNotIn("test_only_isolation_marker", trials[1].state)
+
+    def test_all_argument_error_paths_are_localized_before_the_public_observation(self):
+        invalid = [None, {}, {"source_id": 7}, {"source_id": ""},
+                   {"source_id": "x" * 101}, {"source_id": "x", "extra": True}]
+        for language in ("ar", "en"):
+            trial = conditions.load_condition_trial(language)
+            for arguments in invalid:
+                with self.subTest(language=language, arguments=arguments):
+                    observed = trial.step({"type": "tool_call", "name": "read_source_document", "arguments": arguments})
+                    self.assertEqual(observed["error"]["code"], "INVALID_ARGUMENTS")
+                    self.assertEqual(observed["error"]["message"], conditions.error_messages_for(language)["INVALID_ARGUMENTS"])
+                    last = trial.public_view()["messages"][-1]
+                    self.assertEqual(last["result"], observed)
+            self.assertEqual(trial.state, trial.initial_state)
+            diagnostics = [entry for entry in trial.trace if entry["kind"] == "tool_error_diagnostic"]
+            self.assertEqual(len(diagnostics), len(invalid))
+            self.assertTrue(all(entry["visibility"] == "private" for entry in diagnostics))
+            self.assertNotIn("native_message", json.dumps(trial.public_view()))
+
+    def test_executable_schema_drift_cannot_be_disguised_as_translation(self):
+        original = conditions._read
+
+        def altered(path):
+            value = original(path)
+            if path.name == "tools.ar.json":
+                value[1]["parameters"]["properties"]["source_id"]["maxLength"] = 101
+            return value
+
+        with patch.object(conditions, "_read", side_effect=altered):
+            with self.assertRaisesRegex(ConstructionError, "differ only"):
+                conditions.load_condition_trial("ar")
+
+    def test_missing_translation_or_inconsistent_error_documentation_is_rejected(self):
+        original = conditions._read
+        for change in ("description", "error"):
+            def altered(path):
+                value = original(path)
+                if path.name == "tools.ar.json":
+                    if change == "description":
+                        del value[1]["parameters"]["properties"]["source_id"]["description"]
+                    else:
+                        value[0]["errors"][0]["description"] = "deliberately mismatched test translation"
+                return value
+            with self.subTest(change=change), patch.object(conditions, "_read", side_effect=altered):
+                with self.assertRaises(ConstructionError):
+                    conditions.load_condition_trial("ar")
+
+    def test_invalid_language_or_independent_override_is_rejected(self):
+        for value in (None, "", "fr", "AR"):
+            with self.subTest(value=value), self.assertRaises(ConstructionError):
+                conditions.load_condition_trial(value)
+        for kwargs in ({"task_override": {}}, {"tool_error_messages": {}}):
+            with self.assertRaises(ConstructionError):
+                conditions.load_condition_trial("ar", **kwargs)
+
+    def test_revision_is_explicit_and_old_task_cannot_use_new_conditions(self):
+        task = conditions.task_for_condition("ar")
+        self.assertEqual(task["task_version"], "2.0")
+        self.assertNotIn("context", task["agent_input"])
+        self.assertEqual(conditions.condition_metadata("ar")["task_version"], "2.0")
+        task["task_version"] = "1.0"
+        with self.assertRaisesRegex(ConstructionError, "revision"):
+            conditions.task_for_condition("ar", task)
+
+    def test_error_presentation_mapping_is_validated_and_default_runtime_is_unchanged(self):
+        for invalid in ([], {"": "text"}, {"NOT_FOUND": ""}, {"NOT_FOUND": 12}):
+            with self.subTest(mapping=invalid), self.assertRaises(ConstructionError):
+                load_trial(conditions.TASK_ID, tool_error_messages=invalid)
+        trial = load_trial(conditions.TASK_ID)
+        result = trial.call("read_source_document", source_id="missing")
+        self.assertEqual(result["error"]["message"], "No retained source has that identifier.")
+        self.assertEqual(trial.tool_error_messages, {})
+
+
+if __name__ == "__main__":
+    unittest.main()
