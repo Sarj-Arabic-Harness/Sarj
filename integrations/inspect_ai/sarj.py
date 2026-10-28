@@ -31,10 +31,6 @@ def sarj(pack: str = "education", family: str | None = None, task_id: str | None
     """Select a trusted pack; model IDs/epochs are standard Inspect options."""
     if user_mode not in {"scripted", "hybrid", "llm"}:
         raise ValueError("Unsupported user mode")
-    if user_mode != "scripted" and pack not in {"dialogue-smoke", "team-reviewed"}:
-        raise ValueError("Model-based users require dialogue-smoke or team-reviewed; HP1 permissions stay scripted")
-    if pack == "team-reviewed" and user_mode == "llm":
-        raise ValueError("Team users use the original hybrid controller, not free-form generation")
     def user_factory(task, state):
         return DialogueUser(task)  # Overridden within each active sample if a model role is required.
     registry = builtin_registry(ROOT, dialogue_user=user_factory)
@@ -42,6 +38,8 @@ def sarj(pack: str = "education", family: str | None = None, task_id: str | None
         module, function = spec.split(":")
         getattr(importlib.import_module(module), function)(registry, ROOT)
     selected_pack = registry.get(pack)
+    if user_mode not in selected_pack.supported_user_modes:
+        raise ValueError("Requested user mode is unsupported by this pack; HP1 permissions stay scripted")
     selected_pack.validate()
     selected = {t["task_id"]: t for t in selected_pack.tasks()
                 if (not family or t.get("domain_context", {}).get("pilot_family") == family)
@@ -63,6 +61,8 @@ def sarj(pack: str = "education", family: str | None = None, task_id: str | None
                 if hasattr(trial_pack, "configure_user"):
                     trial_pack.configure_user({"mode": user_mode, "model": str(user_model),
                                                "base_url": user_model.api.base_url})
+                    if hasattr(trial_pack, "bind_user_transport"):
+                        trial_pack.bind_user_transport(lambda: BorrowedInspectTransport(user_model, loop, {"max_tokens": 256}))
                 else:
                     trial_pack.bindings["simulator_factory"] = lambda task, initial: DialogueUser(
                         task, mode=user_mode,

@@ -4,7 +4,7 @@ import json
 import math
 
 from runtime.adapters import strict_json, ModelTransportError, reported_usage
-from runtime.runner import TaskDefinitionError
+from runtime.contracts import TaskDefinitionError
 
 
 class DialogueUser:

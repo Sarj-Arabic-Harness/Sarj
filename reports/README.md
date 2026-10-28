@@ -1,0 +1,13 @@
+# Verification reports
+
+The [findings](pre_review/2026-10-26/FINDINGS.md) summarize the completed full local
+run. The [receipt report](pre_review/2026-10-26/REPORT.md) gives every group and
+family/language result. Private raw records/configuration hashes and paired
+response-review pages are under `runs/full-system-20261026/execution-002/`.
+
+Earlier audits in `runs/runtime-unification-20261026/` and
+`runs/runtime-design-audit-20261026/` cover software and limited model smokes.
+They are not substitutes for a complete evaluated-model run.
+
+Human translation, pedagogical, clinical and simulator validity reviews remain
+separate. No automatic human approvals are generated.

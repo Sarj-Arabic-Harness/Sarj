@@ -6,7 +6,7 @@ Authoring and grading material only. This document includes all starting values,
 
 The corpus shares the 0.5-draft record envelope with the latest team work. Its local runner is separate: these 48 cases are not registered in the latest Islamic/commercial engine. This is a development snapshot, not a held-out benchmark release.
 
-The freeze covers all retained benchmark files except this inspection document and manifest.json, plus runtime/evaluation/domain/script/test/pack/integration/config/example files and dependency/taxonomy contracts. Its inventory detects both changed and newly added files.
+The freeze covers all retained benchmark files except this inspection document and manifest.json, plus runtime/evaluation/domain/script/test/pack/integration/config/example/source-bank files and dependency/taxonomy contracts. Its inventory detects both changed and newly added files. The imported English source bank is a separate population; its readiness and language counts do not change the 48 Arabic cases inspected here.
 
 ## ES2-EDU-001-ar
 

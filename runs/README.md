@@ -1,5 +1,8 @@
 # Run outputs
 
+Current full verification: `full-system-20261026/`. `plan.json` fixes populations, `trials/<group>/` holds standard experiments, and `REPORT.md`/`results.json` aggregate receipts. Benchmark, controls, legacy diagnostics and simulator calibration stay separate. Private raw traces remain ignored.
+
+
 The modular framework writes `experiment.json`, `summary.json`, `results.csv`, `REPORT.md` and per-pack/task/trial/attempt records. Every infrastructure attempt is retained; reference/mock execution is labelled separately from evaluated agents. Native Inspect runs also create `.eval` logs. The team bridge retains native evidence inside `record.team_record`. See [the operating guide](../docs/READY_TO_USE.md). All generated runs/caches remain ignored by Git and contain host-only evaluator material.
 
 The local pilot runner writes generated records here. Git ignores everything in this folder except this README. Raw model records are not committed; a [shareable engineering summary](../docs/verification_results.json) is published separately. Each current pilot task directory contains `record.json` (private trace, before/after states, hashes, timing and usage coverage), `evaluation.json` and a blank `review_template.json`; its parent has `summary.json`. Authored replays carry an explicit execution-kind label. The larger layout below remains a future format proposal.

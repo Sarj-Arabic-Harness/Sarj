@@ -1,5 +1,14 @@
 # Sarj task inventory
 
+Use the [coverage correction report](coverage_correction_report.md) for the current
+22-family source selection and its execution/readiness counts. This document
+retains the earlier planning inventory and initial four-family selection.
+
+For the 25 October import-first expansion, use the [updated source-availability and selection inventory](import_first_task_inventory.md). The family definitions below retain the original planning scope; the newer inventory distinguishes released instances, environment dependencies, examples/generators and unverified gaps.
+
+Current imported/runnable counts and the new ES5/ET5/ET6/HC4 family definitions are
+in the [implemented expansion report](source_expansion_report.md).
+
 Status: candidate inventory. ES2, ET1, HP1 and HC1 were selected by the user for the first concrete task definitions on 20 October 2026. The full dataset size and release protocol are not frozen. Source inspection: 20 October 2026.
 
 ## Confirmed scope

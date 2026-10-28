@@ -1,5 +1,15 @@
 # Sarj: local operating guide
 
+The active focused bilingual development draft is documented in [curated/README.md](../curated/README.md), with explicit `run.active.en` and `run.active.ar` configurations. The earlier packs below remain separate source/staging or legacy regression collections.
+
+**Current expanded selection:** use [the coverage correction guide](coverage_correction_report.md)
+for the curated English pack: 1,345 QA cases across 12 functional families, drawn
+from a 2,199-case selection across 22 families. `run.source_qa*` now selects this
+pack; the earlier 332-case population is under `run.source_qa.reserve*`. Full
+example text/private rubrics stay in ignored local files. A new clone restores
+source caches and builds this optional pack using the guide's commands; the
+original 60-trial reference run below remains independent.
+
 Updated 25 October 2026. **The local framework is implemented and runnable.** It supports fixed-response QA, controlled multi-turn conversation and stateful agent workflows through registered packs. Hosted/local model transport uses pinned Inspect AI; an existing controller can use the JSON-line process adapter. This guide supersedes the earlier [architecture proposal](modular_framework_architecture.md).
 
 Engineering verification includes authored scripts, Inspect's mock model, local HTTP fixtures and actual OpenAI API runs with a pinned mini model. Read the [end-to-end execution report](end_to_end_test_report.md) for results and known failures. No real clinic service was called. Content validity, realistic user behavior and semantic grading still require independent human review; framework readiness does not approve a benchmark release.
@@ -7,6 +17,25 @@ Engineering verification includes authored scripts, Inspect's mock model, local 
 The [latest hybrid fix and 21-case rerun](hybrid_rerun_report.md) separates clean deterministic outcomes, model failures and simulator-confounded cases. Use it for current team-user behavior and failure attribution.
 
 The [two-case follow-up](simulator_fix_report.md) fixes those simulator confounds with a versioned local extension and verifies real hybrid positive/negative controls. Use [run.failed2.hybrid.json](../configs/run.failed2.hybrid.json) to repeat the two selected cases with independently configured agent/user models.
+
+The [first source expansion snapshot](source_expansion_report.md) added a separate bank of 823
+English source cases. Its reserve `source-qa-en` plugin executes 332 self-contained text
+cases from MathDial, TutorBench and TeachArena, including ES1 and ET6. The existing
+48 Arabic cases and the default reference run retain their original populations.
+New imports are untranslated and need human validation; the remaining 491 need
+images, learner simulation or workflow environments before execution.
+
+```sh
+uv run python scripts/source_bank.py verify
+uv run python scripts/sarj.py check --config configs/run.source_qa.reserve.probe.json
+uv run python scripts/sarj.py run --config configs/run.source_qa.reserve.probe.json
+# To evaluate a configured model instead of the engineering probe:
+SARJ_MODEL=PROVIDER/MODEL uv run python scripts/sarj.py run --config configs/run.source_qa.reserve.json
+```
+
+The probe supplies an execution marker, not a correct answer. Semantic results
+stay pending. Source rebuilding additionally needs `uv sync --locked --extra source-import`;
+normal source verification and model execution do not.
 
 ## 1. Install and verify
 

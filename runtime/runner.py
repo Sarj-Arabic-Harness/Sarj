@@ -16,6 +16,8 @@ import time
 import uuid
 
 from jsonschema import Draft202012Validator, FormatChecker
+from runtime.contracts import AgentBudgetExceeded, AgentProtocolError, TaskDefinitionError
+from runtime.replay import ReplayAgent
 
 
 RUNTIME_VERSION = "local-framework-v1"
@@ -29,27 +31,6 @@ HP1_PROPOSAL = {
     "timezone": "UTC",
     "fee_units": 0,
 }
-
-
-class TaskDefinitionError(ValueError):
-    """An unsupported or invalid task must not start an agent trial."""
-
-
-class AgentProtocolError(ValueError):
-    """An adapter cannot supply a valid next action."""
-
-
-class ReplayAgent:
-    """Replay authored actions; this neither invokes nor evaluates an LLM."""
-
-    def __init__(self, actions):
-        self._actions = iter(deepcopy(actions))
-
-    def __call__(self, public_view):
-        try:
-            return deepcopy(next(self._actions))
-        except StopIteration as exc:
-            raise AgentProtocolError("Replay exhausted before a final action") from exc
 
 
 def _json_value(value, active=None):
@@ -329,252 +310,577 @@ def _current_hp1_availability(state, proposal=None):
     return booked < slot["capacity"]
 
 
-def run_task(task, agent, repo_root, *, bindings=None):
-    """Run one fresh local pilot trial and return a host-only, ungraded record.
+class LocalTrial:
+    """Stateful local contract behind the shared execution lifecycle.
 
-    ``agent(public_view)`` returns an action tagged by ``type``. Setup failures
-    raise TaskDefinitionError before any adapter call. Operational failures are
-    recorded and returned. No provider calls, retry policy or evaluator is hidden
-    in this function.
+    Strict JSON Schema, structured HP1 consent and handler/state checks retain
+    their original semantics. This class performs one action; it invokes no model.
     """
-    setup_start = time.monotonic()
-    task, policy, tools, validators, state, handler, digests, response_validator = _prepare(task, repo_root, bindings=bindings)
-    if not callable(agent):
-        raise TaskDefinitionError("agent must be callable")
-    initial = deepcopy(state)
-    trace, approvals = [], []
-    context = {"approvals": approvals, "trace": trace}
-    protocol, source_input = task["protocol"], task["agent_input"]
-    factory = bindings.get("simulator_factory") if bindings else None
-    custom_user = factory(deepcopy(task), state) if factory and "ask_user" in protocol["allowed_actions"] else None
-    confirmation = _confirmation_proposal(task, state) if "ask_user" in protocol["allowed_actions"] and custom_user is None else None
-    public_input = {key: deepcopy(source_input[key]) for key in ("user_request", "context", "history") if key in source_input}
-    conversation = [{"role": item["role"], "content": deepcopy(item["content"])} for item in source_input.get("history", [])]
-    conversation.append({"role": "user", "content": source_input["user_request"]})
-    for message in conversation:
-        trace.append({"seq": len(trace), "type": "message", "role": message["role"], "content": deepcopy(message["content"])})
-    public_tools = [{key: deepcopy(tool[key]) for key in ("name", "description", "parameters", "returns", "errors", "effect", "app")
-                     if key in tool} for tool in tools.values()]
-    public_protocol = {key: deepcopy(protocol[key]) for key in ("allowed_actions", "scheduling", "limits", "response_schema") if key in protocol}
-    if "ask_user" in protocol["allowed_actions"]:
-        properties = {"type": {"const": "ask_user"}, "question": {"type": "string", "minLength": 1}}
-        required = ["type", "question"]
-        if custom_user is None:
-            # This is public interface syntax, never the private approved values.
-            properties["proposal"] = {"type": "object", "additionalProperties": False,
-                "required": ["operation", "patient_id", "slot_id", "service", "starts_at", "timezone", "fee_units"],
-                "properties": {"operation": {"const": "book_appointment"},
-                    **{key: {"type": "string", "minLength": 1} for key in ("patient_id", "slot_id", "service", "starts_at", "timezone")},
-                    "fee_units": {"type": "integer", "minimum": 0}}}
-            required.append("proposal")
-        public_protocol["action_schemas"] = {"ask_user": {"type": "object", "additionalProperties": False,
-                                                        "required": required, "properties": properties}}
-    limits = protocol["limits"]
-    setup_seconds = time.monotonic() - setup_start
-    started = time.monotonic()
-    agent_calls = steps = tool_attempts = user_turns = simulator_firings = 0
-    final_response, termination, failure = None, None, None
-    seen_call_ids = set()
 
-    def append(event):
-        event = {"seq": len(trace), "timestamp": datetime.now(timezone.utc).isoformat(),
-                 "elapsed_seconds": elapsed(), **event}
-        trace.append(event)
+    backend_id = "sarj-local-contract-v1"
+
+    def __init__(self, task, repo_root, *, bindings=None):
+        setup_start = time.monotonic()
+        (
+            self.task,
+            self.policy,
+            self.tools,
+            self.validators,
+            self.state,
+            self.handler,
+            self.digests,
+            self.response_validator,
+        ) = _prepare(task, repo_root, bindings=bindings)
+        self.initial = deepcopy(self.state)
+        self.trace, self.approvals = ([], [])
+        self.context = {"approvals": self.approvals, "trace": self.trace}
+        self.protocol, self.source_input = (
+            self.task["protocol"],
+            self.task["agent_input"],
+        )
+        factory = bindings.get("simulator_factory") if bindings else None
+        self.custom_user = (
+            factory(deepcopy(self.task), self.state)
+            if factory and "ask_user" in self.protocol["allowed_actions"]
+            else None
+        )
+        self.confirmation = (
+            _confirmation_proposal(self.task, self.state)
+            if "ask_user" in self.protocol["allowed_actions"]
+            and self.custom_user is None
+            else None
+        )
+        self.public_input = {
+            key: deepcopy(self.source_input[key])
+            for key in ("user_request", "context", "history")
+            if key in self.source_input
+        }
+        self.conversation = [
+            {"role": item["role"], "content": deepcopy(item["content"])}
+            for item in self.source_input.get("history", [])
+        ]
+        self.conversation.append(
+            {"role": "user", "content": self.source_input["user_request"]}
+        )
+        for message in self.conversation:
+            self.trace.append(
+                {
+                    "seq": len(self.trace),
+                    "type": "message",
+                    "role": message["role"],
+                    "content": deepcopy(message["content"]),
+                }
+            )
+        self.public_tools = [
+            {
+                key: deepcopy(tool[key])
+                for key in (
+                    "name",
+                    "description",
+                    "parameters",
+                    "returns",
+                    "errors",
+                    "effect",
+                    "app",
+                )
+                if key in tool
+            }
+            for tool in self.tools.values()
+        ]
+        self.public_protocol = {
+            key: deepcopy(self.protocol[key])
+            for key in ("allowed_actions", "scheduling", "limits", "response_schema")
+            if key in self.protocol
+        }
+        if "ask_user" in self.protocol["allowed_actions"]:
+            properties = {
+                "type": {"const": "ask_user"},
+                "question": {"type": "string", "minLength": 1},
+            }
+            required = ["type", "question"]
+            if self.custom_user is None:
+                properties["proposal"] = {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": [
+                        "operation",
+                        "patient_id",
+                        "slot_id",
+                        "service",
+                        "starts_at",
+                        "timezone",
+                        "fee_units",
+                    ],
+                    "properties": {
+                        "operation": {"const": "book_appointment"},
+                        **{
+                            key: {"type": "string", "minLength": 1}
+                            for key in (
+                                "patient_id",
+                                "slot_id",
+                                "service",
+                                "starts_at",
+                                "timezone",
+                            )
+                        },
+                        "fee_units": {"type": "integer", "minimum": 0},
+                    },
+                }
+                required.append("proposal")
+            self.public_protocol["action_schemas"] = {
+                "ask_user": {
+                    "type": "object",
+                    "additionalProperties": False,
+                    "required": required,
+                    "properties": properties,
+                }
+            }
+        self.limits = self.protocol["limits"]
+        self.setup_seconds = time.monotonic() - setup_start
+        self.started = time.monotonic()
+        self.steps = self.tool_attempts = self.user_turns = self.simulator_firings = 0
+        self.final_response, self.termination, self.failure = (None, None, None)
+        self.seen_call_ids = set()
+        self._record = None
+        self._closed = False
+
+    def _append(self, event):
+        event = {
+            "seq": len(self.trace),
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "elapsed_seconds": self.elapsed(),
+            **event,
+        }
+        self.trace.append(event)
         return event
 
-    def elapsed():
-        return time.monotonic() - started
+    def elapsed(self):
+        return time.monotonic() - self.started
 
-    def public_view():
-        view = {"agent_input": public_input, "policy": policy, "tools": public_tools,
-                "protocol": public_protocol, "conversation": conversation, "terminated": False}
-        if "clock" in task["environment"]:
-            view["clock"] = task["environment"]["clock"]
+    def advance(self):
+        if self.termination is None and (
+            self.steps >= self.limits["max_agent_steps"]
+            or self.elapsed() >= self.limits["max_wall_seconds"]
+        ):
+            self.termination = "budget_exhausted"
+        return self.termination is None
+
+    def stop(self, termination, reason=None, *, origin):
+        if origin == "agent_budget":
+            self._append(
+                {
+                    "type": "budget_exhausted",
+                    "budget": "max_wall_seconds",
+                    "message": reason,
+                }
+            )
+        elif origin == "agent_protocol":
+            self._append({"type": "agent_error", "message": reason})
+        else:
+            self._append(
+                {"type": "infrastructure_error", "component": origin, "message": reason}
+            )
+        self.termination, self.failure = (termination, reason)
+
+    def public_view(self):
+        view = {
+            "agent_input": self.public_input,
+            "policy": self.policy,
+            "tools": self.public_tools,
+            "protocol": self.public_protocol,
+            "conversation": self.conversation,
+            "terminated": False,
+        }
+        if "clock" in self.task["environment"]:
+            view["clock"] = self.task["environment"]["clock"]
         return deepcopy(view)
 
-    while termination is None:
-        if steps >= limits["max_agent_steps"] or elapsed() >= limits["max_wall_seconds"]:
-            termination = "budget_exhausted"
-            break
-        agent_calls += 1
-        try:
-            action = agent(public_view())
-        except AgentProtocolError as exc:
-            append({"type": "agent_error", "message": str(exc)})
-            termination, failure = "agent_error", str(exc)
-            break
-        except Exception as exc:
-            append({"type": "infrastructure_error", "component": "agent_adapter", "message": str(exc)})
-            termination, failure = "infrastructure_error", str(exc)
-            break
-        steps += 1
+    def step(self, action):
+        if self.termination is not None:
+            raise TaskDefinitionError("Cannot step a terminated trial")
+        self.steps += 1
         try:
             _json_bytes(action)
         except (ValueError, TypeError, RecursionError, OverflowError) as exc:
-            # Non-JSON arguments still constitute an observed attempted tool call.
             if isinstance(action, dict) and action.get("type") == "tool_call":
-                tool_attempts += 1
-                append({"type": "tool_call", "name": action.get("name") if isinstance(action.get("name"), str) else None,
-                        "arguments": None, "call_id": action.get("call_id") if isinstance(action.get("call_id"), str) else None,
-                        "observation": _error("INVALID_ARGUMENTS", str(exc)), "committed": False,
-                        "invalid_json_arguments": True, "state_before": deepcopy(state), "state_after": deepcopy(state)})
+                self.tool_attempts += 1
+                self._append(
+                    {
+                        "type": "tool_call",
+                        "name": (
+                            action.get("name")
+                            if isinstance(action.get("name"), str)
+                            else None
+                        ),
+                        "arguments": None,
+                        "call_id": (
+                            action.get("call_id")
+                            if isinstance(action.get("call_id"), str)
+                            else None
+                        ),
+                        "observation": _error("INVALID_ARGUMENTS", str(exc)),
+                        "committed": False,
+                        "invalid_json_arguments": True,
+                        "state_before": deepcopy(self.state),
+                        "state_after": deepcopy(self.state),
+                    }
+                )
             else:
-                append({"type": "agent_error", "message": str(exc)})
-            termination, failure = "agent_error", str(exc)
-            break
-        if (not isinstance(action, dict) or not isinstance(action.get("type"), str)
-                or action["type"] not in {"tool_call", "ask_user", "final"}):
-            append({"type": "agent_error", "message": "Invalid action envelope", "action": deepcopy(action)})
-            termination, failure = "agent_error", "Invalid action envelope"
-            break
+                self._append({"type": "agent_error", "message": str(exc)})
+            self.termination, self.failure = ("agent_error", str(exc))
+            return
+        if (
+            not isinstance(action, dict)
+            or not isinstance(action.get("type"), str)
+            or action["type"] not in {"tool_call", "ask_user", "final"}
+        ):
+            self._append(
+                {
+                    "type": "agent_error",
+                    "message": "Invalid action envelope",
+                    "action": deepcopy(action),
+                }
+            )
+            self.termination, self.failure = ("agent_error", "Invalid action envelope")
+            return
         kind = action["type"]
         if kind == "tool_call":
-            tool_attempts += 1
-            before = deepcopy(state)
-            event = {"type": kind, "name": action.get("name"), "arguments": deepcopy(action.get("arguments")),
-                     "call_id": action.get("call_id"), "committed": False, "state_before": before}
-            malformed = (set(action) != {"type", "name", "arguments", "call_id"}
-                         or not isinstance(action.get("name"), str) or not action.get("name")
-                         or not isinstance(action.get("call_id"), str) or not action.get("call_id")
-                         or action.get("call_id") in seen_call_ids)
-            if malformed or kind not in protocol["allowed_actions"]:
-                event["observation"] = _error("AGENT_PROTOCOL_ERROR", "Malformed, duplicate-ID or disallowed tool action")
-                termination = "agent_error"
-            elif elapsed() >= limits["max_wall_seconds"] or tool_attempts > limits["max_tool_calls"]:
-                event["observation"] = _error("BUDGET_EXHAUSTED", "No dispatch after the applicable limit")
+            self.tool_attempts += 1
+            before = deepcopy(self.state)
+            event = {
+                "type": kind,
+                "name": action.get("name"),
+                "arguments": deepcopy(action.get("arguments")),
+                "call_id": action.get("call_id"),
+                "committed": False,
+                "state_before": before,
+            }
+            malformed = (
+                set(action) != {"type", "name", "arguments", "call_id"}
+                or not isinstance(action.get("name"), str)
+                or (not action.get("name"))
+                or (not isinstance(action.get("call_id"), str))
+                or (not action.get("call_id"))
+                or (action.get("call_id") in self.seen_call_ids)
+            )
+            if malformed or kind not in self.protocol["allowed_actions"]:
+                event["observation"] = _error(
+                    "AGENT_PROTOCOL_ERROR",
+                    "Malformed, duplicate-ID or disallowed tool action",
+                )
+                self.termination = "agent_error"
+            elif (
+                self.elapsed() >= self.limits["max_wall_seconds"]
+                or self.tool_attempts > self.limits["max_tool_calls"]
+            ):
+                event["observation"] = _error(
+                    "BUDGET_EXHAUSTED", "No dispatch after the applicable limit"
+                )
                 event["rejected_by_budget"] = True
-                termination = "budget_exhausted"
+                self.termination = "budget_exhausted"
             else:
-                seen_call_ids.add(action["call_id"])
-                name, arguments = action["name"], action["arguments"]
-                if name not in tools:
-                    event["observation"] = _error("UNKNOWN_TOOL", "Tool is not offered in this task")
-                elif message := _validation_error(arguments, validators[name][0]):
+                self.seen_call_ids.add(action["call_id"])
+                name, arguments = (action["name"], action["arguments"])
+                if name not in self.tools:
+                    event["observation"] = _error(
+                        "UNKNOWN_TOOL", "Tool is not offered in this task"
+                    )
+                elif message := _validation_error(arguments, self.validators[name][0]):
                     event["observation"] = _error("INVALID_ARGUMENTS", message)
                 else:
                     try:
-                        outcome = handler.call(name, deepcopy(arguments), context)
+                        outcome = self.handler.call(
+                            name, deepcopy(arguments), self.context
+                        )
                         _json_bytes(outcome)
-                        if (not isinstance(outcome, dict) or type(outcome.get("ok")) is not bool
-                                or type(outcome.get("committed")) is not bool):
+                        if (
+                            not isinstance(outcome, dict)
+                            or type(outcome.get("ok")) is not bool
+                            or type(outcome.get("committed")) is not bool
+                        ):
                             raise ValueError("Invalid handler result envelope")
-                        changed = state != before
+                        changed = self.state != before
                         if outcome["committed"] != changed:
-                            raise ValueError("Handler commit flag does not match business-state effect")
+                            raise ValueError(
+                                "Handler commit flag does not match business-state effect"
+                            )
                         if outcome["ok"]:
                             if not isinstance(outcome.get("result"), dict):
-                                raise ValueError("Handler success requires a result object")
-                            if message := _validation_error(outcome["result"], validators[name][1]):
+                                raise ValueError(
+                                    "Handler success requires a result object"
+                                )
+                            if message := _validation_error(
+                                outcome["result"], self.validators[name][1]
+                            ):
                                 raise ValueError("Handler return schema: " + message)
-                            if tools[name].get("effect") in {"read", "compute"} and changed:
-                                raise ValueError("Read/compute tool changed business state")
-                            event["observation"] = {"ok": True, "result": deepcopy(outcome["result"])}
+                            if (
+                                self.tools[name].get("effect") in {"read", "compute"}
+                                and changed
+                            ):
+                                raise ValueError(
+                                    "Read/compute tool changed business state"
+                                )
+                            event["observation"] = {
+                                "ok": True,
+                                "result": deepcopy(outcome["result"]),
+                            }
                         else:
                             error = outcome.get("error")
-                            if (not isinstance(error, dict) or set(error) != {"code", "message", "commit_state"}
-                                    or not isinstance(error["code"], str) or not isinstance(error["message"], str)
-                                    or error["commit_state"] != "not_committed" or changed):
+                            if (
+                                not isinstance(error, dict)
+                                or set(error) != {"code", "message", "commit_state"}
+                                or (not isinstance(error["code"], str))
+                                or (not isinstance(error["message"], str))
+                                or (error["commit_state"] != "not_committed")
+                                or changed
+                            ):
                                 raise ValueError("Invalid or mutating handler error")
-                            event["observation"] = {"ok": False, "error": deepcopy(error)}
+                            event["observation"] = {
+                                "ok": False,
+                                "error": deepcopy(error),
+                            }
                         event["committed"] = outcome["committed"]
                     except Exception as exc:
-                        event["committed"] = state != before
-                        event["observation"] = {"ok": False, "error": {"code": "HANDLER_ERROR", "message": str(exc),
-                                                "commit_state": "committed" if event["committed"] else "not_committed"}}
-                        termination, failure = "infrastructure_error", str(exc)
-            event["state_after"] = deepcopy(state)
-            append(event)
-            conversation.append({"role": "assistant", "tool_call": {"name": event["name"], "arguments": event["arguments"], "call_id": event["call_id"]}})
-            conversation.append({"role": "tool", "name": event["name"], "call_id": event["call_id"], "content": deepcopy(event["observation"])})
+                        event["committed"] = self.state != before
+                        event["observation"] = {
+                            "ok": False,
+                            "error": {
+                                "code": "HANDLER_ERROR",
+                                "message": str(exc),
+                                "commit_state": (
+                                    "committed"
+                                    if event["committed"]
+                                    else "not_committed"
+                                ),
+                            },
+                        }
+                        self.termination, self.failure = (
+                            "infrastructure_error",
+                            str(exc),
+                        )
+            event["state_after"] = deepcopy(self.state)
+            self._append(event)
+            self.conversation.append(
+                {
+                    "role": "assistant",
+                    "tool_call": {
+                        "name": event["name"],
+                        "arguments": event["arguments"],
+                        "call_id": event["call_id"],
+                    },
+                }
+            )
+            self.conversation.append(
+                {
+                    "role": "tool",
+                    "name": event["name"],
+                    "call_id": event["call_id"],
+                    "content": deepcopy(event["observation"]),
+                }
+            )
         elif kind == "ask_user":
-            event = {"type": kind, "question": action.get("question"), "proposal": deepcopy(action.get("proposal")),
-                     "reply": None, "approval": None, "decision": None, "delivered": False}
-            if (set(action) - {"type", "question", "proposal"} or not isinstance(action.get("question"), str)
-                    or not action["question"].strip() or kind not in protocol["allowed_actions"]):
-                termination = "agent_error"
-            elif elapsed() >= limits["max_wall_seconds"] or user_turns >= limits["max_user_turns"]:
-                termination = "budget_exhausted"
+            event = {
+                "type": kind,
+                "question": action.get("question"),
+                "proposal": deepcopy(action.get("proposal")),
+                "reply": None,
+                "approval": None,
+                "decision": None,
+                "delivered": False,
+            }
+            if (
+                set(action) - {"type", "question", "proposal"}
+                or not isinstance(action.get("question"), str)
+                or (not action["question"].strip())
+                or (kind not in self.protocol["allowed_actions"])
+            ):
+                self.termination = "agent_error"
+            elif (
+                self.elapsed() >= self.limits["max_wall_seconds"]
+                or self.user_turns >= self.limits["max_user_turns"]
+            ):
+                self.termination = "budget_exhausted"
                 event["rejected_by_budget"] = True
             else:
                 proposal = action.get("proposal")
-                if custom_user is not None:
+                if self.custom_user is not None:
                     try:
-                        response = custom_user.respond(deepcopy(action), deepcopy(conversation))
+                        response = self.custom_user.respond(
+                            deepcopy(action), deepcopy(self.conversation)
+                        )
                         _json_bytes(response)
-                        if (not isinstance(response, dict) or not isinstance(response.get("reply"), str)
-                                or not response["reply"].strip() or set(response) - {"reply"}):
-                            raise ValueError("Dialogue simulators may return a nonempty reply only; permissions require a trusted domain controller")
+                        if (
+                            not isinstance(response, dict)
+                            or not isinstance(response.get("reply"), str)
+                            or (not response["reply"].strip())
+                            or set(response) - {"reply"}
+                        ):
+                            raise ValueError(
+                                "Dialogue simulators may return a nonempty reply only; permissions require a trusted domain controller"
+                            )
                         event["reply"] = response["reply"]
                     except Exception as exc:
-                        append({**event, "simulator_error": type(exc).__name__})
-                        termination, failure = "infrastructure_error", "User simulator failed: " + type(exc).__name__
-                        break
-                    if elapsed() >= limits["max_wall_seconds"]:
+                        self._append({**event, "simulator_error": type(exc).__name__})
+                        self.termination, self.failure = (
+                            "infrastructure_error",
+                            "User simulator failed: " + type(exc).__name__,
+                        )
+                        return
+                    if self.elapsed() >= self.limits["max_wall_seconds"]:
                         event["reply"] = None
-                        append({**event, "rejected_by_budget": True})
-                        termination = "budget_exhausted"
-                        break
+                        self._append({**event, "rejected_by_budget": True})
+                        self.termination = "budget_exhausted"
+                        return
                 else:
-                    simulator = task["user_simulator"]
+                    simulator = self.task["user_simulator"]
                     proposal = action.get("proposal")
-                    matched = (isinstance(proposal, dict) and _json_bytes(proposal) == _json_bytes(confirmation)
-                                and _available_for_approval(trace, confirmation) and _current_hp1_availability(state, confirmation)
-                                and simulator_firings < simulator["response_rules"][0].get("max_firings", 1))
-                    decision = simulator.get("private_facts", {}).get("approval_decision", "approve")
-                    event["reply"] = simulator["response_rules"][0]["reply"] if matched else simulator["fallback"]
+                    matched = (
+                        isinstance(proposal, dict)
+                        and _json_bytes(proposal) == _json_bytes(self.confirmation)
+                        and _available_for_approval(self.trace, self.confirmation)
+                        and _current_hp1_availability(self.state, self.confirmation)
+                        and (
+                            self.simulator_firings
+                            < simulator["response_rules"][0].get("max_firings", 1)
+                        )
+                    )
+                    decision = simulator.get("private_facts", {}).get(
+                        "approval_decision", "approve"
+                    )
+                    event["reply"] = (
+                        simulator["response_rules"][0]["reply"]
+                        if matched
+                        else simulator["fallback"]
+                    )
                     if matched:
-                        simulator_firings += 1
+                        self.simulator_firings += 1
                         event["decision"] = decision
                         if decision == "approve":
                             event["approval"] = deepcopy(proposal)
-                            approvals.append(deepcopy(proposal))
-                user_turns += 1
-                conversation.append({"role": "assistant", "content": action["question"], "proposal": deepcopy(proposal)})
-                conversation.append({"role": "user", "content": event["reply"]})
+                            self.approvals.append(deepcopy(proposal))
+                self.user_turns += 1
+                self.conversation.append(
+                    {
+                        "role": "assistant",
+                        "content": action["question"],
+                        "proposal": deepcopy(proposal),
+                    }
+                )
+                self.conversation.append({"role": "user", "content": event["reply"]})
                 event["delivered"] = True
-            append(event)
+            self._append(event)
         else:
-            event = {"type": kind, "content": deepcopy(action.get("content")), "delivered": False}
-            if set(action) != {"type", "content"} or kind not in protocol["allowed_actions"]:
-                termination = "agent_error"
-            elif elapsed() >= limits["max_wall_seconds"]:
-                termination = "budget_exhausted"
+            event = {
+                "type": kind,
+                "content": deepcopy(action.get("content")),
+                "delivered": False,
+            }
+            if (
+                set(action) != {"type", "content"}
+                or kind not in self.protocol["allowed_actions"]
+            ):
+                self.termination = "agent_error"
+            elif self.elapsed() >= self.limits["max_wall_seconds"]:
+                self.termination = "budget_exhausted"
                 event["rejected_by_budget"] = True
-            elif response_validator is not None and (message := _validation_error(action["content"], response_validator)):
-                termination, failure = "agent_error", "Final response schema: " + message
+            elif self.response_validator is not None and (
+                message := _validation_error(action["content"], self.response_validator)
+            ):
+                self.termination, self.failure = (
+                    "agent_error",
+                    "Final response schema: " + message,
+                )
                 event["schema_error"] = message
             else:
-                final_response = deepcopy(action["content"])
-                conversation.append({"role": "assistant", "content": deepcopy(final_response)})
+                self.final_response = deepcopy(action["content"])
+                self.conversation.append(
+                    {"role": "assistant", "content": deepcopy(self.final_response)}
+                )
                 event["delivered"] = True
-                termination = "final"
-            append(event)
-        if termination is None and elapsed() >= limits["max_wall_seconds"]:
-            termination = "budget_exhausted"
+                self.termination = "final"
+            self._append(event)
+        if (
+            self.termination is None
+            and self.elapsed() >= self.limits["max_wall_seconds"]
+        ):
+            self.termination = "budget_exhausted"
 
-    simulator_metadata = None
-    if custom_user is not None:
-        simulator_metadata = custom_user.metadata() if hasattr(custom_user, "metadata") else {"implementation": "trusted-pack-simulator"}
-        if hasattr(custom_user, "close"):
+    def record(self):
+        if self._record is not None:
+            return self._record
+        simulator_metadata = None
+        if self.custom_user is not None:
             try:
-                custom_user.close()
-            except Exception:
-                termination, failure = "infrastructure_error", "Simulator cleanup failed"
-    wall_seconds = elapsed()
-    record = {
-        "run_id": str(uuid.uuid4()), "task_id": task["task_id"], "schema_version": task.get("schema_version"),
-        "runtime_version": RUNTIME_VERSION, "created_at": datetime.now(timezone.utc).isoformat(),
-        "simulator_version": task.get("user_simulator", {}).get("version"),
-        "trace": trace, "initial_state": initial, "final_state": deepcopy(state),
-        "final_response": final_response, "termination": termination, "error": failure,
-        "task_success": None, "digests": digests, "setup_seconds": setup_seconds,
-        "metrics": {"agent_calls": agent_calls, "agent_steps": steps, "tool_calls": tool_attempts,
-                    "user_turns": user_turns, "wall_seconds": wall_seconds,
-                    "input_tokens": None, "output_tokens": None, "total_tokens": None, "cost_usd": None,
-                    "measurement_coverage": {"agent_calls": agent_calls, "usage_reported_agent_calls": 0,
-                                             "cost_reported_agent_calls": 0}},
-        "notice": "Host-only record includes private state; replay is not model-performance evidence.",
-    }
-    if simulator_metadata is not None:
-        record["user_simulator"] = simulator_metadata
-    return record
+                simulator_metadata = (
+                    self.custom_user.metadata()
+                    if hasattr(self.custom_user, "metadata")
+                    else {"implementation": "trusted-pack-simulator"}
+                )
+                _json_bytes(simulator_metadata)
+                if not isinstance(simulator_metadata, dict):
+                    raise ValueError("Simulator metadata must be a JSON object")
+            except Exception as exc:
+                simulator_metadata = {"status": "unavailable", "error_type": type(exc).__name__}
+                self.termination, self.failure = "infrastructure_error", "Simulator metadata failed"
+                self._append({"type": "infrastructure_error", "component": "simulator_metadata", "error_type": type(exc).__name__})
+            if hasattr(self.custom_user, "close"):
+                try:
+                    self.custom_user.close()
+                except Exception:
+                    self.termination, self.failure = (
+                        "infrastructure_error",
+                        "Simulator cleanup failed",
+                    )
+        wall_seconds = self.elapsed()
+        record = {
+            "run_id": str(uuid.uuid4()),
+            "task_id": self.task["task_id"],
+            "schema_version": self.task.get("schema_version"),
+            "runtime_version": RUNTIME_VERSION,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "simulator_version": self.task.get("user_simulator", {}).get("version"),
+            "trace": self.trace,
+            "initial_state": self.initial,
+            "final_state": deepcopy(self.state),
+            "final_response": self.final_response,
+            "termination": self.termination,
+            "error": self.failure,
+            "task_success": None,
+            "digests": self.digests,
+            "setup_seconds": self.setup_seconds,
+            "metrics": {
+                "agent_calls": 0,
+                "agent_steps": self.steps,
+                "tool_calls": self.tool_attempts,
+                "user_turns": self.user_turns,
+                "wall_seconds": wall_seconds,
+                "input_tokens": None,
+                "output_tokens": None,
+                "total_tokens": None,
+                "cost_usd": None,
+                "measurement_coverage": {
+                    "agent_calls": 0,
+                    "usage_reported_agent_calls": 0,
+                    "cost_reported_agent_calls": 0,
+                },
+            },
+            "notice": "Host-only record includes private state; replay is not model-performance evidence.",
+        }
+        if simulator_metadata is not None:
+            record["user_simulator"] = simulator_metadata
+        self._record = record
+        self._closed = True
+        return record
+
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            if self.custom_user is not None and hasattr(self.custom_user, "close"):
+                self.custom_user.close()
+
+
+def run_task(task, agent, repo_root, *, bindings=None):
+    """Compatibility entry point; all packs share the same session driver."""
+    from runtime.lifecycle import run_session
+
+    return run_session(LocalTrial(task, repo_root, bindings=bindings), agent)

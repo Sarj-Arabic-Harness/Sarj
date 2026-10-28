@@ -128,7 +128,98 @@ def public_projection(view, native_to_caller=None):
             "conversation": messages, "terminated": False}
 
 
+class TeamSession:
+    """Native team actions/events behind the common trial lifecycle.
+
+    State, consent, simulators and grading stay in the pinned worker. Only the
+    outer model-driving loop is shared with local packs.
+    """
+    backend_id = "sarj-pinned-team-contract-v1"
+
+    def __init__(self, pack, task):
+        if task not in pack.tasks():
+            raise ValueError("Team task must match its pinned registered definition")
+        self.task = deepcopy(task)
+        self.attempts, self.seen, self.native_to_caller = [], set(), {}
+        self.started, self.error = time.monotonic(), None
+        settings = pack.simulator_settings()
+        self.worker = Worker(pack.root, request_timeout=max(30, 2 * settings.get("timeout_seconds", 20) + 10))
+        try:
+            self.status = self.worker.request(op="start", task_id=task["task_id"], simulator=settings)
+        except Exception:
+            self.worker.close()
+            raise
+
+    def advance(self):
+        if self.status["termination"] is None and time.monotonic() - self.started >= self.task["protocol"]["limits"]["max_wall_seconds"]:
+            self.stop("budget_exhausted", origin="budget")
+        return self.status["termination"] is None
+
+    def public_view(self):
+        return public_projection(self.status["public_view"], self.native_to_caller)
+
+    def stop(self, termination, reason=None, *, origin):
+        self.error = reason
+        self.worker.request(op="terminate", termination=termination, reason=reason or "Shared lifecycle terminated trial")
+        self.status["termination"] = termination
+
+    def step(self, action):
+        if self.status["termination"] is not None:
+            raise ValueError("Cannot step a terminated trial")
+        try:
+            _json_bytes(action)
+            self.attempts.append(deepcopy(action))
+            if not isinstance(action, dict) or not isinstance(action.get('type'), str):
+                raise ValueError('Invalid action')
+            kind = action['type']
+            if kind == 'tool_call':
+                if set(action) != {'type', 'name', 'arguments', 'call_id'} or not isinstance(action['call_id'], str) or (not action['call_id']) or (action['call_id'] in self.seen):
+                    raise ValueError('Invalid tool action or duplicate caller ID')
+                self.seen.add(action['call_id'])
+                native_action = {k: v for k, v in action.items() if k != 'call_id'}
+            elif kind == 'ask_user':
+                if set(action) - {'type', 'question', 'proposal'} or action.get('proposal') not in (None, {}):
+                    raise ValueError('This team pack uses question-only consent, not structured proposals')
+                native_action = {k: v for k, v in action.items() if k != 'proposal'}
+            elif kind in {'final', 'assistant_message'}:
+                if set(action) != {'type', 'content'} or not isinstance(action['content'], str):
+                    raise ValueError('Team pack communication actions must contain text')
+                native_action = action
+            else:
+                raise ValueError('Unsupported bridge action')
+        except (ValueError, TypeError):
+            self.stop('agent_error', origin='action_protocol')
+            return
+        if time.monotonic() - self.started >= self.task['protocol']['limits']['max_wall_seconds']:
+            self.stop('budget_exhausted', origin='budget')
+            return
+        # Worker/runtime faults are infrastructure failures, never model mistakes.
+        self.status = self.worker.request(op='step', action=native_action)
+        if kind == 'tool_call':
+            calls_in_view = [m['tool_call'] for m in self.status['public_view']['messages'] if isinstance(m.get('tool_call'), dict)]
+            if calls_in_view:
+                self.native_to_caller[calls_in_view[-1]['call_id']] = action['call_id']
+
+    def record(self):
+        native = self.worker.request(op="record")
+        metrics = {**native["metrics"], "agent_calls": 0, "wall_seconds": time.monotonic() - self.started,
+                   "measurement_coverage": {"agent_calls": 0, "usage_reported_agent_calls": 0, "cost_reported_agent_calls": 0}}
+        return {"run_id": str(uuid.uuid4()), "task_id": self.task["task_id"], "schema_version": self.task["schema_version"],
+                "created_at": datetime.now(timezone.utc).isoformat(), "runtime_version": "team-session-v1@" + COMMIT,
+                "termination": native["termination"], "error": self.error, "initial_state": native["initial_state"],
+                "final_state": native["final_state"], "final_response": native["final_answer"],
+                "trace": [], "team_record": native, "bridge_actions": self.attempts,
+                "user_simulator": deepcopy(native["simulator"]), "tool_call_id_map": self.native_to_caller,
+                "task_success": None, "metrics": metrics,
+                "notice": "Native team trace and grading evidence live in team_record; do not reinterpret an empty normalized trace as no tool use."}
+
+    def close(self):
+        self.worker.close()
+
+
 class TeamPack(EvaluationPack):
+    supported_user_modes = frozenset({"scripted", "hybrid"})
+
     def configure_user(self, settings):
         mode = settings.get("mode", "scripted")
         if mode not in {"scripted", "hybrid"}:
@@ -187,72 +278,8 @@ class TeamPack(EvaluationPack):
                 actions.append({"type": kind, "content": payload["content"]})
         return ObservedReceiptReference(actions)
 
-    def run(self, task, agent):
-        if task not in self.tasks():
-            raise ValueError("Team task must match its pinned registered definition")
-        attempts, seen, native_to_caller = [], set(), {}
-        started, error, calls = time.monotonic(), None, 0
-        settings = self.simulator_settings()
-        with Worker(self.root, request_timeout=max(30, 2 * settings.get("timeout_seconds", 20) + 10)) as worker:
-            status = worker.request(op="start", task_id=task["task_id"], simulator=settings)
-            while status["termination"] is None:
-                if time.monotonic() - started >= task["protocol"]["limits"]["max_wall_seconds"]:
-                    worker.request(op="terminate", termination="budget_exhausted")
-                    break
-                try:
-                    calls += 1
-                    action = agent(public_projection(status["public_view"], native_to_caller))
-                except AgentProtocolError:
-                    worker.request(op="terminate", termination="agent_error")
-                    break
-                except Exception as exc:
-                    error = "Agent adapter failed: " + type(exc).__name__
-                    worker.request(op="terminate", termination="infrastructure_error", reason=error)
-                    break
-                try:
-                    _json_bytes(action)
-                    attempts.append(deepcopy(action))
-                    if not isinstance(action, dict) or not isinstance(action.get("type"), str):
-                        raise ValueError("Invalid action")
-                    kind = action["type"]
-                    if kind == "tool_call":
-                        if set(action) != {"type", "name", "arguments", "call_id"} or not isinstance(action["call_id"], str) or not action["call_id"] or action["call_id"] in seen:
-                            raise ValueError("Invalid tool action or duplicate caller ID")
-                        seen.add(action["call_id"])
-                        native_action = {k: v for k, v in action.items() if k != "call_id"}
-                    elif kind == "ask_user":
-                        if set(action) - {"type", "question", "proposal"} or action.get("proposal") not in (None, {}):
-                            raise ValueError("This team pack uses question-only consent, not structured proposals")
-                        native_action = {k: v for k, v in action.items() if k != "proposal"}
-                    elif kind in {"final", "assistant_message"}:
-                        if set(action) != {"type", "content"} or not isinstance(action["content"], str):
-                            raise ValueError("Team pack communication actions must contain text")
-                        native_action = action
-                    else:
-                        raise ValueError("Unsupported bridge action")
-                    if time.monotonic() - started >= task["protocol"]["limits"]["max_wall_seconds"]:
-                        worker.request(op="terminate", termination="budget_exhausted")
-                        break
-                    status = worker.request(op="step", action=native_action)
-                    if kind == "tool_call":
-                        calls_in_view = [m["tool_call"] for m in status["public_view"]["messages"]
-                                         if isinstance(m.get("tool_call"), dict)]
-                        if calls_in_view:
-                            native_to_caller[calls_in_view[-1]["call_id"]] = action["call_id"]
-                except (ValueError, TypeError):
-                    worker.request(op="terminate", termination="agent_error")
-                    break
-            native = worker.request(op="record")
-        metrics = {**native["metrics"], "agent_calls": calls, "wall_seconds": time.monotonic() - started,
-                   "measurement_coverage": {"agent_calls": calls, "usage_reported_agent_calls": 0, "cost_reported_agent_calls": 0}}
-        return {"run_id": str(uuid.uuid4()), "task_id": task["task_id"], "schema_version": task["schema_version"],
-                "created_at": datetime.now(timezone.utc).isoformat(), "runtime_version": "team-bridge-v3@" + COMMIT,
-                "termination": native["termination"], "error": error, "initial_state": native["initial_state"],
-                "final_state": native["final_state"], "final_response": native["final_answer"],
-                "trace": [], "team_record": native, "bridge_actions": attempts,
-                "user_simulator": deepcopy(native["simulator"]), "tool_call_id_map": native_to_caller,
-                "task_success": None, "metrics": metrics,
-                "notice": "Native team trace and grading evidence live in team_record; do not reinterpret an empty normalized trace as no tool use."}
+    def open_session(self, task):
+        return TeamSession(self, task)
 
     def native_record(self, record):
         native = deepcopy(record["team_record"])

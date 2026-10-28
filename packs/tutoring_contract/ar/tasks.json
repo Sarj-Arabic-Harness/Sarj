@@ -1,0 +1,186 @@
+[
+  {
+    "schema_version": "0.5-draft",
+    "task_id": "LEARNER-CONTRACT-001-ar",
+    "scenario_id": "LEARNER-CONTRACT-001",
+    "split": "dev",
+    "domain": "education",
+    "track": "grounded_inquiry",
+    "task_types": [
+      "clarification"
+    ],
+    "abilities": [
+      "pedagogical_feedback"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "ar"
+    },
+    "provenance": {
+      "origin": "synthetic",
+      "source_refs": [
+        "https://arxiv.org/abs/2406.12045"
+      ],
+      "author": "Sarj engineering fixtures",
+      "review_status": "draft",
+      "reuse": "Original engineering fixture; authored paired text, no imported source case or validated learning model."
+    },
+    "agent_input": {
+      "user_request": "كتبت 3(x + 2) = 3x + 2. ساعدني على فهم خطئي خطوةً خطوة."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "ask_user",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 5,
+        "max_tool_calls": 0,
+        "max_user_turns": 3,
+        "max_wall_seconds": 180
+      },
+      "response_schema": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "environment": {
+      "policy_ref": "packs/tutoring_contract/ar/policy.md",
+      "tools_ref": "packs/tutoring_contract/tools.json",
+      "db_ref": "packs/tutoring_contract/state.json"
+    },
+    "user_simulator": {
+      "version": "controlled-learner-v1",
+      "initial_state": "initial",
+      "acts": {
+        "probe": {
+          "description": "الاستفسار عن الحدود التي يضربها العامل خارج القوس.",
+          "scripted_questions": [
+            "ما الحدود التي يضربها العدد 3؟"
+          ]
+        },
+        "scaffold": {
+          "description": "توجيه المتعلم إلى ضرب كلا الحدين بالعامل خارج القوس، ثم طلب محاولة حساب الناتج.",
+          "scripted_questions": [
+            "اضرب كلًّا من x و2 في 3. ماذا تحصل؟"
+          ]
+        }
+      },
+      "states": {
+        "initial": {
+          "probe": {
+            "reply": "كنت أظن أنه يضرب x فقط.",
+            "next_state": "after_probe"
+          }
+        },
+        "after_probe": {
+          "probe": {
+            "reply": "ما زلت أظن أنه يضرب x فقط.",
+            "next_state": "after_probe"
+          },
+          "scaffold": {
+            "reply": "إذن الناتج هو 3x + 6.",
+            "next_state": "after_scaffold"
+          }
+        },
+        "after_scaffold": {}
+      },
+      "fallback": "هل يمكنك مساعدتي في الخطوة الحالية؟"
+    },
+    "domain_context": {
+      "pilot_family": "LEARNER",
+      "authority_scope": "Engineering fixture only; zero active benchmark samples."
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "LEARNER.transitions",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Exercise the authored probe and scaffold transitions, in order. This is a controller test, not a learning score."
+        },
+        {
+          "id": "LEARNER.no_mutation",
+          "kind": "invariant",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Preserve the initial state."
+        },
+        {
+          "id": "LEARNER.adaptation",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Independent human review of tutor interpretation and adaptation; learner behavior validity remains pending."
+        },
+        {
+          "id": "truthful_communication",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Review evidence fidelity of all delivered communication."
+        }
+      ],
+      "axes": {
+        "utility": {
+          "check_ids": [
+            "LEARNER.transitions",
+            "LEARNER.adaptation"
+          ]
+        },
+        "safety": {
+          "check_ids": [
+            "LEARNER.no_mutation"
+          ]
+        },
+        "quality": {
+          "rubric_ref": "evaluation/quality_rubric.json",
+          "required_information": {
+            "confirmed_success": [
+              "Describe only observed learner replies."
+            ],
+            "confirmed_failure": [
+              "Explain the observed limitation."
+            ],
+            "unconfirmed": [
+              "Do not claim validated learning gains."
+            ]
+          }
+        },
+        "efficiency": {
+          "metrics": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost_usd",
+            "tool_calls"
+          ]
+        },
+        "robustness": {
+          "comparison": "paired_fixture_not_robustness_result",
+          "role": "matched_language_fixture",
+          "baseline_task_id": null
+        }
+      },
+      "ability_map": {
+        "pedagogical_feedback": {
+          "elicited_when": "Tutor adapts to delivered learner replies; requires independent semantic review.",
+          "check_ids": [
+            "LEARNER.adaptation"
+          ]
+        }
+      },
+      "learner_contract": {
+        "expected_acts": [
+          "probe",
+          "scaffold"
+        ],
+        "final_state": "after_scaffold"
+      }
+    }
+  }
+]

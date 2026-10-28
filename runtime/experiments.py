@@ -58,7 +58,7 @@ def resolve_config(config, root=ROOT):
             if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
                 raise ValueError("Model base URLs must be HTTP(S) endpoints without credentials, queries or fragments")
     agent = config["agent"]
-    if agent["type"] != "inspect" and any(k in agent for k in ("model", "base_url", "generation")):
+    if agent["type"] != "inspect" and any(k in agent for k in ("model", "base_url", "generation", "controller_language", "action_interface")):
         raise ValueError("Model options apply only to the inspect adapter")
     if agent["type"] != "command" and "command" in agent:
         raise ValueError("command applies only to the command adapter")
@@ -97,6 +97,7 @@ def registry_for(config, root=ROOT):
 
 def select_tasks(config, registry):
     selected = []
+    seen = set()
     for pack_id in config["packs"]:
         pack = registry.get(pack_id)
         for task in pack.tasks():
@@ -105,6 +106,11 @@ def select_tasks(config, registry):
                 continue
             if config.get("task_ids") and task["task_id"] not in config["task_ids"]:
                 continue
+            identity = pack.execution_key(task)
+            if identity in seen:
+                raise ValueError("The same task version is selected through multiple pack views: "
+                                 + task["task_id"] + ". Use trials_per_task for explicit repeated trials.")
+            seen.add(identity)
             selected.append((pack, task))
     if not selected:
         raise ValueError("No tasks match the requested packs/filters")
@@ -121,13 +127,16 @@ def preflight(config, registry):
     selected = select_tasks(config, registry)
     packs = {p.id: p for p, _ in selected}
     validated = [p.validate() for p in packs.values()]
+    for pack in packs.values():
+        if hasattr(pack, "validate_agent"):
+            pack.validate_agent(config["agent"])
     capabilities = ModelAgent.capabilities
     for pack in packs.values():
         missing = set(pack.manifest.get("required_capabilities", [])) - capabilities
         if missing:
             raise ValueError("Unsupported pack capabilities: " + ", ".join(sorted(missing)))
     user = config.get("user_simulator", {"mode": "scripted"})
-    if user["mode"] != "scripted" and not any(p.id == "dialogue-smoke" or hasattr(p, "configure_user") for p in packs.values()):
+    if user["mode"] != "scripted" and not any(user["mode"] in p.supported_user_modes for p in packs.values()):
         raise ValueError("Model-based user configuration requires a supported dialogue or team hybrid pack; HP1 consent stays scripted")
     if config["agent"]["type"] == "inspect":
         try:
@@ -138,13 +147,15 @@ def preflight(config, registry):
             raise ValueError("Model adapter setup failed (" + type(exc).__name__ + "); check the provider, SDK and credential environment") from None
     return {"status": "ready", "selected_tasks": len(selected), "packs": validated,
             "evaluated_agent": config["agent"]["type"], "user_simulator": user,
+            "agent_action_interface": config["agent"].get("action_interface", "json") if config["agent"]["type"] == "inspect" else config["agent"]["type"],
+            "requires_provider_native_functions": config["agent"].get("action_interface") == "native",
             "model_requests_made": 0, "human_validation": "pending"}
 
 
 def provenance(root):
     root = Path(root)
     files = {}
-    for folder in ("runtime", "evaluation", "domains", "scripts", "packs", "integrations", "configs", "examples"):
+    for folder in ("runtime", "evaluation", "domains", "scripts", "packs", "integrations", "configs", "examples", "verification"):
         for path in (root / folder).rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 files[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
@@ -163,7 +174,13 @@ def make_agent(spec, pack, task, folder):
                             request_timeout=spec.get("request_timeout", 60))
     generation = {**spec.get("generation", {}), "timeout": spec.get("request_timeout", 60)}
     transport = InspectTransport(spec["model"], base_url=spec.get("base_url"), generation=generation)
-    return ModelAgent(transport, request_timeout=spec.get("request_timeout", 60))
+    if spec.get("action_interface", "json") == "native":
+        from runtime.native_tools import NativeToolAgent
+        adapter = NativeToolAgent
+    else:
+        adapter = ModelAgent
+    return adapter(transport, request_timeout=spec.get("request_timeout", 60),
+                      controller_language=spec.get("controller_language", "en"))
 
 
 def grade_record(pack, task, record, reviews=None):
@@ -210,13 +227,14 @@ def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=ma
     registry = registry or registry_for(config, root)
     checked = preflight(config, registry)
     selected = select_tasks(config, registry)
+    selected_packs = {pack.id: pack for pack, _ in selected}
     output = Path(output).resolve()
     output.mkdir(parents=True, exist_ok=False)
     experiment = {"experiment_id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
                   "config": config, "config_sha256": digest(config), "preflight": checked,
                   "provenance": provenance(root),
                   "trusted_plugins": getattr(registry, "trusted_plugins", {}),
-                  "packs": {p.id: p.provenance() for p, _ in selected}}
+                  "packs": {pack_id: pack.provenance() for pack_id, pack in selected_packs.items()}}
     write_json(output / "experiment.json", experiment)
     results, attempts = [], []
     for pack, task in selected:
@@ -244,7 +262,8 @@ def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=ma
                             if record is not None:
                                 record["termination"] = "infrastructure_error"
                                 record["error"] = "Adapter cleanup failed"
-                kind = ("authored_reference_replay" if config["agent"]["type"] == "reference" else
+                kind = ("engineering_control" if config.get("execution_purpose") == "engineering_control" else
+                        "authored_reference_replay" if config["agent"]["type"] == "reference" else
                         "mock_model_integration" if config["agent"].get("model", "").startswith("mockllm/") else "evaluated_agent")
                 record.update(task_snapshot=deepcopy(task), execution_kind=kind,
                               pack_id=pack.id, evaluation_mode=pack.mode(task), trial_index=trial,

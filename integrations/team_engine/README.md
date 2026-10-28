@@ -1,5 +1,7 @@
 # Pinned team engine bridge
 
+`TeamPack.open_session` now supplies a `TeamSession` to the same `runtime.lifecycle.run_session` used by local packs. The duplicate outer agent loop has been removed. The pinned worker remains a versioned backend for native state, event ordering, permission and grading contracts; this is not a rewrite of those internals. Records identify both the common driver and selected backend. See [architecture and verification](../../docs/RUNTIME_AND_BENCHMARKS.md).
+
 The trusted plugin `integrations.team_engine.bridge:register` exposes the team's ten Islamic/commercial scenarios at commit `b85315bc57a95a4ced88361a273cccbf50b512c8` as pack `team-reviewed`.
 
 It materializes that existing local Git object into an ignored cache under `runs/`, then executes the original engine in a separate Python process. Only public views reach the evaluated agent. Original snapshots, event/commit ordering and native grading are retained in `record.team_record`. Caller action IDs stay consistent in subsequent public messages; native IDs remain unchanged in the original trace and their mapping is recorded. The bridge supports the native protocol's intermediate `assistant_message` action when the task permits it.

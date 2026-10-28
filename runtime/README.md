@@ -1,14 +1,18 @@
 # Runtime — shared trial loop and modular experiments
 
-The shared trial loop implements sequential action dispatch, fresh state, strict declared schemas, public input projection, bounded execution and host-only traces. Registered packs add trusted handler/simulator/checker factories. The experiment layer supplies Inspect-backed hosted/local models, existing process controllers, repeated trials and reports. See [the operating guide](../docs/READY_TO_USE.md). A successful reference replay tests software; it is not a model-performance result.
+The shared session lifecycle in `lifecycle.py` drives both local packs and the pinned team backend. Sessions retain their own action, state, permission and grading contracts. Registered packs supply handlers, simulators and checkers. The experiment layer supplies model adapters, repeated trials and reports. See [runtime and benchmark organization](../docs/RUNTIME_AND_BENCHMARKS.md). A successful reference replay tests software; it is not a model-performance result.
 
 | Implemented file | Responsibility |
 | --- | --- |
+| `contracts.py` | Backend-independent session/simulator interfaces and shared errors. |
+| `replay.py` | Authored engineering controls, independently importable. |
+| `lifecycle.py` | The common agent loop, model failure attribution, cleanup and call accounting for every backend. |
 | `runner.py` | Load a supplied task's repository-local contracts/state, run its callable adapter, validate dispatch/results and return a host-only ungraded record. |
 | `__init__.py` | Export `run_task`, `ReplayAgent`, `AgentProtocolError` and `TaskDefinitionError`. |
 | `adapters.py` | Inspect model transport, fixed JSON-action controller, process controller, provider usage and retry control. |
 | `packs.py` | Trusted pack registry and validated task/asset loading. |
 | `simulators.py` | Bounded scripted, hybrid-choice and exact-utterance model users for conversation fixtures. |
+| `learners.py` | Question- and state-dependent learner replies, with separate bounded hybrid interpretation; pedagogical validity remains pending. |
 | `experiments.py` | Config validation, capability preflight, fresh repeated trials, explicit infrastructure retries, provenance and reports. |
 
 ```python

@@ -1,7 +1,13 @@
 # Design notes
 
+Current guides: [running](guides/running.md), [reviewing](guides/reviewing.md), [extending](guides/extending.md), and [architecture](RUNTIME_AND_BENCHMARKS.md). The previous root README is retained in `history/`. Older reports keep their original scope/date.
+
+
 | File | What to read it for |
 | --- | --- |
+| [Coverage correction and current selection](coverage_correction_report.md) | Expanded thin task types first, then selected 2,199 cases across 22 families; 1,345 runnable English QA cases, source/selection reasoning, privacy boundaries and verification. |
+| [Implemented source expansion](source_expansion_report.md) | 823 pinned English source cases, 15 mapped families, 332 executable QA cases, per-family readiness, source reuse, translation handoff and actual verification. |
+| [Import-first task inventory](import_first_task_inventory.md) | Selected ES2/ET1/HP1/HC1 families, released source pools, new appointment candidates, import readiness and remaining source gaps. |
 | [Published verification snapshot](verification_results.json) | Shareable test counts, historical run stages, controls and final per-case failures; raw traces stay local. |
 | [Simulator fixes and two-case rerun](simulator_fix_report.md) | Latest follow-up: frozen-dialogue regressions, real hybrid positive/negative controls, and remaining model failures. |
 | [Hybrid fix and 21-case rerun](hybrid_rerun_report.md) | Latest real API rerun, exact-question diagnostics, per-case model versus simulator attribution and verification. |

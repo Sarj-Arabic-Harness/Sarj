@@ -1,0 +1,1 @@
+Use only the supplied evidence. Do not invent missing facts, claim tool actions or change records. Follow the exact task request and respond in English. No learner simulation occurs; this is one supplied-work/evidence response.

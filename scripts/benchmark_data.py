@@ -25,7 +25,7 @@ from runtime.runner import _prepare, _json_bytes
 
 LATEST_TEAM_COMMIT = "b85315bc57a95a4ced88361a273cccbf50b512c8"
 MANIFEST_VERSION = "sarj-development-corpus-freeze-v1"
-EXCLUDED = {"benchmark/manifest.json", "benchmark/INSPECTION.md"}
+EXCLUDED = {"benchmark/manifest.json", "benchmark/INSPECTION.md", "curated/INSPECTION.md", "curated/PAIR_REVIEW.md", "curated/PAIR_REVIEW.html", "curated/PAIR_REVIEW.pdf", "curated/verification.json", "curated/VERIFICATION.md", "curated/fixes.verification.json", "curated/FIXES.md"}
 GOLD_ID = re.compile(r"-(?:TARGET|ALT|GOLD|LATEST)(?:$|[-_0-9])", re.IGNORECASE)
 
 
@@ -233,12 +233,13 @@ def _inventory(root):
             if relative not in EXCLUDED:
                 _path(root, relative)
                 files.add(relative)
-    for folder in ("runtime", "evaluation", "domains", "scripts", "tests", "packs", "integrations", "configs", "examples"):
+    for folder in ("runtime", "evaluation", "domains", "scripts", "tests", "packs", "integrations", "configs", "examples", "source_bank", "coverage", "curated", "verification"):
         for path in (root / folder).rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 relative = path.relative_to(root).as_posix()
-                _path(root, relative)
-                files.add(relative)
+                if relative not in EXCLUDED and not relative.startswith("curated/reviews/"):
+                    _path(root, relative)
+                    files.add(relative)
     for relative in ("pyproject.toml", "uv.lock", "templates/taxonomy.json", "templates/task.template.jsonc"):
         _path(root, relative)
         files.add(relative)
@@ -458,7 +459,7 @@ def inspection(root):
              "Authoring and grading material only. This document includes all starting values, private outcomes and reference actions; never send it to an evaluated agent.", "",
              f"{len(tasks)} active Arabic MSA task records; {audit['scenario_count']} scenario groups; four families. English counterparts are inactive drafts. Independent domain/bilingual review and live model evaluation are pending. Authored references establish software reachability, not agent performance or educational/clinical validity.", "",
              "The corpus shares the 0.5-draft record envelope with the latest team work. Its local runner is separate: these 48 cases are not registered in the latest Islamic/commercial engine. This is a development snapshot, not a held-out benchmark release.", "",
-             "The freeze covers all retained benchmark files except this inspection document and manifest.json, plus runtime/evaluation/domain/script/test/pack/integration/config/example files and dependency/taxonomy contracts. Its inventory detects both changed and newly added files.", ""]
+             "The freeze covers all retained benchmark files except this inspection document and manifest.json, plus runtime/evaluation/domain/script/test/pack/integration/config/example/source-bank files and dependency/taxonomy contracts. Its inventory detects both changed and newly added files. The imported English source bank is a separate population; its readiness and language counts do not change the 48 Arabic cases inspected here.", ""]
     def block(title, value):
         lines.extend([f"### {title}", "", "```json", json.dumps(value, ensure_ascii=False, indent=2, allow_nan=False), "```", ""])
     for task in sorted(tasks, key=lambda value: value["task_id"]):
@@ -510,13 +511,16 @@ def freeze(root):
     manifest = {"schema_version": MANIFEST_VERSION, "status": "development_draft",
                 "created_at": datetime.now(timezone.utc).isoformat(), "base_head": _git_head(root),
                 "checked_latest_team_commit": LATEST_TEAM_COMMIT,
-                "latest_team_engine_integration": "shared_pack_interface_via_isolated_pinned_team_bridge; original_engine_contracts_preserved",
+                "latest_team_engine_integration": "shared_session_lifecycle_with_isolated_pinned_native_backend; original_engine_contracts_preserved",
                 "task_count": audit["task_count"], "scenario_count": audit["scenario_count"],
                 "families": audit["families"], "human_validation": "pending", "model_evaluation": "not_validated",
                 "hash_algorithm": "sha256", "content_sha256": _hash(_canonical(files)), "files": files,
                 "excluded_generated_documents": sorted(EXCLUDED),
                 "source_import": audit["source_import"],
                 "scope": "Authored development corpus and execution/checker implementation; not a human-validated or held-out dataset release."}
+    if (root / "benchmark/CATALOG.json").is_file():
+        manifest["population_catalog"] = "benchmark/CATALOG.json"
+        manifest["task_count_scope"] = "Legacy education/healthcare authoring corpus; the active paired population is counted separately in population_catalog."
     _write_json(root / "benchmark/manifest.json", manifest)
     return {"manifest": "benchmark/manifest.json", "status": manifest["status"], "files": len(files),
             "content_sha256": manifest["content_sha256"], "base_head": manifest["base_head"],

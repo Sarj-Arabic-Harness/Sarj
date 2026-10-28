@@ -59,6 +59,15 @@ def output(action, usage=None):
 
 
 class FrameworkTests(unittest.TestCase):
+    def test_experiment_fingerprints_each_pack_once_for_multiple_cases(self):
+        config = offline(task_ids=["ES2-EDU-001-ar", "ES2-EDU-002-ar"])
+        registry = registry_for(resolve_config(config))
+        pack = registry.get("education")
+        with tempfile.TemporaryDirectory() as temp, patch.object(pack, "provenance", wraps=pack.provenance) as fingerprint:
+            summary = run_experiment(config, Path(temp) / "run", registry=registry)
+            self.assertEqual(summary["trials"], 2)
+            fingerprint.assert_called_once()
+
     def test_public_confirmation_schema_declares_structure_without_private_values(self):
         pack = builtin_registry().get("healthcare")
         task = next(t for t in pack.tasks() if t["domain_context"]["pilot_family"] == "HP1")

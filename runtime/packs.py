@@ -6,11 +6,12 @@ from dataclasses import dataclass, field
 import hashlib
 import re
 from pathlib import Path
+from typing import ClassVar
 from jsonschema import Draft202012Validator
 
 from evaluation.check_functions import evaluate, review_template
 from runtime.adapters import strict_json
-from runtime.runner import _prepare, run_task, ReplayAgent, TaskDefinitionError
+from runtime.runner import _prepare, LocalTrial, ReplayAgent, TaskDefinitionError
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,7 @@ def read_asset(root, reference):
 
 @dataclass
 class EvaluationPack:
+    supported_user_modes: ClassVar[frozenset] = frozenset({"scripted"})
     root: Path
     manifest: dict
     bindings: dict | None = None
@@ -38,6 +40,10 @@ class EvaluationPack:
     @property
     def id(self):
         return self.manifest["pack_id"]
+
+    def execution_key(self, task):
+        """Canonical task-version identity; alias views override this explicitly."""
+        return self.id, task["task_id"]
 
     def tasks(self):
         if not self._tasks:
@@ -80,8 +86,13 @@ class EvaluationPack:
                 "tasks": len(self.tasks()), "modes": sorted({self.mode(t) for t in self.tasks()}),
                 "status": self.manifest["status"]}
 
+    def open_session(self, task):
+        """Trusted packs may supply a native session without another agent loop."""
+        return LocalTrial(task, self.root, bindings=self.bindings)
+
     def run(self, task, agent):
-        return run_task(task, agent, self.root, bindings=self.bindings)
+        from runtime.lifecycle import run_session
+        return run_session(self.open_session(task), agent)
 
     def grade(self, task, record, reviews=None):
         return evaluate(task, record, reviews, checker=self.checker)
@@ -139,5 +150,8 @@ def builtin_registry(root=ROOT, *, dialogue_user=None):
             kwargs = {"bindings": {"domains": {"education"},
                       "simulator_factory": dialogue_user or (lambda task, state: DialogueUser(task))},
                       "checker": dialogue_checks}
-        registry.register(EvaluationPack(root, manifest, manifest_ref=reference, **kwargs))
+        pack = EvaluationPack(root, manifest, manifest_ref=reference, **kwargs)
+        if name == "dialogue_smoke":
+            pack.supported_user_modes = frozenset({"scripted", "hybrid", "llm"})
+        registry.register(pack)
     return registry

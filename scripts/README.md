@@ -1,5 +1,18 @@
 # Local validation
 
+Full-system entry point: `verify_system.py plan`, `run`, `report`. It orchestrates existing experiments from `verification/pre_review.suite.json`. Use `sarj.py` for individual packs/families/tasks and `benchmark_inventory.py` for active membership.
+
+
+The current expanded source selection is built with `coverage_corpus.py` and
+`build_coverage_pack.py`; `fetch_coverage_sources.py` restores pinned source caches
+using existing source access. See the [coverage guide](../coverage/README.md).
+The importer acquires sources before outlier selection, retains reserve reasons,
+preserves native grading material, and keeps gated examples/private rubrics out
+of public metadata. `coverage_corpus.py verify` uses hashes/schema/reconstruction
+checks without network access. Its JSONL reader preserves Unicode paragraph
+separators inside valid strings. Source restoration uses the pinned Arrow extra;
+normal verification/execution does not require Arrow.
+
 The implemented framework command is `uv run python scripts/sarj.py`. It provides `packs`, `tasks`, `check`, `run` and `grade`; see [the operating guide](../docs/READY_TO_USE.md) for ready configurations, model/provider setup, external controllers and registered packs. The older commands below remain available for corpus authoring and regression replay.
 
 Run from the repository root:
@@ -19,5 +32,13 @@ This is a construction check, **not** a complete JSON Schema implementation, sem
 `benchmark.py` selects the separate [48-case corpus](../benchmark/README.md). It adds `validate`, `inspect` and explicit `freeze` commands to the same replay/review interface, plus family selection for replays. `benchmark_data.py` checks its formal profile, source grouping, complete references, runtime setup and file inventory. `import_benchmark_sources.py` verifies or reimports pinned MathDial records; the education/healthcare build scripts deterministically recreate fixtures and tasks from their source definitions. Source evidence Markdown retains upstream relative links and is not treated as local project documentation.
 
 The benchmark translation export also includes authorized teacher assignment/work prose, without exporting protected classmates, grades or gold answers. Counterpart requests and simulator replies are draft seeds; untranslated fields stay blank. Two distinct reviewer identifiers are a structural requirement, not proof of human independence or semantic accuracy.
+
+`source_bank.py` imports and verifies a separate pinned English source bank, lists
+cases by family/source, inspects original records and checks source-locked Arabic
+translation handoffs. It verifies hashes, schema, grouping/counts, source originals,
+images and the CSV index without network access. `build_source_qa.py` projects only
+eligible self-contained text rows into an explicitly registered pack; rebuilding
+the Parquet import needs `uv sync --locked --extra source-import`. See the
+[source-bank guide](../source_bank/README.md) and [expansion report](../docs/source_expansion_report.md).
 
 `healthcare_contract_probe.py` is a public-view-only construction adapter for the current authored request forms. `stress_benchmark.py` exercises it in seeded equivalent worlds and checks negative controls. These do not call a model, measure general Arabic ability or create extra independent benchmark cases. See the [audit](../benchmark/AUDIT.md) for the exact transformations and interpretation.

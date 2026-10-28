@@ -48,7 +48,7 @@ def _has_communication(record):
 def task_dimensions(task):
     family = task.get("pilot_family", task.get("domain_context", {}).get("pilot_family", "unspecified"))
     actions = task.get("protocol", {}).get("allowed_actions")
-    mode = ("unspecified" if not isinstance(actions, list) else "fixed_response" if family == "ES2" else
+    mode = ("unspecified" if not isinstance(actions, list) else "fixed_response" if actions == ["final"] else
             "interactive_workflow" if "ask_user" in actions else "tool_workflow")
     return {"family": family, "execution_mode": mode, "scenario_id": task.get("scenario_id"),
             "source_group_id": task.get("benchmark_metadata", {}).get("source_group_id", task.get("scenario_id")),

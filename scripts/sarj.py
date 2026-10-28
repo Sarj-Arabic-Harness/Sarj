@@ -82,8 +82,9 @@ def main(argv=None):
     if args.task:
         config["task_ids"] = args.task
     if args.model:
-        config["agent"] = {"type": "inspect", "model": args.model, "request_timeout": 60,
-                           "generation": {"max_tokens": 1600}}
+        existing = config["agent"] if config["agent"]["type"] == "inspect" else {}
+        config["agent"] = {"type": "inspect", "request_timeout": 60,
+                           "generation": {"max_tokens": 1600}, **existing, "model": args.model}
     if args.base_url:
         config["agent"]["base_url"] = args.base_url
     if args.trials is not None:

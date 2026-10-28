@@ -73,6 +73,9 @@ def reject_constant(value):
 
 def included(path):
     rel = path.relative_to(ROOT)
+    for folder in ("source_bank", "coverage"):
+        if rel.parts[:2] == (folder, "artifacts") and rel.as_posix() != folder + "/artifacts/README.md":
+            return False  # Retained source bytes and their own links are checked by source manifests.
     return not any(p.startswith(".") or p == "__pycache__" for p in rel.parts) and (
         rel.parts[0] != "runs" or rel.as_posix() == "runs/README.md")
 

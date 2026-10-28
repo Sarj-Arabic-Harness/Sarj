@@ -11,7 +11,8 @@ import subprocess
 import threading
 import time
 
-from runtime.runner import AgentProtocolError, ReplayAgent
+from runtime.contracts import AgentProtocolError, AgentBudgetExceeded
+from runtime.replay import ReplayAgent
 
 
 CONTROLLER_VERSION = "sarj-json-action-v4"
@@ -168,6 +169,18 @@ class InspectTransport:
             raise ModelTransportError("Model request failed: " + kind,
                                       cause_type=kind, http_status=status) from None
 
+    def generate_tools(self, messages, tools, timeout):
+        """One provider-native function request, without repair or retry."""
+        config = self.config.model_copy(update={"parallel_tool_calls": False})
+        async def invoke():
+            return await asyncio.wait_for(self.model.generate(messages, tools=tools, tool_choice="auto", config=config, cache=False), timeout)
+        try:
+            return self.runner.run(invoke())
+        except Exception as exc:
+            kind, status = provider_error_details(exc)
+            raise ModelTransportError("Native tool request failed: " + kind,
+                                      cause_type=kind, http_status=status) from None
+
     def close(self):
         if not self.closed:
             self.closed = True
@@ -203,31 +216,62 @@ class BorrowedInspectTransport:
     def close(self):
         pass  # Inspect owns this model and loop.
 
+    def generate_tools(self, messages, tools, timeout):
+        future = asyncio.run_coroutine_threadsafe(
+            self.model.generate(messages, tools=tools, tool_choice="auto",
+                                config=self.config.model_copy(update={"parallel_tool_calls": False}), cache=False), self.loop)
+        try:
+            return future.result(timeout=timeout)
+        except Exception as exc:
+            future.cancel()
+            kind, status = provider_error_details(exc)
+            raise ModelTransportError("Native tool request failed: " + kind,
+                                      cause_type=kind, http_status=status) from None
+
 
 class ModelAgent:
     capabilities = frozenset({"text", "json_actions", "structured_final", "sequential"})
 
-    def __init__(self, transport, *, request_timeout=60):
+    def __init__(self, transport, *, request_timeout=60, controller_language="en"):
         self.transport = transport
         self.request_timeout = request_timeout
+        if controller_language not in {"en", "ar"}:
+            raise ValueError("Unsupported controller language")
+        from runtime.controller_locales import ARABIC_SYSTEM_PROMPT
+        self.system_prompt = SYSTEM_PROMPT if controller_language == "en" else ARABIC_SYSTEM_PROMPT
+        self.controller_language = controller_language
         self.calls = []
         self.deadline = None
 
-    def __call__(self, view):
+    def _generate(self, view, timeout):
         from inspect_ai.model import ChatMessageSystem, ChatMessageUser
+        messages = [ChatMessageSystem(content=self.system_prompt),
+                    ChatMessageUser(content=json.dumps(view, ensure_ascii=False, allow_nan=False))]
+        return self.transport.generate(messages, timeout)
+
+    def _decode(self, output, view, entry):
+        try:
+            action = strict_json(output.completion)
+        except (ValueError, TypeError) as exc:
+            raise AgentProtocolError("Model did not return one valid JSON action") from exc
+        if not isinstance(action, dict):
+            raise AgentProtocolError("Model action must be an object")
+        return action
+
+    def __call__(self, view):
         if self.deadline is None:
             self.deadline = time.monotonic() + view["protocol"]["limits"]["max_wall_seconds"]
         timeout = min(self.request_timeout, self.deadline - time.monotonic())
         if timeout <= 0:
-            raise ModelTransportError("Model request deadline exceeded")
-        messages = [ChatMessageSystem(content=SYSTEM_PROMPT),
-                    ChatMessageUser(content=json.dumps(view, ensure_ascii=False, allow_nan=False))]
+            raise AgentBudgetExceeded("Trial model-call wall budget exhausted")
         entry = {"attempt": len(self.calls) + 1, "status": "started", "input_tokens": None,
                  "output_tokens": None, "total_tokens": None, "cost_usd": None}
+        entry.update(controller_language=self.controller_language,
+                     controller_prompt_sha256=hashlib.sha256(self.system_prompt.encode()).hexdigest())
         self.calls.append(entry)
         started = time.monotonic()
         try:
-            output = self.transport.generate(messages, timeout)
+            output = self._generate(view, timeout)
             usage = getattr(output, "usage", None)
             entry.update(reported_usage(usage))
             if entry["cost_usd"] is not None:
@@ -236,20 +280,19 @@ class ModelAgent:
             entry["returned_model"] = getattr(output, "model", None)
             content = output.completion
             entry["raw_response"] = content  # Host-only diagnostic; never gold/private inputs.
-            try:
-                action = strict_json(content)
-            except (ValueError, TypeError) as exc:
-                raise AgentProtocolError("Model did not return one valid JSON action") from exc
-            if not isinstance(action, dict):
-                raise AgentProtocolError("Model action must be an object")
+            action = self._decode(output, view, entry)
             entry["status"] = "returned"
             return action
         except AgentProtocolError:
             entry["status"] = "invalid_action"
             raise
         except Exception as exc:
+            kind = getattr(exc, "cause_type", None) or type(exc).__name__
+            if self.deadline is not None and time.monotonic() >= self.deadline and kind in {"TimeoutError", "CancelledError", "APITimeoutError", "ReadTimeout", "ConnectTimeout", "PoolTimeout"}:
+                entry.update(status="budget_exhausted", error_type=kind)
+                raise AgentBudgetExceeded("Trial wall budget expired during inference") from None
             entry["status"] = "infrastructure_error"
-            entry["error_type"] = getattr(exc, "cause_type", None) or type(exc).__name__
+            entry["error_type"] = kind
             entry["http_status"] = getattr(exc, "http_status", None)
             raise
         finally:
@@ -257,7 +300,9 @@ class ModelAgent:
 
     def metadata(self):
         return {"adapter": "inspect-json-action-v1", "model": self.transport.model_id,
-                "controller": CONTROLLER_VERSION, "prompt_sha256": PROMPT_SHA256,
+                "controller": CONTROLLER_VERSION,
+                "controller_language": self.controller_language,
+                "prompt_sha256": hashlib.sha256(self.system_prompt.encode()).hexdigest(),
                 "usage_convention": "input_tokens includes uncached input, cache reads and cache writes; raw Inspect components retained",
                 "generation": self.transport.generation, "inference_calls": deepcopy(self.calls),
                 "native_tool_calling": False, "retry_control": getattr(self.transport, "retry_control", {})}

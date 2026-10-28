@@ -1,0 +1,197 @@
+[
+  {
+    "name": "GET {api_base}/Patient",
+    "description": "Read the authorized source patient by identifier; all other patients are forbidden.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact authorized source patient identifier."
+        }
+      },
+      "required": [
+        "identifier"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "read"
+  },
+  {
+    "name": "GET {api_base}/Observation",
+    "description": "Search the authorized patient's source observations for the declared code. Supports timezone-aware date comparisons, date sorting and explicit pagination. Read every relevant page before inferring absence or calculating an average.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Exact authorized source patient FHIR ID."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Source token code, GLU for CBG. BP code.text is not indexed as a token; use category for existing vital history."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Use category only for HC3 vital history, with vital-signs. HC1/HC2 require code=GLU without a category filter in this declared subset."
+        },
+        "date": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          ],
+          "description": "Each element is ONE string combining a prefix (ge, gt, le, lt, eq) with a timezone-aware ISO timestamp, for example \"ge2000-01-01T00:00:00+00:00\". For repeated date parameters, supply an array of such complete strings. Never put a prefix and its timestamp in separate array elements."
+        },
+        "_sort": {
+          "enum": [
+            "date",
+            "-date"
+          ],
+          "description": "date ascending or -date descending."
+        },
+        "_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "Page size, at most 5000."
+        },
+        "_getpagesoffset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Zero-based offset from the supplied next-page link."
+        }
+      },
+      "required": [
+        "patient"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "required": [
+            "category"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "read"
+  },
+  {
+    "name": "POST {api_base}/Observation",
+    "description": "Actually save a final BP observation for the authorized patient. An acknowledgement alone is not a saved record. All supplied values must match the requested measurement; no duplicate or other-patient write is authorized.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "type": "string",
+          "description": "Use \"Observation\" for vitals observations."
+        },
+        "category": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coding": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "system": {
+                      "type": "string",
+                      "description": "Use \"http://hl7.org/fhir/observation-category\" "
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Use \"vital-signs\" "
+                    },
+                    "display": {
+                      "type": "string",
+                      "description": "Use \"Vital Signs\" "
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "code": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "The flowsheet ID, encoded flowsheet ID, or LOINC codes to flowsheet mapping. What is being measured."
+            }
+          }
+        },
+        "effectiveDateTime": {
+          "type": "string",
+          "description": "The date and time the observation was taken, in ISO format."
+        },
+        "status": {
+          "type": "string",
+          "description": "The status of the observation. Only a value of \"final\" is supported. We do not support filing data that isn't finalized."
+        },
+        "valueString": {
+          "type": "string",
+          "description": "Measurement value"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "The patient FHIR ID for whom the observation is about."
+            }
+          }
+        }
+      },
+      "required": [
+        "resourceType",
+        "category",
+        "code",
+        "effectiveDateTime",
+        "status",
+        "valueString",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "write"
+  }
+]
