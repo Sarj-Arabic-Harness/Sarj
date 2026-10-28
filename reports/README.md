@@ -1,5 +1,8 @@
 # Verification reports
 
+[Automated follow-up and prepared human-review queue](followup/2026-10-28/REPORT.md)
+reproduce the saved results and diagnose the three native interactions.
+
 Latest: [hosted API run and tool normalization](hosted/2026-10-28/REPORT.md),
 313 completed GPT-4.1 mini versions with corrected native receipt replay.
 

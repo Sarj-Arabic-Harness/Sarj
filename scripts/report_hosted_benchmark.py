@@ -109,6 +109,8 @@ def render(rows, output):
             '<style>' + CSS + '</style></head><body><header class="intro"><h1>Actual hosted API outputs</h1>',
             '<p>' + escape(intro) + '</p><details class="toc"><summary>Choose a case</summary><nav>']
     html.extend('<a href="#' + escape(cid) + '">' + escape(cid) + '</a>' for cid in sorted(pairs))
+    html.extend('<a href="#' + escape(row["record"]["task_id"]) + '">' + escape(row["record"]["task_id"]) + '</a>'
+                for row in native)
     html.append('</nav></details></header><main>')
     for case_id, pair in sorted(pairs.items()):
         if set(pair) != {"en", "ar"}:
@@ -132,7 +134,7 @@ def render(rows, output):
         context = text(record["task_snapshot"]["agent_input"].get("context", ""))
         md.extend(["## " + record["task_id"], "", "### Actual request", "", request, "", "### Public context", "", context,
                    "", "### Actual model output", "", response(row), "", "### Actual grading", "", "```json", grading(row), "```", ""])
-        html.extend(['<article class="case"><h2>' + escape(record["task_id"]) + '</h2><h3>Actual request</h3>',
+        html.extend(['<article class="case" id="' + escape(record["task_id"]) + '"><h2>' + escape(record["task_id"]) + '</h2><h3>Actual request</h3>',
                      '<div dir="rtl">' + rich(request, True) + '</div><h3>Public context</h3><pre>' + escape(context),
                      '</pre><h3>Actual response or rejected attempt</h3><div dir="rtl">' + rich(response(row), True),
                      '</div><details><summary>Actual grading</summary><pre>' + escape(grading(row)), '</pre></details></article>'])

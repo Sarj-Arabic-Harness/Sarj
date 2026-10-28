@@ -1,5 +1,10 @@
 # Local validation
 
+`audit_hosted_followup.py` independently recomputes clinical numeric gold from
+raw source state, regrades saved records, replays native gate controls and
+prepares unfilled human-review templates. It makes no model calls and writes
+only new ignored audit artifacts. See the [follow-up report](../reports/followup/2026-10-28/REPORT.md).
+
 `audit_tool_interfaces.py` checks exact source schemas through the provider
 serializer. `run_hosted_benchmark.py` runs the four current populations through
 the existing harness with a shared spending cap. `report_hosted_benchmark.py`

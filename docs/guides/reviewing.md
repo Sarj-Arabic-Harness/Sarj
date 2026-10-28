@@ -3,6 +3,11 @@
 Translation-pair review and response grading are separate decisions. Executing
 a case or passing a structural check approves neither.
 
+The [latest prepared review queue](../../runs/post-hosted-audit-20261028/final/human-review/INDEX.md)
+contains links to all 150 pair forms and 133 unfilled response-semantic templates
+from the hosted GPT-4.1 mini run. Its viewer includes full text and actual model
+responses. No reviews have been submitted by the automated preparation.
+
 1. Inspect actual public text in the [family pages](../../packs/curated/families/INDEX.md)
    or `curated/PAIR_REVIEW.html`. Complete authoring/review documents include
    private source evidence and grading expectations.
