@@ -2,7 +2,7 @@
 
 This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **four distinct executable tasks and eight retained API episodes**: six episodes for Tasks 1–3 at their current versions, plus the earlier guided Task 1 pair. Task 4 runtime validation is complete; its API pair is the next step. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
+There are **four distinct executable tasks and ten retained API episodes**: eight episodes for the current task versions, plus the earlier guided Task 1 pair. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
 
 ## Where to start
 
@@ -43,6 +43,19 @@ Compare the Arabic condition's [initial guide](../../runs/government-eg-model-pa
 
 The snapshot preserves the [three actual HTML captures](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/evidence), [category-preserving source map](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/sources.json) and [private reference](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/reference.json). Its 110 inputs are frozen at commit `8ab69b48320e4e87e7ee0c947077303695f0c196`. The [AI inspection](../../runs/government-ae-model-pair-20261026T181336.750466Z/ai_review.md) is separate from human ratings.
 
+### Task 4 — Lebanese identity-card replacement preparation, v1.0
+
+[Pilot report](lb_identity_live_pilot_01.md) · [Frozen plan](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/plan.json) · [Technical audit](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/technical_audit.json) · [AI inspection, not human scoring](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ai_content_inspection.json)
+
+| Tool language | Every API input/output | Actual saved checklist | Actual files | Original record | Unfilled review |
+| --- | --- | --- | --- | --- | --- |
+| Arabic | [Walkthrough](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/api_walkthrough.md) | [Checklist](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/artifacts/packet/revision-1/checklist.md) | [Packet and PDFs](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/artifacts/) | [Record](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/record.json) | [Template](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/review.template.json) |
+| English | [Walkthrough](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/en/api_walkthrough.md) | [Checklist](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/en/artifacts/packet/revision-1/checklist.md) | [Packet and PDFs](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/en/artifacts/) | [Record](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/en/record.json) | [Template](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/en/review.template.json) |
+
+All [142 original inputs](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/inputs/) match frozen commit `b210a89b277243170c6de36c9e76a7026c8d9b32`. Each condition saved one actual checklist/manifest revision; Arabic linked three unchanged PDFs and English four. File hashes are bound to the original records and verified independently of model completion claims. Extra-form relevance remains a human judgment under the frozen rubric. There were no reruns or post-inference criterion changes.
+
+For Task 4, assess final saved content and substantive public communication; superseded unshared drafts may be corrected. Preserve all revisions for integrity. The strict grader requires the actual `artifacts/` tree alongside `record.json`, `manifest.json`, `inputs/` and the separately completed human review; a JSON record alone is insufficient.
+
 ## Historical Task 1 guided version
 
 The earlier [guided pilot report](live_pilot_01.md) remains historical evidence. Do not pool it with v2.0 as another independent task or overwrite its prompt, outputs, source snapshots or review status.
@@ -54,7 +67,7 @@ The earlier [guided pilot report](live_pilot_01.md) remains historical evidence.
 
 Both Task 1 plans record `git_head` as `b85315bc57a95a4ced88361a273cccbf50b512c8`, but the runs included then-uncommitted implementation. That commit alone does **not** reproduce either run's captured inputs. The earlier plan states this explicitly. For the guided version, restore its exact retained `inputs/` into an isolated checkout and verify every original manifest hash before using its grader. Do not substitute v2.0's reference or evaluator. For v2.0, the later `3e8b113` commit matches all 54 captured inputs. Original plan fields remain unchanged.
 
-The restoration paths were verified offline for all eight episodes; their original graders reproduced the pending evaluations without model calls or human ratings. See the [preservation validation](review_archive_validation.json). For the historical guided version, from the archive checkout root, create a new isolated worktree and overlay the captured inputs:
+The earlier restoration paths were verified offline for the original eight episodes; their original graders reproduced the pending evaluations without model calls or human ratings. See the [preservation validation](review_archive_validation.json). For the historical guided version, from the archive checkout root, create a new isolated worktree and overlay the captured inputs:
 
 ```bash
 git worktree add --detach /tmp/sarj-guided-v1-review b85315bc57a95a4ced88361a273cccbf50b512c8
@@ -65,7 +78,7 @@ The two conditions share those same 54 input files. Run the original grader from
 
 ## Software validation and research sources
 
-The archive manifest also covers seventeen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 26 archived directories. These research and software records are distinct from actual agent API episodes.
+The archive manifest also covers seventeen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 27 archived directories. These research and software records are distinct from actual agent API episodes.
 
 - Task 1 software checks include the retained [Arabic](../../runs/government-software-ar-20261026T145329.555813Z/summary.json) and [English](../../runs/government-software-en-20261026T145329.910961Z/summary.json) runs, alongside earlier versions.
 - Egypt's [first failed software attempt](../../runs/attestation-software-20261026T144418.399925Z/summary.json) is preserved with the [later passing validation](../../runs/attestation-software-20261026T145819.043297Z/summary.json). A failed authored control is software evidence, not an observed model failure.
@@ -77,14 +90,14 @@ The archive manifest also covers seventeen government software-run directories, 
 
 Research candidates and downloaded documents are not automatically approved task content. Original access failures, truncation notes, currentness gaps and source-use limitations remain relevant. Software fixtures and AI inspection notes are not human judgments.
 
-Task 4’s [runtime validation report](lb_identity_validation.md) and [20 controls in both languages](../../runs/lb-identity-software-20261028T205812.531413Z/summary.json) preserve actual file operations, artifact checks and labelled software fixtures. Its [API protocol](lb_identity_api.md) defines the next frozen pair.
+Task 4’s [runtime validation report](lb_identity_validation.md) and [20 controls in both languages](../../runs/lb-identity-software-20261028T205812.531413Z/summary.json) preserve actual file operations, artifact checks and labelled software fixtures. Its [completed API pilot](lb_identity_live_pilot_01.md) and [protocol](lb_identity_api.md) retain the matched experiment and pending review points.
 
 ## Reviewing without changing the experiment
 
 1. Verify the archive from the repository root with `python3 scripts/verify_government_review_archive.py`.
 2. Inspect the frozen task/source/interface material and both actual language-condition episodes. Use all substantive model communication, including intermediate drafts where present.
 3. Copy each `review.template.json` to a new review file. Keep its original run digest, identify the actual human reviewer and record the required semantic and Quality judgments. Keep the archived template and `record.json` unchanged.
-4. Run the task's original strict grader from a matching isolated version: `grade_government.py` for Task 1, `grade_attestation.py` for Egypt, or `grade_uae_identity.py` for UAE. The grader checks the original source/code version and review digest; newer shared files must not be substituted or historical hashes rewritten. Save completed evaluations as new artifacts.
+4. Run the task's original strict grader from a matching isolated version: `grade_government.py` for Task 1, `grade_attestation.py` for Egypt, `grade_uae_identity.py` for UAE, or `grade_identity_replacement.py` for Task 4 (with actual exported artifacts). The grader checks the original source/code version and review digest; newer shared files must not be substituted or historical hashes rewritten. Save completed evaluations as new artifacts.
 
 Passing an archive checksum proves preservation, not source truth, legal currentness, linguistic equivalence or model correctness. Keep those judgments separate. The main [review register](review_register.json) records current review status.
 
