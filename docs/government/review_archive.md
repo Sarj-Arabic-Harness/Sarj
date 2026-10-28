@@ -84,4 +84,4 @@ Research candidates and downloaded documents are not automatically approved task
 
 Passing an archive checksum proves preservation, not source truth, legal currentness, linguistic equivalence or model correctness. Keep those judgments separate. The main [review register](review_register.json) records current review status.
 
-Only the explicit government archive is published by this change. New run directories remain ignored until deliberately archived; unrelated Islamic/commercial batch runs and environment files are outside this archive. Future task pilots need the same preservation step before their workspace is discarded.
+Only the explicit government archive is published by this change. New run directories remain ignored until deliberately archived; unrelated Islamic/commercial batch runs and environment files are outside this archive. Before moving to the next task, archive its new pilot/source evidence, update the checksum index, verify the preserved bytes and push the review material to GitHub. Keep future run selection explicit.
