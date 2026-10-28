@@ -12,6 +12,8 @@ Task 1 government inquiry is now revision **2.0**: a natural Arabic question, sh
 
 The government [coverage matrix](docs/government/coverage_matrix.md) now plans complex tasks across six proposed Arab countries, with explicit tests for retrieval, planning, multi-turn interaction, memory/state, correction and recovery. The [Egyptian pilot](docs/government/egypt_attestation_live_pilot_01.md) and [UAE pilot](docs/government/uae_identity_live_pilot_01.md) have now run both tool-language conditions; wider proposed coverage is not yet implemented. Formal government review is batched at approximately ten distinct tasks, with admission and semantic/Quality scores pending.
 
+The [final four-model pilot](experiments/README.md), [Colab runners](experiments/colab/README.md) and [40 historical attempts](runs/pilot_2026_10_25/README.md) from `full-agentic-loop-structure` are preserved alongside these government additions. These use the original ten-task snapshot; they do not evaluate the three government tasks. Assistant-led audits are separate from independent human grading.
+
 ## Two tracks, one format
 
 | Track | Successful outcome |

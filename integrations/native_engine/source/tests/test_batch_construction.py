@@ -21,6 +21,13 @@ class BatchConstructionTests(unittest.TestCase):
     def tearDown(self):
         construction.ERRORS.clear()
 
+    def test_frozen_snapshots_are_separate_from_authored_construction_scope(self):
+        self.assertTrue(construction.included(ROOT / "domains/commercial/scenarios/ae_pending_refund/task.json"))
+        self.assertTrue(construction.included(ROOT / "experiments/README.md"))
+        self.assertTrue(construction.included(ROOT / "experiments/packages/README.md"))
+        self.assertTrue(construction.included(ROOT / "experiments/colab/README.md"))
+        self.assertFalse(construction.included(ROOT / "experiments/packages/sarj-openai-api-v2/snapshot/domains/commercial/task.json"))
+
     def check_packages(self, data=None, ids=None):
         collected = []
         ids = set() if ids is None else ids

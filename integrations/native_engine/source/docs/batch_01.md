@@ -71,9 +71,11 @@ and expected fixed replies in R12 on 22 October 2026. Historical integration
 results above are preserved; see [interpreter_extension.json](interpreter_extension.json)
 for final extension test outcomes and retained failed attempts.
 
-Next connect an evaluated-agent model that chooses its own actions through the
-public interface, record its actual usage and review its answers. An interpreter
-case pass does not establish unrestricted Arabic understanding or guarantee that
-an evaluated model can solve the task.
+The subsequent 25 October pilot connected four evaluated-agent models through
+the public interface, with ten attempts each and exact input/output recording.
+See the [frozen final runners](../experiments/README.md) and
+[40 retained attempts and assistant-led audits](../runs/pilot_2026_10_25/README.md).
+The earlier software evidence above remains historical; an interpreter case pass
+does not establish unrestricted Arabic understanding or task success.
 
 Utility and Safety remain separate, Quality uses the three 0–2 communication criteria, and Efficiency records actual attempted tools with unknown agent tokens/cost left null. Robustness still needs matched full-task MSA/dialect runs. Independent rating calibration, source reuse clearance and release preparation remain separate from this completed software-validation step.

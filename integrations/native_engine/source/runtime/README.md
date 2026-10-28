@@ -2,6 +2,8 @@
 
 This implements ten registered Islamic/commercial development scenarios and one government inquiry using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. The government inquiry has no simulator and uses captured actual DGCS documents; its independent content review is pending. The education/healthcare and older fictional government domain-level examples remain specifications.
 
+The final evaluated-agent loops are preserved as [frozen experiment packages](../experiments/README.md), with exact model requests, replies, tool observations and user-interpreter records. This main runtime remains the authoring and offline-validation baseline. `semantic_interpreter.py` accepts an injected response reader so the final runners can record interpreter responses without changing its fixed-fact or consent rules.
+
 | File | Purpose |
 | --- | --- |
 | [catalog.py](catalog.py) | Discover registered task packages from trusted manifests; bind executable modules locally. Registration and independent content approval are separate. |
