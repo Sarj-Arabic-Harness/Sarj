@@ -222,7 +222,7 @@ def _reliability(results, trials):
             "definition": "All k independently reset trials must pass; not at-least-one pass@k."}
 
 
-def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=make_agent):
+def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=make_agent, trial_observer=None):
     config = resolve_config(config, root)
     registry = registry or registry_for(config, root)
     checked = preflight(config, registry)
@@ -237,6 +237,7 @@ def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=ma
                   "packs": {pack_id: pack.provenance() for pack_id, pack in selected_packs.items()}}
     write_json(output / "experiment.json", experiment)
     results, attempts = [], []
+    stop_reason = None
     for pack, task in selected:
         for trial in range(1, config["trials_per_task"] + 1):
             for attempt in range(1, config["infrastructure_retries"] + 2):
@@ -281,9 +282,18 @@ def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=ma
                                  "path": folder.relative_to(output).as_posix()})
                 if record["termination"] != "infrastructure_error" or attempt > config["infrastructure_retries"]:
                     results.append(result)
+                    if trial_observer is not None:
+                        stop_reason = trial_observer(record, result)
+                        if stop_reason is not None and not isinstance(stop_reason, str):
+                            raise ValueError("A trial observer stop reason must be text")
                     break
+            if stop_reason:
+                break
+        if stop_reason:
+            break
     summary = summarize(results)
     summary.update(experiment_id=experiment["experiment_id"], total_attempts=len(attempts),
+                   planned_trials=len(selected) * config["trials_per_task"], stop_reason=stop_reason,
                    infrastructure_attempts=sum(a["termination"] == "infrastructure_error" for a in attempts),
                    by_pack={p: summarize([r for r in results if r["pack_id"] == p]) for p in sorted({r["pack_id"] for r in results})},
                    by_evaluation_mode={mode: summarize([r for r in results if r["evaluation_mode"] == mode])

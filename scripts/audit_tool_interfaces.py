@@ -1,0 +1,70 @@
+#!/usr/bin/env python3
+"""Audit all current paired/native public tools without model calls or mutations."""
+import argparse
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from inspect_ai.model._openai import openai_chat_tools
+from runtime.experiments import registry_for
+from runtime.native_tools import functions
+from runtime.tool_contracts import VERSION
+
+PACKS = ["sarj-curated-en", "sarj-curated-ar", "team-current", "government-development"]
+
+
+def audit(root=ROOT):
+    registry = registry_for({"packs": PACKS, "plugins": [
+        "integrations.curated.pack:register", "integrations.native_engine.bridge:register"]}, root)
+    rows = []
+    populations = {}
+    for pack_id in PACKS:
+        pack = registry.get(pack_id)
+        tasks = pack.tasks()
+        populations[pack_id] = len(tasks)
+        for task in tasks:
+            session = pack.open_session(task)
+            try:
+                view = session.public_view()
+            finally:
+                session.close()
+            tools, aliases, _ = functions(view, task["language"]["output"])
+            # Check the actual Inspect -> OpenAI serialization, not only a
+            # hand-built substitute for the provider payload.
+            wire = {entry["function"]["name"]: entry["function"] for entry in openai_chat_tools(tools)}
+            for original in view["tools"]:
+                name = next(alias for alias, canonical in aliases.items() if canonical == original["name"])
+                expected = deepcopy(original["parameters"])
+                expected.setdefault("type", "object")
+                expected.setdefault("properties", {})
+                expected.setdefault("required", [])
+                expected.setdefault("additionalProperties", True)
+                if wire[name]["parameters"] != {"type": "object", "properties": {"arguments": expected}, "required": ["arguments"], "additionalProperties": False}:
+                    raise ValueError("Provider changed a source argument schema: " + task["task_id"] + "/" + original["name"])
+                for field in ("returns", "errors", "effect", "app"):
+                    if field in original and field not in wire[name]["description"]:
+                        raise ValueError("Public native tool metadata was dropped")
+                rows.append({"pack": pack_id, "task_id": task["task_id"], "canonical_name": original["name"],
+                             "wire_name": name, "schema_sha256": hashlib.sha256(json.dumps(expected, sort_keys=True).encode()).hexdigest(),
+                             "effect": original.get("effect"), "return_schema_disclosed": "returns" in original,
+                             "error_contract_disclosed": "errors" in original})
+    return {"schema_version": "sarj-tool-interface-audit-v1", "interface": VERSION,
+            "task_versions": sum(populations.values()), "populations": populations,
+            "offered_tool_versions": len(rows), "schema_differences": 0, "wire_encoding": "sarj-arguments-wrapper-v1",
+            "model_calls": 0, "mutations": 0, "tools": rows}
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    result = audit()
+    if args.output:
+        with args.output.open("x") as stream:
+            json.dump(result, stream, ensure_ascii=False, indent=2)
+            stream.write("\n")
+    print(json.dumps({key: value for key, value in result.items() if key != "tools"}))

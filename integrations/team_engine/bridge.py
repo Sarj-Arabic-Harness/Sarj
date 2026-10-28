@@ -119,7 +119,8 @@ def public_projection(view, native_to_caller=None):
         for payload in (message, message.get("tool_call", {})):
             if "call_id" in payload:
                 payload["call_id"] = (native_to_caller or {}).get(payload["call_id"], payload["call_id"])
-    return {"agent_input": {k: deepcopy(source[k]) for k in ("user_request", "context", "history") if k in source},
+    from runtime.tool_contracts import public_view
+    return public_view({"agent_input": {k: deepcopy(source[k]) for k in ("user_request", "context", "history") if k in source},
             "policy": view["policy"], "tools": [{k: deepcopy(t[k]) for k in
                 ("name", "description", "parameters", "returns", "errors", "effect", "app") if k in t} for t in view["tools"]],
             "protocol": {**{k: deepcopy(view["protocol"][k]) for k in
@@ -128,7 +129,7 @@ def public_projection(view, native_to_caller=None):
                     "required": ["type", "question"], "properties": {"type": {"const": "ask_user"}, "question": {"type": "string", "minLength": 1}}},
                     "assistant_message": {"type": "object", "additionalProperties": False,
                     "required": ["type", "content"], "properties": {"type": {"const": "assistant_message"}, "content": {"type": "string", "minLength": 1}}}}},
-            "conversation": messages, "terminated": False}
+            "conversation": messages, "terminated": False}, native_results=True)
 
 
 class TeamSession:

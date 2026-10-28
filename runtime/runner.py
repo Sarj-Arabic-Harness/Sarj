@@ -493,7 +493,8 @@ class LocalTrial:
         }
         if "clock" in self.task["environment"]:
             view["clock"] = self.task["environment"]["clock"]
-        return deepcopy(view)
+        from runtime.tool_contracts import public_view
+        return public_view(view)
 
     def step(self, action):
         if self.termination is not None:

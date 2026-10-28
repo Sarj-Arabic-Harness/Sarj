@@ -14,15 +14,32 @@ def create_trial(task_id, settings, *, scripted_loader, hybrid_loader, interpret
     if mode != "hybrid" or set(settings) - {"mode", "model", "timeout_seconds", "max_output_tokens", "overlay"}:
         raise ValueError("Unsupported team simulator settings")
     factory = interpreter_factory
+    reader = None
+    import os
+    if os.environ.get("SARJ_HOSTED_BUDGET_DB"):
+        # Trusted run orchestration enables a shared cost guard. The original
+        # source transport is injected, never replaced by a simulator/model loop.
+        from runtime.semantic_interpreter import _read_response
+        import importlib.util
+        budget_name = "sarj_hosted_budget"
+        if budget_name not in sys.modules:
+            source = Path(__file__).resolve().parents[2] / "runtime/hosted_budget.py"
+            spec = importlib.util.spec_from_file_location(budget_name, source)
+            module = importlib.util.module_from_spec(spec)
+            sys.modules[budget_name] = module
+            spec.loader.exec_module(module)
+        module = sys.modules[budget_name]
+        reader = module.guarded_reader(_read_response, module.HostedBudget(os.environ["SARJ_HOSTED_BUDGET_DB"]))
     if settings.get("overlay"):
         overlay = load_overlay()
         if settings["overlay"] != overlay.VERSION:
             raise ValueError("Unknown local simulator overlay")
         local_factory = overlay.install()
         factory = lambda task_id, **options: local_factory(task_id, interpreter_factory, **options)
+    transport_options = {"response_reader": reader} if reader is not None else {}
     interpreter = factory(task_id, model=settings["model"],
         timeout_seconds=settings.get("timeout_seconds", 20),
-        max_output_tokens=settings.get("max_output_tokens", 4096))
+        max_output_tokens=settings.get("max_output_tokens", 4096), **transport_options)
     return hybrid_loader(task_id, simulator_mode="hybrid", interpreter=interpreter)
 
 
@@ -36,6 +53,32 @@ def load_overlay():
         sys.modules[name] = module
         spec.loader.exec_module(module)
     return sys.modules[name]
+
+
+def restore_recorded_overlay(record):
+    """Replay the exact declared controller extension, including fact-only profiles.
+
+    The global controller extension annotates package receipts even when their
+    interpreter is unchanged. Interpreter metadata alone is therefore not a
+    complete declaration of the controller used to create a receipt.
+    """
+    simulator = record.get("simulator", {})
+    claims = []
+    for value in (simulator.get("controller_overlay"), simulator.get("metadata", {}).get("local_overlay")):
+        if value is not None:
+            claims.append(value)
+    for event in record.get("trace", []):
+        if event.get("kind") == "simulator_interpretation":
+            value = event.get("payload", {}).get("local_overlay")
+            if value is not None:
+                claims.append(value)
+    if not claims:
+        return None
+    overlay = load_overlay()
+    if any(value != overlay.metadata() for value in claims):
+        raise ValueError("Recorded controller extension source/version does not match")
+    overlay.install()
+    return overlay.metadata()
 
 
 GOVERNMENT_PACKAGES = {
@@ -91,6 +134,7 @@ def main():
             return government_conditions(task_id).load_condition_trial("en")
         return load_scripted_trial(task_id)
     trial = None
+    active_overlay = None
     for line in sys.stdin:
         try:
             request = json.loads(line)
@@ -100,6 +144,7 @@ def main():
                           if profile["task"]["task_id"] in GOVERNMENT_PACKAGES else profile["task"]
                           for profile in list_profiles()]
             elif operation == "start":
+                active_overlay = request.get("simulator", {}).get("overlay")
                 trial = create_trial(request["task_id"], request.get("simulator", {"mode": "scripted"}),
                     scripted_loader=scripted_loader, hybrid_loader=load_trial,
                     interpreter_factory=openai_interpreter_for)
@@ -112,17 +157,14 @@ def main():
                 result = None
             elif operation == "record":
                 result = trial.record()
+                if active_overlay:
+                    result["simulator"]["controller_overlay"] = load_overlay().metadata()
                 if trial.interpreter is not None:
                     result["simulator"]["call_log"] = deepcopy(trial.interpreter.call_log)
             elif operation == "reference":
                 result = native_reference(request["task_id"], root, run_reference, load_scripted_trial)
             elif operation == "grade":
-                active = request["record"].get("simulator", {}).get("metadata", {}).get("local_overlay")
-                if active:
-                    overlay = load_overlay()
-                    if active != overlay.metadata():
-                        raise ValueError("Recorded simulator extension source/version does not match")
-                    overlay.install()
+                restore_recorded_overlay(request["record"])
                 result = evaluate(request["record"], request.get("reviews"))
             elif operation == "review_template":
                 record = request["record"]

@@ -69,3 +69,5 @@ Existing output folders are not overwritten. Preserve partial runs before
 starting an explicitly identified continuation.
 
 A fresh clone must first follow the [checkout/data preparation guide](cloning.md). Full paired and staging verification requires ignored source caches; runnable public sample pages are inspection artifacts, not clinical environments.
+
+For the pinned low-cost API run over the paired and current native packs, use the [hosted benchmark guide](../HOSTED_BENCHMARK.md). It shares one spending guard across evaluated agents and hybrid interpreters.

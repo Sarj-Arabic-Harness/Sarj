@@ -1,5 +1,8 @@
 # Verification reports
 
+Latest: [hosted API run and tool normalization](hosted/2026-10-28/REPORT.md),
+313 completed GPT-4.1 mini versions with corrected native receipt replay.
+
 The [findings](pre_review/2026-10-26/FINDINGS.md) summarize the completed full local
 run. The [receipt report](pre_review/2026-10-26/REPORT.md) gives every group and
 family/language result. Private raw records/configuration hashes and paired

@@ -34,3 +34,5 @@ Current guides: [running](guides/running.md), [reviewing](guides/reviewing.md), 
 The [local pilot](../pilot/README.md) implements the selected four cases. The [runtime](../runtime/README.md) and [evaluation](../evaluation/README.md) folders distinguish this supported subset from future capabilities.
 
 The template and commercial example use `0.5-draft`. The other four domain examples remain `0.4-draft` pending migration. The shared [Quality rubric](../evaluation/quality_rubric.json) is review guidance, and an MSA baseline alone does not provide a dialect Robustness score.
+
+[Shared tool contract](TOOL_INTERFACE.md) documents source-preserving normalization; [hosted execution](HOSTED_BENCHMARK.md) explains the bounded API-only run and accounting.

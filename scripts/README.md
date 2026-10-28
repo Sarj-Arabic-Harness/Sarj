@@ -1,5 +1,12 @@
 # Local validation
 
+`audit_tool_interfaces.py` checks exact source schemas through the provider
+serializer. `run_hosted_benchmark.py` runs the four current populations through
+the existing harness with a shared spending cap. `report_hosted_benchmark.py`
+renders saved requests/responses inline without changing records or reviews.
+See [hosted execution](../docs/HOSTED_BENCHMARK.md) and the
+[completed run](../reports/hosted/2026-10-28/REPORT.md).
+
 Full-system entry point: `verify_system.py plan`, `run`, `report`. It orchestrates existing experiments from `verification/pre_review.suite.json`. Use `sarj.py` for individual packs/families/tasks and `benchmark_inventory.py` for active membership.
 
 

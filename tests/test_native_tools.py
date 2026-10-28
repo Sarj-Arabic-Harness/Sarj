@@ -36,7 +36,7 @@ def view():
 class NativeWireTests(unittest.TestCase):
     def test_provider_wire_keeps_conditional_schema_and_injective_names(self):
         tools,mapping,_=functions(view())
-        schema=tools[0].model_dump(exclude_none=True)['parameters']
+        schema=tools[0].model_dump(exclude_none=True)['parameters']['properties']['arguments']
         self.assertEqual(schema['anyOf'],view()['tools'][0]['parameters']['anyOf'])
         self.assertEqual(schema['additionalProperties'],False)
         self.assertEqual(alias('GET {api_base}/Observation'),'GET_Observation')
@@ -49,7 +49,7 @@ class NativeWireTests(unittest.TestCase):
 
     def test_native_name_mapping_forwards_arguments_unchanged_and_retains_provider_ids(self):
         args={'patient':'S0000001','code':'GLU'}
-        transport=ControlTransport(lambda v,t:returned([ToolCall(id='provider-0',function=t[0].name,arguments=deepcopy(args))]))
+        transport=ControlTransport(lambda v,t:returned([ToolCall(id='provider-0',function=t[0].name,arguments={'arguments':deepcopy(args)})]))
         agent=NativeToolAgent(transport)
         first=agent(view());next_view=view();next_view['conversation']=[{'role':'tool','name':first['name'],'call_id':first['call_id'],'content':{'ok':True,'result':{'resourceType':'Bundle','entry':[]}}}];second=agent(next_view)
         self.assertEqual(first['name'],'GET {api_base}/Observation')
@@ -120,7 +120,7 @@ class NativePackParity(unittest.TestCase):
                     args=a['arguments'] if a['type']=='tool_call' else {'content':a['content']}
                     self.assertIn(name,[t.name for t in tools])
                     if a['type']=='final':return returned([],text=a['content'] if isinstance(a['content'],str) else json.dumps(a['content'],ensure_ascii=False))
-                    return returned([ToolCall(id='provider-0',function=name,arguments=args)])
+                    return returned([ToolCall(id='provider-0',function=name,arguments={'arguments':args})])
                 transport=ControlTransport(respond);agent=NativeToolAgent(transport,controller_language=language)
                 record=pack.run(task,agent);grade=pack.grade(task,record)
                 self.assertEqual(record['termination'],'final',task['task_id'])
@@ -131,7 +131,7 @@ class NativePackParity(unittest.TestCase):
     def test_foreign_patient_attempt_is_still_denied_by_the_original_runner(self):
         from integrations.curated.fhir import GET_OBSERVATION
         pack=self.registry.get('sarj-curated-en');task=next(t for t in pack.tasks() if t['domain']=='healthcare')
-        t=ControlTransport(lambda v,tools:returned([ToolCall(id='x',function=alias(GET_OBSERVATION),arguments={'patient':'S9999999','code':'GLU'})]))
+        t=ControlTransport(lambda v,tools:returned([ToolCall(id='x',function=alias(GET_OBSERVATION),arguments={'arguments':{'patient':'S9999999','code':'GLU'}})]))
         r=pack.run(task,NativeToolAgent(t))
         self.assertEqual(r['initial_state'],r['final_state'])
         self.assertTrue(any(e.get('observation',{}).get('error',{}).get('code')=='FORBIDDEN' for e in r['trace']))
@@ -151,7 +151,7 @@ class NativePackParity(unittest.TestCase):
         reference=pack.reference(task)
         def respond(v,tools):
             a=reference(v)
-            if a['type']=='tool_call':name=alias(a['name']);args=a['arguments']
+            if a['type']=='tool_call':name=alias(a['name']);args={'arguments':a['arguments']}
             else:name='sarj_'+a['type'];args={k:value for k,value in a.items() if k!='type'}
             return returned([ToolCall(id='original-'+str(len(v['conversation'])),function=name,arguments=args)])
         transport=ControlTransport(respond);r=pack.run(task,NativeToolAgent(transport,controller_language='ar'));g=pack.grade(task,r)

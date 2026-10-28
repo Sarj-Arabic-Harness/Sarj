@@ -9,6 +9,8 @@ pending. Imports, legacy fixtures and engineering controls are separate populati
 
 - [Fresh checkout and local data requirements](docs/guides/cloning.md)
 - [Latest team/government integration](integrations/native_engine/README.md)
+- [Run the bounded hosted API benchmark](docs/HOSTED_BENCHMARK.md)
+- [Shared tool contract](docs/TOOL_INTERFACE.md)
 - [Run and inspect the system](docs/guides/running.md)
 - [Active task catalog and membership](benchmark/CATALOG.json)
 - [Actual English–Arabic samples by family](packs/curated/families/INDEX.md)
