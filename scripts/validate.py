@@ -82,6 +82,26 @@ def included(path):
         rel.parts[0] != "runs" or rel.as_posix() == "runs/README.md")
 
 
+# Generated authoring documents are intentionally absent from a code-only clone.
+# Keep this exact allow-list separate from executable task/source validation.
+GENERATED_LOCAL_DOCS = {
+    "curated/INSPECTION.md", "curated/PAIR_REVIEW.md", "curated/PAIR_REVIEW.html",
+    "curated/PAIR_REVIEW.pdf", "curated/cases/README.md",
+}
+
+
+def local_link_available(path, target):
+    candidate = (path.parent / unquote(target)).resolve()
+    root = ROOT.resolve()
+    if not candidate.is_relative_to(root):
+        return False
+    run_root = (root / "runs").resolve()
+    generated_run = (run_root.is_relative_to(root) and candidate.is_relative_to(run_root)
+                     and candidate not in (run_root, run_root / "README.md"))
+    return (generated_run or candidate.relative_to(root).as_posix() in GENERATED_LOCAL_DOCS
+            or candidate.exists())
+
+
 def resolve_ref(value, where):
     if not require(text(value), where, "must be a repository-relative path"):
         return None
@@ -344,7 +364,7 @@ def main():
                 target = target.strip().split(' "')[0].strip("<>")
                 parsed = urlsplit(target)
                 if not parsed.scheme and not parsed.netloc and parsed.path:
-                    require((path.parent / unquote(parsed.path)).exists(), path.relative_to(ROOT), f"broken local link: {target}")
+                    require(local_link_available(path, parsed.path), path.relative_to(ROOT), f"broken local link: {target}")
     taxonomy = object_at(DATA.get(ROOT / "templates/taxonomy.json"), "templates/taxonomy.json")
     if not all(isinstance(taxonomy.get(k), dict) for k in ("domains", "tracks", "task_types", "abilities")):
         require(False, "templates/taxonomy.json", "missing taxonomy mappings")

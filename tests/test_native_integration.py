@@ -5,6 +5,8 @@ import json
 from pathlib import Path
 import subprocess
 import unittest
+import tempfile
+from unittest.mock import patch
 
 from integrations.native_engine.bridge import register
 from runtime.packs import PackRegistry, ROOT
@@ -68,6 +70,20 @@ class NativeIntegrationTests(unittest.TestCase):
         self.assertTrue(included(ROOT / "integrations/native_engine/README.md"))
         self.assertFalse(included(ROOT / "integrations/native_engine/source/runtime/runner.py"))
         self.assertFalse(included(ROOT / "integrations/native_engine/source/experiments/packages/README.md"))
+
+    def test_clean_checkout_links_allow_only_declared_generated_artifacts(self):
+        from scripts import validate
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder).resolve()
+            doc = root / "docs/example.md"
+            with patch.object(validate, "ROOT", root):
+                self.assertTrue(validate.local_link_available(doc, "../curated/PAIR_REVIEW.md"))
+                self.assertTrue(validate.local_link_available(doc, "../runs/historical/record.json"))
+                self.assertFalse(validate.local_link_available(doc, "../curated/missing-source.json"))
+                self.assertFalse(validate.local_link_available(doc, "../runs/README.md"))
+                self.assertFalse(validate.local_link_available(doc, "../../outside-record.json"))
+                (root / "runs").symlink_to(root.parent)
+                self.assertFalse(validate.local_link_available(doc, "../runs/historical/record.json"))
 
     def test_disabled_government_users_cannot_be_enabled_by_configuration(self):
         pack = self.packs[1]
