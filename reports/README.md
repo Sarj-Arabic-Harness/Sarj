@@ -11,3 +11,5 @@ They are not substitutes for a complete evaluated-model run.
 
 Human translation, pedagogical, clinical and simulator validity reviews remain
 separate. No automatic human approvals are generated.
+
+[Latest branch integration and verification](integration/2026-10-28/REPORT.md): fetched team/government updates, preserved samples and fresh-checkout controls.
