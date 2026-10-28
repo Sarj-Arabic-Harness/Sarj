@@ -1,8 +1,8 @@
 # Government task review archive
 
-This archive preserves the evidence needed to review the three executable government tasks and the Task 4 source-design work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
+This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **three distinct tasks and eight retained API episodes**: six episodes for the current task versions, plus the earlier two-episode guided version of Task 1. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
+There are **four distinct executable tasks and eight retained API episodes**: six episodes for Tasks 1–3 at their current versions, plus the earlier guided Task 1 pair. Task 4 runtime validation is complete; its API pair is the next step. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
 
 ## Where to start
 
@@ -65,7 +65,7 @@ The two conditions share those same 54 input files. Run the original grader from
 
 ## Software validation and research sources
 
-The archive manifest also covers sixteen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 25 archived directories. These research and software records are distinct from actual agent API episodes.
+The archive manifest also covers seventeen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 26 archived directories. These research and software records are distinct from actual agent API episodes.
 
 - Task 1 software checks include the retained [Arabic](../../runs/government-software-ar-20261026T145329.555813Z/summary.json) and [English](../../runs/government-software-en-20261026T145329.910961Z/summary.json) runs, alongside earlier versions.
 - Egypt's [first failed software attempt](../../runs/attestation-software-20261026T144418.399925Z/summary.json) is preserved with the [later passing validation](../../runs/attestation-software-20261026T145819.043297Z/summary.json). A failed authored control is software evidence, not an observed model failure.
@@ -76,6 +76,8 @@ The archive manifest also covers sixteen government software-run directories, th
 - The [Task 4 design capture](../../runs/government-lb-identity-design-20261028T162456.078565Z) preserves four actual linked DGCS PDFs, retrieval metadata, original text-extraction output and [source/tool-contract validation](../../runs/government-lb-identity-design-20261028T162456.078565Z/design_validation.json). The [specification and retained page images](lb_identity_replacement/README.md) explain the selected visual transcriptions and unresolved source wording. These 14 added files do not constitute a runtime packet, API episode or human review. All 3,811 previously archived file hashes remain unchanged.
 
 Research candidates and downloaded documents are not automatically approved task content. Original access failures, truncation notes, currentness gaps and source-use limitations remain relevant. Software fixtures and AI inspection notes are not human judgments.
+
+Task 4’s [runtime validation report](lb_identity_validation.md) and [20 controls in both languages](../../runs/lb-identity-software-20261028T205812.531413Z/summary.json) preserve actual file operations, artifact checks and labelled software fixtures. Its [API protocol](lb_identity_api.md) defines the next frozen pair.
 
 ## Reviewing without changing the experiment
 

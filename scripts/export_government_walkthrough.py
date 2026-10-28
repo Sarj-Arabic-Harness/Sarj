@@ -3,9 +3,11 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
+from urllib.parse import quote
 
 
 class EvidenceError(ValueError):
@@ -67,6 +69,45 @@ def _item(item):
 def _validate_items(items):
     if not isinstance(items, list) or any(not isinstance(x, dict) for x in items):
         raise EvidenceError("Expected an array of conversation/output objects")
+
+
+def _artifact_links(run_dir, record):
+    """Link actual retained packet bytes, never regenerate a claimed file."""
+    manifest = record.get("artifacts")
+    if manifest is None:
+        return []
+    if (not isinstance(manifest, dict) or manifest.get("root") != "artifacts"
+            or not isinstance(manifest.get("sha256"), dict)
+            or not isinstance(manifest.get("bytes"), dict)
+            or set(manifest["sha256"]) != set(manifest["bytes"])):
+        raise EvidenceError("Malformed retained artifact manifest")
+    root = run_dir / "artifacts"
+    if not root.is_dir() or root.is_symlink():
+        raise EvidenceError("Missing retained artifact directory")
+    found = {path.relative_to(root).as_posix() for path in root.rglob("*")
+             if path.is_file() or path.is_symlink()}
+    if found != set(manifest["sha256"]):
+        raise EvidenceError("Retained artifact file set differs from the run record")
+    lines = ["## Actual saved workspace artifacts\n",
+             "These links point to the original exported files. Their byte counts and hashes "
+             "match the run-bound manifest; this establishes preservation, not factual correctness.\n"]
+    for relative, digest in sorted(manifest["sha256"].items()):
+        path = PurePosixPath(relative)
+        target = root / relative
+        if (not path.parts or path.is_absolute() or ".." in path.parts
+                or path.as_posix() != relative or target.is_symlink()
+                or not target.resolve().is_relative_to(root.resolve())
+                or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)):
+            raise EvidenceError("Unsafe retained artifact reference")
+        data = target.read_bytes()
+        size = manifest["bytes"][relative]
+        if type(size) is not int or size != len(data) or hashlib.sha256(data).hexdigest() != digest:
+            raise EvidenceError("Retained artifact bytes differ from the run record")
+        label = relative.replace("[", "\\[").replace("]", "\\]")
+        lines.append(f"- [{label}](artifacts/{quote(relative)}) — {size} bytes; SHA-256 `{digest}`.\n")
+    if not manifest["sha256"]:
+        lines.append("No workspace files were created in this episode.\n")
+    return lines
 
 
 def export(run_dir, output=None):
@@ -169,6 +210,7 @@ def export(run_dir, output=None):
     }), "The private run record may contain tool results generated after the last API request. "
           "They are not shown here as model-observed unless they appear in a retained request. "
           "Consult the run's pending evaluation and saved artifacts separately; this walkthrough assigns no grade.\n"]
+    lines += _artifact_links(run_dir, record)
     destination.write_text("\n".join(lines), encoding="utf-8")
     return destination
 

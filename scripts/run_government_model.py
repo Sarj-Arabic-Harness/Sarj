@@ -32,15 +32,18 @@ from domains.government.scenarios.lb_civil_extract_inquiry.conditions import (
 from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
+from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v5-uae-identity"
+ADAPTER_VERSION = "government-responses-v6-lb-identity-packet"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 ALLOWED_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
     "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
     "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
+    "GOV-TA-LB-002-ar": (lb_identity_conditions,
+                         ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
 }
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
 
@@ -156,6 +159,7 @@ def snapshot_inputs(destination):
     """Retain exact task/runtime/evaluator inputs, including original sources."""
     files = [Path(__file__).resolve(), ROOT / "scripts/grade_government.py",
              ROOT / "scripts/grade_attestation.py", ROOT / "scripts/grade_uae_identity.py",
+             ROOT / "scripts/grade_identity_replacement.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
@@ -175,6 +179,40 @@ def snapshot_inputs(destination):
         target.write_bytes(data)
         hashes[relative.as_posix()] = hashlib.sha256(data).hexdigest()
     return hashes
+
+
+def _export_artifacts(trial, destination):
+    """Freeze actual Task 4 workspace bytes before grading or review digests.
+
+    Export failures are infrastructure failures. In particular, never repair a
+    claimed missing attachment from the retained original after execution.
+    """
+    if trial.task["task_id"] != "GOV-TA-LB-002-ar":
+        return None
+    try:
+        return trial.handler.export_artifacts(destination / "artifacts")
+    except Exception as exc:
+        trial._log("runtime", "infrastructure_error", {
+            "component": "artifact_export", "error_type": type(exc).__name__}, "private")
+        trial._end("infrastructure_error", "Actual workspace artifacts could not be preserved; no reconstruction")
+        return None
+    finally:
+        # Evaluation reads the immutable exported bytes, not a lingering live
+        # temporary store. Ending an episode releases that store explicitly.
+        try:
+            trial.handler.close()
+        except Exception as exc:
+            trial._log("runtime", "infrastructure_error", {
+                "component": "workspace_cleanup", "error_type": type(exc).__name__}, "private")
+            trial._end("infrastructure_error", "Local workspace cleanup failed; retained evidence is unscored")
+
+
+def _evaluate_with_artifacts(record, destination):
+    if record["task"]["task_id"] == "GOV-TA-LB-002-ar":
+        from domains.government.scenarios.lb_identity_replacement.checks import artifact_context
+        with artifact_context(destination):
+            return evaluate_run(record)
+    return evaluate_run(record)
 
 
 def _inputs_unchanged(hashes):
@@ -423,7 +461,10 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
         trial._log("runtime", "infrastructure_error", {"component": "input_version",
                    "reason": "Captured source or implementation changed during the episode"}, "private")
         trial._end("infrastructure_error", "Input versions changed; episode is not valid scoring evidence")
+    artifacts = _export_artifacts(trial, destination)
     record = trial.record()
+    if artifacts is not None:
+        record["artifacts"] = artifacts
     record["condition"] = deepcopy(condition)
     record["run_type"] = "model_agent" if execution_kind == "live_model" else "mocked_model_agent"
     record["model"] = {"requested": model, "returned": sorted(models), "adapter_version": ADAPTER_VERSION}
@@ -435,7 +476,7 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
                               "agent_inference_attempts": len(attempts), "observed_usage": observed})
     record["model_run_settings"] = settings
     record["input_files_unchanged_during_run"] = unchanged
-    evaluation = evaluate_run(record)  # No fixture or fabricated human ratings.
+    evaluation = _evaluate_with_artifacts(record, destination)  # No fabricated human ratings.
     evaluation["condition"] = deepcopy(condition)
     save(destination / "record.json", record)
     if task_id == "GOV-TA-EG-001-ar":
