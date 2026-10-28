@@ -55,7 +55,7 @@ def verify_capture(document):
     """Missing/corrupt resources are infrastructure errors, not agent mistakes."""
     relative = Path(document["capture_path"])
     path = (ROOT / relative).resolve()
-    if relative.is_absolute() or not path.is_relative_to(ROOT):
+    if relative.is_absolute() or not path.is_relative_to(ROOT.resolve()):
         raise RuntimeError("Source capture must stay inside the selected checkout")
     try:
         content = path.read_bytes()

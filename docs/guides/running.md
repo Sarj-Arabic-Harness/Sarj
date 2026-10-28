@@ -67,3 +67,5 @@ mismatches require trace inspection before assigning blame.
 
 Existing output folders are not overwritten. Preserve partial runs before
 starting an explicitly identified continuation.
+
+A fresh clone must first follow the [checkout/data preparation guide](cloning.md). Full paired and staging verification requires ignored source caches; runnable public sample pages are inspection artifacts, not clinical environments.

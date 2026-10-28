@@ -41,3 +41,5 @@ Task budgets remain authoritative; this version provides no hidden limit overrid
 [The two simulator-confounded cases](run.failed2.hybrid.json) select `COM-TA-001-ar` and `ISL-TA-001-ar`. Current hybrid runs include the versioned local simulator extension recorded in provenance. Its interpretation stages and unchanged consent gates are described in the [bridge guide](../integrations/team_engine/README.md).
 
 Curated native-function runs: `run.active.{en,ar}.native.json`. Grouped public development subsets: `run.active.{en,ar}.fold-{0..4}.json`, 30 versions per language per fold. Set the same model and options for both languages. `agent.action_interface` defaults to `json`; `native` explicitly requires provider function calling. See `curated/FIXES.md` and `curated/PAIR_REVIEW.md`.
+
+Latest native integration: `run.team.current.json` executes the ten current team controls; `run.government.json` executes the three government controls. Both use the existing shared session bridge and remain separate from active paired counts.

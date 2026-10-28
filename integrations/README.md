@@ -11,3 +11,5 @@ The [Inspect integration](inspect_ai/README.md) runs the same Sarj trial and gra
 The [source QA adapter](source_qa/README.md) registers imported self-contained English
 cases with private source criteria and pending human grading. The [team bridge](team_engine/README.md)
 retains the separately pinned native engine and its workflow contracts.
+
+[native_engine/](native_engine/README.md) retains and connects the latest team/government branches in an isolated Git subtree. The historical team bridge remains available unchanged in version scope.

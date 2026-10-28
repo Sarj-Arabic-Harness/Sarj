@@ -43,19 +43,22 @@ class ObservedReceiptReference(ReplayAgent):
         return action
 
 
-def snapshot(root):
+def snapshot(root, source_ref=COMMIT):
     root = Path(root).resolve()
-    if root in _snapshots:
-        destination, files = _snapshots[root]
+    if not re.fullmatch(r"[a-f0-9]{40}", source_ref):
+        raise ValueError("Native source must be a pinned Git object ID")
+    key = (root, source_ref)
+    if key in _snapshots:
+        destination, files = _snapshots[key]
         actual = {p.relative_to(destination).as_posix() for p in destination.rglob("*")
                   if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"}
         if actual != set(files) or any(hashlib.sha256((destination / name).read_bytes()).hexdigest() != value for name, value in files.items()):
             raise ValueError("Pinned team cache changed; restore its generated snapshot before running")
-        return _snapshots[root]
-    archive = subprocess.run(["git", "archive", "--format=tar", COMMIT], cwd=root, capture_output=True)
+        return _snapshots[key]
+    archive = subprocess.run(["git", "archive", "--format=tar", source_ref], cwd=root, capture_output=True)
     if archive.returncode:
-        raise ValueError("Pinned team Git object is absent: " + COMMIT)
-    destination = root / "runs" / "team-engine-cache" / COMMIT
+        raise ValueError("Pinned team Git object is absent: " + source_ref)
+    destination = root / "runs" / "team-engine-cache" / source_ref
     destination.mkdir(parents=True, exist_ok=True)
     files = {}
     with tarfile.open(fileobj=io.BytesIO(archive.stdout)) as source:
@@ -70,15 +73,15 @@ def snapshot(root):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_bytes(raw)
                 files[member.name] = hashlib.sha256(raw).hexdigest()
-    _snapshots[root] = (destination, files)
+    _snapshots[key] = (destination, files)
     return destination, files
 
 
 class Worker:
-    def __init__(self, root, *, request_timeout=30):
+    def __init__(self, root, *, request_timeout=30, source_ref=COMMIT):
         self.request_timeout = request_timeout
         self.temp = tempfile.TemporaryDirectory(prefix="sarj-team-worker-")
-        source, _ = snapshot(root)
+        source, _ = snapshot(root, source_ref)
         self.agent = CommandAgent([sys.executable, "-u", str(Path(__file__).with_name("worker.py")), "--root", str(source)],
                                   cwd=source, stderr_path=Path(self.temp.name) / "stderr.txt", request_timeout=30)
 
@@ -143,7 +146,8 @@ class TeamSession:
         self.attempts, self.seen, self.native_to_caller = [], set(), {}
         self.started, self.error = time.monotonic(), None
         settings = pack.simulator_settings()
-        self.worker = Worker(pack.root, request_timeout=max(30, 2 * settings.get("timeout_seconds", 20) + 10))
+        self.native_ref = pack.native_ref
+        self.worker = pack.worker(request_timeout=max(30, 2 * settings.get("timeout_seconds", 20) + 10))
         try:
             self.status = self.worker.request(op="start", task_id=task["task_id"], simulator=settings)
         except Exception:
@@ -205,7 +209,7 @@ class TeamSession:
         metrics = {**native["metrics"], "agent_calls": 0, "wall_seconds": time.monotonic() - self.started,
                    "measurement_coverage": {"agent_calls": 0, "usage_reported_agent_calls": 0, "cost_reported_agent_calls": 0}}
         return {"run_id": str(uuid.uuid4()), "task_id": self.task["task_id"], "schema_version": self.task["schema_version"],
-                "created_at": datetime.now(timezone.utc).isoformat(), "runtime_version": "team-session-v1@" + COMMIT,
+                "created_at": datetime.now(timezone.utc).isoformat(), "runtime_version": "team-session-v1@" + self.native_ref,
                 "termination": native["termination"], "error": self.error, "initial_state": native["initial_state"],
                 "final_state": native["final_state"], "final_response": native["final_answer"],
                 "trace": [], "team_record": native, "bridge_actions": self.attempts,
@@ -218,6 +222,15 @@ class TeamSession:
 
 
 class TeamPack(EvaluationPack):
+    native_ref = COMMIT
+    expected_task_count = 10
+
+    def worker(self, **options):
+        return Worker(self.root, source_ref=self.native_ref, **options)
+
+    def include_task(self, task):
+        return True
+
     supported_user_modes = frozenset({"scripted", "hybrid"})
 
     def configure_user(self, settings):
@@ -239,8 +252,8 @@ class TeamPack(EvaluationPack):
 
     def tasks(self):
         if not self._tasks:
-            with Worker(self.root) as worker:
-                self._tasks = worker.request(op="catalog")
+            with self.worker() as worker:
+                self._tasks = [task for task in worker.request(op="catalog") if self.include_task(task)]
         return deepcopy(self._tasks)
 
     def mode(self, task):
@@ -248,22 +261,22 @@ class TeamPack(EvaluationPack):
 
     def validate(self):
         tasks = self.tasks()
-        if len(tasks) != 10:
-            raise ValueError("Pinned team pack must contain the ten registered scenarios")
+        if len(tasks) != self.expected_task_count:
+            raise ValueError("Pinned native pack task count changed")
         if self.simulator_settings()["mode"] == "hybrid" and not os.environ.get("OPENAI_API_KEY"):
             raise ValueError("Set OPENAI_API_KEY in the process environment for the team hybrid interpreter")
-        return {"pack_id": self.id, "pack_version": COMMIT, "tasks": len(tasks),
+        return {"pack_id": self.id, "pack_version": self.native_ref, "tasks": len(tasks),
                 "modes": ["agent_workflow"], "status": self.manifest["status"], "user_simulator": self.simulator_settings()}
 
     def provenance(self):
-        source, files = snapshot(self.root)
+        source, files = snapshot(self.root, self.native_ref)
         return {"pack_id": self.id, "git_commit": COMMIT, "files": files,
                 "engine": "original isolated team engine", "manifest": deepcopy(self.manifest),
                 "user_simulator": self.simulator_settings(),
                 "local_simulator_overlay": simulator_overlay_metadata() if self.simulator_settings()["mode"] == "hybrid" else None}
 
     def reference(self, task):
-        with Worker(self.root) as worker:
+        with self.worker() as worker:
             native = worker.request(op="reference", task_id=task["task_id"])
         actions = []
         for event in native["trace"]:
@@ -296,7 +309,7 @@ class TeamPack(EvaluationPack):
     def grade(self, task, record, reviews=None):
         if reviews is not None and reviews.get("review_kind") != "human":
             raise ValueError("Framework grading accepts human reviews only; software labels are construction tests")
-        with Worker(self.root) as worker:
+        with self.worker() as worker:
             native = worker.request(op="grade", record=self.native_record(record), reviews=reviews)
         if native["evaluation_status"] == "evaluator_error":
             raise ValueError("Original team evaluator rejected this record/review")
@@ -331,7 +344,7 @@ class TeamPack(EvaluationPack):
     def review_template(self, task, record):
         if "team_record" not in record:
             return {"status": "unavailable", "reason": "No native record could be recovered from this infrastructure failure"}
-        with Worker(self.root) as worker:
+        with self.worker() as worker:
             return worker.request(op="review_template", record=self.native_record(record))
 
 

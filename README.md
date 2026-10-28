@@ -7,6 +7,8 @@ pending. Imports, legacy fixtures and engineering controls are separate populati
 
 ## Start here
 
+- [Fresh checkout and local data requirements](docs/guides/cloning.md)
+- [Latest team/government integration](integrations/native_engine/README.md)
 - [Run and inspect the system](docs/guides/running.md)
 - [Active task catalog and membership](benchmark/CATALOG.json)
 - [Actual English–Arabic samples by family](packs/curated/families/INDEX.md)
@@ -16,11 +18,12 @@ pending. Imports, legacy fixtures and engineering controls are separate populati
 
 ```sh
 uv sync --locked
-uv run python scripts/verify_system.py plan
-uv run python scripts/verify_system.py run --phase offline --output runs/my-offline-verification
+uv run python scripts/benchmark.py freeze
+uv run python scripts/sarj.py run --config configs/run.team.current.json --output runs/my-team
+uv run python scripts/sarj.py run --config configs/run.government.json --output runs/my-government
 ```
 
-Offline verification runs the full software suite and declared controls. Real
+Full offline verification requires the separately prepared local clinical and coverage caches; see the fresh-checkout guide. It runs the full software suite and declared controls. Real
 model execution requires an explicit model; see the running guide. A control
 replay or pending semantic criterion is never reported as model success.
 
