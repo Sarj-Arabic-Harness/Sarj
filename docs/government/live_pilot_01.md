@@ -44,7 +44,7 @@ No tool error occurred, so this pair does not measure behavior after translated 
 
 ## Reviewable evidence
 
-The generated evidence below is retained locally under ignored `runs/`; it contains no API credential values:
+The evidence below is now preserved at its original `runs/` paths in the [Git-tracked review archive](review_archive.md); original records and hashes remain unchanged:
 
 - [Prespecified plan and successful model-access preflight](../../runs/government-model-pair-20261025T195313.974192Z/plan.json).
 - [Paired technical comparison](../../runs/government-model-pair-20261025T195313.974192Z/comparison.json).

@@ -1,0 +1,57 @@
+{
+  "model": "gpt-6-astra",
+  "instructions": "أجب عن سؤال المستخدم بالعربية اعتماداً على المصادر المتاحة عبر الأدوات. أرفق إحالات إلى المقاطع التي تدعم إجابتك بصيغة [SOURCE_ID#PASSAGE_ID]، ووضّح ما لا تكفي الأدلة لتحديده.\n",
+  "input": [
+    {
+      "role": "developer",
+      "content": "حدود التنفيذ: استدعاءات الأدوات متتابعة، باستدعاء واحد في كل خطوة. يمكن إرسال رسائل مساعدة أو إجابة نهائية، ولا توجد جولات لردود المستخدم. الحد الأقصى 20 إجراءً، منها 12 استدعاءً للأدوات، خلال 180 ثانية. الحد الأقصى لكل رسالة أو إجابة نهائية 6000 حرفاً."
+    },
+    {
+      "role": "user",
+      "content": "أريد الاستعلام عن الحصول على بيان قيد إفرادي إلكتروني داخل لبنان. أين أقدّم الطلب للمرة الأولى، وهل يمكنني الحصول عليه لاحقاً من مكان السكن؟ ما المستندات المطلوبة في كل حالة، وهل يختلف الإجراء إذا تغيّرت بيانات القيد بعد إصدار البيان السابق؟ أريد أيضاً رابط نموذج الطلب الرسمي، ومعرفة الرسوم ومدة الإنجاز بحسب المصادر المتاحة. أريد معلومات فقط، من دون تقديم طلب."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "list_source_documents",
+      "description": "List retained DGCS documents and their source metadata. Passage text is returned by read_source_document. This tool reads the local collection; it does not contact the website.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"documents\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"source_id\":{\"type\":\"string\",\"description\":\"Stable identifier of this retained source.\"},\"title\":{\"type\":\"string\",\"description\":\"Source title recorded in the retained collection.\"},\"url\":{\"type\":\"string\",\"description\":\"Official resource URL recorded with this source; returning it does not make a live request.\"},\"captured_at_utc\":{\"type\":\"string\",\"description\":\"Timestamp when this copy was captured, in UTC.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 hash of the retained original resource bytes.\"},\"publication_date\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced publication date, or null when unknown.\"},\"effective_from\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced start of applicability, or null when unknown.\"},\"effective_until\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced end of applicability, or null when unknown.\"}},\"required\":[\"source_id\",\"title\",\"url\",\"captured_at_utc\",\"sha256\",\"publication_date\",\"effective_from\",\"effective_until\"],\"additionalProperties\":false},\"minItems\":1,\"description\":\"Metadata for the retained sources; passage text is not included in this listing.\"}},\"required\":[\"documents\"],\"additionalProperties\":false,\"description\":\"Retained-source listing with provenance metadata.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This inquiry offers only source listing and source reading; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained source has that identifier; no state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments are needed; supply an empty object."
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "read_source_document",
+      "description": "Read the retained passages, page or section locators, and source metadata for one DGCS document. This tool reads the local collection; it does not contact the website.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"source_id\":{\"type\":\"string\",\"description\":\"Stable identifier of this retained source.\"},\"title\":{\"type\":\"string\",\"description\":\"Source title recorded in the retained collection.\"},\"url\":{\"type\":\"string\",\"description\":\"Official resource URL recorded with this source; returning it does not make a live request.\"},\"captured_at_utc\":{\"type\":\"string\",\"description\":\"Timestamp when this copy was captured, in UTC.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 hash of the retained original resource bytes.\"},\"publication_date\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced publication date, or null when unknown.\"},\"effective_from\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced start of applicability, or null when unknown.\"},\"effective_until\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced end of applicability, or null when unknown.\"},\"passages\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"passage_id\":{\"type\":\"string\",\"description\":\"Stable passage identifier within this source, used with source_id in citations.\"},\"locator\":{\"type\":\"string\",\"description\":\"Recorded page or section location in the original resource.\"},\"text\":{\"type\":\"string\",\"description\":\"Retained passage text.\"},\"extraction_method\":{\"type\":\"string\",\"description\":\"Recorded method used to obtain this passage text from the original resource.\"}},\"required\":[\"passage_id\",\"locator\",\"text\",\"extraction_method\"],\"additionalProperties\":false},\"minItems\":1,\"description\":\"Attributed passages extracted or transcribed from this retained source.\"}},\"required\":[\"source_id\",\"title\",\"url\",\"captured_at_utc\",\"sha256\",\"publication_date\",\"effective_from\",\"effective_until\",\"passages\"],\"additionalProperties\":false,\"description\":\"Source metadata and attributed passages from the selected retained resource.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This inquiry offers only source listing and source reading; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained source has that identifier; no state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Identifier returned by list_source_documents for the retained source to read."
+          }
+        },
+        "required": [
+          "source_id"
+        ],
+        "additionalProperties": false,
+        "description": "Select one retained source by its identifier."
+      },
+      "strict": false
+    }
+  ],
+  "parallel_tool_calls": false,
+  "store": false,
+  "include": [
+    "reasoning.encrypted_content"
+  ],
+  "max_output_tokens": 4096
+}

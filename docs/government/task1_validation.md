@@ -14,7 +14,7 @@ Validated on 25 October 2026 on branch `government-benchmark-lebanon`. Task `GOV
 | Prompt boundary | Plain Arabic question, shared Arabic instruction once per request, neutral Arabic runtime limits and native tool contracts; no extra context, private answer or required reading list. |
 | Condition isolation | Same facts, source results, question, instruction, budgets and scoring; only declared tool documentation/error prose varies. |
 
-Local evidence, ignored by Git:
+Preserved evidence in the [Git-tracked government review archive](review_archive.md):
 
 - [Arabic replay summary](../../runs/government-software-ar-20261025T204030.102364Z/summary.json).
 - [English replay summary](../../runs/government-software-en-20261025T204030.476957Z/summary.json).

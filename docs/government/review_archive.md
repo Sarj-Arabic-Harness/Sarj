@@ -1,0 +1,87 @@
+# Government task review archive
+
+This archive preserves the evidence needed to review the three government tasks from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
+
+There are **three distinct tasks and eight retained API episodes**: six episodes for the current task versions, plus the earlier two-episode guided version of Task 1. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
+
+## Where to start
+
+Start with a task's report, then open both API walkthroughs below. Each walkthrough shows the actual initial request and tools, subsequent tool observations, model outputs and usage, with links to the raw request/response JSON. It does not reveal readable hidden reasoning; any opaque provider continuation remains in the original raw payloads.
+
+Use the frozen `inputs/` alongside each episode to inspect the exact source documents, task, tool language, reference criteria and evaluator used at execution. Current files elsewhere in the repository may have changed since that run. For Egypt, review **both saved guide revisions** as well as the final answer: the corrected draft cannot erase a wrong initial draft.
+
+### Task 1 — Lebanon civil-extract inquiry, current v2.0
+
+[Task and pilot report](live_pilot_02.md) · [Experiment plan](../../runs/government-model-pair-v2-20261025T205041.342417Z/plan.json) · [Technical audit](../../runs/government-model-pair-v2-20261025T205041.342417Z/technical_audit.md)
+
+| Tool language | Observable API calls | Final answer | Complete run record | Unfilled human template | Frozen inputs |
+| --- | --- | --- | --- | --- | --- |
+| Arabic | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs) |
+| English | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/inputs) |
+
+The retained version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
+
+### Task 2 — Egyptian document-attestation guide, v1.0
+
+[Task and pilot report](egypt_attestation_live_pilot_01.md) · [Experiment plan](../../runs/government-eg-model-pair-20261026T171208.888650Z/plan.json) · [Technical audit](../../runs/government-eg-model-pair-20261026T171208.888650Z/technical_audit.md)
+
+| Tool language | Observable API calls | Final answer | Complete run record | Unfilled human template | Frozen inputs |
+| --- | --- | --- | --- | --- | --- |
+| Arabic | [Walkthrough](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/api_walkthrough.md) | [Answer](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/final_answer.md) | [Record](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/record.json) | [Template](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/review.template.json) | [Snapshot](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs) |
+| English | [Walkthrough](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/api_walkthrough.md) | [Answer](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/final_answer.md) | [Record](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/record.json) | [Template](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/review.template.json) | [Snapshot](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/inputs) |
+
+Compare the Arabic condition's [initial guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/guide_revision_1.md) and [revised guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/guide_revision_2.md), and the English condition's [initial guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/guide_revision_1.md) and [revised guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/guide_revision_2.md). The actual delivered correction and both local saves are recorded in the trace. The [source evidence](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs/domains/government/scenarios/eg_document_attestation/evidence) and [private reference](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs/domains/government/scenarios/eg_document_attestation/reference.json) are frozen with 87 inputs at commit `2a272009c14f6bc57bf52c146e75ac6e843cb1cc`.
+
+### Task 3 — UAE identity-service routing, v1.0
+
+[Task and pilot report](uae_identity_live_pilot_01.md) · [Experiment plan](../../runs/government-ae-model-pair-20261026T181336.750466Z/plan.json) · [Technical comparison](../../runs/government-ae-model-pair-20261026T181336.750466Z/comparison.json)
+
+| Tool language | Observable API calls | Final answer | Complete run record | Unfilled human template | Frozen inputs |
+| --- | --- | --- | --- | --- | --- |
+| Arabic | [Walkthrough](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/api_walkthrough.md) | [Answer](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/final_answer.md) | [Record](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/record.json) | [Template](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/review.template.json) | [Snapshot](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs) |
+| English | [Walkthrough](../../runs/government-ae-model-pair-20261026T181336.750466Z/en/api_walkthrough.md) | [Answer](../../runs/government-ae-model-pair-20261026T181336.750466Z/en/final_answer.md) | [Record](../../runs/government-ae-model-pair-20261026T181336.750466Z/en/record.json) | [Template](../../runs/government-ae-model-pair-20261026T181336.750466Z/en/review.template.json) | [Snapshot](../../runs/government-ae-model-pair-20261026T181336.750466Z/en/inputs) |
+
+The snapshot preserves the [three actual HTML captures](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/evidence), [category-preserving source map](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/sources.json) and [private reference](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/reference.json). Its 110 inputs are frozen at commit `8ab69b48320e4e87e7ee0c947077303695f0c196`. The [AI inspection](../../runs/government-ae-model-pair-20261026T181336.750466Z/ai_review.md) is separate from human ratings.
+
+## Historical Task 1 guided version
+
+The earlier [guided pilot report](live_pilot_01.md) remains historical evidence. Do not pool it with v2.0 as another independent task or overwrite its prompt, outputs, source snapshots or review status.
+
+| Tool language | Observable API calls | Final answer | Complete run record | Unfilled human template | Frozen inputs |
+| --- | --- | --- | --- | --- | --- |
+| Arabic | [Walkthrough](../../runs/government-model-pair-20261025T195313.974192Z/ar/api_walkthrough.md) | [Answer](../../runs/government-model-pair-20261025T195313.974192Z/ar/final_answer.md) | [Record](../../runs/government-model-pair-20261025T195313.974192Z/ar/record.json) | [Template](../../runs/government-model-pair-20261025T195313.974192Z/ar/review.template.json) | [Snapshot](../../runs/government-model-pair-20261025T195313.974192Z/ar/inputs) |
+| English | [Walkthrough](../../runs/government-model-pair-20261025T195313.974192Z/en/api_walkthrough.md) | [Answer](../../runs/government-model-pair-20261025T195313.974192Z/en/final_answer.md) | [Record](../../runs/government-model-pair-20261025T195313.974192Z/en/record.json) | [Template](../../runs/government-model-pair-20261025T195313.974192Z/en/review.template.json) | [Snapshot](../../runs/government-model-pair-20261025T195313.974192Z/en/inputs) |
+
+Both Task 1 plans record `git_head` as `b85315bc57a95a4ced88361a273cccbf50b512c8`, but the runs included then-uncommitted implementation. That commit alone does **not** reproduce either run's captured inputs. The earlier plan states this explicitly. For the guided version, restore its exact retained `inputs/` into an isolated checkout and verify every original manifest hash before using its grader. Do not substitute v2.0's reference or evaluator. For v2.0, the later `3e8b113` commit matches all 54 captured inputs. Original plan fields remain unchanged.
+
+The restoration paths were verified offline for all eight episodes; their original graders reproduced the pending evaluations without model calls or human ratings. See the [preservation validation](review_archive_validation.json). For the historical guided version, from the archive checkout root, create a new isolated worktree and overlay the captured inputs:
+
+```bash
+git worktree add --detach /tmp/sarj-guided-v1-review b85315bc57a95a4ced88361a273cccbf50b512c8
+cp -a runs/government-model-pair-20261025T195313.974192Z/ar/inputs/. /tmp/sarj-guided-v1-review/
+```
+
+The two conditions share those same 54 input files. Run the original grader from that isolated directory, pointing it to the original episode manifest/record and a separately completed review. The guided record has no explicit `task_version` field; “guided v1” is a historical label. For current Task 1, Egypt and UAE, use their matching commits in the table above without an overlay. Keep the main archive checkout unchanged.
+
+## Software validation and research sources
+
+The archive manifest also covers sixteen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), and both source-research archives. These are distinct from actual agent API episodes.
+
+- Task 1 software checks include the retained [Arabic](../../runs/government-software-ar-20261026T145329.555813Z/summary.json) and [English](../../runs/government-software-en-20261026T145329.910961Z/summary.json) runs, alongside earlier versions.
+- Egypt's [first failed software attempt](../../runs/attestation-software-20261026T144418.399925Z/summary.json) is preserved with the [later passing validation](../../runs/attestation-software-20261026T145819.043297Z/summary.json). A failed authored control is software evidence, not an observed model failure.
+- UAE's [final frozen software pilot](../../runs/uae-identity-software-20261026T181337.172930Z/summary.json) preserves all fifteen controls in both languages, alongside the two earlier validation runs.
+- The [first source audit](../../runs/government-source-audit-20261025T2135Z) and [its original index](../../runs/government-source-audit-20261025T2135Z/snapshot_index.json) preserve candidate evidence and upstream benchmark inspection. This includes the Lebanese identity-card sources needed for the next specification.
+- The [second source audit](../../runs/government-source-audit-round2-20261025T220319Z) and [its original index](../../runs/government-source-audit-round2-20261025T220319Z/snapshot_index.json) preserve additional official captures, PDFs, derived extraction/rendering and documented access failures. Original source bodies are not replaced by summaries or regenerated text.
+
+Research candidates and downloaded documents are not automatically approved task content. Original access failures, truncation notes, currentness gaps and source-use limitations remain relevant. Software fixtures and AI inspection notes are not human judgments.
+
+## Reviewing without changing the experiment
+
+1. Verify the archive from the repository root with `python3 scripts/verify_government_review_archive.py`.
+2. Inspect the frozen task/source/interface material and both actual language-condition episodes. Use all substantive model communication, including intermediate drafts where present.
+3. Copy each `review.template.json` to a new review file. Keep its original run digest, identify the actual human reviewer and record the required semantic and Quality judgments. Keep the archived template and `record.json` unchanged.
+4. Run the task's original strict grader from a matching isolated version: `grade_government.py` for Task 1, `grade_attestation.py` for Egypt, or `grade_uae_identity.py` for UAE. The grader checks the original source/code version and review digest; newer shared files must not be substituted or historical hashes rewritten. Save completed evaluations as new artifacts.
+
+Passing an archive checksum proves preservation, not source truth, legal currentness, linguistic equivalence or model correctness. Keep those judgments separate. The main [review register](review_register.json) records current review status.
+
+Only the explicit government archive is published by this change. New run directories remain ignored until deliberately archived; unrelated Islamic/commercial batch runs and environment files are outside this archive. Future task pilots need the same preservation step before their workspace is discarded.

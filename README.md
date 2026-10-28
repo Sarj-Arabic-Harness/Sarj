@@ -69,7 +69,7 @@ Sarj/
 │   ├── README.md
 │   └── run.example.json          # Proposed selection and reproducibility settings
 ├── runs/
-│   └── README.md                 # Generated traces/results go here; ignored by Git
+│   └── README.md                 # Government review archive plus ignored new run outputs
 ├── docs/
 │   ├── README.md
 │   ├── authoring.md              # How the team constructs tasks

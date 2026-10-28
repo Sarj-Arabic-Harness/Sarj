@@ -191,3 +191,5 @@ a successful task score and completed independent human review remain separate c
 The sources above were retrieved from official OpenAI GitHub repositories. Direct
 developer documentation was unavailable in the research environment; advertised
 identifiers do not prove access for any particular account.
+
+Selected completed government episodes are preserved in the [review archive](review_archive.md). Newly generated runs remain ignored until explicitly archived; review requires keeping the original payloads, snapshots and hashes.
