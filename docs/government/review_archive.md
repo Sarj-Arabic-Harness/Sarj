@@ -140,3 +140,9 @@ The [current software-validation report](task1_validation.md) records 590 passin
 Both made five API requests and four tool calls, observing all 241 lines. The 6,000-character cap was declared before inference. Both ended `agent_error`; the provider text is complete but no final was accepted. The empty recorded final is preserved, and attempted output is exported separately without substituting it into scoring. No retry, model switch or criteria/source edit followed. The 201 input hashes match frozen commit `73ae65934dceaa354a59199630e122063c0095d1`. Formal semantic review remains pending.
 
 This publication also preserves Task5's final 54 authored controls, full/focused unit logs, and the shared-runtime 77-case regression including the earlier input-instability attempt. These relevant cross-domain regression runs are labelled separately from actual government model episodes. The archive now has **9,876 files across 42 directories (622,071,520 bytes)**. All 7,358 files from the prior publication are unchanged.
+
+## Tasks 2–4 complete-document migration
+
+The [migration report](full_document_migration.md) links the updated full sources and frozen validation evidence. Code at `6ea586d5f2d2851a76b08976802d3d23a5215fe3` passed 642 unit tests and 94 Arabic/English offline control cases: 24 Egypt, 30 UAE and 40 Lebanese identity preparation. The three control runs preserve their exact input snapshots and actual saved guide/packet artifacts. These are software tests, not new API episodes or human ratings.
+
+This extension adds 897 files across four explicitly selected directories. The archive now contains **10,773 files across 46 directories (699,926,700 bytes)**. All 9,876 previous hashes are unchanged; the seven actual API pairs / fourteen episodes remain exactly as recorded. New live pairs for the migrated Tasks 2–4 are still pending.

@@ -14,9 +14,9 @@ This is complete access to a **fixed retained collection**, not open-web discove
 
 | Task | Evidence access | Existing task behavior preserved |
 | --- | --- | --- |
-| 2 — Egypt | Complete official MFA HTML, including all tables and surrounding text. | `read_guide` / `save_guide`; the first committed save delivers the consequential user correction. Both saved drafts need appropriate evidence. |
-| 3 — UAE | All three official HTML captures, preserving the category structure that distinguishes citizen, GCC and resident branches. | Read-only comparison and Arabic answer; no mandatory reading order or requirement to use every document. |
-| 4 — Lebanon | Both official HTML captures and the full readable text of all four one-page PDF forms. Original PDF file identifiers remain discoverable. | Actual PDF import and saved checklist/manifest files through `import_source_file`, `read_packet` and `save_packet`. No official application is submitted. |
+| 2 — Egypt | [1 HTML document / 172 lines](../../domains/government/scenarios/eg_document_attestation/documents/complete_text.md), including all tables and surrounding text. | `read_guide` / `save_guide`; the first committed save delivers the consequential user correction. Both saved drafts need appropriate evidence. |
+| 3 — UAE | [3 HTML documents / 866 lines](../../domains/government/scenarios/ae_identity_service_routing/documents/complete_text.md), preserving the category structure that distinguishes citizen, GCC and resident branches. | Read-only comparison and Arabic answer; no mandatory reading order or requirement to use every document. |
+| 4 — Lebanon | [2 HTML documents + 4 one-page PDFs / 285 lines](../../domains/government/scenarios/lb_identity_replacement/documents/complete_text.md). Original PDF file identifiers remain discoverable. | Actual PDF import and saved checklist/manifest files through `import_source_file`, `read_packet` and `save_packet`. No official application is submitted. |
 
 The UAE renderer retains actual dropdown options and matching HTML class boundaries mechanically throughout each document. Dropping these boundaries would merge differently scoped requirements. These are retained source structure, not author-selected answer hints.
 
@@ -36,4 +36,21 @@ The fourteen retained API episodes are unchanged. The six existing Task 2–4 ep
 
 No paid model calls are part of this migration. Existing task budgets are retained. Internal task/condition identifiers record the changed contracts, while each task keeps its stable name and package path. Independent human source, Arabic, tool-equivalence and semantic reviews remain outstanding.
 
-The migration validation record will report reproducible corpus checks, positive and negative citation controls, state/file regressions, mocked API tests and archive preservation. Fresh Arabic/English live pairs for Tasks 2–4 are a separate next experiment using frozen migrated inputs.
+Fresh Arabic/English live pairs for Tasks 2–4 are a separate next experiment using frozen migrated inputs.
+
+## Validation
+
+Code and task inputs were frozen at `6ea586d5f2d2851a76b08976802d3d23a5215fe3`. The [structured validation](full_document_migration_validation.json) records:
+
+- **642 unit tests passed**, including mocked API, corpus integrity, arbitrary citation ranges, chronology, saved-guide correction and actual packet-file checks.
+- **94 offline control-condition cases passed** with unchanged inputs: 24 Egypt, 30 UAE and 40 Lebanon. These are authored software traces, not model results or human grades.
+- All ten original document captures are byte-identical to the prior publication. The three user requests and complete execution protocols/budgets are unchanged.
+- All three tasks loaded and read actual document text in both languages from an isolated 233-file API input snapshot.
+- Construction validation passed with zero errors. The previous 9,876 archived files and fourteen API episodes were verified unchanged.
+
+| Evidence | Link |
+| --- | --- |
+| GOV-TA-EG-001-ar offline controls | [Summary](../../runs/attestation-software-20261029T220532.933083Z/summary.json) · [Frozen inputs](../../runs/attestation-software-20261029T220532.933083Z/inputs/) |
+| GOV-GI-AE-001-ar offline controls | [Summary](../../runs/uae-identity-software-20261029T220533.053810Z/summary.json) · [Frozen inputs](../../runs/uae-identity-software-20261029T220533.053810Z/inputs/) |
+| GOV-TA-LB-002-ar offline controls | [Summary](../../runs/lb-identity-software-20261029T220533.015275Z/summary.json) · [Frozen inputs](../../runs/lb-identity-software-20261029T220533.015275Z/inputs/) |
+| Whole-suite log and source-preservation proof | [Validation bundle](../../runs/government-citation-migration-validation-20261029T221252.833654Z/) |
