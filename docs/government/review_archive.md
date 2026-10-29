@@ -2,7 +2,7 @@
 
 This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **four distinct executable tasks and ten retained API episodes**: eight episodes for the current task versions, plus the earlier guided Task 1 pair. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. Formal source, Arabic, tool-equivalence, semantic and Quality review remains pending for the approximately ten-task review batch.
+There are **four distinct executable tasks and ten retained API episodes**: eight episodes for the current task versions, plus the earlier guided Task 1 pair. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
 
 ## Where to start
 
