@@ -1,6 +1,6 @@
 # Task 5 design: Jordan birth-document comparison
 
-**`GOV-GI-JO-001-ar` is a source-mapped design, not yet an executable task.** The four previous tasks and their experiments are unchanged. The user authorized this design on 29 October 2026 while the four-task human-review checkpoint remains unresolved. No human approval or API result is implied.
+**This is the original source-mapped design for `GOV-GI-JO-001-ar`, frozen at commit `799932a`.** The subsequent [runtime/API protocol](../jordan_birth_api.md) records the user-authorized implementation and experiment stage. The four previous tasks and their experiments are unchanged. The user authorized this design on 29 October 2026 while the four-task human-review checkpoint remains unresolved. No human approval or API result is implied.
 
 The model will answer a natural Arabic request comparing a domestic birth notification, a notification from abroad and a foreign birth certificate. It must use actual CSPD evidence to explain authentication/translation and late-registration/court treatment, then link and summarize the real blank form. The request contains no applicant dates, identities or official case record.
 
@@ -40,9 +40,9 @@ flowchart LR
 
 This is a design diagram. The Jordan runtime, API calls and run record do not exist yet. Reuse the existing runtime/evaluator and create `domains/government/scenarios/jo_birth_document_scope/` only at implementation; register it afterward. The full-source extraction currently reuses a hash-pinned generic function in Task1’s corpus module without loading Task1 data or answer criteria. Generalize that shared utility deliberately at implementation if needed; no existing runtime is refactored by this design.
 
-## Verification and next stage
+## Original design verification and subsequent implementation
 
-From the repository root:
+The commands below describe the original design checkout (`799932a`), whose validator intentionally asserts that no Jordan runtime is registered yet. Use the runtime package documentation for current execution checks. From that frozen repository root:
 
 ```bash
 python3 docs/government/jo_birth_document_scope/verify_sources.py --check

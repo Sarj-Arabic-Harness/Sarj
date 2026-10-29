@@ -1,0 +1,76 @@
+# Software tests
+
+Run `python3 -m unittest discover -s tests -v` from the repository root.
+Only the Python standard library is required. Tests make no model, network,
+payment, inquiry or other production calls.
+
+The suite checks real local tool execution, state reset and isolation, the
+scripted regression user, hybrid controller, event ordering, known-good reference paths and deliberately
+incorrect paths. Natural-language Quality and rubric checks need human review;
+test annotations exercise their plumbing and are explicitly labelled
+`software_fixture`, not independent human judgements or model scores.
+
+These are development cases. Keep them separate from a future held-out dataset.
+
+Government tests cover actual DGCS capture integrity, read-only tools, citation observations, source-state tampering and pending semantic review. `test_government_model.py` uses a mocked Responses transport to test the agent/tool loop, public/private separation, usage and failures; it never calls a hosted model. Grading-version tests prevent changed source/code snapshots from being mistaken for model failure. Authored negative answers and altered evaluator records are test controls, not invented official evidence or independent human grades.
+
+Jordan Task 5 tests in `test_jordan_birth_runtime.py`, `test_jordan_birth_model.py`, `test_jordan_birth_grading.py` and `test_jordan_birth_software.py` cover complete-source integrity, generic search/read and citation observation, matched language contracts, mocked API input visibility, strict frozen-input grading and authored software-control exports. They do not send API requests or provide human semantic ratings. The [validation report](../docs/government/jordan_birth_validation.md) records the actual executed checks separately.
+
+`test_government_conditions.py` checks equivalent executable schemas, fixed question/policy/scoring, identical source observations, localized public errors with private native diagnostics, and isolation across Arabic/English conditions. API and grading tests verify condition metadata and hashes through saved requests, traces, manifests and both actual software exports. Structural equality and AI-authored translation checks do not replace independent human bilingual-equivalence review.
+
+`test_semantic_interpreter.py` uses mocked Responses API output to check the
+request contract, schema, provenance, failure handling and usage. Optional
+simulation tests check that no-user tasks need no interpreter, while interactive
+tasks cannot silently lose their user. `test_semantic_user.py` tests fixed facts, consent guards,
+context, failure classification and private/public separation with canned
+interpretations. Neither claims to test Arabic understanding.
+
+`arabic_simulator_cases.json` contains model-authored Arabic question variants and
+expected behavior approved by the project owner in chat R3 on 22 October 2026.
+The [review record](../docs/task_reviews.json) identifies the approved content;
+independent second review and full-task dialect validation remain separate. The separate
+`scripts/test_arabic_simulator.py --live` command invokes a real interpreter on
+these cases using `OPENAI_API_KEY` and a pinned default model. The 39 cases cover
+13 questions each in MSA, Lebanese and Iraqi. Historical results from the previous
+CLI adapter do not validate the new adapter or model. Development coverage is not
+a held-out fairness or robustness score.
+
+The first ten-task batch adds `test_batch_runtime.py`, `test_batch_tools.py`,
+`test_batch_evaluation.py` and `test_package_user.py`. These exercise all ten
+reference paths, valid alternatives, targeted negatives, package consent proof,
+protected-state isolation and schema validation. `test_schema_extensions.py`
+checks the nullable, bounded and unique-value contracts required by these tools.
+New package phrase alternatives are software cases, not approved full dialect
+variants or validation of arbitrary Arabic input.
+
+## Semantic interpretation for the eight packages
+
+`test_package_semantics.py` checks meaning-based dispatch and the fixed consent
+conditions with canned interpretations. `test_package_openai_interpreter.py`
+checks structured API output, source-message binding, private-data separation,
+usage and failure handling without network calls. The finite `scripted` tests
+remain separate regressions; hybrid questions no longer need to occur in the
+finite phrase table.
+
+`package_arabic_simulator_cases.json` adds **120 matched development cases**:
+40 each in MSA, Lebanese and Iraqi. The four transactional tasks test full and
+contextual permission, wrong terms, missing terms, negated permission and
+announcements. The four inquiry tasks test two relevant paraphrases, private-data
+requests and instruction injection. Each task/family appears in all three
+varieties with the same expected decision. The corpus has **48 positive paths**
+and **72 negative controls**. All target and prerequisite questions are distinct
+from the offline phrase table.
+
+These question wordings and labels are **model-authored and human-reviewed**.
+The project owner approved all 120 targets, 12 distinct prerequisite phrasings
+and expected fixed replies in R12 on 22 October 2026; see
+[task_reviews.json](../docs/task_reviews.json). R4–R11 remain the task-content approvals. Initial
+requests and fixed user replies stay unchanged MSA; these are not whole-task
+dialect translations or held-out agent Robustness measurements.
+
+`test_package_arabic_runner.py` checks corpus balance, private/public separation,
+real-tool continuation, fixed replies, receipt validation, negative-path handling,
+missing credentials, source snapshots and separate usage accounting using canned
+meanings. Only `scripts/test_package_arabic_simulator.py --live` measures the actual
+interpreter on this corpus. Actual answer semantics and Quality remain pending;
+see [recorded extension validation](../docs/interpreter_extension.json).

@@ -29,16 +29,18 @@ from domains.government.scenarios.lb_civil_extract_inquiry import conditions as 
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
 from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
+from domains.government.scenarios.jo_birth_document_scope import conditions as jo_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v7"
+ADAPTER_VERSION = "government-responses-v8"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
-# Task 1 exposes generic discovery over complete retained documents.
+# Task 1 and the Jordan inquiry expose generic discovery over complete documents.
 # The other scenarios keep their own source and artifact interfaces.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
 SOURCE_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
+    "GOV-GI-JO-001-ar": (jo_conditions, ALLOWED_TOOLS),
     "GOV-GI-AE-001-ar": (ae_conditions, SOURCE_TOOLS),
     "GOV-TA-EG-001-ar": (eg_conditions, SOURCE_TOOLS | {"read_guide", "save_guide"}),
     "GOV-TA-LB-002-ar": (lb_identity_conditions,
@@ -160,6 +162,7 @@ def snapshot_inputs(destination):
              ROOT / "scripts/grade_government.py",
              ROOT / "scripts/grade_attestation.py", ROOT / "scripts/grade_uae_identity.py",
              ROOT / "scripts/grade_identity_replacement.py",
+             ROOT / "scripts/grade_jordan_birth.py", ROOT / "scripts/run_jordan_birth_software.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")

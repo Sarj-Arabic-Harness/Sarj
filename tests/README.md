@@ -14,6 +14,8 @@ These are development cases. Keep them separate from a future held-out dataset.
 
 Government tests cover actual DGCS capture integrity, read-only tools, citation observations, source-state tampering and pending semantic review. `test_government_model.py` uses a mocked Responses transport to test the agent/tool loop, public/private separation, usage and failures; it never calls a hosted model. Grading-version tests prevent changed source/code snapshots from being mistaken for model failure. Authored negative answers and altered evaluator records are test controls, not invented official evidence or independent human grades.
 
+Jordan Task 5 tests in `test_jordan_birth_runtime.py`, `test_jordan_birth_model.py`, `test_jordan_birth_grading.py` and `test_jordan_birth_software.py` cover complete-source integrity, generic search/read and citation observation, matched language contracts, mocked API input visibility, strict frozen-input grading and authored software-control exports. They do not send API requests or provide human semantic ratings. The [validation report](../docs/government/jordan_birth_validation.md) records the actual executed checks separately.
+
 `test_government_conditions.py` checks equivalent executable schemas, fixed question/policy/scoring, identical source observations, localized public errors with private native diagnostics, and isolation across Arabic/English conditions. API and grading tests verify condition metadata and hashes through saved requests, traces, manifests and both actual software exports. Structural equality and AI-authored translation checks do not replace independent human bilingual-equivalence review.
 
 `test_semantic_interpreter.py` uses mocked Responses API output to check the

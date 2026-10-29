@@ -1,6 +1,6 @@
 # Government and law
 
-The multi-country construction work is tracked in [docs/government](../../docs/government/README.md). Four [registered development packages](scenarios/README.md) cover Lebanese civil extracts, Egyptian attestation, UAE identity-service comparison and Lebanese identity-card replacement preparation. Each uses retained actual official evidence; independent source/Arabic review and formal model scoring remain pending. Municipal candidates remain in research. The fictional domain-level example below is excluded from that work; its invented facts must not be reused as administrative rules.
+The multi-country construction work is tracked in [docs/government](../../docs/government/README.md). Five [registered development packages](scenarios/README.md) cover Lebanese civil extracts, Egyptian attestation, UAE identity-service comparison, Lebanese identity-card replacement preparation and Jordanian birth-document comparison. Each uses retained actual official evidence; independent source/Arabic review and formal model scoring remain pending. Municipal candidates remain in research. The fictional domain-level example below is excluded from that work; its invented facts must not be reused as administrative rules.
 
 This folder proposes a government and law service environment. The example answers a procedural question about a wholly fictional municipality. Its fees, documents and processing time are invented training facts, not legal guidance or a description of an actual jurisdiction.
 

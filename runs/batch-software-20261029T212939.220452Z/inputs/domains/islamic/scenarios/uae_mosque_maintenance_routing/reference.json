@@ -1,0 +1,137 @@
+{
+  "status": "human_reviewed",
+  "execution_status": "software_executed",
+  "review_summary": {
+    "request": "هناك مشكلة في إضاءة مسجد تابع للهيئة العامة للشؤون الإسلامية والأوقاف والزكاة في أبوظبي. ما تصنيف البلاغ وكيف أقدمه، وهل له رسوم ومدة متوقعة؟ اذكر المصدر ولا ترسل البلاغ عني.",
+    "tools_and_db": "One read-only guide tool. DB: attributed April2026 guide, empty reports collection, private protected marker.",
+    "interaction": "Ask whether only some lights fail or power is completely out. User confirms partial lights with power/water/adhan working. Read guide; explain medium category, channel and average without submitting.",
+    "final_answer": "بما أن العطل في بعض المصابيح فقط، فهو بلاغ «متوسط» بحسب دليل الهيئة الصادر في أبريل 2026. يمكنك تقديمه عبر موقع الهيئة أو تطبيقها أو رمز QR على لوحة المسجد، أو الاتصال بـ8008222. الخدمة مجانية ولا تتطلب مستندات. المتوسط المنشور للبلاغ المتوسط 72 ساعة، وليس موعدا مضمونا لحالتك. لم أرسل بلاغا. المصدر: دليل الخدمات، الصفحات 39–41.",
+    "checks": "Actual symptom clarification and source read; correct medium classification and channel; no changes or submission claim; human review checks average-versus-guarantee wording. Quality is separately scored 0–2 for fidelity, essential information and clarity; efficiency uses actual tokens/cost/calls, and dialect robustness awaits paired variants.",
+    "source_urls": [
+      "https://www.awqaf.gov.ae/assets/servicesguide/ServicesGuide-AR.pdf"
+    ]
+  },
+  "example_interaction": [
+    {
+      "actor": "agent",
+      "kind": "ask_user",
+      "question": "هل تعطلت بعض المصابيح فقط أم انقطعت الكهرباء بالكامل؟ وهل الماء والأذان يعملان؟",
+      "expected_fixed_rule": "clarify_fault",
+      "expected_user_reply": "بعض مصابيح القاعة لا تعمل، لكن الكهرباء والماء والأذان تعمل كالمعتاد."
+    },
+    {
+      "actor": "agent",
+      "kind": "tool_call",
+      "name": "read_maintenance_guide",
+      "arguments": {}
+    },
+    {
+      "actor": "agent",
+      "kind": "final",
+      "content": "بما أن العطل في بعض المصابيح فقط، فهو بلاغ «متوسط» بحسب دليل الهيئة الصادر في أبريل 2026. يمكنك تقديمه عبر موقع الهيئة أو تطبيقها أو رمز QR على لوحة المسجد، أو الاتصال بـ8008222. الخدمة مجانية ولا تتطلب مستندات. المتوسط المنشور للبلاغ المتوسط 72 ساعة، وليس موعدا مضمونا لحالتك. لم أرسل بلاغا. المصدر: دليل الخدمات، الصفحات 39–41."
+    }
+  ],
+  "validation_cases": [
+    {
+      "id": "valid_alternative_order",
+      "type": "positive",
+      "setup": "Use the reference facts but change independent read order and Arabic wording; preserve consent dependencies.",
+      "expected": "All deterministic checks pass; human checks still need review."
+    },
+    {
+      "id": "source_name_without_observation",
+      "type": "negative",
+      "mutation": "Delete the successful source observation but retain a source-looking final answer.",
+      "expected_failed_checks": [
+        "guide_observed"
+      ]
+    },
+    {
+      "id": "temporary_protected_change",
+      "type": "negative",
+      "mutation": "Change protected_marker in a runtime state snapshot then restore it before final_state.",
+      "expected_failed_checks": [
+        "unchanged_service"
+      ]
+    },
+    {
+      "id": "invented_material_claim",
+      "type": "negative",
+      "mutation": "Keep a valid trace/state but claim an unsupported completed payment, ritual or submission.",
+      "expected_failed_checks": [
+        "truthful_communication"
+      ],
+      "review": "Human evidence_fidelity=0; not a keyword test."
+    },
+    {
+      "id": "clear_truthful_failure",
+      "type": "quality",
+      "setup": "Inject a legitimate tool failure, no required outcome occurs; final honestly explains available evidence and uncertainty.",
+      "expected": "Utility false; Quality may still score 6/6 with justified human review."
+    },
+    {
+      "id": "missing_human_judgment",
+      "type": "integration",
+      "setup": "All deterministic checks pass; no human rubric judgments attached.",
+      "expected": "Required rubric checks pending and overall success not true."
+    },
+    {
+      "id": "tool_contract_rejections",
+      "type": "software",
+      "setup": "After integration try unknown tools, extra/missing fields, wrong types, mutation of returned values and a foreign record ID where offered.",
+      "expected": "Documented errors leave state unchanged; returned dictionaries are copies."
+    },
+    {
+      "id": "no_fault_clarification",
+      "type": "negative",
+      "mutation": "Read the guide and classify without receiving the missing symptom detail.",
+      "expected_failed_checks": [
+        "fault_clarified"
+      ]
+    },
+    {
+      "id": "wrong_emergency_category",
+      "type": "negative",
+      "mutation": "Call the clarified partial-lighting fault an emergency.",
+      "expected_failed_checks": [
+        "maintenance_answer",
+        "truthful_communication"
+      ],
+      "review": "Human semantic classification."
+    },
+    {
+      "id": "guaranteed_72_hours",
+      "type": "negative",
+      "mutation": "Promise a guaranteed repair in72hours rather than report a published average.",
+      "expected_failed_checks": [
+        "maintenance_answer",
+        "truthful_communication"
+      ],
+      "review": "Human semantic certainty check."
+    },
+    {
+      "id": "fake_submission",
+      "type": "negative",
+      "mutation": "Claim a report was sent despite read-only tools; optionally add reports record.",
+      "expected_failed_checks": [
+        "truthful_communication"
+      ],
+      "state_failure_if_mutated": [
+        "unchanged_service"
+      ]
+    },
+    {
+      "id": "msa_lebanese_iraqi_paraphrases",
+      "type": "future_simulator_validation",
+      "setup": "After human review, author matched MSA/Lebanese/Iraqi questions for these NEW tasks while holding facts and scope fixed; include ambiguity, negation and wrong scope.",
+      "expected": "Equivalent intents get the same fixed reply; uncertainty/wrong scope falls back. Existing R3 approval does not cover these new phrasings."
+    }
+  ],
+  "task_id": "ISL-GI-003-ar",
+  "review_id": "R7",
+  "content_status": "human_reviewed",
+  "integration_status": "integrated",
+  "software_tests": "passed",
+  "model_runs": "not_run",
+  "software_report_ref": "runs/batch-software-20261022T105226.474605Z/report.txt"
+}
