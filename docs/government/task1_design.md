@@ -20,7 +20,7 @@ Automatic checks verify authentic observations, immutable sources and that each 
 
 ## Evidence and review
 
-The [live Arabic/English pair](task1_live_pilot_01.md) completed on 29 October 2026 with three automatic passes per episode. Independent source and semantic review remain pending. The current four tasks are the review checkpoint before further construction.
+The [live Arabic/English pair](task1_live_pilot_01.md) completed on 29 October 2026 with three automatic passes per episode. Independent source and semantic review remain pending. The four-task human-review checkpoint remains pending. The user subsequently authorized the [Task 5 detailed design](jo_birth_document_scope/README.md) on 29 October 2026; that authorization supplies no human grades or release approval.
 
 Recorded experiments retain their original bytes, hashes, task labels and commits. Older construction notes live in the [historical index](history/task1/README.md); they are not active alternatives. Removing task-version labels from the working implementation does not relabel old evidence or make changed inputs compatible with an old run. Use its frozen checkout when grading an archived episode.
 
