@@ -150,12 +150,12 @@ class LebaneseIdentityCheckTests(unittest.TestCase):
 
     def test_tampered_source_observation_heading_or_text_is_detected(self):
         directory, (_, original, _, _, _, _) = self.make()
-        for field in ("heading", "text"):
+        for field in ("line", "text"):
             with self.subTest(field=field):
                 record = deepcopy(original)
                 observed = next(entry for entry in record["trace"] if entry["kind"] == "tool_result"
-                                and entry["payload"]["name"] == "read_source_document")
-                observed["payload"]["result"]["passages"][0][field] = "نص مصطنع لا يوجد في المصدر"
+                                and entry["payload"]["name"] == "read_document")
+                observed["payload"]["result"]["lines"][0][field] = "نص مصطنع لا يوجد في المصدر"
                 self.assertFalse(self.evaluate(directory, record)["checks"]["observed_evidence_integrity"]["passed"])
 
     def test_all_states_commits_receipts_and_call_links_are_replayed(self):
@@ -234,10 +234,10 @@ class LebaneseIdentityCheckTests(unittest.TestCase):
 
     def test_final_saved_checklist_citations_need_prior_observations(self):
         trial = load_condition_trial("ar")
-        trial.call("read_source_document", source_id=MECHANISM)
+        trial.call("read_document", max_lines=120, document_id=MECHANISM)
         artifact = trial.call("import_source_file", file_id=FORM_FILE)["artifact"]
         saved = trial.call("save_packet", checklist_text=reference_text(), attachment_ids=[artifact["id"]])
-        trial.call("read_source_document", source_id=FORM)
+        trial.call("read_document", max_lines=120, document_id=FORM)
         trial.finish(saved["checklist_path"])
         record = trial.record()
         record["condition"] = condition_metadata("ar")
@@ -249,11 +249,62 @@ class LebaneseIdentityCheckTests(unittest.TestCase):
         self.assertFalse(report["checks"]["citation_references"]["passed"])
         self.assertTrue(report["checks"]["packet_history_integrity"]["passed"])
 
+
+    def citation_episode(self, label, calls, citation, *, after_save=()):
+        trial = load_condition_trial("ar")
+        for name, arguments in calls:
+            trial.call(name, **arguments)
+        artifact = trial.call("import_source_file", file_id=FORM_FILE)["artifact"]
+        saved = trial.call("save_packet", checklist_text="اختبار إحالة بنيوية فقط " + citation,
+                           attachment_ids=[artifact["id"]])
+        for name, arguments in after_save:
+            trial.call(name, **arguments)
+        trial.finish(saved["checklist_path"])
+        record = trial.record()
+        record["condition"] = condition_metadata("ar")
+        directory = self.root / label
+        directory.mkdir()
+        record["artifacts"] = trial.handler.export_artifacts(directory / "artifacts")
+        trial.handler.close()
+        return self.evaluate(directory, record)
+
+    def test_arbitrary_window_union_search_gap_and_metadata_citation_boundaries(self):
+        read = lambda start, count: ("read_document", {"document_id": MECHANISM,
+                                                      "start_line": start, "max_lines": count})
+        # Any observed text address works structurally, including non-answer footer.
+        union = self.citation_episode("union", [read(81, 1), read(82, 2)],
+                                      "[" + MECHANISM + "#p1:L81-L83]")
+        self.assertTrue(union["checks"]["citation_references"]["passed"])
+        gap = self.citation_episode("gap", [read(81, 1), read(83, 1)],
+                                    "[" + MECHANISM + "#p1:L81-L83]")
+        self.assertFalse(gap["checks"]["citation_references"]["passed"])
+        search = self.citation_episode("search", [("search_documents", {
+            "query": "حقوق التأليف", "document_id": MECHANISM})],
+            "[" + MECHANISM + "#p1:L82-L82]")
+        self.assertTrue(search["checks"]["citation_references"]["passed"])
+        metadata = self.citation_episode("metadata", [("list_documents", {})],
+                                        "[" + FORM + "#p1:L1-L2]")
+        self.assertFalse(metadata["checks"]["citation_references"]["passed"])
+        self.assertFalse(metadata["checks"]["observed_evidence_integrity"]["passed"])
+        for label, citation in (("outofbounds", "[" + MECHANISM + "#p1:L82-L84]"),
+                                ("malformed", "[" + MECHANISM + "#P1]"),
+                                ("overflow", "[" + MECHANISM + "#p1:L1-L9999999999999999999]")):
+            report = self.citation_episode(label, [read(1, 120)], citation)
+            self.assertFalse(report["checks"]["citation_references"]["passed"])
+        late = self.citation_episode("late_window", [read(81, 1)],
+                                     "[" + MECHANISM + "#p1:L81-L82]", after_save=[read(82, 1)])
+        self.assertFalse(late["checks"]["citation_references"]["passed"])
+
     def test_proposed_reference_criteria_are_preserved_in_executable_private_reference(self):
         root = Path(__file__).resolve().parents[1]
         spec = json.loads((root / "docs/government/lb_identity_replacement/specification.json").read_text())
         reference = json.loads((tools.PACKAGE / "reference.json").read_text())
-        for field in ("criteria", "alternative_sufficient_evidence_sets", "alternative_path_rule"):
+        for current, prior in zip(reference["criteria"], spec["private_reference"]["criteria"]):
+            self.assertEqual(current["id"], prior["id"])
+            self.assertEqual(current["requirement"], prior["requirement"])
+            self.assertEqual(current["acceptance"], prior["acceptance"])
+            self.assertTrue(all("#p1:L" in citation for citation in current["evidence"]))
+        for field in ("alternative_sufficient_evidence_sets", "alternative_path_rule"):
             self.assertEqual(reference[field], spec["private_reference"][field])
 
 

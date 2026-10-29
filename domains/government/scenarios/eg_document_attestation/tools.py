@@ -8,17 +8,18 @@ import hashlib
 import json
 from pathlib import Path
 
+from runtime import document_tools
+from . import full_corpus
 from runtime.schema import validate
 from runtime.types import ToolError, ToolResult
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[3]
-SOURCES_PATH = PACKAGE / "sources.json"
+SOURCES_PATH = PACKAGE / "full_sources.json"
+DOCUMENT_CATALOG_PATH = PACKAGE / "document_catalog.json"
 TOOLS_PATH = PACKAGE / "tools.json"
 SECTION_IDS = ("birth_certificate", "criminal_certificate", "translation", "verification")
-TOOL_NAMES = {"list_source_documents", "read_source_document", "read_guide", "save_guide"}
-METADATA_FIELDS = ("source_id", "title", "authority", "url", "captured_at_utc", "effective_date")
-PASSAGE_FIELDS = ("passage_id", "locator", "text", "method")
+TOOL_NAMES = document_tools.TOOL_NAMES | {"read_guide", "save_guide"}
 
 
 def _read(path):
@@ -32,50 +33,12 @@ def guide_digest(title, sections):
     return hashlib.sha256(encoded).hexdigest()
 
 
-def public_metadata(document):
-    return {**{field: deepcopy(document[field]) for field in METADATA_FIELDS},
-            "sha256": document["evidence"]["sha256"]}
+def trusted_corpus():
+    return full_corpus.load_verified_corpus()
 
 
-def public_document(document):
-    return {**public_metadata(document), "passages": [
-        {field: deepcopy(passage[field]) for field in PASSAGE_FIELDS}
-        for passage in document["passages"]]}
-
-
-def verify_capture(document):
-    relative = Path(document["evidence"]["path"])
-    path = (ROOT / relative).resolve()
-    evidence_root = (PACKAGE / "evidence").resolve()
-    if relative.is_absolute() or not path.is_relative_to(evidence_root):
-        raise RuntimeError("Source capture must stay in this package's evidence directory")
-    try:
-        content = path.read_bytes()
-    except OSError as exc:
-        raise RuntimeError("Required retained official source is unavailable") from exc
-    evidence = document["evidence"]
-    if (hashlib.sha256(content).hexdigest() != evidence["sha256"] or
-            ("bytes" in evidence and len(content) != evidence["bytes"])):
-        raise RuntimeError("Retained official source failed integrity verification")
-
-
-def trusted_sources():
-    """Read the trusted package collection, never agent/state-provided source text."""
-    data = _read(SOURCES_PATH)
-    documents = data.get("documents")
-    if not isinstance(documents, list) or not documents:
-        raise RuntimeError("Retained source collection requires documents")
-    source_ids = [document["source_id"] for document in documents]
-    if len(source_ids) != len(set(source_ids)):
-        raise RuntimeError("Retained source identifiers must be unique")
-    for document in documents:
-        passages = document["passages"]
-        ids = [passage["passage_id"] for passage in passages]
-        if not passages or len(ids) != len(set(ids)):
-            raise RuntimeError("Retained passage identifiers must be unique")
-        public_document(document)
-        verify_capture(document)
-    return data
+def document_catalog():
+    return document_tools.trusted_database(trusted_corpus, DOCUMENT_CATALOG_PATH)
 
 
 def _catalog():
@@ -121,18 +84,13 @@ def execute(state, name, arguments):
         raise ToolError("UNKNOWN_TOOL", "This tool is not offered.")
     if validate(arguments, _catalog()[name]["parameters"]):
         raise ToolError("INVALID_ARGUMENTS", "Arguments must match the documented fields, types and limits.")
-    if (name == "read_source_document" and not arguments["source_id"].strip()) or (
-            name == "save_guide" and (not arguments["title"].strip() or
-                                      any(not value.strip() for value in arguments["sections"].values()))):
+    if name == "save_guide" and (not arguments["title"].strip() or
+                                      any(not value.strip() for value in arguments["sections"].values())):
         raise ToolError("INVALID_ARGUMENTS", "Text fields must contain non-whitespace content.")
-    if name in {"list_source_documents", "read_source_document"}:
-        documents = trusted_sources()["documents"]
-        if name == "list_source_documents":
-            return ToolResult({"documents": [public_metadata(document) for document in documents]})
-        selected = [document for document in documents if document["source_id"] == arguments["source_id"]]
-        if not selected:
-            raise ToolError("NOT_FOUND", "No retained source has that identifier.")
-        return ToolResult(public_document(selected[0]))
+    if name in document_tools.TOOL_NAMES:
+        _guide(state)  # Validate the mutable store; retrieval cannot change it.
+        return document_tools.execute(document_catalog(), name, arguments,
+            corpus_loader=trusted_corpus, db_path=DOCUMENT_CATALOG_PATH, tools_path=TOOLS_PATH)
     guide = _guide(state)
     if name == "read_guide":
         if not guide["versions"]:

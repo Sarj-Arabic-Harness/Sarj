@@ -14,7 +14,7 @@ from . import tools as handlers
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[3]
 TASK_ID = "GOV-GI-AE-001-ar"
-TASK_VERSION = "1.0"
+TASK_VERSION = "2.0"
 LANGUAGES = ("ar", "en")
 EXPECTED_PACKAGE = "domains/government/scenarios/ae_identity_service_routing"
 EXPECTED_REFS = {"ar": EXPECTED_PACKAGE + "/tools.ar.json", "en": EXPECTED_PACKAGE + "/tools.json"}
@@ -56,7 +56,7 @@ def _bundle(language):
     if language not in LANGUAGES:
         raise ConstructionError("Tool language must be ar or en")
     spec = _read(PACKAGE / "conditions.json")
-    if (spec.get("schema_version") != "1" or spec.get("version") != "uae-identity-tools-v1" or
+    if (spec.get("schema_version") != "1" or spec.get("version") != "uae-identity-complete-documents-v2" or
             spec.get("task_id") != TASK_ID or
             spec.get("task_version") != TASK_VERSION or set(spec.get("conditions", {})) != set(LANGUAGES)):
         raise ConstructionError("Invalid UAE identity language-condition specification")
@@ -72,7 +72,7 @@ def _bundle(language):
         catalog = _read(ROOT / cond["tools_ref"])
         if (not isinstance(catalog, list) or len(catalog) != len(handlers.TOOL_NAMES) or
                 {tool.get("name") for tool in catalog} != handlers.TOOL_NAMES):
-            raise ConstructionError("Conditions must offer the two UAE identity tools")
+            raise ConstructionError("Conditions must offer the three complete-document tools")
         for tool in catalog:
             check_schema(tool["parameters"])
             check_schema(tool["returns"])
@@ -114,7 +114,7 @@ def condition_metadata(language):
             "tools_sha256": hashlib.sha256((ROOT / cond["tools_ref"]).read_bytes()).hexdigest(),
             "error_messages_sha256": _digest(cond["error_messages"]),
             "conditions_sha256": hashlib.sha256((PACKAGE / "conditions.json").read_bytes()).hexdigest(),
-            "sources_sha256": hashlib.sha256(handlers.SOURCES_PATH.read_bytes()).hexdigest(),
+            "full_sources_sha256": hashlib.sha256(handlers.full_corpus.MANIFEST.read_bytes()).hexdigest(),
             "fixed_languages": deepcopy(spec["fixed_languages"])}
 
 

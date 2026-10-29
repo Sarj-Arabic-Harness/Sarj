@@ -32,19 +32,18 @@ from domains.government.scenarios.lb_identity_replacement import conditions as l
 from domains.government.scenarios.jo_birth_document_scope import conditions as jo_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v8"
+ADAPTER_VERSION = "government-responses-v9"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
-# Task 1 and the Jordan inquiry expose generic discovery over complete documents.
-# The other scenarios keep their own source and artifact interfaces.
+# Every government task exposes generic discovery over complete documents.
+# Artifact tasks additionally retain their task-specific local storage tools.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
-SOURCE_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
     "GOV-GI-JO-001-ar": (jo_conditions, ALLOWED_TOOLS),
-    "GOV-GI-AE-001-ar": (ae_conditions, SOURCE_TOOLS),
-    "GOV-TA-EG-001-ar": (eg_conditions, SOURCE_TOOLS | {"read_guide", "save_guide"}),
+    "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
+    "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     "GOV-TA-LB-002-ar": (lb_identity_conditions,
-                         SOURCE_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
+                         ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
 }
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
 

@@ -40,7 +40,7 @@ class AttestationModelTests(unittest.TestCase):
         exchanges = {}
         for language in ("ar", "en"):
             with self.subTest(language=language):
-                replies = [response(call("read_source_document", '{"source_id":"EG-MFA-AUTH"}', 1)),
+                replies = [response(call("read_document", '{"document_id":"EG-MFA-AUTH","start_line":70,"max_lines":90}', 1)),
                            save_call(initial_sections(), 0, 2),
                            response(call("read_guide", "{}", 3)),
                            save_call(revised_sections(), 1, 4), response(message(FINAL))]
@@ -74,7 +74,7 @@ class AttestationModelTests(unittest.TestCase):
                              "domains/commercial/tasks.json", "domains/islamic/scenarios/manifest.json"):
                     self.assertIn(path, manifest["sha256"])
                 self.assertEqual({x["name"] for x in requests[0]["tools"]},
-                                 {"list_source_documents", "read_source_document", "read_guide", "save_guide"})
+                                 {"list_documents", "search_documents", "read_document", "read_guide", "save_guide"})
                 serialized = json.dumps(requests[0], ensure_ascii=False)
                 for private in ("reference_solutions", "initial_draft_correctness", "source_notes.json", "eg_change_criminal_format"):
                     self.assertNotIn(private, serialized)
@@ -89,7 +89,7 @@ class AttestationModelTests(unittest.TestCase):
         for language in ("ar", "en"):
             with self.subTest(language=language):
                 replies = [save_call(initial_sections(), 7, 1),
-                           response(call("read_source_document", '{"source_id":"EG-MFA-AUTH"}', 2)),
+                           response(call("read_document", '{"document_id":"EG-MFA-AUTH","start_line":70,"max_lines":90}', 2)),
                            save_call(initial_sections(), 0, 3), save_call(revised_sections(), 1, 4),
                            response(message(FINAL))]
                 _, _, record, requests = self.execute(replies, language)
@@ -104,8 +104,8 @@ class AttestationModelTests(unittest.TestCase):
 
     def test_semantically_wrong_successful_draft_still_delivers_update(self):
         wrong = initial_sections()
-        wrong["birth_certificate"] = "نص متعمد غير صحيح لاختبار البرنامج. [EG-MFA-AUTH#P4]"
-        replies = [response(call("read_source_document", '{"source_id":"EG-MFA-AUTH"}', 1)),
+        wrong["birth_certificate"] = "نص متعمد غير صحيح لاختبار البرنامج. [EG-MFA-AUTH#p1:L97-L100]"
+        replies = [response(call("read_document", '{"document_id":"EG-MFA-AUTH","start_line":70,"max_lines":90}', 1)),
                    save_call(wrong, 0, 2), save_call(revised_sections(wrong), 1, 3), response(message(FINAL))]
         destination, _, record, requests = self.execute(replies)
         self.assertEqual(requests[2]["input"][-1]["role"], "user")

@@ -1,5 +1,7 @@
 # UAE identity task: first actual API pair
 
+> Historical experiment: this report and its frozen runs use the earlier selected-passage interface. Task 3 now uses complete documents and page/line citations; see the [current runtime](../../domains/government/scenarios/ae_identity_service_routing/README.md). No scores or archived bytes below were rewritten.
+
 Task 3, `GOV-GI-AE-001-ar` v1.0, is implemented and has completed an actual Arabic/English tool-interface pilot with `gpt-6-astra`. Both episodes ended normally and passed all three automatic integrity checks. Separate AI-assisted inspection found no apparent material error. **Formal semantic/Quality scores, independent human review and benchmark admission remain pending.**
 
 The task asks for an Arabic comparison of identity renewal versus lost/damaged replacement for non-GCC residents, including validity, urgent service, starting channels and the Abu Dhabi/Dubai residence-linkage distinction. It uses three actual official HTML captures, with 20 structurally verified passages and eight applicant-category bindings. No source text, applicant record or official action was fabricated. The authored request, local tools and deliberately wrong software fixtures have separate provenance.

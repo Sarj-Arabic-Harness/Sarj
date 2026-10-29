@@ -90,7 +90,7 @@ class PacketWorkspace:
         if state != self._state:
             raise RuntimeError('Workspace state differs from actual committed operations')
         # Source integrity remains infrastructure, including on writes/readbacks.
-        source_data.trusted_sources()
+        source_data.trusted_corpus()
         self.verify_files()
 
     def __call__(self, state, name, arguments):
@@ -100,10 +100,8 @@ class PacketWorkspace:
             raise ToolError('INVALID_ARGUMENTS',
                             'Arguments must match the documented fields, types and limits; no state change.')
         self._verify_state(state)
-        if name == 'list_source_documents':
-            return ToolResult(source_data.source_catalog())
-        if name == 'read_source_document':
-            return ToolResult(source_data.read_source_document(arguments['source_id']))
+        if name in {'list_documents', 'search_documents', 'read_document'}:
+            return source_data.read_documents(state, name, arguments)
         if name == 'read_packet':
             workspace = self._state['workspace']
             packet = workspace['packet_revisions'][-1] if workspace['current_revision'] else None

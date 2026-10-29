@@ -36,7 +36,7 @@ class IdentityReplacementGradingTests(unittest.TestCase):
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_bytes(raw)
             hashes[relative] = hashlib.sha256(raw).hexdigest()
-        self.manifest = {"task_id": grading.TASK_ID, "task_version": "1.0",
+        self.manifest = {"task_id": grading.TASK_ID, "task_version": "2.0",
                          "input_files_unchanged_during_run": True,
                          "condition": deepcopy(self.record["condition"]), "sha256": hashes}
         self.write_manifest()

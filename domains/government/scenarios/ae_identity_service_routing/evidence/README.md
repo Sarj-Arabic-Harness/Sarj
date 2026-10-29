@@ -12,24 +12,16 @@ The local `.gitattributes` disables text conversion and textual diffs for HTML, 
 
 ## Extracted evidence and category structure
 
-The [source map](../sources.json) contains 20 quotations of complete selected structural nodes: six portal sections, six replacement sections/cards, and eight renewal sections/cards. It retains all three renewal applicant-category terms, common channels and steps, the Resident document lists, and the related-service cards. Original HTML retains all other page content. This is a declared excerpt collection, not a full-site browser.
+The [full corpus](../full_sources.json) exposes every retained HTML body through 188 portal lines, 317 replacement lines and 361 renewal lines. The [readable text](../documents/complete_text.md) is mechanically generated independently of the question and private answer. All nonempty body text, links, media references and category branches are included. Scripts, styles, head metadata and hidden-input values are excluded; external linked resources are references only.
 
-Text normalization decodes HTML entities, joins DOM text nodes with spaces and collapses whitespace. It does not paraphrase, repair spelling or remove clauses within the selected node. Repeated display/tooltip wording in service steps is retained. The replacement page uses literal category code `GCCcitizens`; renewal uses `GCCCitizen`. The case/spelling difference is preserved and each code is bound to its actual Arabic option label and section class.
+Source category scope is stored in the original DOM. The generic extraction preserves every dropdown option value/label and adds exact opening/closing tag/class markers around every element whose class matches any option value. This includes unrelated fees, document requirements and fines, not just task-relevant conditions. The differing original codes `GCCcitizens` and `GCCCitizen` remain unchanged. No authored category interpretation is inserted into tool output.
 
-The common renewal steps mention urgent collection. The actual Resident renewal terms do not contain the urgent-service visit clause; that clause belongs to Citizen and GCC sections. Together with the portal’s explicit category restriction, the retained evidence does not present an urgent-renewal contradiction for the requested non-GCC resident scope. Flattening category sections would lose this distinction.
-
-The renewal page’s related-service card repeats replacement’s original-validity statement. This evidence is retained, so a sufficient answer may use the portal and renewal document without reading replacement separately. No fixed reading order or three-document requirement follows from the collection.
-
-## Verification and visibility
-
-From the repository root:
+Run the reproducible integrity/coverage check from the repository root:
 
 ```bash
-python3 domains/government/scenarios/ae_identity_service_routing/verify_sources.py
+python3 -m domains.government.scenarios.ae_identity_service_routing.build_full_corpus --check
 ```
 
-The verifier checks each raw file’s byte count/hash, exact normalized text under its structural selector, actual heading, category-option label and section-class binding, and the related-service anchor. Category scope is derived from the actual customer-classification selector and node classes, so removing a category, dropping one common-category label or falsely relabelling a scoped section as shared text is rejected. Missing, altered or structurally mismatched evidence fails; there is no synthesized fallback. Verification is software evidence, not administrative correctness or human approval.
-
-The full source map is private construction material. Tool responses whitelist the documented public metadata and passage fields, strip structural locators and local paths, and exclude `private_construction_notes`. The public passage heading, category and quotation describe the actual source, not the reference answer.
+The verifier hashes all original bytes, reproduces the complete body extraction and compares every line and generated file. It reads no private reference, task question or curated source map. The model can search or read any range and cite any supporting observed lines. Original paths, private criteria and reviewer mappings remain outside tool observations.
 
 Capture timestamps and page/footer update labels do not establish legal effective dates or current applicability. No actual applicant, filled form, official transaction state or government API is supplied. Independent source/Arabic interpretation and source-use clearance remain pending for the approximately ten-task human-review checkpoint. Public accessibility alone is not an open-data licence.

@@ -1,6 +1,6 @@
 # Trying the first task with a model API
 
-The shared runner also supports Egyptian Task2 via `--task-id GOV-TA-EG-001-ar`; see its separate [API protocol](egypt_attestation_api.md). The instructions below describe the Lebanese default task.
+The shared runner supports all five registered government tasks. All now offer complete-document listing, search and page/line reads; Egypt and Lebanese identity preparation additionally offer local artifact tools. See the [Tasks 2–4 migration](full_document_migration.md) and task-specific API protocols. The instructions below describe the Lebanese default task.
 
 `scripts/run_government_model.py` is a small optional model adapter for
 Task 1 (`GOV-GI-LB-001-ar`). The task is an information request over

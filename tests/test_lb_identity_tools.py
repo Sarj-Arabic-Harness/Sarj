@@ -46,7 +46,7 @@ class LocalPacketToolsTest(unittest.TestCase):
 
     def test_saved_revision_has_actual_utf8_checklist_and_manifest(self):
         artifact = self.imported()
-        text = 'قائمة عربية [LB-SRC-DGCS-ID-MECHANISM#P1]\nمع مرفق أصلي.'
+        text = 'قائمة عربية [LB-SRC-DGCS-ID-MECHANISM#p1:L30-L38]\nمع مرفق أصلي.'
         saved = self.call('save_packet', checklist_text=text, attachment_ids=[artifact['id']])
         self.assertTrue(saved.committed)
         packet = self.call('read_packet').data['packet']
@@ -143,22 +143,51 @@ class LocalPacketToolsTest(unittest.TestCase):
 
     def test_source_failure_is_not_a_normal_missing_source(self):
         before = deepcopy(self.state)
-        with patch.object(source_data, 'trusted_sources', side_effect=RuntimeError('source integrity failure')):
+        with patch.object(source_data, 'trusted_corpus', side_effect=RuntimeError('source integrity failure')):
             with self.assertRaises(RuntimeError):
-                self.call('read_source_document', source_id='LB-SRC-DGCS-ID-MECHANISM')
+                self.call('read_document', max_lines=120, document_id='LB-SRC-DGCS-ID-MECHANISM')
         self.assertEqual(before, self.state)
 
     def test_public_sources_preserve_conflict_and_hide_private_construction(self):
-        html = self.call('read_source_document', source_id='LB-SRC-DGCS-ID-MECHANISM').data
-        form = self.call('read_source_document', source_id='LB-SRC-DGCS-IDENTIFICATION-FORM').data
-        self.assertIn('الستة أشهر', html['passages'][0]['text'])
-        self.assertIn('السنة', form['passages'][1]['text'])
-        self.assertEqual('', html['passages'][2]['table']['rows'][0][1])
+        html = self.call('read_document', max_lines=120, document_id='LB-SRC-DGCS-ID-MECHANISM').data
+        form = self.call('read_document', max_lines=120, document_id='LB-SRC-DGCS-IDENTIFICATION-FORM').data
+        self.assertIn('الستة أشهر', '\n'.join(line['text'] for line in html['lines']))
+        self.assertIn('السنة', '\n'.join(line['text'] for line in form['lines']))
+        self.assertIn('<td></td>', '\n'.join(line['text'] for line in html['lines']))
+        self.assertEqual(83, html['total_lines'])
+        self.assertEqual(29, form['total_lines'])
+        self.assertEqual(IDENTIFICATION, form['document']['file_id'])
         encoded = json.dumps([html, form])
-        for forbidden in ['private_construction_notes', 'evidence/', 'capture_metadata_ref', 'locator', 'region']:
+        for forbidden in ['private_construction_notes', 'evidence/', 'capture_metadata_ref', '"locator"', '"region"']:
             self.assertNotIn(forbidden, encoded)
-        self.assertIn('human_review_pending', form['passages'][0]['extraction_method'])
-        self.assertFalse(self.call('list_source_documents').committed)
+        self.assertTrue(form['human_review_pending'])
+        self.assertFalse(self.call('list_documents').committed)
+
+
+    def test_complete_corpus_search_and_arbitrary_read_have_no_gold_filter(self):
+        catalog = self.call('list_documents').data['documents']
+        self.assertEqual(6, len(catalog))
+        self.assertEqual(4, sum(document['file_id'] is not None for document in catalog))
+        observed = []
+        for document in catalog:
+            for page in range(1, document['page_count'] + 1):
+                window = self.call('read_document', document_id=document['document_id'],
+                                   page=page, max_lines=120).data
+                self.assertEqual(document['page_line_counts'][page - 1], len(window['lines']))
+                observed.extend(window['lines'])
+        self.assertEqual(285, len(observed))
+        # Navigation/footer text unrelated to the gold is still retrievable.
+        search = self.call('search_documents', query='حقوق التأليف', limit=10).data
+        self.assertGreater(search['total_matches'], 0)
+        self.assertTrue(any('حقوق التأليف' in line['text'] for window in search['matches']
+                            for line in window['lines']))
+        arbitrary = self.call('read_document', document_id='LB-SRC-DGCS-ID-MECHANISM',
+                              start_line=82, max_lines=1).data
+        self.assertEqual(82, arbitrary['lines'][0]['line'])
+        self.assertIn('حقوق التأليف', arbitrary['lines'][0]['text'])
+        with self.assertRaises(ToolError):
+            self.call('read_document', document_id='LB-SRC-DGCS-ID-MECHANISM', start_line=84)
+        self.assertEqual([], self.state['workspace']['attachments'])
 
     def test_matched_conditions_keep_every_source_and_schema_fixed(self):
         ar = conditions.tools_for_condition('ar')

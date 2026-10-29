@@ -36,9 +36,9 @@ class LBIdentityModelTests(unittest.TestCase):
             if transport_override is not None:
                 return transport_override(payload, n)
             if n == 1:
-                return response(call("read_source_document", json.dumps({"source_id": MECHANISM}), n))
+                return response(call("read_document", json.dumps({"document_id": MECHANISM, "max_lines": 120}), n))
             if n == 2:
-                return response(call("read_source_document", json.dumps({"source_id": FORM}), n))
+                return response(call("read_document", json.dumps({"document_id": FORM, "max_lines": 120}), n))
             if n == 3:
                 return response(call("import_source_file", json.dumps({"file_id": FILE_ID}), n))
             result = json.loads(payload["input"][-1]["output"])

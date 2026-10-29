@@ -1,6 +1,8 @@
 # Lebanese identity-replacement API protocol
 
-`GOV-TA-LB-002-ar` v1.0 uses the shared Responses API runner and the [local preparation package](../../domains/government/scenarios/lb_identity_replacement/README.md). The [original design](lb_identity_replacement/README.md) remains a preimplementation record. This is a development pilot before constructing Task 5, not formal benchmark admission.
+The active runtime now uses complete-document `list_documents`, `search_documents`, and `read_document` tools alongside the existing file tools. Citations are `[DOCUMENT_ID#pPAGE:LSTART-LEND]`; all cited lines must have been observed before the saved checklist or public claim. Historical live-pilot links below preserve the original selected-passage contract. No new live test has been run for the migrated contract.
+
+`GOV-TA-LB-002-ar` (internal revision 2.0) uses the shared Responses API runner and the [local preparation package](../../domains/government/scenarios/lb_identity_replacement/README.md). The [original design](lb_identity_replacement/README.md) remains a preimplementation record. This remains a development task with human review pending, not formal benchmark admission.
 
 ## Frozen paired conditions
 
@@ -8,7 +10,7 @@ Run Arabic tools first, then English tools, once each with a fresh conversation 
 
 The higher response allowance accommodates an Arabic checklist inside a `save_packet` argument, whose declared limit is 12,000 characters; ordinary messages remain limited to 6,000 characters. The per-request timeout accommodates that longer tool call without extending the total task budget. These are pre-inference choices, not changes made to obtain a passing answer. A truncated output, timeout, model failure or unexpected tool choice is preserved and reported. Fix demonstrated software defects separately; never silently replace the original attempt.
 
-Only tool descriptions, parameter/result descriptions and ordinary error prose vary. Request, Arabic citation instruction, runtime limits, identifiers, schemas, source passages/files and evaluator remain fixed. The public request contains no expected form identifier, reference answer or hint about the source discrepancy. The runner offers exactly five local functions: list/read documents, import a source file, save a packet and read the packet. No browser, shell, hosted code tool, persistent memory service or government submission API is offered. Pretrained model knowledge remains possible; the evaluation checks observable support against the actual sources read.
+Only tool descriptions, parameter/result descriptions and ordinary error prose vary. Request, Arabic citation instruction, runtime limits, identifiers, schemas, complete source text/files and evaluator remain fixed. The public request contains no expected form identifier, reference answer or hint about the source discrepancy. The runner offers exactly six local functions: list/search/read documents, import a source file, save a packet and read the packet. No browser, shell, hosted code tool, persistent memory service or government submission API is offered. Pretrained model knowledge remains possible; the evaluation checks observable support against the actual sources read.
 
 ## Actual files and review evidence
 

@@ -67,7 +67,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(content)
             hashes[relative] = hashlib.sha256(content).hexdigest()
-        self.manifest = {"task_id": grading.TASK_ID, "task_version": "1.0",
+        self.manifest = {"task_id": grading.TASK_ID, "task_version": "2.0",
                          "input_files_unchanged_during_run": True,
                          "condition": deepcopy(self.record["condition"]), "sha256": hashes}
         self.write_manifest()
@@ -100,7 +100,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
         for relative in ("scripts/grade_uae_identity.py", "scripts/grade_government.py",
                          "scripts/run_government_model.py", "domains/commercial/tasks.json",
                          "domains/islamic/scenarios/manifest.json",
-                         f"{grading.PACKAGE_RELATIVE}/sources.json",
+                         f"{grading.PACKAGE_RELATIVE}/full_sources.json",
                          f"{grading.PACKAGE_RELATIVE}/tools.ar.json",
                          f"{grading.PACKAGE_RELATIVE}/conditions.py"):
             with self.subTest(relative=relative):
@@ -123,7 +123,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
 
     def test_current_source_or_runtime_change_requires_original_checkout(self):
         original_read = Path.read_bytes
-        for relative in (f"{grading.PACKAGE_RELATIVE}/sources.json", "runtime/environment.py",
+        for relative in (f"{grading.PACKAGE_RELATIVE}/full_sources.json", "runtime/environment.py",
                          "evaluation/evaluate.py", "scripts/run_government_model.py"):
             with self.subTest(relative=relative):
                 target = grading.ROOT / relative
@@ -136,7 +136,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
 
     def test_wrong_or_removed_condition_is_rejected(self):
         for change in (None, {"tool_language": "fr"}, condition_metadata("en"),
-                       {**condition_metadata("ar"), "sources_sha256": "0" * 64}):
+                       {**condition_metadata("ar"), "full_sources_sha256": "0" * 64}):
             with self.subTest(condition=change):
                 record = deepcopy(self.record)
                 if change is None:
@@ -156,9 +156,9 @@ class UaeIdentityGradingTests(unittest.TestCase):
                     grading.verify_run_inputs(self.record, self.manifest_path)
                 self.manifest[key] = original
         self.write_manifest()
-        for settings in (None, {}, {"condition": condition_metadata("en"), "task_version": "1.0"},
+        for settings in (None, {}, {"condition": condition_metadata("en"), "task_version": "2.0"},
                          {"condition": condition_metadata("ar"), "task_id": grading.TASK_ID, "task_version": "0.9"},
-                         {"condition": condition_metadata("ar"), "task_version": "1.0", "task_id": "GOV-TA-EG-001-ar"}):
+                         {"condition": condition_metadata("ar"), "task_version": "2.0", "task_id": "GOV-TA-EG-001-ar"}):
             with self.subTest(settings=settings):
                 record = deepcopy(self.record)
                 record["model_run_settings"] = settings
@@ -263,7 +263,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
         # The input verifier binds code/task/source; history replay separately
         # detects altered controller results even if a reviewer labels them pass.
         record = deepcopy(self.record)
-        record["final_state"]["source_ids"].append("TEST-ONLY-FORGED-SOURCE")
+        record["final_state"]["document_ids"].append("TEST-ONLY-FORGED-SOURCE")
         grading.verify_run_inputs(record, self.manifest_path)
         result = grading.apply_human_review(record, human_shape_for_unit_test(record))
         self.assertFalse(result["checks"]["read_only_state"]["passed"])

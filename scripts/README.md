@@ -29,6 +29,8 @@ The original ten scenarios are local development fixtures. The government packag
 
 Construction validation is not a full JSON Schema implementation or evidence of semantic task quality. Independent review and checked interpreter behavior remain necessary before broad model-comparison claims. See [runtime](../runtime/README.md), [evaluation](../evaluation/README.md) and [run records](../runs/README.md).
 
+All five government tasks now offer complete-document listing, search and arbitrary page/line reading. The [Tasks 2–4 migration](../docs/government/full_document_migration.md) preserves Egypt's saved-guide correction and Lebanon's actual PDF/packet operations. Their earlier API runs retain the old passage-based tools in frozen snapshots; use the matching historical grader when reviewing them. No migrated-interface model result is implied by those runs.
+
 ## Live Arabic interpreter checks
 
 ```sh

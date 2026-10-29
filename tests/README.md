@@ -4,6 +4,13 @@ Run `python3 -m unittest discover -s tests -v` from the repository root.
 Only the Python standard library is required. Tests make no model, network,
 payment, inquiry or other production calls.
 
+Government citation tests exercise complete retained document access, arbitrary
+observed page/line ranges, combined search/read windows, citation chronology and
+forged or malformed evidence. Tasks 2 and 4 additionally preserve saved-guide
+correction and actual packet-file checks. Mocked API tests verify interfaces and
+execution behavior; they are not new model experiments or human source reviews.
+See the [migration record](../docs/government/full_document_migration.md).
+
 The suite checks real local tool execution, state reset and isolation, the
 scripted regression user, hybrid controller, event ordering, known-good reference paths and deliberately
 incorrect paths. Natural-language Quality and rubric checks need human review;

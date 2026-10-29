@@ -1,8 +1,6 @@
-"""Trusted source tools and a per-trial actual-file preparation workspace."""
+"""Complete retained-document tools and an isolated actual-file workspace."""
 from .source_data import (PACKAGE, ROOT, SOURCES_PATH, DATABASE_PATH, TOOLS_PATH,
-                          TOOL_NAMES, trusted_sources, trusted_database,
-                          public_metadata, public_document, source_catalog,
-                          read_source_document, source_file)
+                          TOOL_NAMES, trusted_corpus, trusted_database, source_file)
 from .workspace import PacketWorkspace
 
 

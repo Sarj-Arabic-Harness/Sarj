@@ -1,5 +1,7 @@
 # Task 4: Lebanese identity replacement — first paired API pilot
 
+> Historical result: this report applies to the original selected-passage Task 4 contract. The [current runtime](../../domains/government/scenarios/lb_identity_replacement/README.md) uses complete documents and page/line citations. Its source and tool changes are not retrospectively applied to this run, its outputs or its recorded scores.
+
 Both actual `gpt-6-astra` episodes finished normally and passed all five automatic checks. Each saved a real local Arabic packet with unchanged original PDFs. **Formal task success remains unscored (`null`)**: semantic correctness, attachment relevance and Quality still need the agreed human review. This is the fourth executable government task, not an admitted benchmark item.
 
 The [protocol](lb_identity_api.md) was fixed before inference. The [frozen plan](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/plan.json) names commit `b210a89b277243170c6de36c9e76a7026c8d9b32` and 142 exact input hashes. The initial provider requests differ only in tool-interface documentation; user request, Arabic instruction, source evidence, schemas and limits are identical. Each condition used a fresh conversation and isolated workspace. No task/source/rubric change, automatic retry or model rerun occurred.

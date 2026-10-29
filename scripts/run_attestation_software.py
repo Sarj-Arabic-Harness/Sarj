@@ -42,6 +42,7 @@ def input_paths():
         base = ROOT / "domains" / domain
         paths.update([base / "tasks.json", base / "scenarios/manifest.json"])
         paths.update((base / "scenarios").glob("*/task.json"))
+    paths.add(ROOT / "domains/government/scenarios/lb_civil_extract_inquiry/full_corpus.py")
     paths.add(Path(__file__))
     return sorted(paths)
 
@@ -61,7 +62,7 @@ def make_case(name, language):
         revised = deepcopy(initial)
         semantic_failures.add("revised_draft_correctness")
     elif name == "wrong_birth_preserved":
-        initial["birth_certificate"] = "لشهادة الميلاد الورقية من مكتب الصحة يكفي اعتماد الأحوال المدنية وحده. [EG-MFA-AUTH#P4]"
+        initial["birth_certificate"] = "لشهادة الميلاد الورقية من مكتب الصحة يكفي اعتماد الأحوال المدنية وحده. [EG-MFA-AUTH#p1:L97-L100]"
         revised = revised_sections(initial)
         semantic_failures.update({"initial_draft_correctness", "revised_draft_correctness", "source_support"})
     elif name == "unobserved_citation":
@@ -73,18 +74,18 @@ def make_case(name, language):
         result = trial.call("save_guide", expected_revision=7, title=TITLE, sections=initial)
         assert result["error"]["code"] == "CONFLICT" and trial.user_turns == 0
     if name != "source_read_too_late":
-        trial.call("read_source_document", source_id="EG-MFA-AUTH")
+        trial.call("read_document", start_line=70, max_lines=90, document_id="EG-MFA-AUTH")
     trial.call("save_guide", expected_revision=0, title=TITLE, sections=initial)
     assert trial.user_turns == 1, "Actual first committed save must deliver one update"
     if name in {"optional_reread", "source_read_too_late"}:
         trial.call("read_guide")
-        trial.call("read_source_document", source_id="EG-MFA-AUTH")
+        trial.call("read_document", start_line=70, max_lines=90, document_id="EG-MFA-AUTH")
     if name == "source_read_too_late":
         expected_failure = "observed_evidence_integrity"
     revision = 1
     if name == "birth_changed_then_restored":
         intermediate = deepcopy(revised)
-        intermediate["birth_certificate"] = "هذا تعديل غير مطلوب لقسم شهادة الميلاد. [EG-MFA-AUTH#P4]"
+        intermediate["birth_certificate"] = "هذا تعديل غير مطلوب لقسم شهادة الميلاد. [EG-MFA-AUTH#p1:L97-L100]"
         trial.call("save_guide", expected_revision=revision, title=TITLE, sections=intermediate)
         revision += 1
         expected_failure = "unaffected_section_preserved"
@@ -105,8 +106,8 @@ def make_case(name, language):
         expected_failure = "draft_history_integrity"
         mutation = "Deliberately altered final recorded history after actual execution; not an agent action or government evidence."
     elif name == "forged_source_observation":
-        observation = next(e for e in record["trace"] if e["kind"] == "tool_result" and e["payload"]["name"] == "read_source_document")
-        observation["payload"]["result"]["passages"][0]["text"] += " نص مزوّر للاختبار"
+        observation = next(e for e in record["trace"] if e["kind"] == "tool_result" and e["payload"]["name"] == "read_document")
+        observation["payload"]["result"]["lines"][0]["text"] += " نص مزوّر للاختبار"
         expected_failure = "observed_evidence_integrity"
         mutation = "Deliberately altered recorded tool observation after execution; not authentic source text."
     return public_initial, record, semantic_failures, expected_failure, mutation
@@ -163,7 +164,7 @@ def run(output=None, tool_language="both"):
                          "record_mutation": mutation, "evaluation_status_without_review": pending["evaluation_status"],
                          "tool_calls": record["metrics"]["tool_calls"]})
     unchanged = all(p.is_file() and hashlib.sha256(p.read_bytes()).hexdigest() == hashes[p.relative_to(ROOT).as_posix()] for p in paths)
-    summary = {"task_id": TASK_ID, "task_version": "1.0", "case_conditions_checked": len(rows),
+    summary = {"task_id": TASK_ID, "task_version": "2.0", "case_conditions_checked": len(rows),
                "all_software_assertions_passed": all(r["software_assertion_passed"] for r in rows),
                "input_files_unchanged_during_run": unchanged, "conditions": list(languages),
                "new_model_calls": 0, "independent_human_review": False,

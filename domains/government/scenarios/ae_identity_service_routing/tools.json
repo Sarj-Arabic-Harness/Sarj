@@ -1,26 +1,9 @@
 [
   {
-    "app": "retained_official_documents",
+    "name": "list_documents",
+    "app": "retained_uae_sources",
+    "description": "List every retained document with provenance and page/line counts. Read and search operate on complete text. All tools use the retained collection without live web access.",
     "effect": "read",
-    "errors": [
-      {
-        "code": "UNKNOWN_TOOL",
-        "description": "This tool is not offered; no state change.",
-        "commit_state": "not_committed"
-      },
-      {
-        "code": "INVALID_ARGUMENTS",
-        "description": "Arguments must match the documented fields and types; no state change.",
-        "commit_state": "not_committed"
-      },
-      {
-        "code": "NOT_FOUND",
-        "description": "No retained source has that identifier; no state change.",
-        "commit_state": "not_committed"
-      }
-    ],
-    "name": "list_source_documents",
-    "description": "List the retained official document collection and its provenance. Reads local copies without contacting external websites.",
     "parameters": {
       "type": "object",
       "properties": {},
@@ -36,207 +19,613 @@
           "items": {
             "type": "object",
             "properties": {
-              "source_id": {
+              "document_id": {
                 "type": "string",
-                "description": "Stable identifier of the retained official source."
+                "description": "Stable retained-document identifier."
               },
               "title": {
                 "type": "string",
-                "description": "Title retained from the source."
+                "description": "Title recorded with the retained document."
               },
               "url": {
                 "type": "string",
-                "description": "Recorded official URL; returning it does not contact the website."
+                "description": "Official resource URL; returning it does not make a live request."
               },
-              "authority": {
+              "media_type": {
                 "type": "string",
-                "description": "Recorded publishing authority."
-              },
-              "language": {
-                "type": "string",
-                "description": "Language of the retained source text."
+                "description": "Original resource media type."
               },
               "captured_at_utc": {
                 "type": "string",
-                "description": "UTC capture timestamp; not the effective date of a rule."
+                "description": "UTC timestamp when this copy was captured, not an effective date."
               },
-              "effective_date": {
+              "sha256": {
+                "type": "string",
+                "description": "SHA-256 digest of the original retained bytes."
+              },
+              "publication_date": {
                 "type": [
                   "string",
                   "null"
                 ],
-                "description": "Evidenced rule effective date, or null if unknown."
+                "description": "Evidenced publication date, or null when unknown."
+              },
+              "effective_from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced start of applicability, or null when unknown."
+              },
+              "effective_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced end of applicability, or null when unknown."
+              },
+              "page_count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of original PDF pages; a full HTML body is one page."
+              },
+              "page_line_counts": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Total addressable lines on this page."
+                },
+                "minItems": 1,
+                "description": "Line counts in page order, starting with page 1."
               }
             },
             "required": [
-              "source_id",
+              "document_id",
               "title",
               "url",
-              "authority",
-              "language",
+              "media_type",
               "captured_at_utc",
-              "effective_date"
+              "sha256",
+              "publication_date",
+              "effective_from",
+              "effective_until",
+              "page_count",
+              "page_line_counts"
             ],
             "additionalProperties": false,
-            "description": "Source provenance metadata."
+            "description": "Document identity, provenance and complete-text pagination."
           },
           "minItems": 1,
-          "description": "Available source metadata, without passage text."
+          "description": "All retained documents, in stable collection order."
         }
       },
       "required": [
         "documents"
       ],
       "additionalProperties": false,
-      "description": "Catalogue of retained official sources."
-    }
-  },
-  {
-    "app": "retained_official_documents",
-    "effect": "read",
+      "description": "Complete document catalogue."
+    },
     "errors": [
       {
-        "code": "UNKNOWN_TOOL",
-        "description": "This tool is not offered; no state change.",
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
         "commit_state": "not_committed"
       },
       {
-        "code": "INVALID_ARGUMENTS",
-        "description": "Arguments must match the documented fields and types; no state change.",
+        "code": "UNKNOWN_TOOL",
+        "description": "This inquiry offers document listing, searching and reading only; no state change.",
         "commit_state": "not_committed"
       },
       {
         "code": "NOT_FOUND",
-        "description": "No retained source has that identifier; no state change.",
+        "description": "No retained document, page or line range has that address; no state change.",
         "commit_state": "not_committed"
       }
-    ],
-    "name": "read_source_document",
-    "description": "Read one retained official document with its attributed sections and original category labels. Reads local copies without contacting external websites.",
+    ]
+  },
+  {
+    "name": "search_documents",
+    "app": "retained_uae_sources",
+    "description": "Search all complete document text, optionally within one document. Query terms must all occur in an 8-line window, with windows starting every 4 lines. Matching applies Unicode NFKC and case folding, removes diacritics and tatweel, folds alef variants and alif maqsura to alef/ya, and converts Arabic/Persian digits to ASCII; letter/digit terms match substrings. Results retain original text and use document/page/line order without relevance ranking. Paginate with next_offset. No answer-specific passage filtering is used.",
+    "effect": "read",
     "parameters": {
       "type": "object",
       "properties": {
-        "source_id": {
+        "query": {
           "type": "string",
-          "description": "Identifier of the retained source to read.",
           "minLength": 1,
-          "maxLength": 100
-        }
-      },
-      "required": [
-        "source_id"
-      ],
-      "additionalProperties": false,
-      "description": "Select one retained source."
-    },
-    "returns": {
-      "type": "object",
-      "properties": {
-        "source_id": {
-          "type": "string",
-          "description": "Stable identifier of the retained official source."
+          "maxLength": 200,
+          "description": "Search text containing at least one letter or digit."
         },
-        "title": {
-          "type": "string",
-          "description": "Title retained from the source."
-        },
-        "url": {
-          "type": "string",
-          "description": "Recorded official URL; returning it does not contact the website."
-        },
-        "authority": {
-          "type": "string",
-          "description": "Recorded publishing authority."
-        },
-        "language": {
-          "type": "string",
-          "description": "Language of the retained source text."
-        },
-        "captured_at_utc": {
-          "type": "string",
-          "description": "UTC capture timestamp; not the effective date of a rule."
-        },
-        "effective_date": {
+        "document_id": {
           "type": [
             "string",
             "null"
           ],
-          "description": "Evidenced rule effective date, or null if unknown."
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Optional document filter; omitted or null searches all documents."
         },
-        "passages": {
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of matching windows to skip; omitted means 0."
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Maximum matching windows returned; omitted means 5, maximum 10."
+        }
+      },
+      "required": [
+        "query"
+      ],
+      "additionalProperties": false,
+      "description": "Choose your own terms and optional document restriction; this is lexical search, not a question-answering tool."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "query": {
+          "type": "string",
+          "description": "Original submitted query."
+        },
+        "normalized_terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Normalized term used in matching."
+          },
+          "minItems": 1,
+          "description": "Distinct search terms in query order."
+        },
+        "offset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Requested matching-window offset."
+        },
+        "total_matches": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Number of matching windows across the selected documents."
+        },
+        "next_offset": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Offset for the next batch, or null when no matches remain."
+        },
+        "matches": {
           "type": "array",
           "items": {
             "type": "object",
             "properties": {
-              "passage_id": {
-                "type": "string",
-                "description": "Stable passage identifier used in citations."
-              },
-              "heading": {
-                "type": "string",
-                "description": "Original heading associated with the passage."
-              },
-              "category": {
-                "type": "array",
-                "items": {
-                  "type": "string"
+              "document": {
+                "type": "object",
+                "properties": {
+                  "document_id": {
+                    "type": "string",
+                    "description": "Stable retained-document identifier."
+                  },
+                  "title": {
+                    "type": "string",
+                    "description": "Title recorded with the retained document."
+                  },
+                  "url": {
+                    "type": "string",
+                    "description": "Official resource URL; returning it does not make a live request."
+                  },
+                  "media_type": {
+                    "type": "string",
+                    "description": "Original resource media type."
+                  },
+                  "captured_at_utc": {
+                    "type": "string",
+                    "description": "UTC timestamp when this copy was captured, not an effective date."
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "description": "SHA-256 digest of the original retained bytes."
+                  },
+                  "publication_date": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Evidenced publication date, or null when unknown."
+                  },
+                  "effective_from": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Evidenced start of applicability, or null when unknown."
+                  },
+                  "effective_until": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "description": "Evidenced end of applicability, or null when unknown."
+                  },
+                  "page_count": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "Number of original PDF pages; a full HTML body is one page."
+                  },
+                  "page_line_counts": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "description": "Total addressable lines on this page."
+                    },
+                    "minItems": 1,
+                    "description": "Line counts in page order, starting with page 1."
+                  }
                 },
-                "description": "Literal source category codes attached to this section; an empty array means no category selector is attached. The text may still state scope."
+                "required": [
+                  "document_id",
+                  "title",
+                  "url",
+                  "media_type",
+                  "captured_at_utc",
+                  "sha256",
+                  "publication_date",
+                  "effective_from",
+                  "effective_until",
+                  "page_count",
+                  "page_line_counts"
+                ],
+                "additionalProperties": false,
+                "description": "Document identity, provenance and complete-text pagination."
               },
-              "category_evidence": {
+              "page": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based page address."
+              },
+              "total_lines": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Total available lines on this page."
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "First requested or matching line."
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Last returned line; 0 for an empty page."
+              },
+              "next_line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1,
+                "description": "Next unread line after this span, or null at page end."
+              },
+              "lines": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "properties": {
-                    "value": {
-                      "type": "string",
-                      "description": "Literal category code in the source."
+                    "line": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "One-based address within this page."
                     },
-                    "label": {
+                    "text": {
                       "type": "string",
-                      "description": "Category label retained in its original source language."
+                      "description": "Unchanged text at this line address."
                     }
                   },
                   "required": [
-                    "value",
-                    "label"
+                    "line",
+                    "text"
                   ],
                   "additionalProperties": false,
-                  "description": "Actual source category code and visible label."
+                  "description": "One line from the complete retained representation."
                 },
-                "description": "Actual labels for the recorded category codes."
+                "minItems": 0,
+                "maxItems": 120,
+                "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
               },
-              "text": {
+              "extraction_method": {
                 "type": "string",
-                "description": "Exact retained section text with whitespace normalization only."
+                "description": "How this full page was converted to text."
+              },
+              "coverage_notes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "description": "Extraction limitation recorded for this page, not original source text."
+                },
+                "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+              },
+              "human_review_pending": {
+                "type": "boolean",
+                "description": "Whether independent human review of this page extraction remains pending."
               }
             },
             "required": [
-              "passage_id",
-              "heading",
-              "category",
-              "category_evidence",
-              "text"
+              "document",
+              "page",
+              "total_lines",
+              "start_line",
+              "end_line",
+              "next_line",
+              "lines",
+              "extraction_method",
+              "coverage_notes",
+              "human_review_pending"
             ],
             "additionalProperties": false,
-            "description": "An attributed source passage with its original section and category context."
+            "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
           },
-          "minItems": 1,
-          "description": "Retained source passages in their documented order."
+          "minItems": 0,
+          "maxItems": 10,
+          "description": "Matching source windows; every returned line can be cited."
         }
       },
       "required": [
-        "source_id",
-        "title",
-        "url",
-        "authority",
-        "language",
-        "captured_at_utc",
-        "effective_date",
-        "passages"
+        "query",
+        "normalized_terms",
+        "offset",
+        "total_matches",
+        "next_offset",
+        "matches"
       ],
       "additionalProperties": false,
-      "description": "The retained document metadata and passages."
-    }
+      "description": "Paginated full-text search results with original page/line addresses."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "This inquiry offers document listing, searching and reading only; no state change.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "No retained document, page or line range has that address; no state change.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "read_document",
+    "app": "retained_uae_sources",
+    "description": "Read any sequential line span from any page of a retained document. Every represented line is available, including covers, other procedures, tables and form labels. Omitted page/start_line mean 1 and omitted max_lines means 80; at most 120 lines per call. Continue with next_line or select another page. Text is the frozen extraction of the original resource; extraction labels preserve uncertainty. No answer-specific passages are selected.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "Retained-document identifier from the catalogue."
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Page to read, starting at 1; omitted means 1."
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "First line to read, starting at 1; omitted means 1."
+        },
+        "max_lines": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 120,
+          "description": "Maximum sequential lines; omitted means 80, maximum 120."
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "additionalProperties": false,
+      "description": "Choose a document, page and arbitrary starting line."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "document": {
+          "type": "object",
+          "properties": {
+            "document_id": {
+              "type": "string",
+              "description": "Stable retained-document identifier."
+            },
+            "title": {
+              "type": "string",
+              "description": "Title recorded with the retained document."
+            },
+            "url": {
+              "type": "string",
+              "description": "Official resource URL; returning it does not make a live request."
+            },
+            "media_type": {
+              "type": "string",
+              "description": "Original resource media type."
+            },
+            "captured_at_utc": {
+              "type": "string",
+              "description": "UTC timestamp when this copy was captured, not an effective date."
+            },
+            "sha256": {
+              "type": "string",
+              "description": "SHA-256 digest of the original retained bytes."
+            },
+            "publication_date": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Evidenced publication date, or null when unknown."
+            },
+            "effective_from": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Evidenced start of applicability, or null when unknown."
+            },
+            "effective_until": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "description": "Evidenced end of applicability, or null when unknown."
+            },
+            "page_count": {
+              "type": "integer",
+              "minimum": 1,
+              "description": "Number of original PDF pages; a full HTML body is one page."
+            },
+            "page_line_counts": {
+              "type": "array",
+              "items": {
+                "type": "integer",
+                "minimum": 0,
+                "description": "Total addressable lines on this page."
+              },
+              "minItems": 1,
+              "description": "Line counts in page order, starting with page 1."
+            }
+          },
+          "required": [
+            "document_id",
+            "title",
+            "url",
+            "media_type",
+            "captured_at_utc",
+            "sha256",
+            "publication_date",
+            "effective_from",
+            "effective_until",
+            "page_count",
+            "page_line_counts"
+          ],
+          "additionalProperties": false,
+          "description": "Document identity, provenance and complete-text pagination."
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "One-based page address."
+        },
+        "total_lines": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Total available lines on this page."
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "First requested or matching line."
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Last returned line; 0 for an empty page."
+        },
+        "next_line": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "description": "Next unread line after this span, or null at page end."
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "One-based address within this page."
+              },
+              "text": {
+                "type": "string",
+                "description": "Unchanged text at this line address."
+              }
+            },
+            "required": [
+              "line",
+              "text"
+            ],
+            "additionalProperties": false,
+            "description": "One line from the complete retained representation."
+          },
+          "minItems": 0,
+          "maxItems": 120,
+          "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
+        },
+        "extraction_method": {
+          "type": "string",
+          "description": "How this full page was converted to text."
+        },
+        "coverage_notes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "description": "Extraction limitation recorded for this page, not original source text."
+          },
+          "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+        },
+        "human_review_pending": {
+          "type": "boolean",
+          "description": "Whether independent human review of this page extraction remains pending."
+        }
+      },
+      "required": [
+        "document",
+        "page",
+        "total_lines",
+        "start_line",
+        "end_line",
+        "next_line",
+        "lines",
+        "extraction_method",
+        "coverage_notes",
+        "human_review_pending"
+      ],
+      "additionalProperties": false,
+      "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "This inquiry offers document listing, searching and reading only; no state change.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "No retained document, page or line range has that address; no state change.",
+        "commit_state": "not_committed"
+      }
+    ]
   }
 ]

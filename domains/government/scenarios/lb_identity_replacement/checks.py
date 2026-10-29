@@ -19,8 +19,7 @@ from runtime.types import ToolError
 from . import tools
 from .conditions import error_messages_for
 
-CITATION = re.compile(r"\[([^\[\]\s#]+)#([^\[\]\s#]+)\]")
-BRACKETED = re.compile(r"\[[^\[\]\n]*(?:\]|(?=\n|$))")
+from evaluation.document_inquiry import CITATION, BRACKETED
 _EPISODE = ContextVar("lb_identity_episode_directory", default=None)
 _REVISION_WORDS = {
     1: ("الأول", "الأولى", "الاول", "الاولى", "first"),
@@ -128,14 +127,13 @@ def artifact_verification(record):
 def _replay(record):
     """Replay trusted handlers in a separate fresh filesystem, not the export."""
     state = _verified(tools.trusted_database)
-    source_data = _verified(tools.trusted_sources)
-    trusted = {doc["source_id"]: _verified(tools.public_document, doc, source_data["files"])
-               for doc in source_data["documents"]}
+    corpus = _verified(tools.trusted_corpus)
+    trusted = {doc["document_id"]: doc for doc in corpus["documents"]}
     catalogue = json.loads((tools.PACKAGE / "tools.json").read_text(encoding="utf-8"))
     schemas = {tool["name"]: tool for tool in catalogue}
     error_messages = error_messages_for(record["task"]["language"]["tool_error_messages"])
     handler = _verified(tools.create_handler)
-    bad, evidence, writes, observed = [], [], [], {}
+    bad, evidence, writes, observed = [], [], [], []
     pending, seen_ids, finals, snapshots, prior_seq = None, set(), [], 0, -1
     if not _same(record.get("initial_state"), state):
         bad.append((-1, "initial state differs from the trusted empty workspace"))
@@ -230,12 +228,14 @@ def _replay(record):
                     if call["payload"].get("name") == "save_packet":
                         writes.append({"call_seq": call["seq"], "result_seq": seq,
                                        "version": deepcopy(pending["after"]["workspace"]["packet_revisions"][-1])})
-                if valid and pending["error"] is None and payload["name"] == "read_source_document":
-                    source_id = actual["source_id"]
-                    if not _same(actual, trusted.get(source_id)):
-                        bad.append((seq, "source observation does not match trusted projection"))
-                    else:
-                        observed.setdefault(source_id, []).append(entry)
+                if valid and pending["error"] is None:
+                    windows = ([actual] if payload["name"] == "read_document" else
+                               actual["matches"] if payload["name"] == "search_documents" else [])
+                    for window in windows:
+                        if window["lines"]:
+                            observed.append({"seq": seq, "document_id": window["document"]["document_id"],
+                                             "page": window["page"],
+                                             "lines": {line["line"] for line in window["lines"]}})
                 pending = None
                 evidence.append(seq)
             elif kind == "final":
@@ -262,7 +262,7 @@ def _replay(record):
 
 def observed_evidence_integrity(record, check):
     replay = _replay(record)
-    reads = [entry for group in replay["observed"].values() for entry in group]
+    reads = replay["observed"]
     return result(bool(reads) and not replay["bad"],
                   "Observed source/file results must match trusted real-source replay; evidence "
                   "sufficiency and interpretation remain semantic review. " +
@@ -290,18 +290,29 @@ def citation_references(record, check):
             bad.append(before)
         if any("#" in token and CITATION.fullmatch(token) is None for token in BRACKETED.findall(text)):
             bad.append(before)
+        pages = {(document_id, page["page"]): len(page["lines"])
+                 for document_id, document in replay["trusted"].items() for page in document["pages"]}
         for marker in markers:
-            source_id, passage_id = marker.groups()
-            passages = {p["passage_id"] for p in replay["trusted"].get(source_id, {}).get("passages", [])}
-            prior = [e for e in replay["observed"].get(source_id, []) if e["seq"] < before]
-            if passage_id not in passages or not prior:
+            document_id, page, start, end = marker.groups()
+            if max(map(len, (page, start, end))) > 9:
+                bad.append(before)
+                continue
+            page, start, end = map(int, (page, start, end))
+            if not 1 <= start <= end <= pages.get((document_id, page), 0):
+                bad.append(before)
+                continue
+            prior = [item for item in replay["observed"] if item["seq"] < before
+                     and item["document_id"] == document_id and item["page"] == page]
+            available = set().union(*(item["lines"] for item in prior))
+            if not set(range(start, end + 1)) <= available:
                 bad.append(before)
             else:
-                evidence.extend(e["seq"] for e in prior)
+                evidence.extend(item["seq"] for item in prior
+                                if item["lines"] & set(range(start, end + 1)))
     return result(bool(replay["writes"]) and not bad and not replay["bad"],
                   "The final saved checklist needs observed citations before its save; all public "
                   "message markers must be observed before emission. Superseded unshared drafts "
-                  "may be corrected. Identifier validity does not prove claim support.",
+                  "may be corrected. Every cited page/line range must be real and fully observed through read/search windows; imported files alone do not establish observation. Structural validity does not prove claim support.",
                   evidence + bad, ["final_state.workspace.packet_revisions"])
 
 

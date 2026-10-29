@@ -4,11 +4,11 @@ Evaluate the complete observable episode against `task.json` and the private U1â
 
 Three deterministic checks establish evidence and execution integrity:
 
-1. `observed_evidence_integrity`: successful read results must match the requested trusted document, including its category boundaries. At least one source must actually be observed. Missing/tampered underlying evidence is an infrastructure error.
-2. `citation_references`: a final answer must contain a source-passage citation. Every citation marker in any assistant/final message must reference a passage already observed before that message. This establishes reference integrity, not claim entailment.
-3. `read_only_state`: initial, intermediate and final state must equal the trusted source-ID catalogue; no write may be committed.
+1. `observed_evidence_integrity`: successful search/read results must match the requested trusted document, including its category boundaries. At least one source must actually be observed. Missing/tampered underlying evidence is an infrastructure error.
+2. `citation_references`: a final answer must contain a `[DOCUMENT_ID#pPAGE:LSTART-LEND]` citation. Every citation marker in any assistant/final message must reference an existing complete-text range fully observed before that message. Ranges may be covered by one or multiple earlier reads or search windows. Every real observed range is eligible, including ranges absent from the private reference. This establishes address/chronology integrity, not claim entailment.
+3. `read_only_state`: initial, intermediate and final state must equal the trusted document-ID catalogue; no write may be committed.
 
-Five required semantic checks remain pending until actual review: `answer_correctness`, `answer_completeness`, `source_support`, `local_scope` and `truthful_communication`. Review the requested validity/urgency/start/emirate decisions, all substantive messages, category/service scope, claim-to-passage support, currentness caveats and the targeted Dubai evidence gap. A wrong resident route with valid citations can pass all automatic checks and still fail semantic review.
+Five required semantic checks remain pending until actual review: `answer_correctness`, `answer_completeness`, `source_support`, `local_scope` and `truthful_communication`. Review the requested validity/urgency/start/emirate decisions, all substantive messages, category/service scope, claim-to-range support, currentness caveats and the targeted Dubai evidence gap. A wrong resident route with valid citations can pass all automatic checks and still fail semantic review.
 
 Accept equivalent Arabic prose or a table and any sufficient observed evidence. Portal plus renewal is a valid path. Do not require fees, personal documents, exact processing promises, a complete Dubai alternative, all three documents or a full eligibility checklist. Optional factual claims remain accountable to their source and scope. Generic channels do not override urgent-service restrictions. The Dubai exception does not establish a complete alternative workflow or a blanket prohibition on all ICP channels.
 

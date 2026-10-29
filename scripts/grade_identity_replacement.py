@@ -38,13 +38,14 @@ def required_input_paths():
                          (base / "scenarios/manifest.json").relative_to(ROOT).as_posix()})
         required.update(p.relative_to(ROOT).as_posix() for p in (base / "scenarios").glob("*/task.json"))
     # Keep critical bindings required even if a damaged checkout loses a file.
-    for name in ("task.json", "db.json", "sources.json", "tools.json", "tools.ar.json",
+    for name in ("task.json", "db.json", "full_sources.json", "full_corpus.py", "build_full_corpus.py", "document_catalog.json", "file_catalog.json", "tools.json", "tools.ar.json",
                  "conditions.json", "conditions.py", "policy.md", "source_notes.json",
                  "reference.json", "reference_answer.md", "tools.py", "checks.py", "verify_sources.py",
                  "workspace.py", "source_data.py"):
         required.add(f"{PACKAGE_RELATIVE}/{name}")
-    for document in _read_json(ROOT / PACKAGE_RELATIVE / "sources.json")["documents"]:
-        relative = document["evidence"]["path"]
+    required.add("domains/government/scenarios/lb_civil_extract_inquiry/full_corpus.py")
+    for document in _read_json(ROOT / PACKAGE_RELATIVE / "full_sources.json")["documents"]:
+        relative = document["original"]["path"]
         _safe_path(ROOT, relative)
         required.add(relative)
     return required

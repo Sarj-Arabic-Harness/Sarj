@@ -182,13 +182,13 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertEqual([entry["payload"]["name"] for entry in record["trace"]
                           if entry["kind"] == "tool_call"], ["search_documents"])
 
-    def test_task1_cleanup_preserves_other_task_bindings_and_exported_identity(self):
+    def test_all_government_tasks_expose_complete_documents_and_export_current_identity(self):
         self.assertEqual(runner.TASK_BINDINGS["GOV-GI-AE-001-ar"][1],
-                         {"list_source_documents", "read_source_document"})
+                         {"list_documents", "search_documents", "read_document"})
         self.assertEqual(runner.TASK_BINDINGS["GOV-TA-EG-001-ar"][1],
-                         {"list_source_documents", "read_source_document", "read_guide", "save_guide"})
+                         {"list_documents", "search_documents", "read_document", "read_guide", "save_guide"})
         self.assertEqual(runner.TASK_BINDINGS["GOV-TA-LB-002-ar"][1],
-                         {"list_source_documents", "read_source_document", "import_source_file",
+                         {"list_documents", "search_documents", "read_document", "import_source_file",
                           "read_packet", "save_packet"})
         for task_id in ("GOV-GI-AE-001-ar", "GOV-TA-EG-001-ar", "GOV-TA-LB-002-ar"):
             with self.subTest(task_id=task_id):
@@ -198,7 +198,7 @@ class GovernmentModelTests(unittest.TestCase):
                 manifest = json.loads((destination / "manifest.json").read_text())
                 for exported in (record["task"], summary, settings, manifest):
                     self.assertEqual(exported["task_id"], task_id)
-                    self.assertEqual(exported["task_version"], "1.0")
+                    self.assertEqual(exported["task_version"], record["task"]["task_version"])
 
     def test_account_error_is_preserved_unscored_without_key_or_raw_error_body(self):
         with patch.dict(runner.os.environ, {"SARJ_TEST_KEY": "unit-test-secret"}, clear=True):

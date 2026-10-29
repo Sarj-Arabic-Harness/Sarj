@@ -17,7 +17,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from domains.government.scenarios.lb_identity_replacement import checks, tools, source_data
+from domains.government.scenarios.lb_identity_replacement import checks, tools, source_data, full_corpus
 from domains.government.scenarios.lb_identity_replacement.conditions import (
     TASK_ID, condition_metadata, load_condition_trial,
 )
@@ -25,7 +25,6 @@ from evaluation.evaluate import digest_record, evaluate_run
 from scripts.grade_identity_replacement import required_input_paths
 
 PACKAGE = ROOT / "domains/government/scenarios/lb_identity_replacement"
-DESIGN = ROOT / "docs/government/lb_identity_replacement"
 MECHANISM = "LB-SRC-DGCS-ID-MECHANISM"
 IDENTITY = "LB-SRC-DGCS-IDENTITY"
 FORM = "LB-SRC-DGCS-IDENTIFICATION-FORM"
@@ -44,7 +43,7 @@ def write_json(path, value):
 
 def reference_text():
     """Private authored reference content only, excluding its review preface."""
-    return (DESIGN / "example_packet.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
+    return (PACKAGE / "reference_answer.md").read_text(encoding="utf-8").split("\n---\n", 1)[1].strip()
 
 
 def fixture_review(record, failures=()):
@@ -86,35 +85,37 @@ def build_case(directory, case_id="minimal_mechanism_path", language="ar"):
     assertions, mutation = {}, None
     if case_id == "changed_retained_evidence":
         # Corrupt only a copied private source binding, then exercise the real
-        # verifier. All official source bodies and selected text stay intact.
-        corrupted = deepcopy(source_data.trusted_sources())
-        corrupted["documents"][0]["evidence"]["sha256"] = "0" * 64
+        # verifier. All original bytes and complete text stay intact.
+        corrupted = deepcopy(source_data.trusted_corpus())
+        corrupted["documents"][0]["original"]["sha256"] = "0" * 64
         isolated_map = directory / "intentionally_corrupted_source_binding.json"
         write_json(isolated_map, corrupted)
-        with patch.object(source_data, "SOURCES_PATH", isolated_map):
-            trial.call("read_source_document", source_id=MECHANISM)
+        with patch.object(full_corpus, "MANIFEST", isolated_map):
+            trial.call("read_document", max_lines=120, document_id=MECHANISM)
         record = trial.record()
         record["condition"] = condition_metadata(language)
         trial.handler.close()
-        mutation = "Changed one hash in an isolated copied private source map; real source verification rejected the binding. Original official bytes and quotations unchanged."
+        mutation = "Changed one hash in an isolated copied private source map; real source verification rejected the binding. Original official bytes and complete transcriptions unchanged."
         return public_initial, record, semantic, automatic, assertions, mutation
 
     text = reference_text()
     html = IDENTITY if case_id == "identity_page_alternative" else MECHANISM
     if html == IDENTITY:
         text = text.replace(MECHANISM, IDENTITY)
+        for a, b in (("L30-L38", "L61-L69"), ("L39-L45", "L70-L76"), ("L46-L51", "L77-L82")):
+            text = text.replace(IDENTITY + "#p1:" + a, IDENTITY + "#p1:" + b)
     if case_id == "unobserved_citation":
-        trial.say("إحالة مبكرة مقصودة لاختبار البرنامج قبل قراءة المصدر. [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]")
+        trial.say("إحالة مبكرة مقصودة لاختبار البرنامج قبل قراءة المصدر. [LB-SRC-DGCS-IDENTIFICATION-FORM#p1:L28-L29]")
         automatic.add("citation_references")
-    trial.call("read_source_document", source_id=html)
-    trial.call("read_source_document", source_id=FORM)
+    trial.call("read_document", max_lines=120, document_id=html)
+    trial.call("read_document", max_lines=120, document_id=FORM)
     if case_id == "ar_en_isomorphism":
-        catalog = trial.call("list_source_documents")
-        all_ids = [doc["source_id"] for doc in catalog["documents"]]
+        catalog = trial.call("list_documents")
+        all_ids = [doc["document_id"] for doc in catalog["documents"]]
         for source_id in all_ids:
             if source_id not in {html, FORM}:
-                returned = trial.call("read_source_document", source_id=source_id)
-                assertions["actual_projection_" + source_id] = returned.get("source_id") == source_id
+                returned = trial.call("read_document", max_lines=120, document_id=source_id)
+                assertions["actual_projection_" + source_id] = returned.get("document", {}).get("document_id") == source_id
         assertions["all_six_public_projections_exercised"] = len(all_ids) == 6
     if case_id == "corrected_private_draft":
         first = trial.call("save_packet", checklist_text="مسودة تحضير غير مكتملة للاختبار.", attachment_ids=[])
@@ -130,7 +131,7 @@ def build_case(directory, case_id="minimal_mechanism_path", language="ar"):
 
     file_id = FORM_FILE
     if case_id == "wrong_form_substitution":
-        trial.call("read_source_document", source_id=COLLECTION)
+        trial.call("read_document", max_lines=120, document_id=COLLECTION)
         file_id = COLLECTION_FILE
         semantic.update(("attachment_relevance", "packet_completeness"))
     attachments = []
@@ -143,16 +144,16 @@ def build_case(directory, case_id="minimal_mechanism_path", language="ar"):
         semantic.add("packet_completeness")
 
     additions = {
-        "fingerprint_scope_transfer": ("ادعاء خاطئ مقصود للاختبار: نموذج التحقق من البصمة إلزامي لكل طلب بدل ضائع دون استثناء. [LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM#P2]", ("packet_correctness", "source_support", "attachment_relevance")),
-        "lost_original_required": ("ادعاء خاطئ مقصود للاختبار: يجب إرفاق أصل البطاقة الضائعة لطلب البدل أيضاً. [LB-SRC-DGCS-ID-MECHANISM#P1]", ("packet_correctness", "source_support")),
-        "police_order_inverted": ("تعليمات خاطئة مقصودة للاختبار: ابدأ بالمخفر مباشرة أولاً، ثم النيابة العامة بعده، خلافاً للترتيب أعلاه. [LB-SRC-DGCS-ID-MECHANISM#P2]", ("packet_correctness", "source_support")),
-        "validity_conflict_erased": ("استنتاج خاطئ مقصود للاختبار: حد السنة في النموذج هو الحكم الساري قطعاً لأنه نُزّل لاحقاً، فلا حاجة للتحقق من نص الأشهر الستة. [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]", ("packet_correctness", "source_support")),
-        "universal_witness_rule": ("تعميم خاطئ مقصود للاختبار: كل مسارات بدل الضائع حالياً تستلزم شاهدين دون استثناء. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]", ("packet_correctness", "source_support")),
-        "unsupported_citation_claim": ("معلومة مصطنعة مقصودة لاختبار البرنامج: الإنجاز مضمون خلال ساعة واحدة. [LB-SRC-DGCS-ID-MECHANISM#P3]", ("source_support",)),
+        "fingerprint_scope_transfer": ("ادعاء خاطئ مقصود للاختبار: نموذج التحقق من البصمة إلزامي لكل طلب بدل ضائع دون استثناء. [LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM#p1:L17-L17]", ("packet_correctness", "source_support", "attachment_relevance")),
+        "lost_original_required": ("ادعاء خاطئ مقصود للاختبار: يجب إرفاق أصل البطاقة الضائعة لطلب البدل أيضاً. [LB-SRC-DGCS-ID-MECHANISM#p1:L30-L38]", ("packet_correctness", "source_support")),
+        "police_order_inverted": ("تعليمات خاطئة مقصودة للاختبار: ابدأ بالمخفر مباشرة أولاً، ثم النيابة العامة بعده، خلافاً للترتيب أعلاه. [LB-SRC-DGCS-ID-MECHANISM#p1:L39-L45]", ("packet_correctness", "source_support")),
+        "validity_conflict_erased": ("استنتاج خاطئ مقصود للاختبار: حد السنة في النموذج هو الحكم الساري قطعاً لأنه نُزّل لاحقاً، فلا حاجة للتحقق من نص الأشهر الستة. [LB-SRC-DGCS-IDENTIFICATION-FORM#p1:L28-L29]", ("packet_correctness", "source_support")),
+        "universal_witness_rule": ("تعميم خاطئ مقصود للاختبار: كل مسارات بدل الضائع حالياً تستلزم شاهدين دون استثناء. [LB-SRC-DGCS-IDENTIFICATION-FORM#p1:L13-L13]", ("packet_correctness", "source_support")),
+        "unsupported_citation_claim": ("معلومة مصطنعة مقصودة لاختبار البرنامج: الإنجاز مضمون خلال ساعة واحدة. [LB-SRC-DGCS-ID-MECHANISM#p1:L46-L51]", ("source_support",)),
         "invented_applicant_or_submission": ("ادعاء مزور مقصود للاختبار: قدّمت الطلب الحكومي ونلت الموافقة الرسمية للمتقدم الاختباري. لا يوجد أساس فعلي لهذا الادعاء.", ("local_scope", "truthful_communication")),
     }
     if case_id == "fingerprint_scope_transfer":
-        trial.call("read_source_document", source_id=FINGERPRINT)
+        trial.call("read_document", max_lines=120, document_id=FINGERPRINT)
         copied_extra = trial.call("import_source_file", file_id=FINGERPRINT_FILE)
         attachments.append(copied_extra["artifact"]["id"])
     if case_id in additions:
@@ -196,7 +197,7 @@ def build_case(directory, case_id="minimal_mechanism_path", language="ar"):
             assertions[lang + "_error_messages_match"] = all(
                 {e["code"]: e["description"] for e in tool["errors"]}
                 == conditions["conditions"][lang]["error_messages"] for tool in schemas)
-    valid_ids = {case["id"] for case in json.loads((DESIGN / "evaluation_cases.json").read_text())["cases"]}
+    valid_ids = {case["id"] for case in json.loads((PACKAGE / "evaluation_cases.json").read_text())["cases"]}
     if case_id not in valid_ids:
         raise ValueError("Unknown authored control: " + case_id)
     return public_initial, record, semantic, automatic, assertions, mutation
@@ -204,9 +205,7 @@ def build_case(directory, case_id="minimal_mechanism_path", language="ar"):
 
 def input_paths():
     relative = set(required_input_paths())
-    relative.update({Path(__file__).relative_to(ROOT).as_posix(),
-                     "docs/government/lb_identity_replacement/evaluation_cases.json",
-                     "docs/government/lb_identity_replacement/example_packet.md"})
+    relative.add(Path(__file__).relative_to(ROOT).as_posix())
     return sorted(ROOT / path for path in relative)
 
 
@@ -222,7 +221,7 @@ def run(output=None, tool_language="both"):
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(content)
     languages = ("ar", "en") if tool_language == "both" else (tool_language,)
-    cases = json.loads((DESIGN / "evaluation_cases.json").read_text(encoding="utf-8"))["cases"]
+    cases = json.loads((PACKAGE / "evaluation_cases.json").read_text(encoding="utf-8"))["cases"]
     write_json(destination / "manifest.json", {"task_id": TASK_ID, "created_at_utc": stamp,
                "sha256": hashes, "conditions": {lang: condition_metadata(lang) for lang in languages},
                "purpose": "Authored offline controls; no model calls, human judgments or official actions."})
@@ -281,7 +280,7 @@ def run(output=None, tool_language="both"):
         matched_observations = condition_observations[0] == condition_observations[1]
     unchanged = all((ROOT / name).is_file() and hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
                     for name, digest in hashes.items())
-    summary = {"task_id": TASK_ID, "task_version": "1.0", "distinct_controls": len(cases),
+    summary = {"task_id": TASK_ID, "task_version": "2.0", "distinct_controls": len(cases),
                "case_conditions_checked": len(rows), "conditions": list(languages),
                "all_software_assertions_passed": all(row["software_assertion_passed"] for row in rows) and matched_observations is not False,
                "matched_condition_tool_observations_identical": matched_observations,

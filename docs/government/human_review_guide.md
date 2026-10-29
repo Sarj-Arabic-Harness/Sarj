@@ -1,8 +1,18 @@
 # Human review: start here
 
-**Current evidence, 29 October 2026:** five executable task packages and ten matching current API episodes are available, plus four historical Task 1 episodes. The original four-task human review remains pending; the user subsequently authorized Task 5 runtime and API work. Task 5's two provider answers exceeded the declared length limit and were rejected. Their full attempted outputs are linked separately below. No formal human approval or scores have been supplied.
+**Current evidence after citation migration:** There are five executable tasks and fourteen retained API episodes: four match the current task-method designs (Tasks 1 and 5), and ten are historical-contract episodes (four earlier Task 1 episodes plus the six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. Tasks 2, 3 and 4 have migrated to complete-document tools; their linked API episodes below predate that change. Task 5’s two answers exceeded the declared length limit and were rejected. No formal human approval or scores have been supplied.
 
 On GitHub choose the `government-domain` branch, then open `docs/government/human_review_guide.md`. Every link below points to the exact retained input version or original output. The broader [archive index](review_archive.md) preserves the historical and software material too.
+
+## Current task packages versus frozen experiments
+
+Tasks 2, 3 and 4 now use the same complete-document citation method as Tasks 1 and 5: `list_documents`, `search_documents` and `read_document`, with model-selected `[DOCUMENT_ID#pPAGE:LSTART-LEND]` references. Their guide/packet storage tools remain available. See the [migration and validation report](full_document_migration.md). No new live API pair was run for this migration; the existing Task 2/3/4 pairs use the earlier selected-passage contracts. For current construction review, open the packages below. For model-run grading, use the frozen `inputs/` in the episode tables; do not mix the new source addresses or evaluator with an older response.
+
+| Current task | Source/tool/reference package |
+| --- | --- |
+| Task 2 — Egypt attestation | [Complete-document package](../../domains/government/scenarios/eg_document_attestation/README.md) |
+| Task 3 — UAE identity services | [Complete-document package](../../domains/government/scenarios/ae_identity_service_routing/README.md) |
+| Task 4 — Lebanon identity packet | [Complete-document package](../../domains/government/scenarios/lb_identity_replacement/README.md) |
 
 ## Recommended order
 
@@ -22,7 +32,7 @@ Read AI inspection notes after making your own judgments if you want to avoid be
 | `policy.md` | The minimal Arabic evidence/citation instruction supplied to the model. Its filename does not imply extra governmental rules. |
 | `public_initial.json` and `api_calls/001.request.json` | The actual public task/tool view and exact first provider request. Use these to inspect what the model really received. |
 | Original `evidence/` files | Actual HTML/PDF captures and, where retained, page images. Verify source identity, full relevant wording and scope. Capture dates are not rule-effective dates. |
-| `sources.json` or Task 1's `full_sources.json` | Actual tool-accessible text and addresses. Task 1 exposes complete retained text; its `db.json` only holds document IDs. Compare them with the originals, especially scanned-PDF transcriptions, lists and table columns. |
+| `full_sources.json` in current packages; `sources.json` in historical snapshots | Actual tool-accessible text and addresses for that exact contract. All current packages expose complete retained text; historical Tasks 2/3/4 snapshots expose selected passages. Compare each representation with its originals, especially PDF transcriptions and table/category boundaries. |
 | `source_notes.json` | Provenance, extraction choices and unresolved source/review gaps. |
 | `reference_answer.md` and `reference.json` | An example answer and the required/forbidden claims with evidence. Equivalent supported answers should be allowed; exact wording is not required. Neither file is shown to the task model. |
 | `tools.ar.json`, `tools.json`, `conditions.json` | Arabic/English descriptions, argument/result contracts and ordinary error messages. Check linguistic and operational equivalence. |
@@ -35,7 +45,7 @@ Read AI inspection notes after making your own judgments if you want to avoid be
 
 ## Direct links for each task
 
-Task materials below use the Arabic episode's frozen `inputs/`; these include both tool-language definitions. Each English episode separately retains the same full input snapshot. You need review common source/reference material once, then review both actual runs.
+The episode materials below use the Arabic episode's frozen `inputs/`; these include both tool-language definitions. Tasks 2/3/4 entries intentionally retain the old citation contract because that is what those models received. Each English episode separately retains the same full input snapshot. You need review common source/reference material once, then review both actual runs.
 
 ### Task 1: Lebanon — electronic individual civil extract
 
@@ -58,7 +68,7 @@ Task materials below use the Arabic episode's frozen `inputs/`; these include bo
 
 The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their README records the pre-inference software checkpoint. The current status is the pilot report above. Older experiments stay in the [historical index](history/task1/README.md) and must use their original criteria and frozen code. Task 1 has one active implementation; source hashes and commits identify each recorded experiment.
 
-### Task 2: Egypt — document-attestation preparation
+### Task 2 (historical selected-passage API pair): Egypt — document-attestation preparation
 
 [Overview/report](egypt_attestation_live_pilot_01.md) · [Complete frozen task folder](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs/domains/government/scenarios/eg_document_attestation/)
 
@@ -79,7 +89,7 @@ The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their
 
 **Focus:** review both drafts, the actual electronic-to-paper correction and preservation of the unaffected birth-document section. A correct final draft cannot erase an incorrect required initial draft. Check full translation-note wording and issuer/format scope.
 
-### Task 3: UAE — identity renewal/replacement comparison
+### Task 3 (historical selected-passage API pair): UAE — identity renewal/replacement comparison
 
 [Overview/report](uae_identity_live_pilot_01.md) · [Complete frozen task folder](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/)
 
@@ -98,7 +108,7 @@ The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their
 
 **Focus:** renewal versus replacement, non-GCC resident scope, urgent-service eligibility, Abu Dhabi renewal/residence linkage and the explicit Dubai exception. Do not demand a complete Dubai alternative that the retained evidence does not establish.
 
-### Task 4: Lebanon — lost identity-card preparation packet
+### Task 4 (historical selected-passage API pair): Lebanon — lost identity-card preparation packet
 
 [Overview/report](lb_identity_live_pilot_01.md) · [Complete frozen task folder](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ar/inputs/domains/government/scenarios/lb_identity_replacement/)
 

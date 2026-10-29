@@ -2,7 +2,9 @@
 
 This archive preserves the evidence needed to review the five executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **five distinct executable tasks and fourteen retained API episodes**: ten matching current episodes plus four historical Task1 episodes. Task5's two outputs exceeded the fixed message-length limit and were rejected; no successful completion or human approval is inferred. Full attempted outputs and actual traces are preserved. The earlier four-task human review remains pending, and Task5 evidence is now available for review too. Start with the [human-review navigation guide](human_review_guide.md).
+There are five executable tasks and fourteen retained API episodes: four match the current task-method designs (Tasks 1 and 5), and ten are historical-contract episodes (four earlier Task 1 episodes plus the six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. Task 5’s two outputs exceeded the fixed message-length limit and were rejected. Full attempted outputs and traces remain preserved; no successful completion or human approval is inferred. Start with the [human-review guide](human_review_guide.md).
+
+Tasks 2, 3 and 4 now use the same complete-document citation method as Tasks 1 and 5: `list_documents`, `search_documents` and `read_document`, with model-selected `[DOCUMENT_ID#pPAGE:LSTART-LEND]` references. Their guide/packet storage tools remain available. See the [migration and validation report](full_document_migration.md). No new live API pair was run for this migration; the existing Task 2/3/4 pairs use the earlier selected-passage contracts. Changes to current tools and source addresses do not rewrite any archived byte or rating.
 
 ## Where to start
 
@@ -32,7 +34,7 @@ Both completed with 10 API requests, 9 tool calls and 3 automatic passes. The 16
 
 The current [Task 1 design](task1_design.md) has a [new completed pair](task1_live_pilot_01.md). The retained v2 version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
 
-### Task 2 — Egyptian document-attestation guide, v1.0
+### Task 2 — Egyptian document-attestation guide, historical selected-passage pair
 
 [Task and pilot report](egypt_attestation_live_pilot_01.md) · [Experiment plan](../../runs/government-eg-model-pair-20261026T171208.888650Z/plan.json) · [Technical audit](../../runs/government-eg-model-pair-20261026T171208.888650Z/technical_audit.md)
 
@@ -43,7 +45,7 @@ The current [Task 1 design](task1_design.md) has a [new completed pair](task1_li
 
 Compare the Arabic condition's [initial guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/guide_revision_1.md) and [revised guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/guide_revision_2.md), and the English condition's [initial guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/guide_revision_1.md) and [revised guide](../../runs/government-eg-model-pair-20261026T171208.888650Z/en/guide_revision_2.md). The actual delivered correction and both local saves are recorded in the trace. The [source evidence](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs/domains/government/scenarios/eg_document_attestation/evidence) and [private reference](../../runs/government-eg-model-pair-20261026T171208.888650Z/ar/inputs/domains/government/scenarios/eg_document_attestation/reference.json) are frozen with 87 inputs at commit `2a272009c14f6bc57bf52c146e75ac6e843cb1cc`.
 
-### Task 3 — UAE identity-service routing, v1.0
+### Task 3 — UAE identity-service routing, historical selected-passage pair
 
 [Task and pilot report](uae_identity_live_pilot_01.md) · [Experiment plan](../../runs/government-ae-model-pair-20261026T181336.750466Z/plan.json) · [Technical comparison](../../runs/government-ae-model-pair-20261026T181336.750466Z/comparison.json)
 
@@ -54,7 +56,7 @@ Compare the Arabic condition's [initial guide](../../runs/government-eg-model-pa
 
 The snapshot preserves the [three actual HTML captures](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/evidence), [category-preserving source map](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/sources.json) and [private reference](../../runs/government-ae-model-pair-20261026T181336.750466Z/ar/inputs/domains/government/scenarios/ae_identity_service_routing/reference.json). Its 110 inputs are frozen at commit `8ab69b48320e4e87e7ee0c947077303695f0c196`. The [AI inspection](../../runs/government-ae-model-pair-20261026T181336.750466Z/ai_review.md) is separate from human ratings.
 
-### Task 4 — Lebanese identity-card replacement preparation, v1.0
+### Task 4 — Lebanese identity-card replacement preparation, historical selected-passage pair
 
 [Pilot report](lb_identity_live_pilot_01.md) · [Frozen plan](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/plan.json) · [Technical audit](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/technical_audit.json) · [AI inspection, not human scoring](../../runs/government-lb-identity-model-pair-20261028T210148.064664Z/ai_content_inspection.json)
 

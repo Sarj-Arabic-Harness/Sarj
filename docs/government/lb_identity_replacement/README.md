@@ -1,5 +1,7 @@
 # Task 4 design: Lebanese identity-card replacement preparation
 
+> Historical construction design: the selected-passage interface below describes the original specification, not the current runtime. The active Task 4 now exposes all six complete documents and arbitrary page/line citations; see the [current package](../../../domains/government/scenarios/lb_identity_replacement/README.md) and [complete source text](../../../domains/government/scenarios/lb_identity_replacement/documents/complete_text.md). Original API evidence remains frozen under its original contract. This design and its validators are preserved as historical planning evidence.
+
 **Specification ready for implementation; no Task 4 runtime or model experiment yet.** Reserved ID: `GOV-TA-LB-002-ar`, planned version 1.0, development split. Continue on `government-domain`; a separate branch is unnecessary for this bounded continuation. There remain **three executable government tasks**, with formal human review deferred to approximately ten distinct tasks. This design is not an admitted benchmark item or a demonstrated model capability.
 
 The deliverable is a saved Arabic preparation checklist with an actual blank DGCS supporting identification form attached. The model must distinguish lost-card preparation from renewal, correction, lost collection receipts and special fingerprint procedures, while preserving differences between the website and the form.
