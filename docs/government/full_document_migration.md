@@ -32,11 +32,11 @@ A valid address proves that evidence was available, not that it supports the cla
 
 ## Historical runs and new testing
 
-The fourteen retained API episodes are unchanged. The six existing Task 2–4 episodes used the earlier selected-passage interfaces and must be reviewed with their frozen inputs and original evaluators. They do not validate these migrated interfaces. Along with four superseded Task 1 episodes, they account for ten historical-method episodes; four episodes match the current Task 1/5 methods. Even those runs retain their original shared runtime snapshots for exact grading.
+The fourteen API episodes retained before this migration are unchanged. The six existing Task 2–4 episodes used the earlier selected-passage interfaces and must be reviewed with their frozen inputs and original evaluators. They do not validate these migrated interfaces. Along with four superseded Task 1 episodes, they account for ten historical-method episodes; four of those earlier episodes match the current Task 1/5 methods. The subsequent six migrated-method episodes bring the retained total to twenty, with ten matching current methods and ten historical-method episodes. Even those runs retain their original shared runtime snapshots for exact grading.
 
-No paid model calls are part of this migration. Existing task budgets are retained. Internal task/condition identifiers record the changed contracts, while each task keeps its stable name and package path. Independent human source, Arabic, tool-equivalence and semantic reviews remain outstanding.
+The migration implementation made no paid model calls. A subsequently authorized [six-episode live test](complete_document_live_pilots.md) is now published separately. Existing task budgets are retained. Internal task/condition identifiers record the changed contracts, while each task keeps its stable name and package path. Independent human source, Arabic, tool-equivalence and semantic reviews remain outstanding.
 
-Fresh Arabic/English live pairs for Tasks 2–4 are a separate next experiment using frozen migrated inputs.
+The subsequently authorized [fresh Arabic/English live pairs](complete_document_live_pilots.md) finished normally with all automatic checks passed; human semantic and Quality review remains pending.
 
 ## Validation
 

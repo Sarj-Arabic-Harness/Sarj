@@ -2,9 +2,21 @@
 
 This archive preserves the evidence needed to review the five executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are five executable tasks and fourteen retained API episodes: four match the current task-method designs (Tasks 1 and 5), and ten are historical-contract episodes (four earlier Task 1 episodes plus the six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. Task 5’s two outputs exceeded the fixed message-length limit and were rejected. Full attempted outputs and traces remain preserved; no successful completion or human approval is inferred. Start with the [human-review guide](human_review_guide.md).
+There are five executable tasks and twenty retained API episodes across ten pairs: ten match the current task methods, and ten are historical-contract episodes (four earlier Task 1 episodes plus six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. Task 5’s two outputs exceeded the fixed message-length limit and were rejected. Full attempted outputs and traces remain preserved; no successful completion or human approval is inferred. Start with the [human-review guide](human_review_guide.md).
 
-Tasks 2, 3 and 4 now use the same complete-document citation method as Tasks 1 and 5: `list_documents`, `search_documents` and `read_document`, with model-selected `[DOCUMENT_ID#pPAGE:LSTART-LEND]` references. Their guide/packet storage tools remain available. See the [migration and validation report](full_document_migration.md). No new live API pair was run for this migration; the existing Task 2/3/4 pairs use the earlier selected-passage contracts. Changes to current tools and source addresses do not rewrite any archived byte or rating.
+Tasks 2, 3 and 4 now use the same complete-document citation method as Tasks 1 and 5: `list_documents`, `search_documents` and `read_document`, with model-selected `[DOCUMENT_ID#pPAGE:LSTART-LEND]` references. Their guide/packet storage tools remain available. See the [migration and validation report](full_document_migration.md). The [new complete-document API pairs](complete_document_live_pilots.md) for Tasks 2–4 finished normally in all six episodes, with all deterministic checks passed. Their earlier selected-passage pairs remain historical. Semantic/Quality judgments and independent source/tool-equivalence review remain pending. Changes to current tools and source addresses do not rewrite any archived byte or rating.
+
+## Current complete-document pairs for Tasks 2–4
+
+All six episodes finished normally with all deterministic checks passed. Formal source/semantic/Quality reviews remain pending. Use frozen commit `783d40fb6af5b28a3c51c4462af3c1b6f7a8ccf1`; the older Task 2–4 sections below remain historical selected-passage evidence.
+
+| Task | Current actual pilot | Full evidence |
+| --- | --- | --- |
+| Task 2 | [Report](egypt_attestation_live_pilot_02.md) | [Pair](../../runs/government-eg-complete-documents-model-pair-20261029T222323.318218Z/) |
+| Task 3 | [Report](uae_identity_live_pilot_02.md) | [Pair](../../runs/government-ae-complete-documents-model-pair-20261029T222323.318218Z/) |
+| Task 4 | [Report](lb_identity_live_pilot_02.md) | [Pair](../../runs/government-lb-identity-complete-documents-model-pair-20261029T222323.318218Z/) |
+
+The reports link both complete answers, every API exchange, original blank review templates and frozen sources. For Egypt review both saved guide revisions; for Lebanon review the actual saved checklist and attached PDF bytes.
 
 ## Where to start
 
@@ -146,3 +158,9 @@ This publication also preserves Task5's final 54 authored controls, full/focused
 The [migration report](full_document_migration.md) links the updated full sources and frozen validation evidence. Code at `6ea586d5f2d2851a76b08976802d3d23a5215fe3` passed 642 unit tests and 94 Arabic/English offline control cases: 24 Egypt, 30 UAE and 40 Lebanese identity preparation. The three control runs preserve their exact input snapshots and actual saved guide/packet artifacts. These are software tests, not new API episodes or human ratings.
 
 This extension adds 897 files across four explicitly selected directories. The archive now contains **10,773 files across 46 directories (699,926,700 bytes)**. All 9,876 previous hashes are unchanged; the seven actual API pairs / fourteen episodes remain exactly as recorded. New live pairs for the migrated Tasks 2–4 are still pending.
+
+## Fresh complete-document API pairs for Tasks 2–4
+
+The [new live reports](complete_document_live_pilots.md) preserve six actual episodes frozen at `783d40fb6af5b28a3c51c4462af3c1b6f7a8ccf1`. All six ended normally with every automatic check passed; formal human semantic and Quality judgments remain pending. They made 54 API requests and used 680,229 provider-reported tokens, with no retries or post-inference criterion changes.
+
+The three new pair directories add 2,314 files (148,462,138 bytes). The archive now contains **13,087 files across 49 directories (848,388,838 bytes)**, including ten actual model pairs / twenty episodes. All 10,773 previous file hashes remain unchanged. Each new episode retains its 233-file input snapshot, original human template, complete API exchanges and actual final output; Egypt additionally retains both saved guide revisions, and Lebanon the actual checklist, manifest and PDFs.

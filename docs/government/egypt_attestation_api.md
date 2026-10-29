@@ -52,4 +52,4 @@ The grader verifies retained/current input hashes, exact task/event/condition, e
 
 The [first actual paired pilot](egypt_attestation_live_pilot_01.md) completed both episodes with six automatic checks passing in each; semantic/Quality grading remains pending. See the [task explanation](egypt_attestation_task.md) and [evaluation protocol](../../domains/government/scenarios/eg_document_attestation/evaluation_protocol.md).
 
-The current complete-document interface has no live API results yet. The first pilot remains preserved under its original frozen task/source/code inputs. A new authorized pair must use a new run directory and freeze the migrated contract; do not alter or reinterpret the historical pair as a test of the new tools.
+The [new complete-document paired pilot](egypt_attestation_live_pilot_02.md) completed both episodes normally with all deterministic checks passed. Its exact inputs, answers, local deliverables and unfilled reviews are preserved at frozen commit `783d40f`. Semantic/Quality and source/interface review remain pending. The first selected-passage pilot remains historical evidence.

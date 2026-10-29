@@ -1,6 +1,6 @@
 # Lebanese identity-replacement API protocol
 
-The active runtime now uses complete-document `list_documents`, `search_documents`, and `read_document` tools alongside the existing file tools. Citations are `[DOCUMENT_ID#pPAGE:LSTART-LEND]`; all cited lines must have been observed before the saved checklist or public claim. Historical live-pilot links below preserve the original selected-passage contract. No new live test has been run for the migrated contract.
+The active runtime now uses complete-document `list_documents`, `search_documents`, and `read_document` tools alongside the existing file tools. Citations are `[DOCUMENT_ID#pPAGE:LSTART-LEND]`; all cited lines must have been observed before the saved checklist or public claim. Historical live-pilot links below preserve the original selected-passage contract. The [new complete-document paired pilot](lb_identity_live_pilot_02.md) completed both episodes normally with all deterministic checks passed. Its exact inputs, answers, local deliverables and unfilled reviews are preserved at frozen commit `783d40f`. Semantic/Quality and source/interface review remain pending. The first selected-passage pilot remains historical evidence.
 
 `GOV-TA-LB-002-ar` (internal revision 2.0) uses the shared Responses API runner and the [local preparation package](../../domains/government/scenarios/lb_identity_replacement/README.md). The [original design](lb_identity_replacement/README.md) remains a preimplementation record. This remains a development task with human review pending, not formal benchmark admission.
 
@@ -29,6 +29,6 @@ python3 scripts/run_government_model.py --live --task-id GOV-TA-LB-002-ar --mode
 python3 scripts/run_government_model.py --live --task-id GOV-TA-LB-002-ar --model gpt-6-astra --tool-language en --max-output-tokens 8192 --timeout 60 --output NEW_EN_EPISODE_DIRECTORY
 ```
 
-The pair plan records the frozen commit, ordered conditions and input hashes. Existing output directories are rejected. After both episodes, compare the exact initial provider requests, verify unchanged input hashes, inspect all substantive communications and saved packet content against observed evidence, and label that inspection as AI analysis rather than human scoring. Archive and push all new evidence before moving to Task 5.
+The pair plan records the frozen commit, ordered conditions and input hashes. Existing output directories are rejected. After both episodes, compare the exact initial provider requests, verify unchanged input hashes, inspect all substantive communications and saved packet content against observed evidence, and label that inspection as AI analysis rather than human scoring. Archive and push all new evidence before further construction.
 
 Later human grading must run from the exact frozen checkout and bind the original record, artifact tree, input manifest and completed review. Historical Task 1, Egypt and UAE episodes continue to use their own original commits/snapshots; current shared runtime changes do not rewrite them.
