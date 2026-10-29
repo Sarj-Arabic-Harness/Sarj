@@ -1,8 +1,8 @@
 # Government task review archive
 
-This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
+This archive preserves the evidence needed to review the five executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **four distinct executable tasks and twelve retained API episodes**: eight episodes for the current four tasks, including the Task 1 complete-document pair, plus four historical Task 1 v1/v2 episodes. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
+There are **five distinct executable tasks and fourteen retained API episodes**: ten matching current episodes plus four historical Task1 episodes. Task5's two outputs exceeded the fixed message-length limit and were rejected; no successful completion or human approval is inferred. Full attempted outputs and actual traces are preserved. The earlier four-task human review remains pending, and Task5 evidence is now available for review too. Start with the [human-review navigation guide](human_review_guide.md).
 
 ## Where to start
 
@@ -116,12 +116,25 @@ Only the explicit government archive is published by this change. New run direct
 
 ## Task 1 complete-document software evidence
 
-The [Task 1 validation report](task1_validation.md) links the final full-document Arabic/English replays and documents all six retained development attempts. The final pair passes 36 authored controls with stable inputs; one intermediate attempt retains an input-stability failure during documentation editing. The archive now covers 6,277 files (447,458,762 bytes). All 4,743 previous hashes are unchanged. This describes the software-validation checkpoint; the subsequent live pair is linked below.
+The [Task 1 validation report](task1_validation.md) links the final full-document Arabic/English replays and documents all six retained development attempts. The final pair passes 36 authored controls with stable inputs; one intermediate attempt retains an input-stability failure during documentation editing. The archive now covers 6,277 files (447,458,762  bytes). All 4,743 previous hashes are unchanged. This describes the software-validation checkpoint; the subsequent live pair is linked below.
 
 ## Task 1 live archive extension
 
-The complete-document pair adds 569 files (43180938 bytes), making **6846 files across 34 directories**. All 6,277 previously archived hashes remain unchanged. There are now 6 actual model pairs / 12 episodes: 8 current-version episodes and 4 historical Task 1 episodes, still 4 distinct tasks. The new pair’s exact snapshots, requests/responses, model answers, reviews and usage are retained.
+The complete-document pair adds 569 files (43180938  bytes), making **6846 files across 34 directories**. All 6,277 previously archived hashes remain unchanged. There are now 6 actual model pairs / 12 episodes: 8 current-version episodes and 4 historical Task 1 episodes, still 4 distinct tasks. The new pair’s exact snapshots, requests/responses, model answers, reviews and usage are retained.
 
 ## Task 1 cleanup validation
 
-The [current software-validation report](task1_validation.md) records 590 passing regression tests and 36 bilingual controls after removing active task-version selectors and dead code. Its two frozen replay directories bring the archive to 36 directories and 7,358 files (525,790,885 bytes). All 6,846 prior file hashes are preserved; no new model episodes or human ratings were added. Historical labels remain only in recorded provenance.
+The [current software-validation report](task1_validation.md) records 590 passing regression tests and 36 bilingual controls after removing active task-version selectors and dead code. Its two frozen replay directories bring the archive to 36 directories and 7,358 files (525,790,885  bytes). All 6,846 prior file hashes are preserved; no new model episodes or human ratings were added. Historical labels remain only in recorded provenance.
+
+## Task 5 — Jordan birth-document comparison
+
+[Actual pilot and outcome explanation](jordan_birth_live_pilot_01.md) · [Pre-inference plan](../../runs/government-jo-model-pair-20261029T213531.042333Z/plan.json) · [Technical audit](../../runs/government-jo-model-pair-20261029T213531.042333Z/technical_audit.json) · [Runtime software validation](jordan_birth_validation.md).
+
+| Condition | Full rejected provider output | All API calls | Actual record / blank review | Frozen inputs |
+| --- | --- | --- | --- | --- |
+| Arabic tools | [6,320-character attempt](../../runs/government-jo-model-pair-20261029T213531.042333Z/ar/attempted_answer.md) | [Walkthrough](../../runs/government-jo-model-pair-20261029T213531.042333Z/ar/api_walkthrough.md) | [Record](../../runs/government-jo-model-pair-20261029T213531.042333Z/ar/record.json) · [Template](../../runs/government-jo-model-pair-20261029T213531.042333Z/ar/review.template.json) | [Snapshot](../../runs/government-jo-model-pair-20261029T213531.042333Z/ar/inputs/) |
+| English tools | [6,263-character attempt](../../runs/government-jo-model-pair-20261029T213531.042333Z/en/attempted_answer.md) | [Walkthrough](../../runs/government-jo-model-pair-20261029T213531.042333Z/en/api_walkthrough.md) | [Record](../../runs/government-jo-model-pair-20261029T213531.042333Z/en/record.json) · [Template](../../runs/government-jo-model-pair-20261029T213531.042333Z/en/review.template.json) | [Snapshot](../../runs/government-jo-model-pair-20261029T213531.042333Z/en/inputs/) |
+
+Both made five API requests and four tool calls, observing all 241 lines. The 6,000-character cap was declared before inference. Both ended `agent_error`; the provider text is complete but no final was accepted. The empty recorded final is preserved, and attempted output is exported separately without substituting it into scoring. No retry, model switch or criteria/source edit followed. The 201 input hashes match frozen commit `73ae65934dceaa354a59199630e122063c0095d1`. Formal semantic review remains pending.
+
+This publication also preserves Task5's final 54 authored controls, full/focused unit logs, and the shared-runtime 77-case regression including the earlier input-instability attempt. These relevant cross-domain regression runs are labelled separately from actual government model episodes. The archive now has **9,876 files across 42 directories (622,071,520 bytes)**. All 7,358 files from the prior publication are unchanged.

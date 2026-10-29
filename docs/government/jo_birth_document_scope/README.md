@@ -1,6 +1,6 @@
 # Task 5 design: Jordan birth-document comparison
 
-**This is the original source-mapped design for `GOV-GI-JO-001-ar`, frozen at commit `799932a`.** The subsequent [runtime/API protocol](../jordan_birth_api.md) records the user-authorized implementation and experiment stage. The four previous tasks and their experiments are unchanged. The user authorized this design on 29 October 2026 while the four-task human-review checkpoint remains unresolved. No human approval or API result is implied.
+**This is the original source-mapped design for `GOV-GI-JO-001-ar`, frozen at commit `799932a`.** The subsequent [runtime/API protocol](../jordan_birth_api.md), [software validation](../jordan_birth_validation.md) and [actual pilot](../jordan_birth_live_pilot_01.md) record implementation and experiment results. Both attempted model answers exceeded the message limit; the original design criteria remain unchanged. The four previous tasks and their experiments are unchanged. The user authorized this design on 29 October 2026 while the four-task human-review checkpoint remains unresolved. No human approval or API result is implied.
 
 The model will answer a natural Arabic request comparing a domestic birth notification, a notification from abroad and a foreign birth certificate. It must use actual CSPD evidence to explain authentication/translation and late-registration/court treatment, then link and summarize the real blank form. The request contains no applicant dates, identities or official case record.
 

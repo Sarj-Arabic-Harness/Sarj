@@ -2,6 +2,8 @@
 
 `GOV-GI-JO-001-ar` uses the shared Responses API runner with one stable task identity. The [design](jo_birth_document_scope/README.md) fixes the question, actual retained evidence and J1–J8 content criteria. The user authorized runtime implementation and the paired API test on 29 October 2026.
 
+The [completed actual pair](jordan_birth_live_pilot_01.md) is preserved: both provider responses completed but exceeded the message-length limit, so neither final was accepted. The settings below were not changed after inference.
+
 ## Pre-inference choices
 
 Use the same actual provider model as the preceding complete-document pilot: **`gpt-6-astra`**. Run one fresh Arabic-tool episode followed by one fresh English-tool episode. Freeze the committed task, source collection, tool handlers, grader, adapter and software controls before either API call. The pair plan must record the commit and SHA-256 map before inference begins.
