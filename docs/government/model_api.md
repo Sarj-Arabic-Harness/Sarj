@@ -3,29 +3,25 @@
 The shared runner also supports Egyptian Task2 via `--task-id GOV-TA-EG-001-ar`; see its separate [API protocol](egypt_attestation_api.md). The instructions below describe the Lebanese default task.
 
 `scripts/run_government_model.py` is a small optional model adapter for
-`GOV-GI-LB-001-ar`, task version `3.0`. The task is an information request over
+Task 1 (`GOV-GI-LB-001-ar`). The task is an information request over
 four retained original DGCS resources. The agent chooses its searches, page/line
 reads and supporting citations across the full retained text; the driver executes
 the local tools and returns their actual observations. This is a development
 draft with independent source and human answer reviews pending.
 
-The [first live paired pilot](live_pilot_01.md) completed with `gpt-6-astra`
-under the earlier guided v1 prompt. Both episodes produced final answers and
-passed that version's deterministic checks; semantic/Quality grading remains
-pending. The [actual v2 pair](live_pilot_02.md) also completed with automatic
-checks passed and human grading pending. Both are historical records: they used
-selected source passages and do not test v3's full-document retrieval and
-model-selected evidence. The [actual v3 pair](task1_v3_live_pilot_01.md) completed on 29 October 2026: both
-episodes used 10 requests and 9 tool calls, with three automatic checks passed.
-Semantic/Quality review remains pending. Its 168 inputs match commit `2b24386`.
+The [recorded live pair](task1_live_pilot_01.md) completed on 29 October 2026
+with `gpt-6-astra`: both episodes used 10 requests and 9 tool calls, with three
+automatic checks passed. Semantic/Quality review remains pending. Its 168 frozen
+inputs match commit `2b24386`. The [historical index](history/task1/README.md)
+retains earlier experiments separately.
 
 The CLI requires an explicit `--tool-language ar` or `--tool-language en`.
 These [matched conditions](tool_language_conditions.md) vary tool descriptions,
 argument/result explanations and ordinary error messages together. The natural
 Arabic question, short Arabic shared instruction, neutral Arabic execution limits,
 source content, answer requirement and scoring stay identical across conditions.
-The condition version is `gov-complete-document-tools-v3`; the adapter version is
-`government-responses-v7-full-document-task1`.
+The stable interface identifier is `gov-complete-document-tools`. Task 1 has no
+revision selector; condition hashes and captured source/code bytes bind each run.
 
 ## What the model does and what the driver does
 
@@ -105,8 +101,7 @@ complete the task's independent administrative, Arabic and transcription reviews
 
 ## Explicitly requested live run
 
-Choose an exact model identifier available to your API account. On 25 October
-2026, model discovery and the retained live v1 pair confirmed access to
+Choose an exact model identifier available to your API account. The recorded Task 1 pair on 29 October 2026 used
 `gpt-6-astra` in this environment. Other advertised models have not been tested
 here; the generic name `gpt-6` is not used as an assumed API identifier.
 The adapter requires `--model` and `--tool-language`; it does not switch models
@@ -158,7 +153,7 @@ Each attempt creates a new ignored `runs/government-model-<timestamp>/` director
 
 | Artifact | Meaning |
 | --- | --- |
-| `settings.json` | Requested model, task and adapter versions, prompt presentation, selected language condition/hashes, limits, credential-variable name only and live/mock classification. |
+| `settings.json` | Requested model, task identity, adapter provenance, prompt presentation, selected language condition/hashes, limits, credential-variable name only and live/mock classification. |
 | `api_calls/` | Exact public requests and selected successful provider-response fields, including opaque continuation data. |
 | `attempts.json` | Every API attempt, measured usage and sanitized status/error; raw provider errors and authorization headers are excluded. |
 | `record.json` | Private Trial evidence, honestly labelled model/model-mock metadata and measured usage. |
@@ -168,7 +163,7 @@ Each attempt creates a new ignored `runs/government-model-<timestamp>/` director
 | `manifest.json`, `inputs/` | Hashes and exact task/runtime/evaluator snapshots, including original PDFs/HTML, full corpus manifest, complete text derivations and retained page images. |
 | `summary.json` | Termination, usage coverage, source stability and unresolved evaluation status. |
 
-The record, manifest and summary also include the exact condition ID/version and
+The record, manifest and summary also include the exact condition ID/interface identifier and
 language hashes. A fresh run uses only its selected catalog, and successful source
 observations for identical arguments are identical across conditions. The grader rejects conflicting or
 missing model-run condition labels before scoring.
@@ -200,24 +195,22 @@ python3 scripts/grade_government.py --record runs/government-model-RUN/record.js
 
 Replace `government-model-RUN` with the actual exported directory. The grader
 checks the adjacent manifest, retained input hashes and current source/code
-version before judging the record. A version mismatch is an evidence error,
-not a model failure; restore the original version instead of replacing its hashes.
+bytes before judging the record. A mismatch is an evidence error, not a model
+failure; restore the original checkout instead of replacing recorded hashes.
 
 Input/output/total token counts are summed from actual provider usage. Missing
 usage remains unknown, with observed subtotals retained separately. Cost stays
 `null` until the chosen model's applicable pricing is independently verified.
 Simulator usage is absent because this task needs no simulator. Source files that
-change during a run invalidate the episode's version-consistency check; the failed
+change during a run invalidate the episode's input-consistency check; the failed
 attempt is preserved rather than overwritten or silently retried.
 
-The [first paired trial](live_pilot_01.md) and [v2 pair](live_pilot_02.md) preserve
-their original API responses and usage. Grade each with its original checkout
-and saved inputs; do not reinterpret old passage markers with the current v3
-grader or replace historical hashes. A fresh v3 episode needs a new export
-directory and the v3 criteria. Comparing revisions changes retrieval, citation
-contracts and budgets as well as any language condition; it cannot isolate a
-tool-language effect. A completed episode,
-a successful task score and completed independent human review remain separate claims.
+Every archived episode must be graded with its captured checkout and exact input
+snapshot. Earlier passage-based experiments are described in the [historical
+index](history/task1/README.md); their citations and criteria cannot be replaced
+with the current implementation. New experiments need fresh output directories
+and their own frozen inputs. A completed episode, successful task score and
+completed independent human review remain separate claims.
 
 ## API references inspected
 

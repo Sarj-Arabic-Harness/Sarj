@@ -43,7 +43,7 @@ class GovernmentModelTests(unittest.TestCase):
 
     def test_query_open_range_and_cite_preserves_public_boundary_and_pending_review(self):
         trial = load_condition_trial("en")
-        trial.task["private_test_marker"] = "PRIVATE-GOLD-MUST-NOT-REACH-MODEL"
+        private_summary = trial.task["reference_solutions"][0]["summary"]
         requests, seen_ids, observed_lines = [], [], []
 
         def transport(payload, timeout):
@@ -87,7 +87,7 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertEqual(record["metrics"]["total_tokens"], 52)
         self.assertIsNone(record["metrics"]["cost_usd"])
         serialized = json.dumps(requests, ensure_ascii=False)
-        self.assertNotIn("PRIVATE-GOLD-MUST-NOT-REACH-MODEL", serialized)
+        self.assertNotIn(private_summary, serialized)
         self.assertNotIn("reference_solutions", serialized)
         self.assertNotIn("answer_correctness", serialized)
         self.assertNotIn('"passages":', serialized)
@@ -182,7 +182,7 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertEqual([entry["payload"]["name"] for entry in record["trace"]
                           if entry["kind"] == "tool_call"], ["search_documents"])
 
-    def test_task1_tool_revision_does_not_change_other_task_bindings(self):
+    def test_task1_cleanup_preserves_other_task_bindings_and_exported_identity(self):
         self.assertEqual(runner.TASK_BINDINGS["GOV-GI-AE-001-ar"][1],
                          {"list_source_documents", "read_source_document"})
         self.assertEqual(runner.TASK_BINDINGS["GOV-TA-EG-001-ar"][1],
@@ -190,6 +190,15 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertEqual(runner.TASK_BINDINGS["GOV-TA-LB-002-ar"][1],
                          {"list_source_documents", "read_source_document", "import_source_file",
                           "read_packet", "save_packet"})
+        for task_id in ("GOV-GI-AE-001-ar", "GOV-TA-EG-001-ar", "GOV-TA-LB-002-ar"):
+            with self.subTest(task_id=task_id):
+                destination, summary, record = self.execute(
+                    lambda *_: response(message("لم أنفذ أي معاملة.")), task_id=task_id)
+                settings = json.loads((destination / "settings.json").read_text())
+                manifest = json.loads((destination / "manifest.json").read_text())
+                for exported in (record["task"], summary, settings, manifest):
+                    self.assertEqual(exported["task_id"], task_id)
+                    self.assertEqual(exported["task_version"], "1.0")
 
     def test_account_error_is_preserved_unscored_without_key_or_raw_error_body(self):
         with patch.dict(runner.os.environ, {"SARJ_TEST_KEY": "unit-test-secret"}, clear=True):
@@ -353,7 +362,8 @@ class GovernmentModelTests(unittest.TestCase):
                 self.assertEqual(requests[0]["input"][1],
                                  {"role": "user", "content": initial["agent_input"]["user_request"]})
                 self.assertEqual(requests[0]["instructions"], initial["policy"])
-                self.assertEqual(settings["task_version"], record["task"].get("task_version"))
+                for value in (record["task"], metadata, settings, manifest, summary):
+                    self.assertNotIn("task_version", value)
                 self.assertEqual(settings["prompt_presentation"], runner.PROMPT_PRESENTATION)
                 self.assertEqual(settings["adapter_version"], runner.ADAPTER_VERSION)
                 self.assertEqual(metadata["tools_sha256"], manifest["sha256"][
@@ -425,7 +435,7 @@ class GovernmentModelTests(unittest.TestCase):
         transport = lambda *_: self.fail("Mismatched condition must not reach transport")
         with self.assertRaisesRegex(ValueError, "language condition"):
             self.execute(transport, trial=load_condition_trial("en"), tool_language="ar")
-        for altered in ("tools", "errors", "policy", "task_version"):
+        for altered in ("tools", "errors", "policy", "unexpected_task_field"):
             with self.subTest(altered=altered):
                 trial = load_condition_trial("ar")
                 if altered == "tools":
@@ -435,7 +445,7 @@ class GovernmentModelTests(unittest.TestCase):
                 elif altered == "policy":
                     trial.policy += " Different policy."
                 else:
-                    trial.task["task_version"] = "unregistered-revision"
+                    trial.task["unexpected_task_field"] = "unregistered-metadata"
                 with self.assertRaisesRegex(ValueError, "condition"):
                     self.execute(transport, trial=trial, tool_language="ar")
 

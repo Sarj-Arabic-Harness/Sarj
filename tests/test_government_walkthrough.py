@@ -45,6 +45,7 @@ class GovernmentWalkthroughTests(unittest.TestCase):
         text = export(self.root).read_text()
         self.assertIn('GOV-TA-EG-001-ar', text)
         self.assertIn('تم الحفظ', text)
+        self.assertIn('Task revision: `1.0`.', text)
         self.assertIn('001.request.json', text)
         self.assertIn('002.response.json', text)
         call2 = text.split('## API call 2')[1]
@@ -55,7 +56,7 @@ class GovernmentWalkthroughTests(unittest.TestCase):
             self.assertNotIn(forbidden, text)
 
     def test_full_document_window_and_model_chosen_citation_are_reported_verbatim(self):
-        self.write('record.json', {'task': {'task_id': 'GOV-GI-LB-001-ar', 'task_version': '3.0'},
+        self.write('record.json', {'task': {'task_id': 'GOV-GI-LB-001-ar'},
                                   'run_type': 'mocked_model_agent', 'termination': 'final'})
         self.request1['tools'] = [{'type': 'function', 'name': 'read_document',
                                   'description': 'اقرأ نطاق أسطر تختاره من الوثيقة.'}]
@@ -75,6 +76,7 @@ class GovernmentWalkthroughTests(unittest.TestCase):
             {'type': 'message', 'role': 'assistant', 'content': [{'type': 'output_text', 'text': answer}]}]})
         text = export(self.root).read_text()
         self.assertIn('GOV-GI-LB-001-ar', text)
+        self.assertNotIn('Task revision:', text)
         self.assertIn(json.dumps(selected_call, ensure_ascii=False, indent=2), text)
         self.assertIn(returned['output'], text)
         self.assertIn(answer, text)

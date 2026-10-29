@@ -15,12 +15,14 @@ from unittest.mock import patch
 
 from scripts import grade_government as grading
 from tests.test_government_evaluation import reference_record
+from domains.government.scenarios.lb_civil_extract_inquiry.conditions import condition_metadata
 
 
 class GovernmentGradingVersionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.record = reference_record()
+        cls.record["condition"] = condition_metadata("en")
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -35,6 +37,7 @@ class GovernmentGradingVersionTests(unittest.TestCase):
             copy.write_bytes(content)
             hashes[relative] = hashlib.sha256(content).hexdigest()
         self.manifest = {"task_id": grading.TASK_ID,
+                         "condition": deepcopy(self.record["condition"]),
                          "input_files_unchanged_during_run": True, "sha256": hashes}
         self.write_manifest()
 
@@ -134,7 +137,7 @@ class GovernmentGradingVersionTests(unittest.TestCase):
         record["model_run_settings"] = {"condition": deepcopy(record["condition"])}
         grading.verify_run_inputs(record, self.manifest_path)
 
-    def test_model_episode_cannot_drop_condition_labels(self):
+    def test_any_episode_cannot_drop_condition_labels(self):
         record = self.condition_record("en")
         record.pop("condition")
         for keep_manifest in (True, False):
@@ -142,8 +145,11 @@ class GovernmentGradingVersionTests(unittest.TestCase):
                 if not keep_manifest:
                     self.manifest.pop("condition")
                     self.write_manifest()
-                for kind in ("model_agent", "mocked_model_agent"):
-                    record["run_type"] = kind
+                for kind in ("model_agent", "mocked_model_agent", None):
+                    if kind is None:
+                        record.pop("run_type", None)
+                    else:
+                        record["run_type"] = kind
                     with self.assertRaisesRegex(grading.InputVersionError, "requires.*condition"):
                         grading.verify_run_inputs(record, self.manifest_path)
 

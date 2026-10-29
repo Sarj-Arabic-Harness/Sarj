@@ -4,7 +4,6 @@ HTML extraction is structural and independent of the question/reference answer.
 PDF page transcriptions cover readable page text; separate extraction metadata
 identifies unreadable illustration regions. Integrity is checked, not accuracy.
 """
-from copy import deepcopy
 import hashlib
 from html.parser import HTMLParser
 import json
@@ -251,7 +250,7 @@ def load_verified_corpus():
     if page['human_review_pending'] is not True or page['extraction_method']!=PDF_METHOD:
      raise ValueError('PDF extraction uncertainty missing')
    else:raise ValueError('Unexpected retained source media type')
- return deepcopy(data)
+ return data
 
 
 def verify():

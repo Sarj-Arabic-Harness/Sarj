@@ -35,12 +35,13 @@ class GovernmentSourceToolsTests(unittest.TestCase):
         listing = self.call("list_documents")
         self.assertEqual(len(listing["documents"]), 4)
         for public, source in zip(listing["documents"], self.corpus["documents"]):
-            self.assertEqual(set(public), set(tools.METADATA_FIELDS))
+            document_schema = self.schemas["list_documents"]["returns"]["properties"]["documents"]["items"]
+            self.assertEqual(set(public), set(document_schema["properties"]))
             self.assertEqual(public["page_count"], len(source["pages"]))
             self.assertEqual(public["page_line_counts"], [len(p["lines"]) for p in source["pages"]])
             for field in ("publication_date", "effective_from", "effective_until"):
                 self.assertIsNone(public[field])
-            original = (tools.ROOT / source["original"]["path"]).read_bytes()
+            original = (full_corpus.ROOT / source["original"]["path"]).read_bytes()
             self.assertEqual(hashlib.sha256(original).hexdigest(), public["sha256"])
             self.assertEqual(len(original), source["original"]["bytes"])
 
@@ -179,7 +180,7 @@ class GovernmentSourceToolsTests(unittest.TestCase):
                 tools.execute({"document_ids": mutation}, "list_documents", {})
 
     def test_missing_and_corrupt_originals_fail_without_touching_real_captures(self):
-        content = (tools.ROOT / self.document["original"]["path"]).read_bytes()
+        content = (full_corpus.ROOT / self.document["original"]["path"]).read_bytes()
         with tempfile.TemporaryDirectory() as directory:
             temporary_root = Path(directory)
             with patch.object(full_corpus, "ROOT", temporary_root):

@@ -31,8 +31,8 @@ class GovernmentConditionTests(unittest.TestCase):
         self.assertEqual(conditions._structure(arabic), conditions._structure(english))
         self.assertEqual(set(conditions._descriptions(arabic)), set(conditions._descriptions(english)))
         self.assertNotEqual(arabic, english)
-        self.assertEqual(conditions.condition_metadata("ar")["version"],
-                         conditions.condition_metadata("en")["version"])
+        self.assertEqual(conditions.condition_metadata("ar")["interface_id"],
+                         conditions.condition_metadata("en")["interface_id"])
         for language in ("ar", "en"):
             metadata = conditions.condition_metadata(language)
             raw = (conditions.ROOT / conditions.EXPECTED_REFS[language]).read_bytes()
@@ -121,14 +121,30 @@ class GovernmentConditionTests(unittest.TestCase):
             with self.assertRaises(ConstructionError):
                 conditions.load_condition_trial("ar", **kwargs)
 
-    def test_revision_is_explicit_and_old_task_cannot_use_new_conditions(self):
+    def test_task_identity_is_unversioned_and_revision_selectors_are_rejected(self):
         task = conditions.task_for_condition("ar")
-        self.assertEqual(task["task_version"], "3.0")
+        metadata = conditions.condition_metadata("ar")
         self.assertNotIn("context", task["agent_input"])
-        self.assertEqual(conditions.condition_metadata("ar")["task_version"], "3.0")
-        task["task_version"] = "1.0"
-        with self.assertRaisesRegex(ConstructionError, "revision"):
-            conditions.task_for_condition("ar", task)
+        self.assertNotIn("task_version", task)
+        self.assertNotIn("task_version", metadata)
+        self.assertNotIn("version", metadata)
+        self.assertEqual(metadata["interface_id"], "gov-complete-document-tools")
+        for field in ("version", "task_version"):
+            with self.subTest(field=field), self.assertRaisesRegex(ConstructionError, "unversioned"):
+                conditions.task_for_condition("ar", {**task, field: "obsolete"})
+
+    def test_condition_identity_and_absence_of_revision_selectors_are_enforced(self):
+        original = conditions._read
+        for field, value in (("interface_id", "different-interface"),
+                             ("task_version", "obsolete"), ("version", "obsolete")):
+            def altered(path):
+                result = original(path)
+                if path == conditions.CONDITIONS_PATH:
+                    result[field] = value
+                return result
+            with self.subTest(field=field), patch.object(conditions, "_read", side_effect=altered):
+                with self.assertRaises(ConstructionError):
+                    conditions.load_condition_trial("ar")
 
     def test_error_presentation_mapping_is_validated_and_default_runtime_is_unchanged(self):
         for invalid in ([], {"": "text"}, {"NOT_FOUND": ""}, {"NOT_FOUND": 12}):

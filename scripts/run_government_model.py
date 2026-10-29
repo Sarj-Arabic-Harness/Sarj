@@ -25,20 +25,16 @@ sys.path.insert(0, str(ROOT))
 
 from evaluation.evaluate import digest_record, evaluate_run
 from runtime.semantic_interpreter import MAX_REQUEST_BYTES, RESPONSES_URL, _read_response
-from domains.government.scenarios.lb_civil_extract_inquiry.conditions import (
-    condition_metadata, error_messages_for, load_condition_trial,
-    task_for_condition, tools_for_condition,
-)
 from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
 from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v7-full-document-task1"
+ADAPTER_VERSION = "government-responses-v7"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
-# Task 1 v3 exposes generic discovery over complete retained documents. Keep
-# the existing interfaces of the other scenarios independent of that revision.
+# Task 1 exposes generic discovery over complete retained documents.
+# The other scenarios keep their own source and artifact interfaces.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
 SOURCE_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
@@ -304,9 +300,8 @@ def _validate_condition_trial(trial, tool_language, *, bindings=lb_conditions):
     policy, schemas, error prose and scoring still belong to this condition.
     """
     expected = bindings.task_for_condition(tool_language)
-    for field in ("task_id", "task_version", "domain", "language", "agent_input", "environment",
-                  "evaluation", "user_simulator", "events"):
-        if trial.task.get(field) != expected.get(field):
+    for field in (set(trial.task) | set(expected)) - {"protocol"}:
+        if field not in trial.task or field not in expected or trial.task[field] != expected[field]:
             raise ValueError(f"Injected trial differs from the selected language condition: {field}")
     if list(trial.tools.values()) != bindings.tools_for_condition(tool_language):
         raise ValueError("Injected trial tool definitions differ from the selected language condition")
@@ -360,9 +355,11 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     tools = _api_tools(initial["tools"], tool_language)
     history = [{"role": "developer", "content": _runtime_message(initial["protocol"])},
                {"role": "user", "content": initial["agent_input"]["user_request"]}]
+    task_identity = {"task_id": task_id}
+    if "task_version" in trial.task:
+        task_identity["task_version"] = trial.task["task_version"]
     settings = {"requested_model": model, "adapter_version": ADAPTER_VERSION,
-                "task_id": task_id,
-                "task_version": trial.task.get("task_version"),
+                **task_identity,
                 "prompt_presentation": PROMPT_PRESENTATION,
                 "endpoint": RESPONSES_URL, "store": False, "parallel_tool_calls": False,
                 "timeout_seconds": timeout_seconds, "max_output_tokens": max_output_tokens,
@@ -490,12 +487,11 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     save(destination / "public_view.json", trial.public_view())
     save(destination / "evaluation.pending.json", evaluation)
     save(destination / "review.template.json", _review_template(record))
-    save(destination / "manifest.json", {"created_at_utc": stamp, "task_id": task_id,
-         "task_version": trial.task.get("task_version"),
+    save(destination / "manifest.json", {"created_at_utc": stamp, **task_identity,
          "sha256": hashes, "input_files_unchanged_during_run": unchanged,
          "condition": deepcopy(condition),
          "purpose": "Private model-pilot evidence; no completed human review"})
-    summary = {"task_id": task_id, "task_version": trial.task.get("task_version"),
+    summary = {**task_identity,
                "execution_kind": execution_kind, "termination": record["termination"],
                "condition": deepcopy(condition),
                "evaluation_status": evaluation["evaluation_status"], "task_success": evaluation["task_success"],

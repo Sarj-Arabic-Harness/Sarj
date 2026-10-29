@@ -1,6 +1,6 @@
 # Complete retained documents for Task 1
 
-Task 1 version 3 uses the entire readable text of four retained official sources: two HTML captures and all five native pages of two PDFs. `full_sources.json` is the corpus manifest. The original captures remain unchanged under `domains/government/sources/evidence/dgcs_20261025/`.
+Task 1 uses the entire readable text of four retained official sources: two HTML captures and all five native pages of two PDFs. `full_sources.json` is the corpus manifest. The original captures remain unchanged under `domains/government/sources/evidence/dgcs_20261025/`.
 
 `text/` contains the complete text actually available to the model. Each HTML capture has one structural page; PDF page numbers match the originals. Every nonempty line receives a mechanical one-based address. Lines wrap at 180 characters without splitting words. No question, reference answer, relevance labels or answer-selected passage boundaries enter extraction. Navigation, unrelated service tables, cover/back-cover wording and form fields remain available. The tool layer can search this whole corpus or return any requested page/line range.
 

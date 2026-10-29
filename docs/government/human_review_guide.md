@@ -1,6 +1,6 @@
 # Human review: start here
 
-**Current checkpoint, 29 October 2026:** review the four executable tasks before constructing more tasks. Task 1 is now **v3.0**, with complete-document search/read and model-selected citations. Its [fresh API pair](task1_v3_live_pilot_01.md) is complete. This checkpoint comprises **four task/evidence reviews and eight current-version model episodes**. Four older Task 1 v1/v2 episodes remain historical. Both tool conditions keep Arabic questions and answers. No formal human approval or scores have been supplied.
+**Current checkpoint, 29 October 2026:** review the four executable tasks before constructing more tasks. Task 1 uses complete-document search/read and model-selected citations. Its [fresh API pair](task1_live_pilot_01.md) is complete. This checkpoint comprises **four task/evidence reviews and eight current-version model episodes**. Four older Task 1 episodes remain historical. Both tool conditions keep Arabic questions and answers. No formal human approval or scores have been supplied.
 
 On GitHub choose the `government-domain` branch, then open `docs/government/human_review_guide.md`. Every link below points to the exact retained input version or original output. The broader [archive index](review_archive.md) preserves the historical and software material too.
 
@@ -22,7 +22,7 @@ Read AI inspection notes after making your own judgments if you want to avoid be
 | `policy.md` | The minimal Arabic evidence/citation instruction supplied to the model. Its filename does not imply extra governmental rules. |
 | `public_initial.json` and `api_calls/001.request.json` | The actual public task/tool view and exact first provider request. Use these to inspect what the model really received. |
 | Original `evidence/` files | Actual HTML/PDF captures and, where retained, page images. Verify source identity, full relevant wording and scope. Capture dates are not rule-effective dates. |
-| `sources.json` or Task 1's `full_sources.json` | Actual tool-accessible text and addresses. Task 1 v3 exposes complete retained text; its `db.json` only holds document IDs. Compare them with the originals, especially scanned-PDF transcriptions, lists and table columns. |
+| `sources.json` or Task 1's `full_sources.json` | Actual tool-accessible text and addresses. Task 1 exposes complete retained text; its `db.json` only holds document IDs. Compare them with the originals, especially scanned-PDF transcriptions, lists and table columns. |
 | `source_notes.json` | Provenance, extraction choices and unresolved source/review gaps. |
 | `reference_answer.md` and `reference.json` | An example answer and the required/forbidden claims with evidence. Equivalent supported answers should be allowed; exact wording is not required. Neither file is shown to the task model. |
 | `tools.ar.json`, `tools.json`, `conditions.json` | Arabic/English descriptions, argument/result contracts and ordinary error messages. Check linguistic and operational equivalence. |
@@ -37,9 +37,9 @@ Read AI inspection notes after making your own judgments if you want to avoid be
 
 Task materials below use the Arabic episode's frozen `inputs/`; these include both tool-language definitions. Each English episode separately retains the same full input snapshot. You need review common source/reference material once, then review both actual runs.
 
-### Task 1: Lebanon — electronic individual civil extract, v3.0
+### Task 1: Lebanon — electronic individual civil extract
 
-[Actual pilot/report](task1_v3_live_pilot_01.md) · [Complete frozen package](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/) · [Revision rationale](task1_revision_3.md)
+[Actual pilot/report](task1_live_pilot_01.md) · [Complete frozen package](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/) · [Task design](task1_design.md)
 
 | Component | Open |
 | --- | --- |
@@ -51,12 +51,12 @@ Task materials below use the Arabic episode's frozen `inputs/`; these include bo
 
 | Actual episode | All API steps | Model response | Exact initial API input | Blank run review | Trace and results |
 | --- | --- | --- | --- | --- | --- |
-| Arabic tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/api_walkthrough.md) | [Final](task1_v3_ar_answer.md) | [First request](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/api_calls/001.request.json) | [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/review.template.json) | [Trace](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/record.json) · [Results](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/evaluation.pending.json) |
-| English tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/api_walkthrough.md) | [Final](task1_v3_en_answer.md) | [First request](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/api_calls/001.request.json) | [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/review.template.json) | [Trace](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/record.json) · [Results](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/evaluation.pending.json) |
+| Arabic tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/api_walkthrough.md) | [Final](task1_ar_answer.md) | [First request](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/api_calls/001.request.json) | [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/review.template.json) | [Trace](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/record.json) · [Results](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/evaluation.pending.json) |
+| English tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/api_walkthrough.md) | [Final](task1_en_answer.md) | [First request](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/api_calls/001.request.json) | [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/review.template.json) | [Trace](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/record.json) · [Results](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/evaluation.pending.json) |
 
 **Focus:** verify full-text coverage/transcription, source scope, arbitrary chosen citation support, printed fee discrepancies and unknown current applicability. Check that deadlines from other services are not borrowed. Within-document arithmetic is not automatically a forbidden current tariff or cross-document total; assess the model’s exact framing. Both episodes have three automatic passes, while semantics and Quality remain pending.
 
-The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their README records the pre-inference software checkpoint. The current status is the pilot report above. Older [v2 API evidence](live_pilot_02.md) stays in the [archive](review_archive.md) and must use its original criteria, not v3’s grader.
+The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their README records the pre-inference software checkpoint. The current status is the pilot report above. Older experiments stay in the [historical index](history/task1/README.md) and must use their original criteria and frozen code. Task 1 has one active implementation; source hashes and commits identify each recorded experiment.
 
 ### Task 2: Egypt — document-attestation preparation
 
@@ -132,7 +132,7 @@ For each item, state **pass**, **corrections needed**, or **unable/not yet revie
 - Evaluation is fair; claimed difficulty and capabilities are actually elicited. Repeated calls alone do not prove planning or memory.
 - Arabic/English tool descriptions, parameter/result explanations and ordinary errors convey equivalent meaning.
 
-If you checked only transcription or document interpretation, say that; it does not automatically certify current administrative applicability. A task defect and a model mistake are different findings. Record a defect against the frozen version before deciding on a later revision.
+If you checked only transcription or document interpretation, say that; it does not automatically certify current administrative applicability. A task defect and a model mistake are different findings. Record a defect against the frozen inputs before changing the task.
 
 ### Separately for each model run
 
@@ -163,7 +163,7 @@ You can reply here in Arabic or English, one task or one component at a time. Fo
 
 ```text
 Reviewer:
-Task and version:
+Task ID and run/commit:
 
 Task/evidence review:
 - Source/transcription accuracy:
@@ -187,4 +187,4 @@ English-tool run:
 
 I can enter your explicit judgments into separately saved review records, map quoted evidence to the original trace and run the matching grader. Missing ratings remain pending. You do not need to execute Python, switch historical commits or format JSON yourself.
 
-If you prefer JSON, copy each `review.template.json` **outside the archived run directory** and fill the copy. Preserve its `run_digest`; supply reviewer identity, boolean check results, nonempty reasons and nonempty lists of actual integer `trace[].seq` values in `evidence`. API-call numbers and source-passage IDs are not substitutes for those integers. Preserve all original records, snapshots and templates. Any changes to tasks after review need a separate version; historical experiments retain their original criteria.
+If you prefer JSON, copy each `review.template.json` **outside the archived run directory** and fill the copy. Preserve its `run_digest`; supply reviewer identity, boolean check results, nonempty reasons and nonempty lists of actual integer `trace[].seq` values in `evidence`. API-call numbers and source-passage IDs are not substitutes for those integers. Preserve all original records, snapshots and templates. Any change after review needs a new frozen input snapshot and run; historical experiments retain their original criteria.

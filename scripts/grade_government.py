@@ -92,20 +92,14 @@ def required_input_paths():
 
 
 def _task_for_recorded_condition(record, manifest, base_task):
-    """Bind a labelled episode to its exact trusted language condition.
+    """Bind every episode to its exact trusted language condition.
 
-    Legacy unlabelled software records may still use the canonical task. A model
-    episode or any condition-labelled artifact cannot silently fall back to it.
     Called only after all retained and current input hashes have been verified.
+    Historical unlabelled records require their original grader checkout.
     """
-    required = ("condition" in record or "condition" in manifest or
-                record.get("run_type") in {"model_agent", "mocked_model_agent"} or
-                "model_run_settings" in record)
-    if not required:
-        return base_task
     condition = record.get("condition")
     if not isinstance(condition, dict):
-        raise InputVersionError("A labelled/model run requires its recorded language condition")
+        raise InputVersionError("Every run requires its recorded language condition")
     language = condition.get("tool_language")
     if language not in {"ar", "en"}:
         raise InputVersionError("Unknown recorded tool-language condition")

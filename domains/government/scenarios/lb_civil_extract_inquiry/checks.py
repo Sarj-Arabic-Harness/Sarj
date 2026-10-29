@@ -40,7 +40,7 @@ def _replay(record):
     catalogue = json.loads((tools.PACKAGE / "tools.json").read_text(encoding="utf-8"))
     schemas = {tool["name"]: tool for tool in catalogue}
     messages = error_messages_for(record["task"]["language"]["tool_error_messages"])
-    bad, observations, public, evidence = [], [], [], []
+    bad, observations, public = [], [], []
     pending, seen_ids, finals, terminated, snapshots = None, set(), [], False, 0
     if not _same(record.get("initial_state"), state):
         bad.append((-1, "initial state differs from the trusted document catalogue"))
@@ -129,7 +129,6 @@ def _replay(record):
                         observations.append({"seq": seq, "document_id": window["document"]["document_id"],
                                              "page": window["page"],
                                              "lines": {line["line"] for line in window["lines"]}})
-            evidence.append(seq)
             pending = None
         elif kind in {"assistant_message", "final"}:
             if (pending is not None or finals or entry.get("visibility") != "agent"
@@ -154,7 +153,7 @@ def _replay(record):
     elif finals or record.get("final_answer") != "":
         bad.append((-1, "non-final episode has a final answer"))
     return {"corpus": corpus, "observed": observations, "public": public,
-            "bad": bad, "evidence": evidence}
+            "bad": bad}
 
 
 def observed_evidence_integrity(record, check):

@@ -130,11 +130,11 @@ def export(run_dir, output=None):
     if not isinstance(task, dict) or not isinstance(task.get("task_id"), str):
         raise EvidenceError("Record must identify its task")
     condition = record.get("condition", {}).get("id", "unlabelled")
+    revision = f"Task revision: `{task['task_version']}`. " if "task_version" in task else ""
     lines = [f"# Exact API walkthrough — {task['task_id']} — {condition}\n",
              "Generated from retained request/response files; no inference or task execution was rerun. "
              "This describes observable inputs and outputs, not private internal reasoning or a human correctness grade.\n",
-             f"Task revision: `{task.get('task_version', 'unrecorded')}`. "
-             f"Requested model: `{settings.get('requested_model', 'unrecorded')}`. "
+             revision + f"Requested model: `{settings.get('requested_model', 'unrecorded')}`. "
              f"Retained API attempts: **{len(attempts)}**. "
              f"Run classification: `{record.get('run_type', 'unrecorded')}`.\n",
              "The raw request links contain the complete submitted JSON. Instructions and tool definitions "

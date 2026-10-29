@@ -1,7 +1,7 @@
 """Read-only search and arbitrary page/line access over complete retained text.
 
 Indexing is independent of the task and private reference answer. Every line
-can be read and cited; no former E/L/F/C passage selection is used here.
+can be read and cited through its page and line coordinates.
 """
 from copy import deepcopy
 import json
@@ -14,13 +14,9 @@ from runtime.types import ToolError, ToolResult
 from . import full_corpus
 
 PACKAGE = Path(__file__).resolve().parent
-ROOT = PACKAGE.parents[3]
 DB_PATH = PACKAGE / "db.json"
 TOOLS_PATH = PACKAGE / "tools.json"
 TOOL_NAMES = {"list_documents", "search_documents", "read_document"}
-METADATA_FIELDS = ("document_id", "title", "url", "media_type", "captured_at_utc", "sha256",
-                   "publication_date", "effective_from", "effective_until",
-                   "page_count", "page_line_counts")
 WINDOW_LINES = 8
 WINDOW_STRIDE = 4
 
