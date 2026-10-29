@@ -11,8 +11,9 @@ answer passages or relevant-line map.
 V3 is an executable development draft. Independent administrative, Arabic,
 transcription and bilingual-interface review remain pending. The historical
 [v1](live_pilot_01.md) and [v2](live_pilot_02.md) API pairs exercised earlier
-interfaces; no live v3 pair has been run. A fresh pair is needed to observe model
-behavior under the new retrieval and citation contract.
+interfaces. The [actual v3 pair](task1_v3_live_pilot_01.md) completed on 29 October
+2026 with 10 requests, 9 tool calls and three automatic passes per condition.
+Formal semantic/Quality review remains pending.
 
 ```mermaid
 flowchart TD

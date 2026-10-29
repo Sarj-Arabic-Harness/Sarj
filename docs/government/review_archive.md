@@ -2,13 +2,24 @@
 
 This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **four distinct executable tasks and ten retained API episodes**: six episodes for current Tasks 2–4, plus four historical Task 1 v1/v2 episodes. The current Task 1 v3 has no live API episodes yet. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
+There are **four distinct executable tasks and twelve retained API episodes**: eight episodes for the current four tasks, including the new Task 1 v3 pair, plus four historical Task 1 v1/v2 episodes. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
 
 ## Where to start
 
 Start with a task's report, then open both API walkthroughs below. Each walkthrough shows the actual initial request and tools, subsequent tool observations, model outputs and usage, with links to the raw request/response JSON. It does not reveal readable hidden reasoning; any opaque provider continuation remains in the original raw payloads.
 
 Use the frozen `inputs/` alongside each episode to inspect the exact source documents, task, tool language, reference criteria and evaluator used at execution. Current files elsewhere in the repository may have changed since that run. For Egypt, review **both saved guide revisions** as well as the final answer: the corrected draft cannot erase a wrong initial draft.
+
+### Task 1 — Lebanon civil-extract inquiry, current v3.0
+
+[Actual pilot and execution explanation](task1_v3_live_pilot_01.md) · [Pre-inference plan](../../runs/government-model-pair-v3-20261029T144959.661484Z/plan.json) · [Technical audit](../../runs/government-model-pair-v3-20261029T144959.661484Z/technical_audit.json)
+
+| Condition | Exact API walkthrough | Model answer | Record / blank human review | Frozen inputs |
+| --- | --- | --- | --- | --- |
+| Arabic tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/api_walkthrough.md) | [Final](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/final_answer.md) | [Record](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/record.json) · [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/review.template.json) | [Snapshot](../../runs/government-model-pair-v3-20261029T144959.661484Z/ar/inputs/) |
+| English tools | [Walkthrough](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/api_walkthrough.md) | [Final](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/final_answer.md) | [Record](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/record.json) · [Template](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/review.template.json) | [Snapshot](../../runs/government-model-pair-v3-20261029T144959.661484Z/en/inputs/) |
+
+Both completed with 10 API requests, 9 tool calls and 3 automatic passes. The 168 input files match commit `2b243866c704af203f5a7a814f97fb2753626528`; formal semantic/Quality grades remain pending. Use this frozen version when grading the new episodes. No old episode, source, template or reference was rewritten.
 
 ### Task 1 — Lebanon civil-extract inquiry, historical v2.0
 
@@ -19,7 +30,7 @@ Use the frozen `inputs/` alongside each episode to inspect the exact source docu
 | Arabic | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs) |
 | English | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/inputs) |
 
-The current [v3 task](task1_revision_3.md) needs fresh model episodes. The retained v2 version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
+The current [v3 task](task1_revision_3.md) has a [new completed pair](task1_v3_live_pilot_01.md). The retained v2 version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
 
 ### Task 2 — Egyptian document-attestation guide, v1.0
 
@@ -105,4 +116,8 @@ Only the explicit government archive is published by this change. New run direct
 
 ## Task 1 v3 software evidence
 
-The [v3 validation report](task1_v3_validation.md) links the final full-document Arabic/English replays and documents all six retained development attempts. The final pair passes 36 authored controls with stable inputs; one intermediate attempt retains an input-stability failure during documentation editing. The archive now covers 6,277 files (447,458,762 bytes). All 4,743 previous hashes are unchanged. No live v3 model episode has been added.
+The [v3 validation report](task1_v3_validation.md) links the final full-document Arabic/English replays and documents all six retained development attempts. The final pair passes 36 authored controls with stable inputs; one intermediate attempt retains an input-stability failure during documentation editing. The archive now covers 6,277 files (447,458,762 bytes). All 4,743 previous hashes are unchanged. This describes the software-validation checkpoint; the subsequent v3 live pair is linked below.
+
+## Task 1 v3 live archive extension
+
+The actual v3 pair adds 569 files (43180938 bytes), making **6846 files across 34 directories**. All 6,277 previously archived hashes remain unchanged. There are now6 actual model pairs / 12 episodes: 8 current-version episodes and 4 historical Task 1 episodes, still 4 distinct tasks. The new pair’s exact snapshots, requests/responses, model answers, reviews and usage are retained.

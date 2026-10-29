@@ -15,8 +15,9 @@ passed that version's deterministic checks; semantic/Quality grading remains
 pending. The [actual v2 pair](live_pilot_02.md) also completed with automatic
 checks passed and human grading pending. Both are historical records: they used
 selected source passages and do not test v3's full-document retrieval and
-model-selected evidence. No live v3 API pair has been run. Testing this revision
-requires two fresh episodes with its matching sources, tools and grader.
+model-selected evidence. The [actual v3 pair](task1_v3_live_pilot_01.md) completed on 29 October 2026: both
+episodes used 10 requests and 9 tool calls, with three automatic checks passed.
+Semantic/Quality review remains pending. Its 168 inputs match commit `2b24386`.
 
 The CLI requires an explicit `--tool-language ar` or `--tool-language en`.
 These [matched conditions](tool_language_conditions.md) vary tool descriptions,
