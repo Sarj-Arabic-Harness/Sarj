@@ -35,15 +35,18 @@ from domains.government.scenarios.ae_identity_service_routing import conditions 
 from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v6-lb-identity-packet"
+ADAPTER_VERSION = "government-responses-v7-full-document-task1"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
-ALLOWED_TOOLS = {"list_source_documents", "read_source_document"}
+# Task 1 v3 exposes generic discovery over complete retained documents. Keep
+# the existing interfaces of the other scenarios independent of that revision.
+ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
+SOURCE_TOOLS = {"list_source_documents", "read_source_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
-    "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
-    "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
+    "GOV-GI-AE-001-ar": (ae_conditions, SOURCE_TOOLS),
+    "GOV-TA-EG-001-ar": (eg_conditions, SOURCE_TOOLS | {"read_guide", "save_guide"}),
     "GOV-TA-LB-002-ar": (lb_identity_conditions,
-                         ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
+                         SOURCE_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
 }
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
 
@@ -157,7 +160,8 @@ def save(path, value):
 
 def snapshot_inputs(destination):
     """Retain exact task/runtime/evaluator inputs, including original sources."""
-    files = [Path(__file__).resolve(), ROOT / "scripts/grade_government.py",
+    files = [Path(__file__).resolve(), ROOT / "scripts/run_government_software.py",
+             ROOT / "scripts/grade_government.py",
              ROOT / "scripts/grade_attestation.py", ROOT / "scripts/grade_uae_identity.py",
              ROOT / "scripts/grade_identity_replacement.py",
              ROOT / "scripts/export_government_walkthrough.py"]

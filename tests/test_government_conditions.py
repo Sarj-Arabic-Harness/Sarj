@@ -40,22 +40,27 @@ class GovernmentConditionTests(unittest.TestCase):
 
     def test_successful_observations_are_identical_and_runs_are_isolated(self):
         trials = [conditions.load_condition_trial(language) for language in ("ar", "en")]
-        listings = [trial.call("list_source_documents") for trial in trials]
+        listings = [trial.call("list_documents") for trial in trials]
         self.assertEqual(*listings)
+        search = [trial.call("search_documents", query="وفاة", limit=2) for trial in trials]
+        self.assertEqual(*search)
+        self.assertGreater(search[0]["total_matches"], 0)
         for source in listings[0]["documents"]:
-            observed = [trial.call("read_source_document", source_id=source["source_id"]) for trial in trials]
-            self.assertEqual(*observed)
+            for page in range(1, source["page_count"] + 1):
+                observed = [trial.call("read_document", document_id=source["document_id"],
+                                       page=page, max_lines=120) for trial in trials]
+                self.assertEqual(*observed)
         trials[0].state["test_only_isolation_marker"] = True
         self.assertNotIn("test_only_isolation_marker", trials[1].state)
 
     def test_all_argument_error_paths_are_localized_before_the_public_observation(self):
-        invalid = [None, {}, {"source_id": 7}, {"source_id": ""},
-                   {"source_id": "x" * 101}, {"source_id": "x", "extra": True}]
+        invalid = [None, {}, {"document_id": 7}, {"document_id": ""},
+                   {"document_id": "x" * 101}, {"document_id": "x", "extra": True}]
         for language in ("ar", "en"):
             trial = conditions.load_condition_trial(language)
             for arguments in invalid:
                 with self.subTest(language=language, arguments=arguments):
-                    observed = trial.step({"type": "tool_call", "name": "read_source_document", "arguments": arguments})
+                    observed = trial.step({"type": "tool_call", "name": "read_document", "arguments": arguments})
                     self.assertEqual(observed["error"]["code"], "INVALID_ARGUMENTS")
                     self.assertEqual(observed["error"]["message"], conditions.error_messages_for(language)["INVALID_ARGUMENTS"])
                     last = trial.public_view()["messages"][-1]
@@ -66,13 +71,27 @@ class GovernmentConditionTests(unittest.TestCase):
             self.assertTrue(all(entry["visibility"] == "private" for entry in diagnostics))
             self.assertNotIn("native_message", json.dumps(trial.public_view()))
 
+    def test_search_errors_missing_ranges_and_unknown_tools_use_the_condition_language(self):
+        cases = [("search_documents", {"query": "---"}, "INVALID_ARGUMENTS"),
+                 ("read_document", {"document_id": "DGCS-ELECTRONIC-20261025", "page": 999}, "NOT_FOUND"),
+                 ("search_documents", {"query": "نص", "document_id": "missing"}, "NOT_FOUND"),
+                 ("read_source_document", {}, "UNKNOWN_TOOL")]
+        for language in ("ar", "en"):
+            trial = conditions.load_condition_trial(language)
+            for name, arguments, code in cases:
+                with self.subTest(language=language, name=name):
+                    observed = trial.step({"type": "tool_call", "name": name, "arguments": arguments})
+                    self.assertEqual(observed["error"]["code"], code)
+                    self.assertEqual(observed["error"]["message"], conditions.error_messages_for(language)[code])
+            self.assertEqual(trial.state, trial.initial_state)
+
     def test_executable_schema_drift_cannot_be_disguised_as_translation(self):
         original = conditions._read
 
         def altered(path):
             value = original(path)
             if path.name == "tools.ar.json":
-                value[1]["parameters"]["properties"]["source_id"]["maxLength"] = 101
+                next(t for t in value if t["name"] == "read_document")["parameters"]["properties"]["document_id"]["maxLength"] = 101
             return value
 
         with patch.object(conditions, "_read", side_effect=altered):
@@ -86,7 +105,7 @@ class GovernmentConditionTests(unittest.TestCase):
                 value = original(path)
                 if path.name == "tools.ar.json":
                     if change == "description":
-                        del value[1]["parameters"]["properties"]["source_id"]["description"]
+                        del next(t for t in value if t["name"] == "read_document")["parameters"]["properties"]["document_id"]["description"]
                     else:
                         value[0]["errors"][0]["description"] = "deliberately mismatched test translation"
                 return value
@@ -104,9 +123,9 @@ class GovernmentConditionTests(unittest.TestCase):
 
     def test_revision_is_explicit_and_old_task_cannot_use_new_conditions(self):
         task = conditions.task_for_condition("ar")
-        self.assertEqual(task["task_version"], "2.0")
+        self.assertEqual(task["task_version"], "3.0")
         self.assertNotIn("context", task["agent_input"])
-        self.assertEqual(conditions.condition_metadata("ar")["task_version"], "2.0")
+        self.assertEqual(conditions.condition_metadata("ar")["task_version"], "3.0")
         task["task_version"] = "1.0"
         with self.assertRaisesRegex(ConstructionError, "revision"):
             conditions.task_for_condition("ar", task)
@@ -116,8 +135,8 @@ class GovernmentConditionTests(unittest.TestCase):
             with self.subTest(mapping=invalid), self.assertRaises(ConstructionError):
                 load_trial(conditions.TASK_ID, tool_error_messages=invalid)
         trial = load_trial(conditions.TASK_ID)
-        result = trial.call("read_source_document", source_id="missing")
-        self.assertEqual(result["error"]["message"], "No retained source has that identifier.")
+        result = trial.call("read_document", document_id="missing")
+        self.assertEqual(result["error"]["message"], "No retained document, page or line range has that address.")
         self.assertEqual(trial.tool_error_messages, {})
 
 

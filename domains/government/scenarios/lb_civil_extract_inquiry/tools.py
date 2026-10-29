@@ -1,101 +1,136 @@
-"""Read-only access to retained DGCS evidence, with verified original bytes.
+"""Read-only search and arbitrary page/line access over complete retained text.
 
-The tool interface accepts source identifiers, never filesystem paths or URLs.
-Passages are attributed extractions/transcriptions, not replacement originals.
+Indexing is independent of the task and private reference answer. Every line
+can be read and cited; no former E/L/F/C passage selection is used here.
 """
 from copy import deepcopy
-import hashlib
 import json
 from pathlib import Path
+import re
+import unicodedata
 
+from runtime.schema import validate
 from runtime.types import ToolError, ToolResult
-
+from . import full_corpus
 
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[3]
 DB_PATH = PACKAGE / "db.json"
-METADATA_FIELDS = (
-    "source_id", "title", "url", "captured_at_utc", "sha256",
-    "publication_date", "effective_from", "effective_until",
-)
-PASSAGE_FIELDS = ("passage_id", "locator", "text", "extraction_method")
+TOOLS_PATH = PACKAGE / "tools.json"
+TOOL_NAMES = {"list_documents", "search_documents", "read_document"}
+METADATA_FIELDS = ("document_id", "title", "url", "media_type", "captured_at_utc", "sha256",
+                   "publication_date", "effective_from", "effective_until",
+                   "page_count", "page_line_counts")
+WINDOW_LINES = 8
+WINDOW_STRIDE = 4
+
+
+def trusted_corpus():
+    """Verify whole originals, complete representations and coverage bindings."""
+    return full_corpus.load_verified_corpus()
 
 
 def trusted_database():
-    """Load package-owned evidence rather than trusting a recorded answer/state."""
-    data = json.loads(DB_PATH.read_text(encoding="utf-8"))
-    documents = data.get("documents")
-    if not isinstance(documents, list) or not documents:
-        raise ValueError("Government evidence database requires documents")
-    ids = [document["source_id"] for document in documents]
-    if len(ids) != len(set(ids)):
-        raise ValueError("Duplicate government source identifier")
-    for document in documents:
-        passages = document["passages"]
-        passage_ids = [passage["passage_id"] for passage in passages]
-        if not passages or len(passage_ids) != len(set(passage_ids)):
-            raise ValueError("Source passages require unique identifiers")
-        public_document(document)
-    return data
+    corpus = trusted_corpus()
+    expected = {"document_ids": [document["document_id"] for document in corpus["documents"]]}
+    actual = json.loads(DB_PATH.read_text(encoding="utf-8"))
+    if actual != expected:
+        raise RuntimeError("Initial document catalogue differs from the verified complete corpus")
+    return deepcopy(expected)
 
 
 def public_metadata(document):
-    return {field: deepcopy(document[field]) for field in METADATA_FIELDS}
+    return {"document_id": document["document_id"], "title": document["title"],
+            "url": document["url"], "media_type": document["media_type"],
+            "captured_at_utc": document["captured_at_utc"],
+            "sha256": document["original"]["sha256"],
+            "publication_date": document.get("publication_date"),
+            "effective_from": document.get("effective_from"),
+            "effective_until": document.get("effective_until"),
+            "page_count": len(document["pages"]),
+            "page_line_counts": [len(page["lines"]) for page in document["pages"]]}
 
 
-def public_document(document):
-    return {
-        **public_metadata(document),
-        "passages": [{field: deepcopy(passage[field]) for field in PASSAGE_FIELDS}
-                     for passage in document["passages"]],
-    }
+def public_window(document, page, start_line, max_lines):
+    """Return a caller-selected span of unchanged full-document lines."""
+    total = len(page["lines"])
+    if start_line > total and not (total == 0 and start_line == 1):
+        raise ToolError("NOT_FOUND", "No retained document, page or line range has that address.")
+    end_line = min(total, start_line + max_lines - 1)
+    return {"document": public_metadata(document), "page": page["page"],
+            "total_lines": total, "start_line": start_line, "end_line": end_line,
+            "next_line": end_line + 1 if end_line < total else None,
+            "lines": [{"line": line, "text": page["lines"][line - 1]}
+                      for line in range(start_line, end_line + 1)],
+            "extraction_method": page["extraction_method"],
+            "human_review_pending": page["human_review_pending"],
+            "coverage_notes": deepcopy(page.get("coverage_notes", []))}
 
 
-def verify_capture(document):
-    """Missing/corrupt resources are infrastructure errors, not agent mistakes."""
-    relative = Path(document["capture_path"])
-    path = (ROOT / relative).resolve()
-    if relative.is_absolute() or not path.is_relative_to(ROOT):
-        raise RuntimeError("Source capture must stay inside the selected checkout")
-    try:
-        content = path.read_bytes()
-    except OSError as exc:
-        raise RuntimeError("Required retained government source is unavailable") from exc
-    if (len(content) != document["byte_count"] or
-            hashlib.sha256(content).hexdigest() != document["sha256"]):
-        raise RuntimeError("Retained government source failed integrity verification")
+def normalize_search(text):
+    """Transparent lexical normalization only; returned source text is untouched."""
+    text = unicodedata.normalize("NFKC", text).casefold()
+    text = "".join(char for char in text if unicodedata.category(char) != "Mn" and char != "ـ")
+    text = text.translate(str.maketrans("أإآٱى٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹",
+                                      "ااااي01234567890123456789"))
+    return text
 
 
-def _source(state, source_id, trusted):
-    expected = trusted[source_id]
-    candidates = [document for document in state.get("documents", [])
-                  if document.get("source_id") == source_id]
-    if len(candidates) != 1:
-        raise RuntimeError("Frozen government source state is missing or ambiguous")
-    current = candidates[0]
-    if (public_document(current) != public_document(expected) or
-            current.get("capture_path") != expected["capture_path"] or
-            current.get("byte_count") != expected["byte_count"]):
-        raise RuntimeError("Frozen government source state differs from the trusted package")
-    verify_capture(expected)
-    return expected
+def query_terms(query):
+    return list(dict.fromkeys(re.findall(r"[^\W_]+", normalize_search(query), flags=re.UNICODE)))
+
+
+def _search(corpus, arguments):
+    terms = query_terms(arguments["query"])
+    if not terms:
+        raise ToolError("INVALID_ARGUMENTS", "Search needs at least one letter or digit.")
+    document_id = arguments.get("document_id")
+    documents = corpus["documents"]
+    if document_id is not None:
+        documents = [document for document in documents if document["document_id"] == document_id]
+        if not documents:
+            raise ToolError("NOT_FOUND", "No retained document, page or line range has that address.")
+    matches = []
+    # Full coverage: every line belongs to at least one window. The query alone
+    # controls inclusion. Corpus/page/start-line order is stable, with no gold
+    # answer scores, service-specific words or preferred document ranking.
+    for document in documents:
+        for page in document["pages"]:
+            lines = page["lines"]
+            for start in range(0, len(lines), WINDOW_STRIDE):
+                text = normalize_search("\n".join(lines[start:start + WINDOW_LINES]))
+                if all(term in text for term in terms):
+                    matches.append(public_window(document, page, start + 1, WINDOW_LINES))
+    offset, limit = arguments.get("offset", 0), arguments.get("limit", 5)
+    selected = matches[offset:offset + limit]
+    next_offset = offset + len(selected)
+    return {"query": arguments["query"], "normalized_terms": terms, "offset": offset,
+            "total_matches": len(matches),
+            "next_offset": next_offset if next_offset < len(matches) else None,
+            "matches": selected}
 
 
 def execute(state, name, arguments):
-    if name not in {"list_source_documents", "read_source_document"}:
-        raise ToolError("UNKNOWN_TOOL", "This inquiry offers source listing and reading only.")
-    required = set() if name == "list_source_documents" else {"source_id"}
-    if (not isinstance(arguments, dict) or set(arguments) != required or
-            (required and (type(arguments["source_id"]) is not str or
-                           not arguments["source_id"].strip()))):
-        raise ToolError("INVALID_ARGUMENTS", "Use exactly the documented source-tool arguments.")
-    trusted = {document["source_id"]: document
-               for document in trusted_database()["documents"]}
-    if name == "list_source_documents":
-        documents = [public_metadata(_source(state, source_id, trusted))
-                     for source_id in trusted]
-        return ToolResult({"documents": documents})
-    source_id = arguments["source_id"]
-    if source_id not in trusted:
-        raise ToolError("NOT_FOUND", "No retained source has that identifier.")
-    return ToolResult(public_document(_source(state, source_id, trusted)))
+    if not isinstance(name, str) or name not in TOOL_NAMES:
+        raise ToolError("UNKNOWN_TOOL", "This inquiry offers document listing, searching and reading only.")
+    schemas = {tool["name"]: tool for tool in json.loads(TOOLS_PATH.read_text(encoding="utf-8"))}
+    if validate(arguments, schemas[name]["parameters"]):
+        raise ToolError("INVALID_ARGUMENTS", "Arguments must match the documented fields, types and limits.")
+    corpus = trusted_corpus()
+    expected = {"document_ids": [document["document_id"] for document in corpus["documents"]]}
+    if state != expected or json.loads(DB_PATH.read_text(encoding="utf-8")) != expected:
+        raise RuntimeError("Read-only catalogue differs from the complete trusted collection")
+    if name == "list_documents":
+        return ToolResult({"documents": [public_metadata(document) for document in corpus["documents"]]})
+    if name == "search_documents":
+        return ToolResult(_search(corpus, arguments))
+    document = next((d for d in corpus["documents"]
+                     if d["document_id"] == arguments["document_id"]), None)
+    if document is None:
+        raise ToolError("NOT_FOUND", "No retained document, page or line range has that address.")
+    page_number = arguments.get("page", 1)
+    page = next((p for p in document["pages"] if p["page"] == page_number), None)
+    if page is None:
+        raise ToolError("NOT_FOUND", "No retained document, page or line range has that address.")
+    return ToolResult(public_window(document, page, arguments.get("start_line", 1),
+                                   arguments.get("max_lines", 80)))

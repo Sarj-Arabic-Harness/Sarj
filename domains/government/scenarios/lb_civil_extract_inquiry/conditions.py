@@ -73,9 +73,9 @@ def _bundle(language):
                 any(not isinstance(text, str) or not text.strip() for text in messages.values())):
             raise ConstructionError("Condition requires all ordinary tool-error translations")
         catalog = _read(ROOT / entry["tools_ref"])
-        if (not isinstance(catalog, list) or len(catalog) != 2 or
-                {tool.get("name") for tool in catalog} != {"list_source_documents", "read_source_document"}):
-            raise ConstructionError("Conditions must retain the two existing source tools")
+        if (not isinstance(catalog, list) or len(catalog) != 3 or
+                {tool.get("name") for tool in catalog} != {"list_documents", "search_documents", "read_document"}):
+            raise ConstructionError("Conditions must retain the three complete-document tools")
         for tool in catalog:
             if ({error["code"] for error in tool["errors"]} != ERROR_CODES or
                     any(error["description"] != messages[error["code"]] for error in tool["errors"])):

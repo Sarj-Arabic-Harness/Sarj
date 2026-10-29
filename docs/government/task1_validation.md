@@ -1,5 +1,7 @@
 # Task 1 revision 2.0 validation
 
+Historical v2 validation. Current Task 1 is v3; see [v3 changes](task1_revision_3.md) and [v3 validation](task1_v3_validation.md). These old results do not test v3.
+
 Validated on 25 October 2026 on branch `government-benchmark-lebanon`. Task `GOV-GI-LB-001-ar` remains one development task with two tool-language conditions. This validation used no hosted-model calls and supplies no independent human grades.
 
 | Check | Observed result |

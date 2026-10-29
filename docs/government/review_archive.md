@@ -2,7 +2,7 @@
 
 This archive preserves the evidence needed to review the four executable government tasks, including Task 4 source-design and runtime validation work from a fresh GitHub checkout. The explicitly selected run directories are committed at their original paths under `runs/`; their contents and historical hashes are unchanged. The [archive manifest](review_archive.json) lists the preserved files and checksums, and the [verification script](../../scripts/verify_government_review_archive.py) checks the published archive.
 
-There are **four distinct executable tasks and ten retained API episodes**: eight episodes for the current task versions, plus the earlier guided Task 1 pair. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
+There are **four distinct executable tasks and ten retained API episodes**: six episodes for current Tasks 2–4, plus four historical Task 1 v1/v2 episodes. The current Task 1 v3 has no live API episodes yet. Task 4’s Arabic/English runtime pilot is complete; formal review remains pending. Arabic and English tool conditions are separate episodes of the same task. Archiving these files makes no model calls, creates no new task, and supplies no human approval. The user has requested formal review of the current four tasks now, before further construction. Start with the [human-review navigation guide](human_review_guide.md); no ratings have yet been supplied.
 
 ## Where to start
 
@@ -10,7 +10,7 @@ Start with a task's report, then open both API walkthroughs below. Each walkthro
 
 Use the frozen `inputs/` alongside each episode to inspect the exact source documents, task, tool language, reference criteria and evaluator used at execution. Current files elsewhere in the repository may have changed since that run. For Egypt, review **both saved guide revisions** as well as the final answer: the corrected draft cannot erase a wrong initial draft.
 
-### Task 1 — Lebanon civil-extract inquiry, current v2.0
+### Task 1 — Lebanon civil-extract inquiry, historical v2.0
 
 [Task and pilot report](live_pilot_02.md) · [Experiment plan](../../runs/government-model-pair-v2-20261025T205041.342417Z/plan.json) · [Technical audit](../../runs/government-model-pair-v2-20261025T205041.342417Z/technical_audit.md)
 
@@ -19,7 +19,7 @@ Use the frozen `inputs/` alongside each episode to inspect the exact source docu
 | Arabic | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs) |
 | English | [Walkthrough](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/api_walkthrough.md) | [Answer](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/final_answer.md) | [Record](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/record.json) | [Template](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/review.template.json) | [Snapshot](../../runs/government-model-pair-v2-20261025T205041.342417Z/en/inputs) |
 
-The retained version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
+The current [v3 task](task1_revision_3.md) needs fresh model episodes. The retained v2 version uses a natural Arabic request and minimal shared evidence instruction. [Its original DGCS captures](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/sources/evidence/dgcs_20261025) and [private reference](../../runs/government-model-pair-v2-20261025T205041.342417Z/ar/inputs/domains/government/scenarios/lb_civil_extract_inquiry/reference.json) are available in the snapshot. All 54 recorded inputs match commit `3e8b1136f22b2469cd2487981e8aa179545c8ffb`.
 
 ### Task 2 — Egyptian document-attestation guide, v1.0
 
@@ -74,11 +74,11 @@ git worktree add --detach /tmp/sarj-guided-v1-review b85315bc57a95a4ced88361a273
 cp -a runs/government-model-pair-20261025T195313.974192Z/ar/inputs/. /tmp/sarj-guided-v1-review/
 ```
 
-The two conditions share those same 54 input files. Run the original grader from that isolated directory, pointing it to the original episode manifest/record and a separately completed review. The guided record has no explicit `task_version` field; “guided v1” is a historical label. For current Task 1, Egypt and UAE, use their matching commits in the table above without an overlay. Keep the main archive checkout unchanged.
+The two conditions share those same 54 input files. Run the original grader from that isolated directory, pointing it to the original episode manifest/record and a separately completed review. The guided record has no explicit `task_version` field; “guided v1” is a historical label. For historical Task 1 v2, Egypt and UAE, use their matching commits in the table above without an overlay. Keep the main archive checkout unchanged.
 
 ## Software validation and research sources
 
-The archive manifest also covers seventeen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 27 archived directories. These research and software records are distinct from actual agent API episodes.
+The archive manifest also covers seventeen government software-run directories, the [API access preflight](../../runs/government-api-preflight-20261025T194758.099689Z/summary.json), the [v2 request preview](../../runs/government-v2-prompt-preview-20261025T204125.465228Z/summary.json), the two earlier source-research archives, and the Task 4 design capture. There are now 33 archived directories, including six Task 1 v3 development software replays. These research and software records are distinct from actual agent API episodes.
 
 - Task 1 software checks include the retained [Arabic](../../runs/government-software-ar-20261026T145329.555813Z/summary.json) and [English](../../runs/government-software-en-20261026T145329.910961Z/summary.json) runs, alongside earlier versions.
 - Egypt's [first failed software attempt](../../runs/attestation-software-20261026T144418.399925Z/summary.json) is preserved with the [later passing validation](../../runs/attestation-software-20261026T145819.043297Z/summary.json). A failed authored control is software evidence, not an observed model failure.
@@ -102,3 +102,7 @@ Task 4’s [runtime validation report](lb_identity_validation.md) and [20 contro
 Passing an archive checksum proves preservation, not source truth, legal currentness, linguistic equivalence or model correctness. Keep those judgments separate. The main [review register](review_register.json) records current review status.
 
 Only the explicit government archive is published by this change. New run directories remain ignored until deliberately archived; unrelated Islamic/commercial batch runs and environment files are outside this archive. Before moving to the next task, archive its new pilot/source evidence, update the checksum index, verify the preserved bytes and push the review material to GitHub. Keep future run selection explicit.
+
+## Task 1 v3 software evidence
+
+The [v3 validation report](task1_v3_validation.md) links the final full-document Arabic/English replays and documents all six retained development attempts. The final pair passes 36 authored controls with stable inputs; one intermediate attempt retains an input-stability failure during documentation editing. The archive now covers 6,277 files (447,458,762 bytes). All 4,743 previous hashes are unchanged. No live v3 model episode has been added.

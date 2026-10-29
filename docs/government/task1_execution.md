@@ -1,46 +1,83 @@
 # How the first government task runs
 
-Task 1 (`GOV-GI-LB-001-ar`, version `2.0`) is an Arabic information request about the electronic individual civil extract within Lebanon. The complete [task package](../../domains/government/scenarios/lb_civil_extract_inquiry/README.md) defines its question, actual sources, tools, reference answer, citations, constraints and evaluation. It is executable as a development draft; independent administrative, Arabic and PDF-transcription reviews remain open. The earlier live pair used the guided v1 prompt. The [actual v2 API pair](live_pilot_02.md) has now completed in both tool-language conditions, with automatic checks passed and independent human grading pending.
+Task 1 (`GOV-GI-LB-001-ar`, version `3.0`) is an Arabic information request about
+the electronic individual civil extract within Lebanon. Its [task
+package](../../domains/government/scenarios/lb_civil_extract_inquiry/README.md)
+defines the natural question, actual sources, full-document tools, private
+reference criteria and evaluation. The model now finds evidence inside the full
+retained text and chooses its own citation ranges. It receives no selected
+answer passages or relevant-line map.
+
+V3 is an executable development draft. Independent administrative, Arabic,
+transcription and bilingual-interface review remain pending. The historical
+[v1](live_pilot_01.md) and [v2](live_pilot_02.md) API pairs exercised earlier
+interfaces; no live v3 pair has been run. A fresh pair is needed to observe model
+behavior under the new retrieval and citation contract.
 
 ```mermaid
 flowchart TD
-    P["Task loader: fresh v2 episode"] --> A["Arabic question + short Arabic instruction + Arabic limits + selected tool definitions"]
+    P["Task loader: fresh v3 episode"] --> A["Arabic question + short citation instruction + limits + selected tool definitions"]
     A --> M["Model API"]
-    M -->|"Function name and arguments"| R["Runner: validate and dispatch"]
-    R --> T["Tool registry: list sources / read source"]
-    T --> D["Read-only source collection: four real DGCS documents"]
-    D -->|"Attributed passages and provenance"| R
-    R --> H["This episode's conversation history"]
-    H -->|"Tool results and continued context"| M
-    M -->|"Final Arabic answer"| E["Saved answer, trace, state and usage"]
+    M -->|"Chosen function and arguments"| R["Runner: validate and dispatch"]
+    R --> T["Tool registry: list_documents / search_documents / read_document"]
+    T --> D["Four retained DGCS documents: complete text with page and line addresses"]
+    D -->|"Metadata or requested text windows"| R
+    R --> H["Current episode's actual conversation history"]
+    H -->|"Tool observations and continued context"| M
+    M -->|"Arabic answer with model-selected citations"| E["Saved requests, results, answer, trace, state and usage"]
     R --> E
-    E --> C["Automatic checks: authentic observations, citation references, unchanged sources"]
-    E --> J["Human semantic and Arabic review"]
-    G["Private reference criteria, answer and original evidence"] --> J
-    C --> S["Evaluator: axes and strict success; pending if unreviewed"]
+    E --> C["Automatic: authentic observations, existing observed citation ranges, unchanged sources"]
+    E --> J["Human: correctness, completeness, claim support and Arabic quality"]
+    G["Private criteria, reference answer and original evidence"] --> J
+    C --> S["Evaluator: success remains pending without semantic review"]
     J --> S
 ```
 
 | Component | Decision, reason and implementation |
 | --- | --- |
-| Memory | Only the current episode's request, assistant outputs and tool observations. The API adapter resends this history; each Trial starts fresh. No long-term or cross-task memory is needed because the question is self-contained. Opaque encrypted provider reasoning may be carried for API continuation but is not graded. |
-| Database | A small in-memory copy of `db.json`, holding document metadata and 11 attributed passages. It contains no citizen records. Original PDFs/HTML are retained separately and hash-checked. A database server would add no benefit for four fixed sources. |
-| Tool registry | Select `tools.json` (English) or `tools.ar.json` (Arabic) through the versioned condition loader. Both declare exactly `list_source_documents({})` and `read_source_document({"source_id": "…"})` with identical executable schemas. `tools.py.execute` implements them; the runtime localizes ordinary errors before returning/logging them. Only documentation/error prose varies; see [matched conditions](tool_language_conditions.md). |
-| Retrieval | Listing and direct reading of the fixed collection. No embeddings or search-ranking service: all four sources are easy to discover, so this first task measures evidence use rather than a new ranking system. |
-| Website access | Sources were actually downloaded from DGCS; execution uses those frozen captures so outages or changing pages do not alter the episode. A live-web version would be a separate benchmark condition. Curated text means this item does not test PDF vision/OCR. |
-| User simulation | None. The question requests general conditional explanations and supplies its domestic scope; no hidden applicant fact needs eliciting. Personal details would be irrelevant. |
-| Public input | The short Arabic instruction is supplied once in the API `instructions` field. A neutral Arabic developer message discloses runtime limits; the user message contains only the Arabic question. Native tool definitions carry the selected language's interface descriptions, including result/error documentation. There is no additional task context or prescribed solution path. `policy.md` remains a schema filename for the shared instruction; it is not an official government policy. |
-| Private grading | `reference.json`, `reference_answer.md` and checks never enter the model prompt. `observed_evidence_integrity` verifies authentic source observations, without requiring a named document set or order. Citation-reference and state checks verify integrity. The human reviewer determines whether the answer is correct, complete and supported by the evidence actually observed. |
-| Runtime | Reuse Mohamad's `runtime/runner.py` and `evaluation/evaluate.py`. Add the government package to `runtime/catalog.py` and use a small optional API adapter. This is sufficient to test the benchmark packet without designing a separate general harness. |
+| Memory | Only the current episode's request, assistant outputs and tool observations. The adapter resends that history; each Trial starts fresh. The self-contained question needs no long-term or cross-task memory. Opaque encrypted provider continuation items may be carried, but are not graded as reasoning. |
+| Database | `db.json` contains only the four document IDs. `full_sources.json` binds retained originals to complete text representations, page counts and provenance; `full_corpus.py` verifies them. There are no citizen records or selected answer passages in state. A database server is unnecessary for this fixed collection. |
+| Tool registry | The condition loader selects English `tools.json` or Arabic `tools.ar.json`. Both offer exactly `list_documents()`, `search_documents(query, document_id?, offset?, limit?)` and `read_document(document_id, page?, start_line?, max_lines?)`. Function names and executable schemas stay fixed; documentation and ordinary error prose vary under condition `gov-complete-document-tools-v3`. See [matched conditions](tool_language_conditions.md). |
+| Retrieval | `list_documents` returns metadata and page/line counts. Search matches the model's normalized query terms in mechanical eight-line windows, overlapping by four lines, across every document page. Results use stable document/page/line order and pagination, without private-answer ranking. A read opens any requested page/range, defaulting to 80 lines and allowing up to 120; search returns five windows by default and up to ten. The model can search, read directly, change queries and inspect surrounding text. |
+| Sources | All four original DGCS captures remain frozen. The text layer includes complete HTML body extraction and every PDF page's readable text; original PDFs/HTML and PDF page images are retained for audit. Explicit coverage notes record unreadable illustration regions and other extraction limitations. Independent transcription review remains pending. Execution tests text retrieval and evidence use, not PDF vision/OCR or open-web discovery. |
+| Citations | Every text line has an address. The model chooses any observed range and writes `[DOCUMENT_ID#pPAGE:LSTART-LEND]`; tools do not return a menu of approved claim citations. Search windows can supply evidence directly. Adjacent or overlapping observations can jointly cover a cited range. Private reference citations are examples, never a whitelist. |
+| User simulation | None. The question requests general conditional explanations and supplies its domestic scope. No hidden applicant fact requires eliciting personal details. |
+| Initial public input | The short Arabic instruction is supplied once in API `instructions`; a neutral Arabic developer message states limits, and the user message contains only the question. Native tool definitions document parameters, results and errors in the selected language. No document inventory, full source text, gold locations, reference answer or extra task context enters the initial payload. `policy.md` is a schema filename for that shared instruction, not an official government policy. |
+| Limits | Sequential execution, 32 agent steps, 24 tool calls, 300 seconds, 6,000 characters per message and zero user turns. The read budget permits exploration of complete documents and is identical across conditions. No query, read order or number of sources is mandatory. |
+| Grading | Private `reference.json`, `reference_answer.md` and review records stay outside the model interface. Automatic checks establish authentic observed text, valid previously observed citation ranges and source/state integrity. Human review determines whether the chosen text supports each claim and whether the answer is complete and correct. A real citation to an irrelevant line can pass the structural check while failing human support/completeness review. |
+| Runtime | Reuse the repository's `runtime/runner.py` and `evaluation/evaluate.py`, with government package discovery and the optional Responses API adapter. Only Task 1 changes to full-document tools; the other three government tasks retain their existing bindings. |
 
-One sufficient sequence lists sources, reads the electronic page, leaflet and civil-office entry, then produces a cited Arabic answer. Another reads the leaflet, blank form and civil-office entry. These are private evaluator examples, not instructions sent to the model. Different paths are accepted when their observed evidence supports the requested answer. An intact but incomplete source read can pass the automatic integrity check and still fail semantic sufficiency review.
+A possible interaction is to list the collection, search using words from the
+question, open a returned range with additional surrounding lines, inspect another
+page and compose a cited answer. This is an illustration, not a required sequence
+or an instruction sent to the model. Direct reading and search-only evidence are
+also accepted when the observed text is sufficient. The model chooses both its
+claims and the evidence used to justify them.
 
-The exact payload sent at each call is saved in `api_calls/*.request.json`. The runtime's `public_initial.json` is a broader audit view, not the serialized v2 API prompt. History grows only with the current episode's actual model outputs and tool observations. The model does not gain access to the private grading files or to additional tools through the API adapter.
+The exact payload for each call is saved in `api_calls/*.request.json`, and each
+response is saved alongside it. `public_initial.json` is a runtime audit view,
+not the serialized API request. History grows with actual model outputs and tool
+observations; source text enters only through successful tool results. Unknown
+tools are rejected by the runner. The model has no browser, shell or general
+filesystem tool in this task, although it can still generate unsupported text
+from learned knowledge. Source-support review checks that distinction.
 
 ## Trying a real model
 
-A function-calling model can select and sequence these actions, interpret tool outputs and compose its own answer. The API call does not execute our Python tools by itself: our runner receives the function request, executes the allowed operation and returns its result, repeating as necessary. Capability is a hypothesis tested by the episode; API availability is not proof of success.
+A function-calling model can request actions, interpret their results and compose
+an answer. The API does not execute our Python tools itself: the runner receives
+the function request, executes the allowed operation and returns its result.
+Offline mocks verify that loop; only a fresh live episode shows v3 model behavior.
 
-See the [API guide](model_api.md) for secure credential binding, exact commands, API references and artifact meanings. The adapter requires an explicit model identifier, `--tool-language ar|en`, and `--live`; it does not silently use a platform credential or switch models/conditions. Access to `gpt-6-astra` was confirmed by the [actual v1 pair](live_pilot_01.md). The [subsequent v2 pair](live_pilot_02.md) tests the revised prompt separately. Offline mocks test the loop; the saved real episodes show actual model behavior. Neither a completed loop nor a citation marker supplies a human judgment of correctness.
+See the [API guide](model_api.md) for credentials, exact commands and artifact
+meanings. The adapter requires a model identifier, `--tool-language ar|en`, and
+`--live`; it does not silently switch models or conditions. Access to
+`gpt-6-astra` was confirmed by the historical pilots. Recheck current account
+availability when running the new pair, retain both episodes, and grade each with
+the matching v3 source/code revision. The older pilots must keep their original
+snapshots and graders; they cannot establish performance for this revision.
 
-The working branch remains `government-domain`, based on Mohamad's `full-agentic-loop-structure`. Shared-code additions are government package discovery and an optional tool-error presentation map; other tasks retain their default messages. Task content, translations, tools and checks stay inside the government package. Review and merge this branch when appropriate rather than making concurrent edits to Mohamad's branch.
+The working branch remains `government-domain`, based on Mohamad's
+`full-agentic-loop-structure`. Task content, translations, tools and checks stay
+inside the government package. The API adapter selects Task 1's new interface
+without changing other scenarios' tools.
