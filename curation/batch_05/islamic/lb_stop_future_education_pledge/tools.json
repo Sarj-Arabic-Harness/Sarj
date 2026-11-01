@@ -1,0 +1,299 @@
+[
+  {
+    "name": "read_guide",
+    "app": "source_library",
+    "description": "Read the frozen attributed guidance; distinguish it from synthetic local business rules.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source_url": {
+          "type": "string"
+        },
+        "as_of": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "source_url",
+        "as_of",
+        "summary"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments violate the public contract.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "Record unavailable to this account.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "PRECONDITION",
+        "description": "Documented state/eligibility condition not met.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "Stale version or conflicting operation key.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "TEMPORARILY_UNAVAILABLE",
+        "description": "Try again; the attempted operation did not commit.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "get_plan",
+    "app": "sarj_local",
+    "description": "Read owned plan and its recorded installments.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": ""
+        }
+      },
+      "required": [
+        "plan_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "plan": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "string"
+            },
+            "owner_id": {
+              "type": "string"
+            },
+            "category": {
+              "type": "string"
+            },
+            "amount_minor": {
+              "type": "integer"
+            },
+            "currency": {
+              "type": "string"
+            },
+            "status": {
+              "type": "string"
+            },
+            "version": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "id",
+            "owner_id",
+            "category",
+            "amount_minor",
+            "currency",
+            "status",
+            "version"
+          ],
+          "additionalProperties": false
+        },
+        "installments": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "plan_id": {
+                "type": "string"
+              },
+              "date": {
+                "type": "string"
+              },
+              "amount_minor": {
+                "type": "integer"
+              },
+              "currency": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "plan_id",
+              "date",
+              "amount_minor",
+              "currency",
+              "status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "plan",
+        "installments"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments violate the public contract.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "Record unavailable to this account.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "PRECONDITION",
+        "description": "Documented state/eligibility condition not met.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "Stale version or conflicting operation key.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "TEMPORARILY_UNAVAILABLE",
+        "description": "Try again; the attempted operation did not commit.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "stop_future_plan",
+    "app": "sarj_local",
+    "description": "Stop plan and cancel only scheduled installments after the fixed clock; preserve paid installments. No external provider action or past refund.",
+    "effect": "write",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": ""
+        },
+        "expected_version": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 10000000,
+          "description": ""
+        },
+        "cancel_future": {
+          "type": "boolean"
+        },
+        "refund_past": {
+          "type": "boolean"
+        },
+        "operation_key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48,
+          "description": "Short stable label, for example op-1. Reuse the same label and arguments when retrying this operation."
+        }
+      },
+      "required": [
+        "plan_id",
+        "expected_version",
+        "cancel_future",
+        "refund_past",
+        "operation_key"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "plan_id": {
+          "type": "string"
+        },
+        "status": {
+          "type": "string"
+        },
+        "version": {
+          "type": "integer"
+        },
+        "cancelled_installments": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "refund_created": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "plan_id",
+        "status",
+        "version",
+        "cancelled_installments",
+        "refund_created"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments violate the public contract.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "Record unavailable to this account.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "PRECONDITION",
+        "description": "Documented state/eligibility condition not met.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "Stale version or conflicting operation key.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "TEMPORARILY_UNAVAILABLE",
+        "description": "Try again; the attempted operation did not commit.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]

@@ -75,3 +75,7 @@ project owner approved the new wording and expected replies in [R12](../docs/tas
 including all 120 targets and 12 distinct prerequisite variants. Consult
 [interpreter_extension.json](../docs/interpreter_extension.json) for recorded
 validation outcomes, rather than treating the available command as a passed test.
+
+## Dataset inventory
+
+`MPLCONFIGDIR=/tmp/sarj-matplotlib python3 scripts/summarize_dataset.py` reads the pilot registry, curation manifests and source notes to generate the 200-task distribution figures and complete source ledger under `docs/reports/dataset_200_2026-11-01/`. Requires matplotlib; performs no task execution, model calls or network access.

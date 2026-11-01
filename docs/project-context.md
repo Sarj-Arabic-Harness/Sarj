@@ -75,3 +75,14 @@ final answer does not establish task success.
 Original outputs remain unchanged. Future fixes must not retroactively relabel
 the preserved runs as having used the revised implementation. Source reuse
 clearance, split design and release preparation remain separate work.
+
+## Curation progress — 1 November 2026
+
+The pilot and retained packages above remain the 25 October baseline. There are
+now 200 authored base tasks (100/domain), all with recorded owner content approval.
+B02 through B20 each have ten reviewed cards with versioned approval evidence. B05-B20 use `split: unassigned` until
+protocol freeze and scenario-family qualification. Source/family overlap is
+recorded explicitly; no untouched or protected evaluation claim is made.
+Only B01's ten tasks are active. Integration, software validation and dialect
+variants for B02-B20 remain pending. The remaining target is 0 base tasks. See
+[curation](../curation/README.md) and [the plan](curation_plan.json).
