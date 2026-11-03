@@ -182,7 +182,7 @@ class GovernmentSourceToolsTests(unittest.TestCase):
     def test_missing_and_corrupt_originals_fail_without_touching_real_captures(self):
         content = (full_corpus.ROOT / self.document["original"]["path"]).read_bytes()
         with tempfile.TemporaryDirectory() as directory:
-            temporary_root = Path(directory)
+            temporary_root = Path(directory).resolve()
             with patch.object(full_corpus, "ROOT", temporary_root):
                 with self.assertRaises(FileNotFoundError):
                     tools.execute(self.state, "list_documents", {})
@@ -194,7 +194,7 @@ class GovernmentSourceToolsTests(unittest.TestCase):
 
     def test_source_integrity_failure_is_unscored_infrastructure_failure(self):
         trial = load_trial(TASK_ID)
-        with tempfile.TemporaryDirectory() as directory, patch.object(full_corpus, "ROOT", Path(directory)):
+        with tempfile.TemporaryDirectory() as directory, patch.object(full_corpus, "ROOT", Path(directory).resolve()):
             observed = trial.call("read_document", document_id=self.document_id)
         self.assertIsNone(observed)
         self.assertEqual(trial.termination, "infrastructure_error")
