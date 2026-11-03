@@ -185,7 +185,7 @@ def pdf_lines(text):
 def _retained(relative):
  if not isinstance(relative,str):raise ValueError('Expected retained relative path')
  path=(ROOT/relative).resolve()
- if Path(relative).is_absolute() or '..' in Path(relative).parts or not path.is_relative_to(ROOT):
+ if Path(relative).is_absolute() or '..' in Path(relative).parts or not path.is_relative_to(ROOT.resolve()):
   raise ValueError('Retained path escapes checkout')
  if any(p.is_symlink() for p in [(ROOT/relative), *(ROOT/relative).parents] if p.is_relative_to(ROOT)):
   raise ValueError('Retained path must not traverse symlinks')
