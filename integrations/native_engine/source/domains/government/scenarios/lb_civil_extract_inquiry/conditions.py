@@ -14,6 +14,7 @@ from runtime.types import ConstructionError
 PACKAGE = Path(__file__).resolve().parent
 ROOT = PACKAGE.parents[3]
 TASK_ID = "GOV-GI-LB-001-ar"
+INTERFACE_ID = "gov-complete-document-tools"
 LANGUAGES = ("ar", "en")
 CONDITIONS_PATH = PACKAGE / "conditions.json"
 EXPECTED_REFS = {
@@ -61,8 +62,11 @@ def _bundle(language):
     specification = _read(CONDITIONS_PATH)
     if (specification.get("task_id") != TASK_ID or
             specification.get("schema_version") != "1" or
+            specification.get("interface_id") != INTERFACE_ID or
             set(specification.get("conditions", {})) != set(LANGUAGES)):
         raise ConstructionError("Invalid government language-condition specification")
+    if {"version", "task_version"} & specification.keys():
+        raise ConstructionError("Task 1 conditions are unversioned; revision selectors are not supported")
     catalogs = {}
     for locale in LANGUAGES:
         entry = specification["conditions"][locale]
@@ -73,9 +77,9 @@ def _bundle(language):
                 any(not isinstance(text, str) or not text.strip() for text in messages.values())):
             raise ConstructionError("Condition requires all ordinary tool-error translations")
         catalog = _read(ROOT / entry["tools_ref"])
-        if (not isinstance(catalog, list) or len(catalog) != 2 or
-                {tool.get("name") for tool in catalog} != {"list_source_documents", "read_source_document"}):
-            raise ConstructionError("Conditions must retain the two existing source tools")
+        if (not isinstance(catalog, list) or len(catalog) != 3 or
+                {tool.get("name") for tool in catalog} != {"list_documents", "search_documents", "read_document"}):
+            raise ConstructionError("Conditions must retain the three complete-document tools")
         for tool in catalog:
             if ({error["code"] for error in tool["errors"]} != ERROR_CODES or
                     any(error["description"] != messages[error["code"]] for error in tool["errors"])):
@@ -97,11 +101,10 @@ def error_messages_for(language):
 
 
 def condition_metadata(language):
-    specification, tools = _bundle(language)
+    specification, _ = _bundle(language)
     condition = specification["conditions"][language]
     return {
-        "id": condition["id"], "version": specification["version"],
-        "task_version": specification["task_version"],
+        "id": condition["id"], "interface_id": specification["interface_id"],
         "tool_language": language, "error_message_language": language,
         "tools_sha256": hashlib.sha256((ROOT / condition["tools_ref"]).read_bytes()).hexdigest(),
         "error_messages_sha256": _digest(condition["error_messages"]),
@@ -115,8 +118,8 @@ def task_for_condition(language, base_task=None):
     task = deepcopy(_read(PACKAGE / "task.json") if base_task is None else base_task)
     if task.get("task_id") != TASK_ID or task.get("domain") != "government":
         raise ConstructionError("Language conditions only apply to the government inquiry")
-    if task.get("task_version") != specification.get("task_version"):
-        raise ConstructionError("Task revision and language-condition revision must match")
+    if {"version", "task_version"} & task.keys():
+        raise ConstructionError("Task 1 is unversioned; revision selectors are not supported")
     task["language"]["tool_descriptions"] = language
     task["language"]["tool_error_messages"] = language
     task["environment"]["tools_ref"] = specification["conditions"][language]["tools_ref"]

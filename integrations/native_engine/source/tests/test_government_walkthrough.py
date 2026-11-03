@@ -45,6 +45,7 @@ class GovernmentWalkthroughTests(unittest.TestCase):
         text = export(self.root).read_text()
         self.assertIn('GOV-TA-EG-001-ar', text)
         self.assertIn('تم الحفظ', text)
+        self.assertIn('Task revision: `1.0`.', text)
         self.assertIn('001.request.json', text)
         self.assertIn('002.response.json', text)
         call2 = text.split('## API call 2')[1]
@@ -53,6 +54,32 @@ class GovernmentWalkthroughTests(unittest.TestCase):
         self.assertEqual(text.count('### Exact offered tool definitions'), 1)
         for forbidden in ('PRIVATE-GOLD', 'PRIVATE-STATE', 'DO-NOT-PRINT-ENCRYPTED'):
             self.assertNotIn(forbidden, text)
+
+    def test_full_document_window_and_model_chosen_citation_are_reported_verbatim(self):
+        self.write('record.json', {'task': {'task_id': 'GOV-GI-LB-001-ar'},
+                                  'run_type': 'mocked_model_agent', 'termination': 'final'})
+        self.request1['tools'] = [{'type': 'function', 'name': 'read_document',
+                                  'description': 'اقرأ نطاق أسطر تختاره من الوثيقة.'}]
+        selected_call = {'type': 'function_call', 'call_id': 'call1', 'name': 'read_document',
+                         'arguments': '{"document_id":"DOC","page":2,"start_line":12,"max_lines":1}'}
+        window = {'document': {'document_id': 'DOC'}, 'page': 2, 'start_line': 12, 'end_line': 12,
+                  'lines': [{'line': 12, 'text': 'نص اختاره النموذج للقراءة'}]}
+        returned = {'type': 'function_call_output', 'call_id': 'call1',
+                    'output': json.dumps(window, ensure_ascii=False)}
+        self.request2 = deepcopy(self.request1)
+        self.request2['input'] += [selected_call, returned]
+        self.write('api_calls/001.request.json', self.request1)
+        self.write('api_calls/001.response.json', {'status': 'completed', 'output': [selected_call]})
+        self.write('api_calls/002.request.json', self.request2)
+        answer = 'استشهد النموذج بهذا السطر [DOC#p2:L12-L12].'
+        self.write('api_calls/002.response.json', {'status': 'completed', 'output': [
+            {'type': 'message', 'role': 'assistant', 'content': [{'type': 'output_text', 'text': answer}]}]})
+        text = export(self.root).read_text()
+        self.assertIn('GOV-GI-LB-001-ar', text)
+        self.assertNotIn('Task revision:', text)
+        self.assertIn(json.dumps(selected_call, ensure_ascii=False, indent=2), text)
+        self.assertIn(returned['output'], text)
+        self.assertIn(answer, text)
 
     def test_rewritten_prior_user_message_is_rejected(self):
         self.request2['input'][1]['content'] = 'REWRITTEN'

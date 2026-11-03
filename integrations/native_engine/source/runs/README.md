@@ -7,6 +7,9 @@ software or model runs are also ignored unless explicitly curated for publicatio
 
 The software pilot writes fresh directories here. Its outputs are distinct from
 live user-interpreter checks and evaluated-agent model runs.
+The software and model pilots write fresh directories here. Git tracks this README and an explicit allowlist of government review directories; new directories and unrelated batch runs remain ignored. The [government review archive](../docs/government/review_archive.md) links the five current tasks, the historical Task 1 pilot, exact API exchanges, input snapshots, software controls and research-source captures. Its [manifest](../docs/government/review_archive.json) and [verifier](../scripts/verify_government_review_archive.py) check the archived files without changing their original bytes.
+
+Software outputs are distinct from live user-interpreter development outputs and actual evaluated-agent API episodes. The government archive contains source research, authored software controls, shared-runtime cross-domain regressions and actual agent API episodes, labelled by run type; preserving them does not create human grades or admit tasks to the benchmark. Failed software attempts remain alongside subsequent successful runs.
 
 ```text
 runs/software-pilot-<UTC timestamp>/

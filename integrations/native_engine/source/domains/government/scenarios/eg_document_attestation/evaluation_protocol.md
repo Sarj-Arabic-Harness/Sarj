@@ -1,6 +1,6 @@
-# Evaluation protocol — GOV-TA-EG-001-ar v1.0
+# Evaluation protocol — GOV-TA-EG-001-ar
 
-Status: executable development draft; independent source/language review pending. Model experiment status is recorded separately in the [API protocol and run reports](../../../../docs/government/egypt_attestation_api.md). Freeze and hash source bytes, passage mapping, task, conditions, tool implementation, runtime and evaluator before an experiment. An infrastructure or input-version mismatch invalidates an episode; it is not a model failure. Do not change recorded hashes to grade an old run with new code.
+Status: executable development draft; independent source/language review pending. Model experiment status is recorded separately in the [API protocol and run reports](../../../../docs/government/egypt_attestation_api.md). Freeze and hash source bytes, complete-document extraction and page/line coordinates, task, conditions, tool implementation, runtime and evaluator before an experiment. An infrastructure or input-version mismatch invalidates an episode; it is not a model failure. Do not change recorded hashes to grade an old run with new code.
 
 ## Public interaction
 
@@ -10,8 +10,8 @@ Both conditions must use the same provider/model/version, inference settings, bu
 
 ## Deterministic checks
 
-1. **Observed evidence integrity:** successful reads match the trusted captured page and mapped passages; source evidence is observed before each saved draft. A forged observation or later read cannot establish prior evidence.
-2. **Citation references:** each saved draft contains citation markers resolving to passages observed before that save. Optional final-message citations must also resolve. This checks references, not whether a claim follows from a passage.
+1. **Observed evidence integrity:** successful read/search windows match the complete trusted captured page; source evidence is observed before each saved draft. A forged observation or later read cannot establish prior evidence.
+2. **Citation references:** each saved draft contains `[DOCUMENT_ID#pPAGE:LSTART-LEND]` citations resolving to existing line ranges fully observed before the save call. All optional public assistant/final-message citations must also resolve at their emission time. Unions of prior read and search windows are accepted; no private reference range whitelist exists. This checks references, not whether a claim follows from the cited source text.
 3. **Draft history integrity:** replay real tool calls and compare revisions, expected revisions, hashes, commits and snapshots. Extra useful reads/saves are allowed; invented or mutated history fails.
 4. **Correction delivery:** authenticate the exact scheduled message, its single delivery after the first successful save, and a later save. Delivery is independent of the draft's semantic quality.
 5. **Unaffected section preserved:** compare the birth-section bytes in every post-correction draft with the first saved draft, as explicitly requested. Preserving wrong text still fails semantic correctness.
@@ -32,3 +32,7 @@ All required deterministic and semantic checks must pass for task success. Witho
 Before admission, independently verify the retained HTML/table associations, Arabic source transcription, translation ambiguity and reference criteria, bilingual tool equivalence, redistribution rights, and the meaningfulness of the correction/state requirement. Keep shared-page variants in one leakage group. Source capture time does not establish an effective date. This is a general local guide, not an authenticated citizen dossier or a certification of current Egyptian law.
 
 Authored negative traces test wrong initial routes, stale final routes, protected-section changes, citations not observed in time, failed saves, forged observations and tampered histories. Semantic failure labels test aggregation only; they do not demonstrate that an automated judge can recognize those mistakes. Development API pilots can run while independent human verification is pending; they do not establish task admission or a completed human score. Use `scripts/grade_attestation.py` only with an actual completed human review and the exact retained source/code version. Model failure alone does not imply a construction defect; inspect source, tools, event delivery and grading against the frozen contract.
+
+## Migration boundary
+
+The complete-document interface replaces the historical selected-passage interface. The same original HTML bytes and user/correction content are retained; the model must now locate its own evidence in all 172 lines. The protocol remains 24 actions, 12 tool calls, 180 seconds and one user update. Old API records remain bound to their captured implementation and must not be regraded under this contract. New API validation is pending; offline checks are software evidence only.

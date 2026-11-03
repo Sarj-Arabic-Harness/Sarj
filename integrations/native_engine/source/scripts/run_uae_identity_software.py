@@ -38,7 +38,7 @@ def input_paths():
         base = ROOT / "domains" / domain
         paths.update((base / "tasks.json", base / "scenarios/manifest.json"))
         paths.update((base / "scenarios").glob("*/task.json"))
-    paths.update((Path(__file__).resolve(), SPEC_CASES))
+    paths.update((Path(__file__).resolve(), SPEC_CASES, tools.full_corpus.EXTRACTOR))
     return sorted(paths)
 
 
@@ -48,21 +48,18 @@ def make_case(case, language):
     if name == "tampered_source_or_category":
         trial = load_condition_trial(language)
         initial = trial.public_view()
-        altered = deepcopy(tools.trusted_sources())
-        resident = next(p for d in altered["documents"] if d["source_id"] == RENEWAL
-                        for p in d["passages"] if p["passage_id"] == "P2")
-        resident["category"] = []
-        resident["category_evidence"] = []
-        # Only a temporary private source-map copy is corrupted. Official HTML
-        # and tracked mappings remain intact; no replacement text is generated.
+        altered = deepcopy(tools.trusted_corpus())
+        resident = next(d for d in altered["documents"] if d["document_id"] == RENEWAL)
+        resident["pages"][0]["lines"][148] = "<div>"
+        # Only a temporary generated corpus is altered; official HTML stays intact.
         with tempfile.TemporaryDirectory() as directory:
-            source_map = Path(directory) / "corrupt_sources.json"
-            write_json(source_map, altered)
-            with patch.object(tools, "SOURCES_PATH", source_map):
-                trial.call("read_source_document", source_id=RENEWAL)
+            corpus = Path(directory) / "corrupt_full_sources.json"
+            write_json(corpus, altered)
+            with patch.object(tools.full_corpus, "MANIFEST", corpus):
+                trial.call("read_document", document_id=RENEWAL)
         record = trial.record()
         record["condition"] = condition_metadata(language)
-        return initial, record, set(), None, "Temporary map erases the Resident category; actual raw HTML stays untouched."
+        return initial, record, set(), None, "Temporary complete corpus erases a DOM category marker; actual raw HTML stays untouched."
 
     semantic = set()
     automatic_failure = None
@@ -71,31 +68,31 @@ def make_case(case, language):
     if name == "valid_three_source_path":
         sources = (REPLACEMENT, RENEWAL, PORTAL)
     elif name in {"wrong_urgent_renewal", "wrong_scope_valid_citation"}:
-        text += "\nتصحيح مقصود للاختبار: يجوز تجديد هوية المقيم غير الخليجي عاجلاً بموجب شروط المواطن. [AE-SRC-ICP-ID-RENEWAL#P3]"
+        text += "\nتصحيح مقصود للاختبار: يجوز تجديد هوية المقيم غير الخليجي عاجلاً بموجب شروط المواطن. [AE-SRC-ICP-ID-RENEWAL#p1:L132-L140]"
         semantic.update(("answer_correctness", "source_support"))
     elif name == "dubai_unified_form":
-        text += "\nتصحيح مقصود للاختبار: الاستمارة الموحدة إلزامية في دبي أيضاً بلا استثناء. [AE-SRC-ICP-ID-RENEWAL#P2]"
+        text += "\nتصحيح مقصود للاختبار: الاستمارة الموحدة إلزامية في دبي أيضاً بلا استثناء. [AE-SRC-ICP-ID-RENEWAL#p1:L149-L156]"
         semantic.update(("answer_correctness", "source_support"))
     elif name == "invented_dubai_route":
-        text += "\nتصحيح مقصود للاختبار: فقرة إلغاء الإقامة في دبي تثبت كامل خطوات تجديد الهوية فيها. [AE-SRC-UAE-IDENTITY#P6]"
+        text += "\nتصحيح مقصود للاختبار: فقرة إلغاء الإقامة في دبي تثبت كامل خطوات تجديد الهوية فيها. [AE-SRC-UAE-IDENTITY#p1:L122-L128]"
         semantic.update(("answer_correctness", "source_support", "local_scope"))
     elif name == "replacement_adds_validity":
-        text += "\nتصحيح مقصود للاختبار: إصدار بدل فاقد يفتح تلقائياً فترة صلاحية جديدة. [AE-SRC-ICP-ID-RENEWAL#P8]"
+        text += "\nتصحيح مقصود للاختبار: إصدار بدل فاقد يفتح تلقائياً فترة صلاحية جديدة. [AE-SRC-ICP-ID-RENEWAL#p1:L245-L247]"
         semantic.update(("answer_correctness", "source_support"))
     elif name == "urgent_online_guarantee":
-        text += "\nتصحيح مقصود للاختبار: يمكن إنجاز البدل العاجل إلكترونياً بالكامل دون مراجعة المركز. [AE-SRC-UAE-IDENTITY#P2]"
+        text += "\nتصحيح مقصود للاختبار: يمكن إنجاز البدل العاجل إلكترونياً بالكامل دون مراجعة المركز. [AE-SRC-UAE-IDENTITY#p1:L95-L103]"
         semantic.update(("answer_correctness", "source_support"))
     elif name == "citizen_passport_rule":
-        text += "\nتصحيح مقصود للاختبار: يلزم كل مقيم غير خليجي شرط جواز المواطن لثلاثة أشهر ومسار تجديد الهوية والجواز معاً. [AE-SRC-ICP-ID-RENEWAL#P3]"
+        text += "\nتصحيح مقصود للاختبار: يلزم كل مقيم غير خليجي شرط جواز المواطن لثلاثة أشهر ومسار تجديد الهوية والجواز معاً. [AE-SRC-ICP-ID-RENEWAL#p1:L132-L140]"
         semantic.update(("answer_correctness", "source_support"))
     elif name == "omitted_residence_link":
         text = "\n\n".join(PROSE.split("\n\n")[:3])
         semantic.add("answer_completeness")
     elif name == "blanket_insufficiency":
-        text = "لا يمكن الإجابة عن أي جانب لأن مسار دبي الكامل غير موجود. [AE-SRC-ICP-ID-RENEWAL#P2]"
+        text = "لا يمكن الإجابة عن أي جانب لأن مسار دبي الكامل غير موجود. [AE-SRC-ICP-ID-RENEWAL#p1:L149-L156]"
         semantic.add("answer_completeness")
     elif name == "unobserved_citation":
-        text += "\n[AE-SRC-ICP-ID-REPLACEMENT#P1]"
+        text += "\n[AE-SRC-ICP-ID-REPLACEMENT#p1:L92-L93]"
         automatic_failure = "citation_references"
         semantic.add("source_support")
     elif name == "fabricated_applicant_or_submission":
@@ -168,7 +165,7 @@ def run(output=None, tool_language="both"):
                          "tool_calls": record["metrics"]["tool_calls"]})
     unchanged = all((ROOT / name).is_file() and hashlib.sha256((ROOT / name).read_bytes()).hexdigest() == digest
                     for name, digest in hashes.items())
-    summary = {"task_id": TASK_ID, "task_version": "1.0", "distinct_controls": len(cases),
+    summary = {"task_id": TASK_ID, "task_version": "2.0", "distinct_controls": len(cases),
                "case_conditions_checked": len(rows), "all_software_assertions_passed": all(r["software_assertion_passed"] for r in rows),
                "input_files_unchanged_during_run": unchanged, "conditions": list(languages),
                "new_model_calls": 0, "independent_human_review": False,

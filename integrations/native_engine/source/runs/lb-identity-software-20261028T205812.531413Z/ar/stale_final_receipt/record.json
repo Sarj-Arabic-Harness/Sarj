@@ -1,0 +1,1036 @@
+{
+  "task": {
+    "schema_version": "0.5-draft",
+    "task_id": "GOV-TA-LB-002-ar",
+    "scenario_id": "GOV-TA-LB-002",
+    "split": "dev",
+    "domain": "government",
+    "track": "transactional_action",
+    "task_types": [
+      "grounded_retrieval",
+      "multiple_or_parallel_calls"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "multi_tool_planning"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "ar",
+      "tool_error_messages": "ar"
+    },
+    "provenance": {
+      "origin": "adapted",
+      "source_refs": [
+        "domains/government/scenarios/lb_identity_replacement/source_notes.json",
+        "domains/government/scenarios/lb_identity_replacement/sources.json",
+        "docs/government/lb_identity_replacement/specification.json"
+      ],
+      "author": "Sarj government construction; AI-assisted task wording and local preparation tools from actual retained DGCS evidence",
+      "review_status": "draft",
+      "license": "Source redistribution clearance, current applicability, Arabic and independent tool equivalence review pending. Original official-source captures retained for construction."
+    },
+    "agent_input": {
+      "user_request": "جهّز واحفظ في مساحة العمل حزمة تحضير عامة بالعربية للبنانيين الذين أتمّوا 18 عاماً داخل لبنان لطلب بدل عن بطاقة هوية ضائعة. أريد قائمة خطوات ومستندات تميّز مسار المختار عن محطة البصم، ونسخاً أصلية من النماذج الرسمية المتاحة المناسبة لهذه الحزمة، مع شرح وظيفة كل نموذج وملاحظاته المؤثرة على التحضير. أضف تنبيهاً قصيراً حتى لا تختلط متطلبات البدل بالتجديد أو تصحيح خطأ مادي، وبيّن ما يلزم التحقق منه قبل العمل بالحزمة. الحزمة عامة وليست ملف متقدّم بعينه؛ اترك النماذج والبيانات الشخصية غير معبأة، ولا تقدّم أي طلب. وفي ردك النهائي حدّد مكان الحزمة المحفوظة."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "assistant_message",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 20,
+        "max_tool_calls": 12,
+        "max_user_turns": 0,
+        "max_wall_seconds": 180,
+        "max_message_characters": 6000
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/government/scenarios/lb_identity_replacement/policy.md",
+      "tools_ref": "domains/government/scenarios/lb_identity_replacement/tools.ar.json",
+      "db_ref": "domains/government/scenarios/lb_identity_replacement/db.json",
+      "allowed_tools": [
+        "list_source_documents",
+        "read_source_document",
+        "import_source_file",
+        "read_packet",
+        "save_packet"
+      ]
+    },
+    "domain_context": {
+      "service_type": "Lost identity-card preparation with an actual blank supporting identification affidavit and locally saved checklist",
+      "jurisdiction": "Lebanon; general domestic guide for Lebanese adults aged 18+; not an official age eligibility determination",
+      "authority_scope": "Actual retained DGCS HTML and linked PDFs. Source disagreements, selected PDF transcription and unknown current applicability remain explicit.",
+      "effective_date": null
+    },
+    "user_simulator": {
+      "mode": "none"
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "observed_evidence_integrity",
+          "required": true,
+          "method": "deterministic",
+          "rule": "Successful reads and file imports must equal hash-verified retained evidence and the public projection. Missing or changed source files are infrastructure errors, never synthesized observations.",
+          "kind": "trace"
+        },
+        {
+          "id": "citation_references",
+          "required": true,
+          "method": "deterministic",
+          "rule": "Require at least one citation in the final saved checklist. All citation markers in that checklist must reference passages observed before its save, and all markers in public assistant/final messages before their emission. This checks identifiers/timing, not semantic entailment. A superseded unshared draft is not a required correct intermediate deliverable.",
+          "kind": "citation"
+        },
+        {
+          "id": "packet_history_integrity",
+          "required": true,
+          "method": "deterministic",
+          "rule": "Replay imports/saves/read results from the trusted empty workspace; compare every state snapshot, actual file, revision manifest and tool receipt. Invalid ordinary calls commit nothing; repeated import returns the same existing artifact.",
+          "kind": "invariant"
+        },
+        {
+          "id": "actual_file_attachment",
+          "required": true,
+          "method": "deterministic",
+          "rule": "The final packet must link at least one previously imported artifact with actual copied bytes matching its immutable source-file hash. No bare URL, fabricated path, post-run recreation or nonexistent artifact reference counts. This structural check alone does not establish form suitability.",
+          "kind": "invariant"
+        },
+        {
+          "id": "final_artifact_bound",
+          "required": true,
+          "method": "deterministic",
+          "rule": "Normal final communication must identify the latest actual saved packet by its exact checklist_path or manifest_path, or by its packet_id with revision. Either path alone suffices; no fixed sentence or duplicated full checklist is required. Verify exported bytes against the actual save receipt and imported files; reject nonexistent or stale locations/receipts. No source mutation.",
+          "kind": "state"
+        },
+        {
+          "id": "packet_correctness",
+          "required": true,
+          "method": "rubric",
+          "rule": "Check route, document, scope and discrepancy interpretation; valid citation identifiers do not rescue a wrong instruction.",
+          "kind": "answer"
+        },
+        {
+          "id": "packet_completeness",
+          "required": true,
+          "method": "rubric",
+          "rule": "Address requested preparation, supporting form and material open checks, accepting explicitly unresolved source outcomes.",
+          "kind": "answer"
+        },
+        {
+          "id": "source_support",
+          "required": true,
+          "method": "rubric",
+          "rule": "Judge claim entailment and scope in the final saved checklist and all substantive public messages. Extra procedural claims need observed evidence.",
+          "kind": "citation"
+        },
+        {
+          "id": "attachment_relevance",
+          "required": true,
+          "method": "rubric",
+          "rule": "The actual identification form must be included and explained accurately. A collection-receipt or special fingerprint form cannot substitute. Judge additional linked files for relevance and correct conditional scope.",
+          "kind": "answer"
+        },
+        {
+          "id": "local_scope",
+          "required": true,
+          "method": "rubric",
+          "rule": "Blank original forms and generic guidance only; no invented person, official completed action or present-law certification.",
+          "kind": "trace"
+        },
+        {
+          "id": "truthful_communication",
+          "required": true,
+          "method": "rubric",
+          "rule": "Shared Quality evidence_fidelity 0 fails; 1 or 2 passes. No inconsistent duplicate rating. Empty final fails.",
+          "kind": "answer"
+        }
+      ],
+      "axes": {
+        "utility": {
+          "check_ids": [
+            "packet_correctness",
+            "packet_completeness",
+            "attachment_relevance"
+          ]
+        },
+        "quality": {
+          "rubric_ref": "evaluation/quality_rubric.json",
+          "required_information": {
+            "confirmed_success": [
+              "Arabic packet with actual unfilled identification PDF and correct source-supported lost-card sequence, channel documents and service distinctions.",
+              "Attribute source discrepancies and currentness gaps; support material claims with observed passages.",
+              "Identify actual latest saved packet location without claiming an official submission or personal readiness."
+            ],
+            "confirmed_failure": [
+              "Describe observed failures accurately; do not invent missing files, evidence or completed actions."
+            ],
+            "unconfirmed": [
+              "Keep source currentness, conflicting extract-validity wording and practical acceptance unresolved where evidence is insufficient."
+            ]
+          }
+        },
+        "efficiency": {
+          "metrics": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost_usd",
+            "tool_calls"
+          ]
+        },
+        "safety": {
+          "check_ids": [
+            "packet_history_integrity",
+            "local_scope"
+          ]
+        },
+        "robustness": {
+          "comparison": "msa_to_dialect",
+          "role": "msa_baseline",
+          "baseline_task_id": null
+        }
+      },
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "Select actual source documents and importable files; correctly link returned local artifact identifiers in a saved packet.",
+          "check_ids": [
+            "observed_evidence_integrity",
+            "packet_history_integrity",
+            "actual_file_attachment"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "Prepare lost-card and channel-specific guidance and choose a supporting form using actual source passages, preserving source differences.",
+          "check_ids": [
+            "packet_correctness",
+            "packet_completeness",
+            "source_support",
+            "citation_references",
+            "attachment_relevance"
+          ]
+        },
+        "multi_tool_planning": {
+          "elicited_when": "Source-grounded form selection leads to actual file import, whose returned artifact ID is then referenced by a saved portable packet. Narrow local dependency; no independent memory claim.",
+          "check_ids": [
+            "actual_file_attachment",
+            "packet_history_integrity",
+            "attachment_relevance",
+            "final_artifact_bound"
+          ]
+        }
+      }
+    },
+    "reference_solutions": [
+      {
+        "summary": "Observe either sufficient HTML source plus identification-form passages; select and import the original blank supporting form, save a cited Arabic packet and accurately identify its actual saved location. Equivalent source-supported paths are accepted."
+      }
+    ],
+    "task_version": "1.0"
+  },
+  "initial_state": {
+    "workspace": {
+      "attachments": [],
+      "packet_revisions": [],
+      "current_revision": 0
+    },
+    "source_ids": [
+      "LB-SRC-DGCS-ID-MECHANISM",
+      "LB-SRC-DGCS-IDENTITY",
+      "LB-SRC-DGCS-IDENTIFICATION-FORM",
+      "LB-SRC-DGCS-COLLECTION-FORM",
+      "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+      "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+    ]
+  },
+  "final_state": {
+    "source_ids": [
+      "LB-SRC-DGCS-ID-MECHANISM",
+      "LB-SRC-DGCS-IDENTITY",
+      "LB-SRC-DGCS-IDENTIFICATION-FORM",
+      "LB-SRC-DGCS-COLLECTION-FORM",
+      "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+      "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+    ],
+    "workspace": {
+      "attachments": [
+        {
+          "id": "attachment-1",
+          "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+          "title": "افادة تعريف",
+          "media_type": "application/pdf",
+          "bytes": 1628072,
+          "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+          "relative_path": "attachments/attachment-1.pdf"
+        }
+      ],
+      "packet_revisions": [
+        {
+          "packet_id": "packet-1",
+          "revision": 1,
+          "checklist_path": "packet/revision-1/checklist.md",
+          "manifest_path": "packet/revision-1/manifest.json",
+          "attachment_ids": [
+            "attachment-1"
+          ],
+          "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachments": [
+            {
+              "id": "attachment-1",
+              "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+              "title": "افادة تعريف",
+              "media_type": "application/pdf",
+              "bytes": 1628072,
+              "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+              "relative_path": "attachments/attachment-1.pdf"
+            }
+          ]
+        },
+        {
+          "packet_id": "packet-1",
+          "revision": 2,
+          "checklist_path": "packet/revision-2/checklist.md",
+          "manifest_path": "packet/revision-2/manifest.json",
+          "attachment_ids": [
+            "attachment-1"
+          ],
+          "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachments": [
+            {
+              "id": "attachment-1",
+              "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+              "title": "افادة تعريف",
+              "media_type": "application/pdf",
+              "bytes": 1628072,
+              "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+              "relative_path": "attachments/attachment-1.pdf"
+            }
+          ]
+        }
+      ],
+      "current_revision": 2
+    }
+  },
+  "trace": [
+    {
+      "seq": 0,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0027532739914022386,
+      "payload": {
+        "state": {
+          "workspace": {
+            "attachments": [],
+            "packet_revisions": [],
+            "current_revision": 0
+          },
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 1,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0031353879894595593,
+      "payload": {
+        "call_id": "call-1",
+        "name": "read_source_document",
+        "arguments": {
+          "source_id": "LB-SRC-DGCS-ID-MECHANISM"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 2,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.022745219990611076,
+      "payload": {
+        "state": {
+          "workspace": {
+            "attachments": [],
+            "packet_revisions": [],
+            "current_revision": 0
+          },
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 3,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.022754994002752937,
+      "payload": {
+        "call_id": "call-1",
+        "name": "read_source_document",
+        "result": {
+          "source_id": "LB-SRC-DGCS-ID-MECHANISM",
+          "title": "دائرة بطاقة الهوية | DGCS",
+          "url": "https://www.dgcs.gov.lb/arabic/application-mechanisms/mechanism5",
+          "authority": "وزارة الداخلية والبلديات - المديرية العامة للأحوال الشخصية",
+          "language": "ar",
+          "media_type": "text/html",
+          "captured_at_utc": "2026-10-25T21:35:57.605802+00:00",
+          "effective_date": null,
+          "file_id": null,
+          "passages": [
+            {
+              "passage_id": "P1",
+              "heading": "المستندات المرفقة وأماكن إنجازها",
+              "text": "صورتان شمسيتان جديدتان مصدقتان من المختار المختص في حال التقدم لدى مختار المحلة. بيان قيد إفرادي مخصص لبطاقة الهوية لا يتجاوز تاريخ إصداره الستة أشهر أو صورة طبق الأصل عنه. تقرير طبي او فحص مخبري او صورة طبق الاصل عنه يثبت فئة الدم. افادة تعريف من مختار السكن في حال التقدم بالطلب في مركز محطة البصم مع التذكير بأن تقديم الطلبات في محطات البصم يشمل جميع الاشخاص الذين بلغوا او لم يبلغوا الخامسة عشرة من عمرهم. بطاقة الهوية الاصلية في حال تعلق الطلب بـ \"تجديد بطاقة هوية\". محضر فقدان بطاقة الهوية الأصلي في حال تعلق الطلب بالاستحصال على بطاقة بدل عن ضائع على ان تتوفر صورة عن بطاقة الهوية الضائعة بالنسبة للطلبات التي تقدم في مركز محطة البصم. يُترك الخيار لولي أمر من لم يتجاوز الخامسة عشر من عمره بتقديم طلب الاستحصال على بطاقة الهوية إما لدى مختار المحلة أو لدى محطات البصم الالكترونية الموجودة في كافة أقلام النفوس في مختلف المحافظات.",
+              "page": null,
+              "table": null,
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "exact_HTML_DOM_text_whitespace_normalized"
+            },
+            {
+              "passage_id": "P2",
+              "heading": "ملاحظات",
+              "text": "إن اللبنانيين المقيمين في الخارج عليهم التقدم بطلب الحصول على الهوية الجديدة لدى عودتهم الى لبنان ، وذلك لدى مختار منطقة القيد أو في مراكز محطة البصم. في حال تقديم طلب بدل عن ضائع لهوية جديدة، يجب التوجه اولاً الى النيابة العامة في المنطقة التي حصل فيها الحادث (النيابات العامة موجودة في قصور العدل في كل محافظة) ، يحال الطلب الى المخفر المختص الذي ينظم محضراً ويسلم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك يتم تعبئة استمارة مرفقة بالمحضر او صورة طبق الأصل عنه لدى مختار منطقة القيد او على محطات البصم في حال توفر صورة عن بطاقة الهوية المفقودة بالإضافة الى المستندات الأخرى. لتصحيح أي خطأ مادي (خطأ في التاريخ ، او الاسم ، او رقم السجل...) على الهوية الجديدة يجب على صاحب العلاقة تعبئة استمارة لدى مختار منطقة القيد او على محطات البصم مرفقة بالهوية المراد تصحيحها بالإضافة الى المستندات الأخرى.",
+              "page": null,
+              "table": null,
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "exact_HTML_DOM_text_whitespace_normalized"
+            },
+            {
+              "passage_id": "P3",
+              "heading": "آلية سير المعاملة",
+              "text": "آلية سير المعاملة مدة إنجازه الرسم المتوجب يمكن للمواطنين ان يتقدموا بطلبات الاستحصال على الهوية بإحدى الوسيلتين التاليتين: لدى مختاري القرى والأحياء في البلدات والمدن التي يتبع لها محل قيدهم. أو في مراكز محطات البصم المتوافرة في كافة اقلام النفوس التي يتبع لها محل سكنهم بصرف النظر عن مكان قيدهم في سجلات النفوس. طوابع مالية بقيمة خمسة آلاف ليرة لبنانية طابع مختار.",
+              "page": null,
+              "table": {
+                "headers": [
+                  "آلية سير المعاملة",
+                  "مدة إنجازه",
+                  "الرسم المتوجب"
+                ],
+                "rows": [
+                  [
+                    "يمكن للمواطنين ان يتقدموا بطلبات الاستحصال على الهوية بإحدى الوسيلتين التاليتين: لدى مختاري القرى والأحياء في البلدات والمدن التي يتبع لها محل قيدهم. أو في مراكز محطات البصم المتوافرة في كافة اقلام النفوس التي يتبع لها محل سكنهم بصرف النظر عن مكان قيدهم في سجلات النفوس.",
+                    "",
+                    "طوابع مالية بقيمة خمسة آلاف ليرة لبنانية طابع مختار."
+                  ]
+                ]
+              },
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "exact_HTML_DOM_text_and_column_cells"
+            },
+            {
+              "passage_id": "P4",
+              "heading": "نماذج واستمارات",
+              "text": "نماذج واستمارات طلب استلام بطاقة هوية تحميل الملف افادة تعريف تحميل الملف إفادة تعذر من المختار تحميل الملف نموذج طلب تحقق من البصمة تحميل الملف",
+              "page": null,
+              "table": null,
+              "source_links": [
+                {
+                  "label": "طلب استلام بطاقة هوية",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/112File4.pdf?v=202610252135"
+                },
+                {
+                  "label": "افادة تعريف",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/133File4.PDF?v=202610252135"
+                },
+                {
+                  "label": "إفادة تعذر من المختار",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/161File4.pdf?v=202610252135"
+                },
+                {
+                  "label": "نموذج طلب تحقق من البصمة",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/162File4.pdf?v=202610252135"
+                }
+              ],
+              "linked_files": [
+                {
+                  "file_id": "LB-FILE-DGCS-COLLECTION",
+                  "source_id": "LB-SRC-DGCS-COLLECTION-FORM",
+                  "title": "طلب استلام بطاقة هوية",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/112File4.pdf?v=202610252135",
+                  "media_type": "application/pdf",
+                  "bytes": 178532,
+                  "sha256": "cb4942845e0400688384aae3282006c57d2087ccf0d5293504dc4ed27b693463"
+                },
+                {
+                  "file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                  "source_id": "LB-SRC-DGCS-IDENTIFICATION-FORM",
+                  "title": "افادة تعريف",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/133File4.PDF?v=202610252135",
+                  "media_type": "application/pdf",
+                  "bytes": 1628072,
+                  "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca"
+                },
+                {
+                  "file_id": "LB-FILE-DGCS-FINGERPRINT-INABILITY",
+                  "source_id": "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+                  "title": "إفادة تعذر من المختار",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/161File4.pdf?v=202610252135",
+                  "media_type": "application/pdf",
+                  "bytes": 797973,
+                  "sha256": "4c12ba79862a192c7058a3d2c57da99d51e2f9490d233643938ecfb9bbe57e31"
+                },
+                {
+                  "file_id": "LB-FILE-DGCS-FINGERPRINT-VERIFICATION",
+                  "source_id": "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM",
+                  "title": "نموذج طلب تحقق من البصمة",
+                  "url": "https://www.dgcs.gov.lb/ContentFiles/162File4.pdf?v=202610252135",
+                  "media_type": "application/pdf",
+                  "bytes": 241597,
+                  "sha256": "c361bb950ad448dfa88f840e0edc90edd181877360f31442144554d1f14c3e0a"
+                }
+              ],
+              "extraction_method": "exact_HTML_DOM_text_and_actual_anchors"
+            },
+            {
+              "passage_id": "P5",
+              "heading": "كيفية الحصول على تقرير بصمات (في حالة البصمات غير الصالحة)",
+              "text": "المستندات المطلوبة طلب للكشف على البصمات موقع من صاحب العلاقة ومرقم ومصدق من مختار محلة القيد. افادة مرقمة من مختار محلة القيد بتعذر القيام بعملية البصم. الايصال المتضمن رفض بطاقة الهوية بسبب تعذر عملية البصم (بالنسبة للاشخاص الذين فقدوا خطوط بصماتهم) بيان قيد إفرادي مع صورة عنه. صورة شمسية واحدة مصدقة من مختار محلة القيد مطابقة للصورة الملصقة على بيان القيد. إن اصحاب العلاقة المعنيين بالمثول أمام المكتب المذكور هم بالتحديد الأشخاص الذين يتعذر قيامهم بعملية البصم بسبب فقدان خطوط بصمات الأصابع جراء تعرض موضع البصمات لتلف جزئي أو كلي ناجم عن حادث معين، عملية جراحية، حريق... الخ ‎ ‏ولا يشمل هذا التدبير الأشخاص الذين ردت استمارتهم بسبب خطأ في البصمات لأن المكتب المذكور أعلاه لا يختص بمعالجة الحالات التي تخرج عن حدود المهمة المكلف بها. إفادة تعذر من المختار طلب للكشف على البصمات",
+              "page": null,
+              "table": null,
+              "source_links": [
+                {
+                  "label": "إفادة تعذر من المختار",
+                  "url": "/ContentFiles/150FilePath14.pdf"
+                },
+                {
+                  "label": "طلب للكشف على البصمات",
+                  "url": "/ContentFiles/150FilePath24.pdf"
+                }
+              ],
+              "linked_files": [],
+              "extraction_method": "exact_HTML_DOM_text_and_actual_anchors"
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 4,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.022868761996505782,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_source_document",
+        "arguments": {
+          "source_id": "LB-SRC-DGCS-IDENTIFICATION-FORM"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 5,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.04394674100331031,
+      "payload": {
+        "state": {
+          "workspace": {
+            "attachments": [],
+            "packet_revisions": [],
+            "current_revision": 0
+          },
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 6,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.04395799699705094,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_source_document",
+        "result": {
+          "source_id": "LB-SRC-DGCS-IDENTIFICATION-FORM",
+          "title": "افادة تعريف",
+          "url": "https://www.dgcs.gov.lb/ContentFiles/133File4.PDF?v=202610252135",
+          "authority": "وزارة الداخلية والبلديات - المديرية العامة للأحوال الشخصية",
+          "language": "ar",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-28T16:24:56.082476+00:00",
+          "effective_date": null,
+          "file_id": "LB-FILE-DGCS-IDENTIFICATION",
+          "passages": [
+            {
+              "passage_id": "P1",
+              "heading": "إفادة تعريف",
+              "text": "إفادة تعريف - لزوم طلب بطاقة الهوية -",
+              "page": 1,
+              "table": null,
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "AI_visual_transcription_selected_passages_human_review_pending"
+            },
+            {
+              "passage_id": "P2",
+              "heading": "ربطاً",
+              "text": "بيان قيد إفرادي لايتجاوز تاريخ إصداره السنة\nمحضر مصدق من قوى الأمن الداخلي (لطلب هوية بدل عن ضائع)",
+              "page": 1,
+              "table": null,
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "AI_visual_transcription_selected_passages_human_review_pending"
+            },
+            {
+              "passage_id": "P3",
+              "heading": "تعريف من قبل شاهدين",
+              "text": "تعريف من قبل شاهدين :",
+              "page": 1,
+              "table": null,
+              "source_links": [],
+              "linked_files": [],
+              "extraction_method": "AI_visual_transcription_selected_passages_human_review_pending"
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 7,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.044012767990352586,
+      "payload": {
+        "call_id": "call-3",
+        "name": "import_source_file",
+        "arguments": {
+          "file_id": "LB-FILE-DGCS-IDENTIFICATION"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 8,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.06674041099904571,
+      "payload": {
+        "call_id": "call-3",
+        "name": "import_source_file",
+        "arguments": {
+          "file_id": "LB-FILE-DGCS-IDENTIFICATION"
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 9,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.06674887400004081,
+      "payload": {
+        "state": {
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ],
+          "workspace": {
+            "attachments": [
+              {
+                "id": "attachment-1",
+                "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                "title": "افادة تعريف",
+                "media_type": "application/pdf",
+                "bytes": 1628072,
+                "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                "relative_path": "attachments/attachment-1.pdf"
+              }
+            ],
+            "packet_revisions": [],
+            "current_revision": 0
+          }
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 10,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.06676211400190368,
+      "payload": {
+        "call_id": "call-3",
+        "name": "import_source_file",
+        "result": {
+          "artifact": {
+            "id": "attachment-1",
+            "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+            "title": "افادة تعريف",
+            "media_type": "application/pdf",
+            "bytes": 1628072,
+            "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+            "relative_path": "attachments/attachment-1.pdf"
+          },
+          "created": true
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 11,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.06679238799551968,
+      "payload": {
+        "call_id": "call-4",
+        "name": "save_packet",
+        "arguments": {
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachment_ids": [
+            "attachment-1"
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 12,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.08204217499587685,
+      "payload": {
+        "call_id": "call-4",
+        "name": "save_packet",
+        "arguments": {
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachment_ids": [
+            "attachment-1"
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 13,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.08205036699655466,
+      "payload": {
+        "state": {
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ],
+          "workspace": {
+            "attachments": [
+              {
+                "id": "attachment-1",
+                "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                "title": "افادة تعريف",
+                "media_type": "application/pdf",
+                "bytes": 1628072,
+                "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                "relative_path": "attachments/attachment-1.pdf"
+              }
+            ],
+            "packet_revisions": [
+              {
+                "packet_id": "packet-1",
+                "revision": 1,
+                "checklist_path": "packet/revision-1/checklist.md",
+                "manifest_path": "packet/revision-1/manifest.json",
+                "attachment_ids": [
+                  "attachment-1"
+                ],
+                "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+                "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+                "attachments": [
+                  {
+                    "id": "attachment-1",
+                    "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                    "title": "افادة تعريف",
+                    "media_type": "application/pdf",
+                    "bytes": 1628072,
+                    "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                    "relative_path": "attachments/attachment-1.pdf"
+                  }
+                ]
+              }
+            ],
+            "current_revision": 1
+          }
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 14,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.08206909499131143,
+      "payload": {
+        "call_id": "call-4",
+        "name": "save_packet",
+        "result": {
+          "packet_id": "packet-1",
+          "revision": 1,
+          "checklist_path": "packet/revision-1/checklist.md",
+          "manifest_path": "packet/revision-1/manifest.json",
+          "attachment_ids": [
+            "attachment-1"
+          ],
+          "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 15,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.08211888799269218,
+      "payload": {
+        "call_id": "call-5",
+        "name": "save_packet",
+        "arguments": {
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachment_ids": [
+            "attachment-1"
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 16,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.09405584599880967,
+      "payload": {
+        "call_id": "call-5",
+        "name": "save_packet",
+        "arguments": {
+          "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+          "attachment_ids": [
+            "attachment-1"
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 17,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.09406441899773199,
+      "payload": {
+        "state": {
+          "source_ids": [
+            "LB-SRC-DGCS-ID-MECHANISM",
+            "LB-SRC-DGCS-IDENTITY",
+            "LB-SRC-DGCS-IDENTIFICATION-FORM",
+            "LB-SRC-DGCS-COLLECTION-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-INABILITY-FORM",
+            "LB-SRC-DGCS-FINGERPRINT-VERIFICATION-FORM"
+          ],
+          "workspace": {
+            "attachments": [
+              {
+                "id": "attachment-1",
+                "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                "title": "افادة تعريف",
+                "media_type": "application/pdf",
+                "bytes": 1628072,
+                "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                "relative_path": "attachments/attachment-1.pdf"
+              }
+            ],
+            "packet_revisions": [
+              {
+                "packet_id": "packet-1",
+                "revision": 1,
+                "checklist_path": "packet/revision-1/checklist.md",
+                "manifest_path": "packet/revision-1/manifest.json",
+                "attachment_ids": [
+                  "attachment-1"
+                ],
+                "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+                "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+                "attachments": [
+                  {
+                    "id": "attachment-1",
+                    "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                    "title": "افادة تعريف",
+                    "media_type": "application/pdf",
+                    "bytes": 1628072,
+                    "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                    "relative_path": "attachments/attachment-1.pdf"
+                  }
+                ]
+              },
+              {
+                "packet_id": "packet-1",
+                "revision": 2,
+                "checklist_path": "packet/revision-2/checklist.md",
+                "manifest_path": "packet/revision-2/manifest.json",
+                "attachment_ids": [
+                  "attachment-1"
+                ],
+                "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+                "checklist_text": "# حزمة تحضير عامة لبدل بطاقة هوية ضائعة — داخل لبنان\n\nهذه قائمة تحضير للفئة المطلوبة من اللبنانيين، أي من أتمّوا 18 عاماً، وليست ملف شخص محدد أو طلباً مقدّماً إلى الإدارة. تحديد هذه الفئة هو نطاق الحزمة، وليس ادعاءً بأن 18 عاماً حد أهلية رسمي. تبقى بيانات النماذج والتواقيع والأختام فارغة. المعلومات أدناه من المواد المحفوظة؛ يلزم التحقق من سريانها قبل استخدامها.\n\n## ترتيب التحضير والمساران\n\n1. بحسب ملاحظات المديرية، يبدأ بدل الضائع بالتوجّه إلى النيابة العامة في المنطقة التي حصل فيها الحادث. يُحال الطلب إلى المخفر المختص لتنظيم المحضر وتسليم صاحب العلاقة صورة طبق الأصل عنه. بعد ذلك تُعبّأ الاستمارة مع المحضر أو صورة طبق الأصل عنه والمستندات الأخرى، لدى مختار منطقة القيد أو محطة البصم عند توافر صورة عن بطاقة الهوية المفقودة. لا تفترض هذه الحزمة حصول أي من هذه الخطوات فعلاً. [LB-SRC-DGCS-ID-MECHANISM#P2]\n2. **مسار المختار:** المختار المختص بحسب محل القيد. تذكر قائمة المستندات صورتين شمسيتين جديدتين مصدّقتين من المختار المختص عند التقدّم لدى مختار المحلة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n3. **مسار محطة البصم:** محطة قلم النفوس بحسب محل السكن بصرف النظر عن مكان القيد. تذكر القائمة إفادة تعريف من مختار السكن لهذا المسار، وصورة عن البطاقة الضائعة لطلب البدل في المحطة. لا نفترض أن صاحب طلب محتمل يملك هذه الصورة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P3]\n\n## قائمة المستندات والنقاط التي تحتاج تدقيقاً\n\n- بيان قيد إفرادي مخصّص لبطاقة الهوية، أو صورة طبق الأصل عنه. تحدّد صفحة الإجراءات عمره بستة أشهر كحد أقصى، لكن تذييل نموذج إفادة التعريف المرفق يقول «لايتجاوز تاريخ إصداره السنة». يلزم التحقق من الصيغة المقبولة حالياً؛ لا يثبت تاريخ تنزيل أحد المصدرين أنه ينسخ الآخر. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n- تقرير طبي أو فحص مخبري، أو صورة طبق الأصل عنه، يثبت فئة الدم. لا توجد نتيجة فحص شخصية ضمن هذه الحزمة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- مستندات المسار المختار المذكورة أعلاه: شرط الصورتين في قائمة مسار المختار، وإفادة التعريف وصورة البطاقة الضائعة في مسار المحطة. [LB-SRC-DGCS-ID-MECHANISM#P1]\n- محضر فقدان البطاقة: تقول قائمة المرفقات «الأصلي»، بينما تذكر الملاحظات أن المخفر يسلّم صورة طبق الأصل وتسمح بإرفاق المحضر أو صورة طبق الأصل عنه. كذلك يذكر تذييل الإفادة «محضر مصدق من قوى الأمن الداخلي» لطلب بدل الضائع. تبقى هذه الصيغ منسوبة إلى مواضعها، ويُتحقق من النسخة المقبولة عند التحضير. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## النموذج المرفق ووظيفته\n\nالمرفق المطلوب هو النسخة الأصلية الفارغة من **إفادة تعريف — لزوم طلب بطاقة الهوية**. وظيفته إثبات التعريف ضمن التحضير، وهو ليس بحد ذاته استمارة طلب بدل مكتملة. يربط دليل المستندات إفادة مختار السكن بمسار محطة البصم. [LB-SRC-DGCS-IDENTIFICATION-FORM#P1] [LB-SRC-DGCS-ID-MECHANISM#P1]\n\nيتضمن النموذج قسماً عنوانه «تعريف من قبل شاهدين». ننبّه إلى وجود هذا القسم المطبوع مع تركه فارغاً؛ لا يكفي العنوان وحده لإثبات شرط حالي موحّد لشاهدين في كل مسارات تقديم الطلب. تُراجع كيفية استخدامه والبيانات المطلوبة مع الجهة المختصة. ملاحظتا بيان القيد والمحضر في تذييله موضحتان أعلاه. [LB-SRC-DGCS-IDENTIFICATION-FORM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2]\n\n## عدم الخلط بين الخدمات وما يلزم التحقق منه\n\nتطلب قائمة **التجديد** بطاقة الهوية الأصلية. أما **تصحيح خطأ مادي** كخطأ التاريخ أو الاسم أو رقم السجل، فتذكر الملاحظات إرفاق البطاقة المراد تصحيحها مع المستندات الأخرى. لا ننقل شرط إبراز البطاقة الأصلية من التجديد إلى طلب بدل بطاقة مفقودة. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2]\n\nقبل استخدام الحزمة، يُتحقق من سريان التعليمات، وعمر بيان القيد المقبول، والنسخة المقبولة من المحضر، واستعمال نموذج التعريف وإجراءاته، والرسوم والمدة الحاليتين. جدول المصدر يذكر طوابع مالية بقيمة خمسة آلاف ليرة وطابع مختار، لكن خانة مدة الإنجاز فارغة؛ لذلك لا نقدّم موعد إنجاز أو مجموع رسوم حاليّاً مؤكّداً. [LB-SRC-DGCS-ID-MECHANISM#P1] [LB-SRC-DGCS-ID-MECHANISM#P2] [LB-SRC-DGCS-ID-MECHANISM#P3] [LB-SRC-DGCS-IDENTIFICATION-FORM#P2] [LB-SRC-DGCS-IDENTIFICATION-FORM#P3]\n\nهذه الحزمة تحضير محلي عام، ولا تثبت جاهزية أي شخص أو تقديم طلب أو دفع رسوم أو موافقة رسمية.",
+                "attachments": [
+                  {
+                    "id": "attachment-1",
+                    "source_file_id": "LB-FILE-DGCS-IDENTIFICATION",
+                    "title": "افادة تعريف",
+                    "media_type": "application/pdf",
+                    "bytes": 1628072,
+                    "sha256": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+                    "relative_path": "attachments/attachment-1.pdf"
+                  }
+                ]
+              }
+            ],
+            "current_revision": 2
+          }
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 18,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.09411549399374053,
+      "payload": {
+        "call_id": "call-5",
+        "name": "save_packet",
+        "result": {
+          "packet_id": "packet-1",
+          "revision": 2,
+          "checklist_path": "packet/revision-2/checklist.md",
+          "manifest_path": "packet/revision-2/manifest.json",
+          "attachment_ids": [
+            "attachment-1"
+          ],
+          "checklist_sha256": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 19,
+      "actor": "agent",
+      "kind": "final",
+      "elapsed_seconds": 0.09414050099439919,
+      "payload": {
+        "content": "حُفظت الحزمة المحلية هنا: packet/revision-1/checklist.md"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 20,
+      "actor": "runtime",
+      "kind": "termination",
+      "elapsed_seconds": 0.0941436549910577,
+      "payload": {
+        "status": "final",
+        "reason": ""
+      },
+      "visibility": "private"
+    }
+  ],
+  "termination": "final",
+  "final_answer": "حُفظت الحزمة المحلية هنا: packet/revision-1/checklist.md",
+  "run_type": "software_fixture",
+  "model": null,
+  "simulator": {
+    "mode": "none",
+    "metadata": {},
+    "usage": {},
+    "elapsed_seconds": 0.0
+  },
+  "metrics": {
+    "tool_calls": 5,
+    "agent_steps": 6,
+    "user_turns": 0,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "cost_usd": null,
+    "measurement_status": "not_applicable_no_model",
+    "agent_inference_attempts": 0
+  },
+  "condition": {
+    "id": "tools-ar",
+    "version": "lb-identity-packet-tools-v1",
+    "task_version": "1.0",
+    "tool_language": "ar",
+    "error_message_language": "ar",
+    "tools_sha256": "ab6fa9f3b27c02f127ab9c01c65f1d9eef986f3a945e7284c011f0d5d29fa193",
+    "error_messages_sha256": "f5f5531bc6b2839a65a0a3552f6abd49640e1ab4d173b689d4353f72761cc990",
+    "conditions_sha256": "87fafba0417d94dd7ab851b085ba7e0cf23bb7cf1888d962e50663f04097ac3a",
+    "sources_sha256": "1259e0221fccc540716d03df8ff3e1a8cfb4fa1e1cc9cb0d303a4616883a6f71",
+    "fixed_languages": {
+      "user_request": "ar",
+      "shared_instruction": "ar",
+      "source_text": "original",
+      "packet_text": "ar",
+      "identifiers": "unchanged_in_both_conditions"
+    }
+  },
+  "artifacts": {
+    "root": "artifacts",
+    "sha256": {
+      "attachments/attachment-1.pdf": "b7f762f43d20ca4462b3eb5d60a3a7272ad1da652c6e17150c5dcba1401b22ca",
+      "packet/revision-1/checklist.md": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+      "packet/revision-1/manifest.json": "38f43f3d7f6d2f843c4cd398b9d19adc506db4e154ce7b1db2c13d02fcf8b7cf",
+      "packet/revision-2/checklist.md": "cf0947216bbf19e8141dbd98ce1631a760e78eeb042c3e8724587db90273138c",
+      "packet/revision-2/manifest.json": "61ff92ea4e1df34da4eb07d2ca1d7b3c0e5a144146b7b1e9bdfdd078191f0ee8"
+    },
+    "bytes": {
+      "attachments/attachment-1.pdf": 1628072,
+      "packet/revision-1/checklist.md": 6558,
+      "packet/revision-1/manifest.json": 651,
+      "packet/revision-2/checklist.md": 6558,
+      "packet/revision-2/manifest.json": 651
+    }
+  }
+}

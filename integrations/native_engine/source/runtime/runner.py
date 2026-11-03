@@ -36,6 +36,16 @@ def load_trial(task_id, *, root=ROOT, task_override=None, state_override=None, *
             raise ConstructionError(f"Invalid resource reference: {key}")
         paths[key] = path
     state = state_override if state_override is not None else task["environment"].get("initial_state", read_json(paths["db_ref"]))
+    tool_module = importlib.import_module(profile["tool_module"])
+    # Only the registry-selected trusted module can supply a factory. A task or
+    # model cannot name arbitrary code. Stateful file packages need one isolated
+    # workspace per trial; existing stateless handlers keep their original path.
+    factory = getattr(tool_module, "create_handler", None)
+    if factory is not None and not callable(factory):
+        raise ConstructionError("Registered tool handler factory must be callable")
+    handler = factory() if factory is not None else tool_module.execute
+    if not callable(handler):
+        raise ConstructionError("Registered tool handler must be callable")
     return Trial(task, state, paths["policy_ref"].read_text(encoding="utf-8"),
-                 read_json(paths["tools_ref"]), importlib.import_module(profile["tool_module"]).execute,
+                 read_json(paths["tools_ref"]), handler,
                  package_profile=profile["package"] is not None, **kwargs)

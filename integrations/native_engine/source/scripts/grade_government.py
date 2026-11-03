@@ -51,8 +51,7 @@ def _safe_path(base, relative):
 
 def required_input_paths():
     """Common inputs captured by both exporters, plus referenced original files."""
-    folders = (ROOT / "runtime", ROOT / "evaluation", ROOT / PACKAGE_RELATIVE,
-               ROOT / "domains/government/sources")
+    folders = (ROOT / "runtime", ROOT / "evaluation", ROOT / "domains/government")
     required = {path.relative_to(ROOT).as_posix()
                 for folder in folders for path in folder.rglob("*")
                 if path.is_file() and "__pycache__" not in path.parts
@@ -62,29 +61,45 @@ def required_input_paths():
                  "conditions.py", "policy.md", "source_notes.json", "reference.json",
                  "reference_answer.md", "tools.py", "checks.py"):
         required.add(f"{PACKAGE_RELATIVE}/{name}")
-    database = _read_json(ROOT / PACKAGE_RELATIVE / "db.json")
-    for document in database["documents"]:
-        relative = document["capture_path"]
-        _safe_path(ROOT, relative)
-        required.add(relative)
+    # The registry reads every manifest/task definition before selecting this task.
+    for domain in ("islamic", "commercial", "government"):
+        base = ROOT / "domains" / domain
+        required.add((base / "tasks.json").relative_to(ROOT).as_posix())
+        manifest_path = base / "scenarios/manifest.json"
+        if manifest_path.is_file():
+            required.add(manifest_path.relative_to(ROOT).as_posix())
+            manifest = _read_json(manifest_path)
+            for entry in manifest.get("packages", manifest.get("tasks", [])):
+                relative = str(Path(entry["path"]) / "task.json")
+                _safe_path(ROOT, relative)
+                required.add(relative)
+    # Full source manifests, extraction code and every derived page are required,
+    # not just the passages a particular answer happened to cite.
+    for name in ("full_sources.json", "full_corpus.py", "build_full_corpus.py"):
+        required.add(f"{PACKAGE_RELATIVE}/{name}")
+    corpus = _read_json(ROOT / PACKAGE_RELATIVE / "full_sources.json")
+    for document in corpus["documents"]:
+        referenced = [document["original"]["path"]]
+        for page in document["pages"]:
+            referenced.append(page["derived_text_path"])
+            referenced.extend(page[key] for key in ("transcription_path", "image_path") if key in page)
+        for relative in referenced:
+            _safe_path(ROOT, relative)
+            required.add(relative)
+    required.add(f"{PACKAGE_RELATIVE}/documents/pdf_pages/manifest.json")
+    required.update({"scripts/run_government_software.py", "scripts/run_government_model.py"})
     return required
 
 
 def _task_for_recorded_condition(record, manifest, base_task):
-    """Bind a labelled episode to its exact trusted language condition.
+    """Bind every episode to its exact trusted language condition.
 
-    Legacy unlabelled software records may still use the canonical task. A model
-    episode or any condition-labelled artifact cannot silently fall back to it.
     Called only after all retained and current input hashes have been verified.
+    Historical unlabelled records require their original grader checkout.
     """
-    required = ("condition" in record or "condition" in manifest or
-                record.get("run_type") in {"model_agent", "mocked_model_agent"} or
-                "model_run_settings" in record)
-    if not required:
-        return base_task
     condition = record.get("condition")
     if not isinstance(condition, dict):
-        raise InputVersionError("A labelled/model run requires its recorded language condition")
+        raise InputVersionError("Every run requires its recorded language condition")
     language = condition.get("tool_language")
     if language not in {"ar", "en"}:
         raise InputVersionError("Unknown recorded tool-language condition")
@@ -140,6 +155,10 @@ def verify_run_inputs(record, manifest_path):
                 raise InputVersionError(f"Current checkout is missing recorded input: {relative}")
             if hashlib.sha256(current.read_bytes()).hexdigest() != digest:
                 raise InputVersionError(f"Current checkout differs from the run's input version: {relative}")
+        # Hash identity alone does not prove the complete corpus was constructed
+        # correctly; verify page coverage and raw-to-derived bindings as well.
+        from domains.government.scenarios.lb_civil_extract_inquiry.tools import trusted_corpus
+        trusted_corpus()
         base_task = _read_json(snapshot_root / PACKAGE_RELATIVE / "task.json")
         task = _task_for_recorded_condition(record, manifest, base_task)
         database = _read_json(snapshot_root / PACKAGE_RELATIVE / "db.json")
@@ -150,7 +169,7 @@ def verify_run_inputs(record, manifest_path):
         return manifest
     except InputVersionError:
         raise
-    except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
+    except (OSError, ValueError, KeyError, TypeError, AttributeError, RuntimeError) as exc:
         raise InputVersionError(f"Cannot verify the recorded input version: {exc}") from exc
 
 
