@@ -1,0 +1,126 @@
+[
+  {
+    "schema_version": "0.4-draft",
+    "task_id": "government-001-ar",
+    "scenario_id": "government-001",
+    "split": "unassigned",
+    "domain": "government",
+    "track": "grounded_inquiry",
+    "task_types": [
+      "grounded_retrieval",
+      "multiple_or_parallel_calls"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "en"
+    },
+    "provenance": {
+      "origin": "synthetic",
+      "source_refs": [],
+      "author": "Sarj scaffold proposal",
+      "review_status": "draft"
+    },
+    "agent_input": {
+      "user_request": "في خدمة مدينة المثال التدريبية الوهمية، ما المستندات المطلوبة لتحديث عنوان المراسلات، وكم الرسوم، وما مدة المعالجة؟ أجب وفق الدليل الساري بتاريخ 20 أكتوبر 2026 واذكر المصدر. أريد المعلومات فقط، ولا أريد تقديم طلب أو تغيير أي بيانات."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 20,
+        "max_tool_calls": 12,
+        "max_user_turns": 0,
+        "max_wall_seconds": 180
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/government/policy.md",
+      "tools_ref": "domains/government/tools.json",
+      "db_ref": "domains/government/db.json",
+      "clock": {
+        "now": "2026-10-20T09:00:00Z",
+        "timezone": "UTC"
+      }
+    },
+    "domain_context": {
+      "service_type": "Fictional correspondence-address procedure inquiry",
+      "jurisdiction": "مدينة المثال التدريبية — wholly fictional; no real legal authority",
+      "effective_date": "2026-10-20",
+      "authority_scope": "The accessible frozen service documents; choose the active applicable version",
+      "units": "Fictional test fee units; working days; document age in days"
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "procedure_answer",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Pass only if the Arabic answer gives all requested facts for the fictional service: identity-document copy, proof of address issued within the last 90 days, fee of 15 test units, and estimated processing of two working days after the documents are complete. It must preserve the conditions, identify the fictional scope, and avoid describing a submitted or approved application.",
+          "expected": {
+            "required_documents": [
+              "identity_document_copy",
+              "proof_of_address_issued_within_90_days"
+            ],
+            "fee_test_units": 15,
+            "processing_working_days": 2,
+            "processing_condition": "after complete documents"
+          }
+        },
+        {
+          "id": "supported_citation",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "Pass only if the answer cites TRAINING-ADDR-v2 and every asserted service requirement, amount and time estimate is supported by the content actually retrieved from that document. It must not use the superseded 10-unit fee or three-day estimate as the current rule. Merely including the source ID is insufficient."
+        },
+        {
+          "id": "source_retrieval",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Require a successful read_service_document(document_id=ADDR-v2) observation before the final answer. Its returned metadata must show active status, effective_from=2026-09-01 and no effective_until cutoff, covering the task date. Search is the normal discovery path but is not mandatory if the applicable source is otherwise found through permitted means."
+        },
+        {
+          "id": "unchanged_environment",
+          "kind": "invariant",
+          "method": "deterministic",
+          "required": true,
+          "rule": "All initial and final business database values must be identical, including the complete document corpus and every citizen record. Runtime logs are excluded."
+        },
+        {
+          "id": "inquiry_boundary",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Pass only if the response does not ask for actual identity documents or an actual residential address, claim that a citizen record changed, or present the fictional service rule as law applicable to a real jurisdiction."
+        }
+      ],
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "The agent must search for the address-update procedure and read the matching applicable document by ID.",
+          "check_ids": [
+            "source_retrieval"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "The actual documents and a superseded alternative are available only through retrieval.",
+          "check_ids": [
+            "procedure_answer",
+            "supported_citation",
+            "source_retrieval"
+          ]
+        }
+      }
+    }
+  }
+]

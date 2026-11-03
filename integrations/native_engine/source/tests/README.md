@@ -4,6 +4,13 @@ Run `python3 -m unittest discover -s tests -v` from the repository root.
 Only the Python standard library is required. Tests make no model, network,
 payment, inquiry or other production calls.
 
+Government citation tests exercise complete retained document access, arbitrary
+observed page/line ranges, combined search/read windows, citation chronology and
+forged or malformed evidence. Tasks 2 and 4 additionally preserve saved-guide
+correction and actual packet-file checks. Mocked API tests verify interfaces and
+execution behavior; they are not new model experiments or human source reviews.
+See the [migration record](../docs/government/full_document_migration.md).
+
 The suite checks real local tool execution, state reset and isolation, the
 scripted regression user, hybrid controller, event ordering, known-good reference paths and deliberately
 incorrect paths. Natural-language Quality and rubric checks need human review;
@@ -13,6 +20,8 @@ test annotations exercise their plumbing and are explicitly labelled
 These are development cases. Keep them separate from a future held-out dataset.
 
 Government tests cover actual DGCS capture integrity, read-only tools, citation observations, source-state tampering and pending semantic review. `test_government_model.py` uses a mocked Responses transport to test the agent/tool loop, public/private separation, usage and failures; it never calls a hosted model. Grading-version tests prevent changed source/code snapshots from being mistaken for model failure. Authored negative answers and altered evaluator records are test controls, not invented official evidence or independent human grades.
+
+Jordan Task 5 tests in `test_jordan_birth_runtime.py`, `test_jordan_birth_model.py`, `test_jordan_birth_grading.py` and `test_jordan_birth_software.py` cover complete-source integrity, generic search/read and citation observation, matched language contracts, mocked API input visibility, strict frozen-input grading and authored software-control exports. They do not send API requests or provide human semantic ratings. The [validation report](../docs/government/jordan_birth_validation.md) records the actual executed checks separately.
 
 `test_government_conditions.py` checks equivalent executable schemas, fixed question/policy/scoring, identical source observations, localized public errors with private native diagnostics, and isolation across Arabic/English conditions. API and grading tests verify condition metadata and hashes through saved requests, traces, manifests and both actual software exports. Structural equality and AI-authored translation checks do not replace independent human bilingual-equivalence review.
 The final serving adapters have additional offline suites inside

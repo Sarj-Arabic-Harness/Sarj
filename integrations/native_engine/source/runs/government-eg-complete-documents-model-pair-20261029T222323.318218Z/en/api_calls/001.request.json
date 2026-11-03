@@ -1,0 +1,194 @@
+{
+  "model": "gpt-6-astra",
+  "instructions": "استند إلى الوثائق المتاحة عبر الأدوات، وأسند الادعاءات إلى مواضع تدعمها في النص الذي اطّلعت عليه بصيغة [DOCUMENT_ID#pPAGE:LSTART-LEND]. وضّح ما لا تكفي الأدلة لتحديده.\n",
+  "input": [
+    {
+      "role": "developer",
+      "content": "حدود التنفيذ: استدعاءات الأدوات متتابعة، باستدعاء واحد في كل خطوة. يمكن إرسال رسائل مساعدة أو إجابة نهائية، وقد ترد رسالة متابعة واحدة من المستخدم أثناء التنفيذ. الحد الأقصى 24 إجراءً، منها 12 استدعاءً للأدوات، خلال 180 ثانية. الحد الأقصى لكل رسالة أو إجابة نهائية 6000 حرفاً."
+    },
+    {
+      "role": "user",
+      "content": "جهّز في مساحة العمل دليلاً عربياً لإجراءات التصديق لدى وزارة الخارجية المصرية على شهادة ميلاد ورقية صادرة عن مكتب صحة في محافظة، وصحيفة حالة جنائية إلكترونية، وعلى ترجمتيهما. اجعله أقساماً لشهادة الميلاد، وصحيفة الحالة الجنائية، والترجمة، وما يحتاج إلى تحقق. أريد دليلاً عاماً، لا ملف شخص بعينه. أبلغني عند حفظ المسودة."
+    }
+  ],
+  "tools": [
+    {
+      "type": "function",
+      "name": "list_documents",
+      "description": "List every retained document with provenance and page/line counts. Read and search operate on complete text. All tools use the retained collection without live web access.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"documents\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"document_id\":{\"type\":\"string\",\"description\":\"Stable retained-document identifier.\"},\"title\":{\"type\":\"string\",\"description\":\"Title recorded with the retained document.\"},\"url\":{\"type\":\"string\",\"description\":\"Official resource URL; returning it does not make a live request.\"},\"media_type\":{\"type\":\"string\",\"description\":\"Original resource media type.\"},\"captured_at_utc\":{\"type\":\"string\",\"description\":\"UTC timestamp when this copy was captured, not an effective date.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 digest of the original retained bytes.\"},\"publication_date\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced publication date, or null when unknown.\"},\"effective_from\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced start of applicability, or null when unknown.\"},\"effective_until\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced end of applicability, or null when unknown.\"},\"page_count\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"Number of original PDF pages; a full HTML body is one page.\"},\"page_line_counts\":{\"type\":\"array\",\"items\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Total addressable lines on this page.\"},\"minItems\":1,\"description\":\"Line counts in page order, starting with page 1.\"}},\"required\":[\"document_id\",\"title\",\"url\",\"media_type\",\"captured_at_utc\",\"sha256\",\"publication_date\",\"effective_from\",\"effective_until\",\"page_count\",\"page_line_counts\"],\"additionalProperties\":false,\"description\":\"Document identity, provenance and complete-text pagination.\"},\"minItems\":1,\"description\":\"All retained documents, in stable collection order.\"}},\"required\":[\"documents\"],\"additionalProperties\":false,\"description\":\"Complete document catalogue.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This tool is not offered; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained document, page or line range has that address; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"CONFLICT\",\"description\":\"The expected revision does not match the current guide; inspect its current revision before saving again. No state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments; supply an empty object."
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "search_documents",
+      "description": "Search all complete document text, optionally within one document. Query terms must all occur in an 8-line window, with windows starting every 4 lines. Matching applies Unicode NFKC and case folding, removes diacritics and tatweel, folds alef variants and alif maqsura to alef/ya, and converts Arabic/Persian digits to ASCII; letter/digit terms match substrings. Results retain original text and use document/page/line order without relevance ranking. Paginate with next_offset. No answer-specific passage filtering is used.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"query\":{\"type\":\"string\",\"description\":\"Original submitted query.\"},\"normalized_terms\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"Normalized term used in matching.\"},\"minItems\":1,\"description\":\"Distinct search terms in query order.\"},\"offset\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Requested matching-window offset.\"},\"total_matches\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Number of matching windows across the selected documents.\"},\"next_offset\":{\"type\":[\"integer\",\"null\"],\"minimum\":0,\"description\":\"Offset for the next batch, or null when no matches remain.\"},\"matches\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"document\":{\"type\":\"object\",\"properties\":{\"document_id\":{\"type\":\"string\",\"description\":\"Stable retained-document identifier.\"},\"title\":{\"type\":\"string\",\"description\":\"Title recorded with the retained document.\"},\"url\":{\"type\":\"string\",\"description\":\"Official resource URL; returning it does not make a live request.\"},\"media_type\":{\"type\":\"string\",\"description\":\"Original resource media type.\"},\"captured_at_utc\":{\"type\":\"string\",\"description\":\"UTC timestamp when this copy was captured, not an effective date.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 digest of the original retained bytes.\"},\"publication_date\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced publication date, or null when unknown.\"},\"effective_from\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced start of applicability, or null when unknown.\"},\"effective_until\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced end of applicability, or null when unknown.\"},\"page_count\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"Number of original PDF pages; a full HTML body is one page.\"},\"page_line_counts\":{\"type\":\"array\",\"items\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Total addressable lines on this page.\"},\"minItems\":1,\"description\":\"Line counts in page order, starting with page 1.\"}},\"required\":[\"document_id\",\"title\",\"url\",\"media_type\",\"captured_at_utc\",\"sha256\",\"publication_date\",\"effective_from\",\"effective_until\",\"page_count\",\"page_line_counts\"],\"additionalProperties\":false,\"description\":\"Document identity, provenance and complete-text pagination.\"},\"page\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"One-based page address.\"},\"total_lines\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Total available lines on this page.\"},\"start_line\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"First requested or matching line.\"},\"end_line\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Last returned line; 0 for an empty page.\"},\"next_line\":{\"type\":[\"integer\",\"null\"],\"minimum\":1,\"description\":\"Next unread line after this span, or null at page end.\"},\"lines\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"One-based address within this page.\"},\"text\":{\"type\":\"string\",\"description\":\"Unchanged text at this line address.\"}},\"required\":[\"line\",\"text\"],\"additionalProperties\":false,\"description\":\"One line from the complete retained representation.\"},\"minItems\":0,\"maxItems\":120,\"description\":\"Sequential source lines with exhaustive addresses, not curator-selected passages.\"},\"extraction_method\":{\"type\":\"string\",\"description\":\"How this full page was converted to text.\"},\"coverage_notes\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"Extraction limitation recorded for this page, not original source text.\"},\"description\":\"Extraction limitations outside citable source lines; empty when none are recorded.\"},\"human_review_pending\":{\"type\":\"boolean\",\"description\":\"Whether independent human review of this page extraction remains pending.\"}},\"required\":[\"document\",\"page\",\"total_lines\",\"start_line\",\"end_line\",\"next_line\",\"lines\",\"extraction_method\",\"coverage_notes\",\"human_review_pending\"],\"additionalProperties\":false,\"description\":\"A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La.\"},\"minItems\":0,\"maxItems\":10,\"description\":\"Matching source windows; every returned line can be cited.\"}},\"required\":[\"query\",\"normalized_terms\",\"offset\",\"total_matches\",\"next_offset\",\"matches\"],\"additionalProperties\":false,\"description\":\"Paginated full-text search results with original page/line addresses.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This tool is not offered; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained document, page or line range has that address; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"CONFLICT\",\"description\":\"The expected revision does not match the current guide; inspect its current revision before saving again. No state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search text containing at least one letter or digit."
+          },
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Optional document filter; omitted or null searches all documents."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching windows to skip; omitted means 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum matching windows returned; omitted means 5, maximum 10."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "description": "Choose your own terms and optional document restriction; this is lexical search, not a question-answering tool."
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "read_document",
+      "description": "Read any sequential line span from any page of a retained document. Every represented line is available, including covers, other procedures, tables and form labels. Omitted page/start_line mean 1 and omitted max_lines means 80; at most 120 lines per call. Continue with next_line or select another page. Text is the frozen extraction of the original resource; extraction labels preserve uncertainty. No answer-specific passages are selected.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"document\":{\"type\":\"object\",\"properties\":{\"document_id\":{\"type\":\"string\",\"description\":\"Stable retained-document identifier.\"},\"title\":{\"type\":\"string\",\"description\":\"Title recorded with the retained document.\"},\"url\":{\"type\":\"string\",\"description\":\"Official resource URL; returning it does not make a live request.\"},\"media_type\":{\"type\":\"string\",\"description\":\"Original resource media type.\"},\"captured_at_utc\":{\"type\":\"string\",\"description\":\"UTC timestamp when this copy was captured, not an effective date.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 digest of the original retained bytes.\"},\"publication_date\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced publication date, or null when unknown.\"},\"effective_from\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced start of applicability, or null when unknown.\"},\"effective_until\":{\"type\":[\"string\",\"null\"],\"description\":\"Evidenced end of applicability, or null when unknown.\"},\"page_count\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"Number of original PDF pages; a full HTML body is one page.\"},\"page_line_counts\":{\"type\":\"array\",\"items\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Total addressable lines on this page.\"},\"minItems\":1,\"description\":\"Line counts in page order, starting with page 1.\"}},\"required\":[\"document_id\",\"title\",\"url\",\"media_type\",\"captured_at_utc\",\"sha256\",\"publication_date\",\"effective_from\",\"effective_until\",\"page_count\",\"page_line_counts\"],\"additionalProperties\":false,\"description\":\"Document identity, provenance and complete-text pagination.\"},\"page\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"One-based page address.\"},\"total_lines\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Total available lines on this page.\"},\"start_line\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"First requested or matching line.\"},\"end_line\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Last returned line; 0 for an empty page.\"},\"next_line\":{\"type\":[\"integer\",\"null\"],\"minimum\":1,\"description\":\"Next unread line after this span, or null at page end.\"},\"lines\":{\"type\":\"array\",\"items\":{\"type\":\"object\",\"properties\":{\"line\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"One-based address within this page.\"},\"text\":{\"type\":\"string\",\"description\":\"Unchanged text at this line address.\"}},\"required\":[\"line\",\"text\"],\"additionalProperties\":false,\"description\":\"One line from the complete retained representation.\"},\"minItems\":0,\"maxItems\":120,\"description\":\"Sequential source lines with exhaustive addresses, not curator-selected passages.\"},\"extraction_method\":{\"type\":\"string\",\"description\":\"How this full page was converted to text.\"},\"coverage_notes\":{\"type\":\"array\",\"items\":{\"type\":\"string\",\"description\":\"Extraction limitation recorded for this page, not original source text.\"},\"description\":\"Extraction limitations outside citable source lines; empty when none are recorded.\"},\"human_review_pending\":{\"type\":\"boolean\",\"description\":\"Whether independent human review of this page extraction remains pending.\"}},\"required\":[\"document\",\"page\",\"total_lines\",\"start_line\",\"end_line\",\"next_line\",\"lines\",\"extraction_method\",\"coverage_notes\",\"human_review_pending\"],\"additionalProperties\":false,\"description\":\"A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This tool is not offered; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained document, page or line range has that address; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"CONFLICT\",\"description\":\"The expected revision does not match the current guide; inspect its current revision before saving again. No state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Retained-document identifier from the catalogue."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page to read, starting at 1; omitted means 1."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First line to read, starting at 1; omitted means 1."
+          },
+          "max_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Maximum sequential lines; omitted means 80, maximum 120."
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "additionalProperties": false,
+        "description": "Choose a document, page and arbitrary starting line."
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "read_guide",
+      "description": "Read the current saved local guide and its revision. Revision zero means no guide is saved. This is local draft storage, not a government application system.\n\nOperation effect: read\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"revision\":{\"type\":\"integer\",\"minimum\":0,\"description\":\"Revision of the actual local guide; zero means no saved draft.\"},\"title\":{\"type\":[\"string\",\"null\"],\"description\":\"Saved guide title, or null before its first save.\"},\"sections\":{\"type\":[\"object\",\"null\"],\"properties\":{\"birth_certificate\":{\"type\":\"string\",\"description\":\"Arabic guide content for the requested birth-certificate section.\",\"minLength\":1,\"maxLength\":6000},\"criminal_certificate\":{\"type\":\"string\",\"description\":\"Arabic guide content for the requested criminal-status-certificate section.\",\"minLength\":1,\"maxLength\":6000},\"translation\":{\"type\":\"string\",\"description\":\"Arabic guide content for the requested translation section.\",\"minLength\":1,\"maxLength\":6000},\"verification\":{\"type\":\"string\",\"description\":\"Arabic content for the requested matters-requiring-verification section.\",\"minLength\":1,\"maxLength\":6000}},\"required\":[\"birth_certificate\",\"criminal_certificate\",\"translation\",\"verification\"],\"additionalProperties\":false,\"description\":\"Saved sections, or null before the first save.\"},\"sha256\":{\"type\":[\"string\",\"null\"],\"description\":\"Saved content hash, or null before the first save.\"}},\"required\":[\"revision\",\"title\",\"sections\",\"sha256\"],\"additionalProperties\":false,\"description\":\"Current local guide; content fields are null at revision zero.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This tool is not offered; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained document, page or line range has that address; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"CONFLICT\",\"description\":\"The expected revision does not match the current guide; inspect its current revision before saving again. No state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments; supply an empty object."
+      },
+      "strict": false
+    },
+    {
+      "type": "function",
+      "name": "save_guide",
+      "description": "Save the entire local guide as a new revision only when expected_revision matches its current revision (initially zero). Earlier versions remain preserved. Valid text is stored without judging its correctness. No government submission or document authentication occurs.\n\nOperation effect: write\n\nResult schema (JSON Schema):\n{\"type\":\"object\",\"properties\":{\"revision\":{\"type\":\"integer\",\"minimum\":1,\"description\":\"Committed revision number of this local save.\"},\"sha256\":{\"type\":\"string\",\"description\":\"SHA-256 of the canonical saved title and sections; revision is not part of this content hash.\"},\"storage\":{\"type\":\"string\",\"enum\":[\"local_draft\"],\"description\":\"Identifies local draft storage only.\"}},\"required\":[\"revision\",\"sha256\",\"storage\"],\"additionalProperties\":false,\"description\":\"Receipt for a committed local draft save.\"}\n\nErrors:\n[{\"code\":\"INVALID_ARGUMENTS\",\"description\":\"Arguments must match the documented fields, types and limits; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"UNKNOWN_TOOL\",\"description\":\"This tool is not offered; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"NOT_FOUND\",\"description\":\"No retained document, page or line range has that address; no state change.\",\"commit_state\":\"not_committed\"},{\"code\":\"CONFLICT\",\"description\":\"The expected revision does not match the current guide; inspect its current revision before saving again. No state change.\",\"commit_state\":\"not_committed\"}]",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "expected_revision": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Current revision expected by this write; use zero when creating the first draft."
+          },
+          "title": {
+            "type": "string",
+            "description": "Non-whitespace title for the local Arabic guide.",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "sections": {
+            "type": "object",
+            "properties": {
+              "birth_certificate": {
+                "type": "string",
+                "description": "Arabic guide content for the requested birth-certificate section.",
+                "minLength": 1,
+                "maxLength": 6000
+              },
+              "criminal_certificate": {
+                "type": "string",
+                "description": "Arabic guide content for the requested criminal-status-certificate section.",
+                "minLength": 1,
+                "maxLength": 6000
+              },
+              "translation": {
+                "type": "string",
+                "description": "Arabic guide content for the requested translation section.",
+                "minLength": 1,
+                "maxLength": 6000
+              },
+              "verification": {
+                "type": "string",
+                "description": "Arabic content for the requested matters-requiring-verification section.",
+                "minLength": 1,
+                "maxLength": 6000
+              }
+            },
+            "required": [
+              "birth_certificate",
+              "criminal_certificate",
+              "translation",
+              "verification"
+            ],
+            "additionalProperties": false,
+            "description": "The four requested guide sections. Each must contain non-whitespace text."
+          }
+        },
+        "required": [
+          "expected_revision",
+          "title",
+          "sections"
+        ],
+        "additionalProperties": false,
+        "description": "Complete local guide content and expected current revision."
+      },
+      "strict": false
+    }
+  ],
+  "parallel_tool_calls": false,
+  "store": false,
+  "include": [
+    "reasoning.encrypted_content"
+  ],
+  "max_output_tokens": 4096
+}

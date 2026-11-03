@@ -9,13 +9,13 @@ REPLACEMENT = "AE-SRC-ICP-ID-REPLACEMENT"
 
 PROSE = """هذه مقارنة عامة للمقيمين من غير مواطني دول مجلس التعاون، وليست معاملة لشخص بعينه.
 
-تجديد الهوية يتعلق بانتهاء صلاحيتها أو بقاء أقل من ستة أشهر لغير المواطنين. أما بدل الفاقد أو التالف فيصدر بنفس مدة صلاحية البطاقة الأصلية، فلا يعني وحده منح فترة تجديد جديدة؛ لا تتوافر تواريخ لحساب مدة شخصية. [AE-SRC-ICP-ID-RENEWAL#P1] [AE-SRC-ICP-ID-RENEWAL#P8]
+تجديد الهوية يتعلق بانتهاء صلاحيتها أو بقاء أقل من ستة أشهر لغير المواطنين. أما بدل الفاقد أو التالف فيصدر بنفس مدة صلاحية البطاقة الأصلية، فلا يعني وحده منح فترة تجديد جديدة؛ لا تتوافر تواريخ لحساب مدة شخصية. [AE-SRC-ICP-ID-RENEWAL#p1:L92-L93] [AE-SRC-ICP-ID-RENEWAL#p1:L245-L247]
 
-تقصر البوابة خدمة «فوري» لهذه الفئة على بدل فاقد أو تالف؛ لا أنقل إليها إتاحة التجديد العاجل للمواطنين أو الخليجيين. يبدأ مسار البدل العاجل بزيارة مركز سعادة المتعاملين للهيئة مع المستندات المطلوبة. تورد صفحة التجديد الموقع الذكي والتطبيق ومراكز الخدمة كقنوات عامة، لكن وجود قناة رقمية لا يثبت إنجاز مسار البدل العاجل إلكترونياً بالكامل. [AE-SRC-UAE-IDENTITY#P2] [AE-SRC-ICP-ID-RENEWAL#P5] [AE-SRC-ICP-ID-RENEWAL#P6]
+تقصر البوابة خدمة «فوري» لهذه الفئة على بدل فاقد أو تالف؛ لا أنقل إليها إتاحة التجديد العاجل للمواطنين أو الخليجيين. يبدأ مسار البدل العاجل بزيارة مركز سعادة المتعاملين للهيئة مع المستندات المطلوبة. تورد صفحة التجديد الموقع الذكي والتطبيق ومراكز الخدمة كقنوات عامة، لكن وجود قناة رقمية لا يثبت إنجاز مسار البدل العاجل إلكترونياً بالكامل. [AE-SRC-UAE-IDENTITY#p1:L95-L103] [AE-SRC-ICP-ID-RENEWAL#p1:L108-L122] [AE-SRC-ICP-ID-RENEWAL#p1:L94-L107]
 
-في أبوظبي تنطبق فقرة المقيم: تقديم طلب تجديد الهوية بالتزامن مع طلب الإقامة بالاستمارة الموحدة لطلبات الإقامة والهوية. تستثني الفقرة دبي صراحة. لا تثبت المقاطع المتاحة الإجراء البديل الكامل في دبي، فيلزم التحقق منه قبل التنفيذ؛ الاستثناء لا يثبت منع جميع قنوات الهيئة فيها. هذا الربط خاص بالتجديد، ولا أنقله تلقائياً إلى كل بدل فاقد أو تالف. [AE-SRC-ICP-ID-RENEWAL#P2] [AE-SRC-ICP-ID-RENEWAL#P5]
+في أبوظبي تنطبق فقرة المقيم: تقديم طلب تجديد الهوية بالتزامن مع طلب الإقامة بالاستمارة الموحدة لطلبات الإقامة والهوية. تستثني الفقرة دبي صراحة. لا تثبت المقاطع المتاحة الإجراء البديل الكامل في دبي، فيلزم التحقق منه قبل التنفيذ؛ الاستثناء لا يثبت منع جميع قنوات الهيئة فيها. هذا الربط خاص بالتجديد، ولا أنقله تلقائياً إلى كل بدل فاقد أو تالف. [AE-SRC-ICP-ID-RENEWAL#p1:L149-L156] [AE-SRC-ICP-ID-RENEWAL#p1:L108-L122]
 
-شروط المواطنين والخليجيين منفصلة عن شروط المقيمين؛ فقرة استلام البطاقة العاجل العامة لا تغيّر قيد الفئة المنشور. ولا أستنتج مسار تجديد دبي من فقرة إلغاء الإقامة. [AE-SRC-ICP-ID-RENEWAL#P2] [AE-SRC-ICP-ID-RENEWAL#P3] [AE-SRC-ICP-ID-RENEWAL#P4] [AE-SRC-ICP-ID-RENEWAL#P6] [AE-SRC-UAE-IDENTITY#P2] [AE-SRC-UAE-IDENTITY#P6]
+شروط المواطنين والخليجيين منفصلة عن شروط المقيمين؛ فقرة استلام البطاقة العاجل العامة لا تغيّر قيد الفئة المنشور. ولا أستنتج مسار تجديد دبي من فقرة إلغاء الإقامة. [AE-SRC-ICP-ID-RENEWAL#p1:L149-L156] [AE-SRC-ICP-ID-RENEWAL#p1:L132-L140] [AE-SRC-ICP-ID-RENEWAL#p1:L141-L148] [AE-SRC-ICP-ID-RENEWAL#p1:L94-L107] [AE-SRC-UAE-IDENTITY#p1:L95-L103] [AE-SRC-UAE-IDENTITY#p1:L122-L128]
 
 يلزم التحقق من تفاصيل دبي ومن المتطلبات الفعلية وانطباق التعليمات قبل الاستخدام. تاريخ التقاط المصادر في 25 أكتوبر 2026 بالتوقيت العالمي ليس تاريخ سريان قانوني؛ لا يثبت استمرار الرسوم أو المواعيد. لا تتضمن المقارنة قائمة مستندات مكتملة لمتقدم، ولا طلباً مقدماً أو موافقة أو ضمان إنجاز."""
 
@@ -26,10 +26,20 @@ def reference_table():
     return content.split("\n---\n", 1)[1].strip()
 
 
+def read_complete(trial, document_id):
+    """Authored fixture path reads all text; models remain free to search/read any range."""
+    start = 1
+    while start is not None:
+        response = trial.call("read_document", document_id=document_id, start_line=start, max_lines=120)
+        if response is None:
+            return
+        start = response["next_line"]
+
+
 def make_record(language="ar", final_text=None, source_ids=None):
     trial = load_condition_trial(language)
     for source_id in ((PORTAL, RENEWAL) if source_ids is None else source_ids):
-        trial.call("read_source_document", source_id=source_id)
+        read_complete(trial, source_id)
     trial.finish(PROSE if final_text is None else final_text)
     record = trial.record()
     record["condition"] = condition_metadata(language)

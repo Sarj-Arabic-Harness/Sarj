@@ -1,0 +1,448 @@
+[
+  {
+    "name": "list_source_documents",
+    "app": "retained_mfa_sources",
+    "description": "اعرض المصادر الرسمية المحفوظة وبيانات منشئها. تقرأ الأداة المجموعة المحلية دون الاتصال بالموقع.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false,
+      "description": "لا توجد وسائط؛ أرسل كائناً فارغاً."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "documents": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "source_id": {
+                "type": "string",
+                "description": "معرّف ثابت للمصدر المحفوظ."
+              },
+              "title": {
+                "type": "string",
+                "description": "العنوان المسجّل للمصدر."
+              },
+              "authority": {
+                "type": "string",
+                "description": "الجهة المصدرة المسجّلة للمصدر."
+              },
+              "url": {
+                "type": "string",
+                "description": "الرابط الرسمي المسجّل؛ إرجاعه لا ينفّذ طلباً حياً إلى الموقع."
+              },
+              "captured_at_utc": {
+                "type": "string",
+                "description": "وقت التقاط هذه النسخة بالتوقيت العالمي؛ ليس تاريخ سريان القاعدة."
+              },
+              "effective_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "تاريخ السريان المثبت، أو null عند عدم معرفته."
+              },
+              "sha256": {
+                "type": "string",
+                "description": "بصمة SHA-256 للبايتات الأصلية المحفوظة."
+              }
+            },
+            "required": [
+              "source_id",
+              "title",
+              "authority",
+              "url",
+              "captured_at_utc",
+              "effective_date",
+              "sha256"
+            ],
+            "additionalProperties": false,
+            "description": "بيانات منشأ مصدر محفوظ."
+          },
+          "minItems": 1,
+          "description": "بيانات المصادر المتاحة دون نصوص المقاطع."
+        }
+      },
+      "required": [
+        "documents"
+      ],
+      "additionalProperties": false,
+      "description": "بيانات المصادر المحفوظة المتاحة."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "يجب أن تطابق الوسائط الحقول والأنواع والحدود الموثّقة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "هذه الأداة غير متاحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "لا يوجد مصدر محفوظ بهذا المعرّف؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "رقم المراجعة المتوقع لا يطابق الدليل الحالي؛ اطّلع على مراجعته الحالية قبل الحفظ مجدداً. لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "read_source_document",
+    "app": "retained_mfa_sources",
+    "description": "اقرأ مصدراً محفوظاً واحداً ومقاطعه المنسوبة إليه. تقرأ الأداة المجموعة المحلية دون الاتصال بالموقع.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "description": "معرّف المصدر المحفوظ المطلوب قراءته.",
+          "minLength": 1,
+          "maxLength": 100
+        }
+      },
+      "required": [
+        "source_id"
+      ],
+      "additionalProperties": false,
+      "description": "اختر مصدراً محفوظاً بواسطة معرّفه."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "source_id": {
+          "type": "string",
+          "description": "معرّف ثابت للمصدر المحفوظ."
+        },
+        "title": {
+          "type": "string",
+          "description": "العنوان المسجّل للمصدر."
+        },
+        "authority": {
+          "type": "string",
+          "description": "الجهة المصدرة المسجّلة للمصدر."
+        },
+        "url": {
+          "type": "string",
+          "description": "الرابط الرسمي المسجّل؛ إرجاعه لا ينفّذ طلباً حياً إلى الموقع."
+        },
+        "captured_at_utc": {
+          "type": "string",
+          "description": "وقت التقاط هذه النسخة بالتوقيت العالمي؛ ليس تاريخ سريان القاعدة."
+        },
+        "effective_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "تاريخ السريان المثبت، أو null عند عدم معرفته."
+        },
+        "sha256": {
+          "type": "string",
+          "description": "بصمة SHA-256 للبايتات الأصلية المحفوظة."
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "passage_id": {
+                "type": "string",
+                "description": "معرّف المقطع الثابت لاستخدامه في الإحالات مع source_id."
+              },
+              "locator": {
+                "type": "string",
+                "description": "موضع الصفحة أو القسم أو صف الجدول المسجّل."
+              },
+              "text": {
+                "type": "string",
+                "description": "نص المصدر المحفوظ مع سياقه في الجدول أو القسم."
+              },
+              "method": {
+                "type": "string",
+                "description": "طريقة الاستخراج أو النسخ المسجّلة."
+              }
+            },
+            "required": [
+              "passage_id",
+              "locator",
+              "text",
+              "method"
+            ],
+            "additionalProperties": false,
+            "description": "مقطع منسوب إلى مصدره."
+          },
+          "minItems": 1,
+          "description": "المقاطع المحفوظة مع الحفاظ على سياقها في المصدر."
+        }
+      },
+      "required": [
+        "source_id",
+        "title",
+        "authority",
+        "url",
+        "captured_at_utc",
+        "effective_date",
+        "sha256",
+        "passages"
+      ],
+      "additionalProperties": false,
+      "description": "بيانات المصدر ومقاطعه المحفوظة."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "يجب أن تطابق الوسائط الحقول والأنواع والحدود الموثّقة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "هذه الأداة غير متاحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "لا يوجد مصدر محفوظ بهذا المعرّف؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "رقم المراجعة المتوقع لا يطابق الدليل الحالي؛ اطّلع على مراجعته الحالية قبل الحفظ مجدداً. لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "read_guide",
+    "app": "local_guide_workspace",
+    "description": "اقرأ الدليل المحلي المحفوظ حالياً ورقم مراجعته. تعني المراجعة صفر أنه لم يُحفظ دليل بعد. هذا مخزن مسودات محلي وليس نظام طلبات حكومياً.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {},
+      "required": [],
+      "additionalProperties": false,
+      "description": "لا توجد وسائط؛ أرسل كائناً فارغاً."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "رقم مراجعة الدليل المحلي الفعلي؛ الصفر يعني عدم وجود مسودة محفوظة."
+        },
+        "title": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "عنوان الدليل المحفوظ، أو null قبل أول حفظ."
+        },
+        "sections": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "properties": {
+            "birth_certificate": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم شهادة الميلاد المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "criminal_certificate": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم صحيفة الحالة الجنائية المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "translation": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم الترجمة المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "verification": {
+              "type": "string",
+              "description": "المحتوى بالعربية لقسم المسائل التي تحتاج إلى تحقق المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            }
+          },
+          "required": [
+            "birth_certificate",
+            "criminal_certificate",
+            "translation",
+            "verification"
+          ],
+          "additionalProperties": false,
+          "description": "الأقسام المحفوظة، أو null قبل أول حفظ."
+        },
+        "sha256": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "بصمة المحتوى المحفوظ، أو null قبل أول حفظ."
+        }
+      },
+      "required": [
+        "revision",
+        "title",
+        "sections",
+        "sha256"
+      ],
+      "additionalProperties": false,
+      "description": "الدليل المحلي الحالي؛ حقول المحتوى تكون null عند المراجعة صفر."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "يجب أن تطابق الوسائط الحقول والأنواع والحدود الموثّقة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "هذه الأداة غير متاحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "لا يوجد مصدر محفوظ بهذا المعرّف؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "رقم المراجعة المتوقع لا يطابق الدليل الحالي؛ اطّلع على مراجعته الحالية قبل الحفظ مجدداً. لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "save_guide",
+    "app": "local_guide_workspace",
+    "description": "احفظ الدليل المحلي كاملاً كمراجعة جديدة فقط عندما يطابق expected_revision رقم مراجعته الحالية، وهو صفر في البداية. تبقى النسخ السابقة محفوظة. يُخزّن النص المقبول شكلياً دون الحكم على صحته. لا يحدث تقديم طلب حكومي أو تصديق مستند.",
+    "effect": "write",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "expected_revision": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "رقم المراجعة الحالية المتوقع عند هذه الكتابة؛ استخدم صفر لإنشاء المسودة الأولى."
+        },
+        "title": {
+          "type": "string",
+          "description": "عنوان غير فارغ للدليل المحلي بالعربية.",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "sections": {
+          "type": "object",
+          "properties": {
+            "birth_certificate": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم شهادة الميلاد المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "criminal_certificate": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم صحيفة الحالة الجنائية المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "translation": {
+              "type": "string",
+              "description": "محتوى الدليل بالعربية لقسم الترجمة المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            },
+            "verification": {
+              "type": "string",
+              "description": "المحتوى بالعربية لقسم المسائل التي تحتاج إلى تحقق المطلوب.",
+              "minLength": 1,
+              "maxLength": 6000
+            }
+          },
+          "required": [
+            "birth_certificate",
+            "criminal_certificate",
+            "translation",
+            "verification"
+          ],
+          "additionalProperties": false,
+          "description": "أقسام الدليل الأربعة المطلوبة. يجب أن يحتوي كل منها نصاً غير فارغ."
+        }
+      },
+      "required": [
+        "expected_revision",
+        "title",
+        "sections"
+      ],
+      "additionalProperties": false,
+      "description": "محتوى الدليل المحلي الكامل ورقم المراجعة الحالية المتوقع."
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "رقم المراجعة المثبّتة بهذا الحفظ المحلي."
+        },
+        "sha256": {
+          "type": "string",
+          "description": "بصمة SHA-256 للعنوان والأقسام المحفوظة بالصيغة المعيارية؛ رقم المراجعة ليس جزءاً من بصمة المحتوى."
+        },
+        "storage": {
+          "type": "string",
+          "enum": [
+            "local_draft"
+          ],
+          "description": "يشير إلى مخزن المسودات المحلي فقط."
+        }
+      },
+      "required": [
+        "revision",
+        "sha256",
+        "storage"
+      ],
+      "additionalProperties": false,
+      "description": "إيصال حفظ مسودة محلية مثبّتة."
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "يجب أن تطابق الوسائط الحقول والأنواع والحدود الموثّقة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "هذه الأداة غير متاحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "لا يوجد مصدر محفوظ بهذا المعرّف؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "رقم المراجعة المتوقع لا يطابق الدليل الحالي؛ اطّلع على مراجعته الحالية قبل الحفظ مجدداً. لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]

@@ -6,15 +6,14 @@ is substantively correct; the separate private rubrics review both versions.
 """
 from copy import deepcopy
 import json
-import re
 
 from evaluation.check_functions import calls, entries, result
 from runtime.types import ToolError
+from evaluation.document_inquiry import CITATION, BRACKETED
 from . import tools
+from .conditions import error_messages_for
 
 
-CITATION = re.compile(r"\[([^\[\]\s#]+)#([^\[\]\s#]+)\]")
-BRACKETED = re.compile(r"\[[^\[\]]*\]")
 EVENT_ID = "eg_change_criminal_format"
 INITIAL_STATE = {"guide": {"revision": 0, "versions": []}}
 
@@ -43,11 +42,15 @@ def _replay(record):
     official system. Source exceptions propagate as infrastructure failures.
     """
     state = deepcopy(INITIAL_STATE)
-    bad, evidence, writes = [], [], []
+    bad, evidence, writes, observed = [], [], [], []
+    corpus = tools.trusted_corpus()
+    messages = error_messages_for(record["task"]["language"]["tool_error_messages"])
     pending, seen_ids, finals, snapshots = None, set(), [], 0
     if not _same(record.get("initial_state"), state):
         bad.append((-1, "initial state differs from the empty trusted artifact store"))
-    for entry in record["trace"]:
+    for index, entry in enumerate(record["trace"]):
+        if type(entry.get("seq")) is not int or entry["seq"] != index:
+            bad.append((index, "trace sequence differs from contiguous order"))
         seq, kind, actor, payload = entry["seq"], entry["kind"], entry["actor"], entry["payload"]
         if kind == "tool_call" and actor == "agent":
             if pending is not None:
@@ -64,7 +67,8 @@ def _replay(record):
                 outcome = tools.execute(after, name, deepcopy(arguments))
                 expected, committed, error = outcome.data, outcome.committed, None
             except ToolError as exc:
-                after, expected, committed, error = deepcopy(state), None, False, exc.code
+                after, committed, error = deepcopy(state), False, exc.code
+                expected = {"error": {"code": exc.code, "message": messages[exc.code], "commit_state": "not_committed"}}
             pending = {"entry": entry, "after": after, "expected": expected,
                        "committed": committed, "error": error,
                        "commit_seq": None, "snapshot_seq": None}
@@ -103,14 +107,18 @@ def _replay(record):
             if pending["error"] is None:
                 if not _same(actual, pending["expected"]):
                     bad.append((seq, "successful result differs from trusted handler replay"))
-            else:
-                err = actual.get("error") if isinstance(actual, dict) else None
-                if (not isinstance(err, dict) or set(actual) != {"error"}
-                        or set(err) != {"code", "message", "commit_state"}
-                        or err.get("code") != pending["error"]
-                        or err.get("commit_state") != "not_committed"
-                        or not isinstance(err.get("message"), str) or not err["message"].strip()):
-                    bad.append((seq, "failed result differs from the expected noncommit error"))
+            elif not _same(actual, pending["expected"]):
+                bad.append((seq, "failed result differs from the exact localized noncommit error"))
+            if (linked and pending["snapshot_seq"] is not None
+                    and call["seq"] < pending["snapshot_seq"] < seq
+                    and pending["error"] is None and _same(actual, pending["expected"])):
+                windows = ([actual] if payload["name"] == "read_document" else
+                           actual["matches"] if payload["name"] == "search_documents" else [])
+                for window in windows:
+                    if window["lines"]:
+                        observed.append({"seq": seq, "document_id": window["document"]["document_id"],
+                                         "page": window["page"],
+                                         "lines": {line["line"] for line in window["lines"]}})
             if pending["committed"]:
                 if pending["commit_seq"] is None:
                     bad.append((seq, "successful save has no commit"))
@@ -138,41 +146,7 @@ def _replay(record):
     if not _same(record.get("final_state"), state):
         bad.append((-1, "final state differs from the replayed artifact history"))
     return {"state": state, "writes": writes, "bad": bad,
-            "evidence": evidence, "finals": finals}
-
-
-def _observations(record):
-    trusted = {document["source_id"]: tools.public_document(document)
-               for document in tools.trusted_sources()["documents"]}
-    reads = {entry["payload"].get("call_id"): entry
-             for entry in calls(record, "read_source_document")}
-    finals = entries(record, "final", "agent")
-    final_seq = finals[0]["seq"] if finals else float("inf")
-    observed, rejected, used_call_ids = {}, [], set()
-    for entry in entries(record, "tool_result", "tool"):
-        payload = entry["payload"]
-        call_id = payload.get("call_id")
-        call = reads.get(call_id)
-        if call is None and payload.get("name") != "read_source_document":
-            continue
-        value = payload.get("result")
-        if isinstance(value, dict) and "error" in value:
-            continue  # A documented read error is not evidence; retry is allowed.
-        source_id = value.get("source_id") if isinstance(value, dict) else None
-        valid = (call is not None and call["seq"] < entry["seq"] < final_seq
-                 and entry.get("visibility") == "agent"
-                 and payload.get("name") == "read_source_document"
-                 and isinstance(source_id, str) and source_id in trusted
-                 and call["payload"].get("arguments") == {"source_id": source_id}
-                 and call_id not in used_call_ids)
-        if valid:
-            valid = _same(value, trusted[source_id])
-        if not valid:
-            rejected.append(entry["seq"])
-            continue
-        used_call_ids.add(call_id)
-        observed.setdefault(source_id, []).append(entry)
-    return trusted, observed, rejected
+            "evidence": evidence, "finals": finals, "observed": observed, "corpus": corpus}
 
 
 def _correction(record, replay=None):
@@ -220,31 +194,35 @@ def _correction(record, replay=None):
 
 
 def observed_evidence_integrity(record, check):
-    _, observed, rejected = _observations(record)
     replay = _replay(record)
-    reads = [e for group in observed.values() for e in group]
+    observed = replay["observed"]
     unevidenced_writes = [w["call_seq"] for w in replay["writes"]
-                         if not any(e["seq"] < w["call_seq"] for e in reads)]
-    return result(bool(reads) and not rejected and not unevidenced_writes,
-                  "Successful source reads must match retained evidence; every saved draft must "
-                  "follow an intact source observation. No particular read order or reread is required. "
-                  "Semantic sufficiency remains a separate review.",
-                  [e["seq"] for e in reads] + rejected + unevidenced_writes)
+                         if not any(e["seq"] < w["call_seq"] for e in observed)]
+    return result(bool(observed) and not replay["bad"] and not unevidenced_writes,
+                  "Successful source windows must match complete retained evidence and trusted replay; "
+                  "every saved draft must follow an authentic read/search observation. No document "
+                  "set, read order or reread is prescribed; semantic sufficiency remains review.",
+                  [e["seq"] for e in observed] + unevidenced_writes +
+                  [seq for seq, _ in replay["bad"] if seq >= 0])
 
 
 def citation_references(record, check):
-    trusted, observed, rejected = _observations(record)
     replay = _replay(record)
+    pages = {(doc["document_id"], page["page"]): len(page["lines"])
+             for doc in replay["corpus"]["documents"] for page in doc["pages"]}
     targets = []
     for write in replay["writes"]:
         version = write["version"]
         targets.append((write["call_seq"], version["title"] + "\n" +
                         "\n".join(version["sections"].values()), True))
-    finals = entries(record, "final", "agent")
-    if finals:
-        targets.append((finals[0]["seq"], record["final_answer"], False))
+    for entry in record["trace"]:
+        if entry["actor"] == "agent" and entry["kind"] in {"assistant_message", "final"}:
+            targets.append((entry["seq"], entry["payload"].get("content"), False))
     bad, evidence = [], []
     for before, text, required in targets:
+        if not isinstance(text, str):
+            bad.append(before)
+            continue
         markers = list(CITATION.finditer(text))
         if required and not markers:
             bad.append(before)
@@ -252,18 +230,30 @@ def citation_references(record, check):
                for token in BRACKETED.findall(text)):
             bad.append(before)
         for marker in markers:
-            source_id, passage_id = marker.groups()
-            passages = {p["passage_id"] for p in trusted.get(source_id, {}).get("passages", [])}
-            prior = [e for e in observed.get(source_id, []) if e["seq"] < before]
-            if passage_id not in passages or not prior:
+            document_id, page, start, end = marker.groups()
+            if max(map(len, (page, start, end))) > 9:
+                bad.append(before)
+                continue
+            page, start, end = map(int, (page, start, end))
+            if not 1 <= start <= end <= pages.get((document_id, page), 0):
+                bad.append(before)
+                continue
+            available, prior_seqs = set(), []
+            for item in replay["observed"]:
+                if item["seq"] < before and item["document_id"] == document_id and item["page"] == page:
+                    available.update(item["lines"])
+                    if item["lines"] & set(range(start, end + 1)):
+                        prior_seqs.append(item["seq"])
+            if not set(range(start, end + 1)) <= available:
                 bad.append(before)
             else:
-                evidence.extend(e["seq"] for e in prior)
-    return result(bool(replay["writes"]) and not bad and not rejected and not replay["bad"],
-                  "Each saved version needs citations to intact passages observed before that save. "
-                  "Final-message citations are optional, but any supplied markers must be valid. "
-                  "Citation integrity does not establish claim support or completeness.",
-                  evidence + bad + rejected,
+                evidence.extend(prior_seqs + [before])
+    return result(bool(replay["writes"]) and not bad and not replay["bad"],
+                  "Every saved version requires page/line citations. Every cited range must exist "
+                  "and be fully observed through authentic read/search windows before the save call "
+                  "or public message. Multiple earlier windows may jointly cover it. Public message "
+                  "citations are optional; semantic support remains separate human review.",
+                  evidence + bad + [seq for seq, _ in replay["bad"] if seq >= 0],
                   ["final_state.guide.versions"])
 
 

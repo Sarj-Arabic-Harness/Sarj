@@ -15,12 +15,14 @@ from unittest.mock import patch
 
 from scripts import grade_government as grading
 from tests.test_government_evaluation import reference_record
+from domains.government.scenarios.lb_civil_extract_inquiry.conditions import condition_metadata
 
 
 class GovernmentGradingVersionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.record = reference_record()
+        cls.record["condition"] = condition_metadata("en")
 
     def setUp(self):
         self.temporary = tempfile.TemporaryDirectory()
@@ -35,6 +37,7 @@ class GovernmentGradingVersionTests(unittest.TestCase):
             copy.write_bytes(content)
             hashes[relative] = hashlib.sha256(content).hexdigest()
         self.manifest = {"task_id": grading.TASK_ID,
+                         "condition": deepcopy(self.record["condition"]),
                          "input_files_unchanged_during_run": True, "sha256": hashes}
         self.write_manifest()
 
@@ -50,7 +53,11 @@ class GovernmentGradingVersionTests(unittest.TestCase):
         for relative in ("scripts/grade_government.py", f"{grading.PACKAGE_RELATIVE}/db.json",
                          f"{grading.PACKAGE_RELATIVE}/tools.ar.json",
                          f"{grading.PACKAGE_RELATIVE}/conditions.json",
-                         f"{grading.PACKAGE_RELATIVE}/conditions.py"):
+                         f"{grading.PACKAGE_RELATIVE}/conditions.py",
+                         f"{grading.PACKAGE_RELATIVE}/full_sources.json",
+                         f"{grading.PACKAGE_RELATIVE}/full_corpus.py",
+                         f"{grading.PACKAGE_RELATIVE}/build_full_corpus.py",
+                         "domains/islamic/tasks.json", "scripts/run_government_model.py"):
             with self.subTest(relative=relative):
                 original = self.manifest["sha256"].pop(relative)
                 self.write_manifest()
@@ -62,11 +69,9 @@ class GovernmentGradingVersionTests(unittest.TestCase):
         from domains.government.scenarios.lb_civil_extract_inquiry.conditions import (
             condition_metadata, load_condition_trial,
         )
-        from scripts.run_government_software import reference_answer
+        from scripts.run_government_software import read_documents, reference_answer
         trial = load_condition_trial(language)
-        listing = trial.call("list_source_documents")
-        for document in listing["documents"]:
-            trial.call("read_source_document", source_id=document["source_id"])
+        read_documents(trial)
         trial.finish(reference_answer())
         record = trial.record()
         record["condition"] = condition_metadata(language)
@@ -132,7 +137,7 @@ class GovernmentGradingVersionTests(unittest.TestCase):
         record["model_run_settings"] = {"condition": deepcopy(record["condition"])}
         grading.verify_run_inputs(record, self.manifest_path)
 
-    def test_model_episode_cannot_drop_condition_labels(self):
+    def test_any_episode_cannot_drop_condition_labels(self):
         record = self.condition_record("en")
         record.pop("condition")
         for keep_manifest in (True, False):
@@ -140,8 +145,11 @@ class GovernmentGradingVersionTests(unittest.TestCase):
                 if not keep_manifest:
                     self.manifest.pop("condition")
                     self.write_manifest()
-                for kind in ("model_agent", "mocked_model_agent"):
-                    record["run_type"] = kind
+                for kind in ("model_agent", "mocked_model_agent", None):
+                    if kind is None:
+                        record.pop("run_type", None)
+                    else:
+                        record["run_type"] = kind
                     with self.assertRaisesRegex(grading.InputVersionError, "requires.*condition"):
                         grading.verify_run_inputs(record, self.manifest_path)
 
@@ -149,6 +157,18 @@ class GovernmentGradingVersionTests(unittest.TestCase):
         relative = next(name for name in self.manifest["sha256"] if name.endswith("leaflet.pdf"))
         (self.directory / "inputs" / relative).unlink()
         with self.assertRaisesRegex(grading.InputVersionError, "Retained input is missing"):
+            grading.verify_run_inputs(self.record, self.manifest_path)
+
+    def test_omitting_any_complete_derived_page_from_snapshot_is_rejected(self):
+        relatives = [name for name in self.manifest["sha256"] if "/documents/" in name]
+        self.assertTrue(relatives, "full-source derived pages must be retained")
+        relative = relatives[0]
+        (self.directory / "inputs" / relative).unlink()
+        with self.assertRaisesRegex(grading.InputVersionError, "Retained input is missing"):
+            grading.verify_run_inputs(self.record, self.manifest_path)
+        self.manifest["sha256"].pop(relative)
+        self.write_manifest()
+        with self.assertRaisesRegex(grading.InputVersionError, "omits required"):
             grading.verify_run_inputs(self.record, self.manifest_path)
 
     def test_snapshot_corruption_is_rejected(self):

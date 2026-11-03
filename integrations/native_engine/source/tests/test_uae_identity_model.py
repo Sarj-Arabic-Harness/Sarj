@@ -30,27 +30,26 @@ class UAEIdentityModelTests(unittest.TestCase):
 
     @staticmethod
     def two_source_replies(text=PROSE):
-        return [response(call("read_source_document", json.dumps({"source_id": PORTAL}), 1)),
-                response(call("read_source_document", json.dumps({"source_id": RENEWAL}), 2)),
-                response(message(text))]
+        calls = [(PORTAL, 90, 39), (RENEWAL, 90, 120), (RENEWAL, 245, 3)]
+        return [response(call("read_document", json.dumps({"document_id":did, "start_line":start, "max_lines":count}), i))
+                for i,(did,start,count) in enumerate(calls,1)] + [response(message(text))]
 
-    def test_two_source_path_preserves_categories_and_only_tool_language_differs(self):
+    def test_two_source_path_preserves_scope_and_only_tool_language_differs(self):
         exchanges = {}
-        trusted = {d["source_id"]: tools.public_document(d) for d in tools.trusted_sources()["documents"]}
         for language in ("ar", "en"):
             with self.subTest(language=language):
                 directory, summary, record, requests = self.execute(self.two_source_replies(), language)
                 self.assertEqual(summary["termination"], "final")
-                self.assertEqual(summary["model_requests"], 3)
-                self.assertEqual(record["metrics"]["tool_calls"], 2)
+                self.assertEqual(summary["model_requests"], 4)
+                self.assertEqual(record["metrics"]["tool_calls"], 3)
                 self.assertEqual(record["initial_state"], record["final_state"])
                 self.assertEqual(record["metrics"]["user_turns"], 0)
-                self.assertEqual(json.loads(requests[1]["input"][-1]["output"]), trusted[PORTAL])
                 observed = json.loads(requests[2]["input"][-1]["output"])
-                self.assertEqual(observed, trusted[RENEWAL])
-                resident = next(p for p in observed["passages"] if p["passage_id"] == "P2")
-                self.assertEqual(resident["category"], ["Resident"])
-                self.assertEqual(set(resident["category_evidence"][0]), {"value", "label"})
+                self.assertEqual(observed, tools.execute(tools.trusted_database(), "read_document",
+                    {"document_id":RENEWAL,"start_line":90,"max_lines":120}).data)
+                lines = {line["line"]:line["text"] for line in observed["lines"]}
+                self.assertIn('terms-info Resident', lines[149])
+                self.assertIn('باستثناء إمارة دبي', lines[151])
                 self.assertNotIn("category_binding", json.dumps(observed))
                 self.assertNotIn("locator", json.dumps(observed))
                 evaluation = json.loads((directory / "evaluation.pending.json").read_text())
@@ -62,9 +61,7 @@ class UAEIdentityModelTests(unittest.TestCase):
                     self.assertIsNone(evaluation["checks"][name]["passed"])
                 exchanges[language] = requests
         for ar, en in zip(exchanges["ar"], exchanges["en"]):
-            ar_without_tools = {k: v for k, v in ar.items() if k != "tools"}
-            en_without_tools = {k: v for k, v in en.items() if k != "tools"}
-            self.assertEqual(ar_without_tools, en_without_tools)
+            self.assertEqual({k:v for k,v in ar.items() if k != "tools"}, {k:v for k,v in en.items() if k != "tools"})
             self.assertNotEqual(ar["tools"], en["tools"])
 
     def test_initial_prompt_has_exact_question_minimal_instruction_no_gold_or_documents(self):
@@ -77,14 +74,14 @@ class UAEIdentityModelTests(unittest.TestCase):
         self.assertEqual(first["input"][0]["role"], "developer")
         serialized = json.dumps(first, ensure_ascii=False)
         for private in ("private_reference", "answer_correctness", "reference_answer.md", "category_binding",
-                        "source_notes", "AE-SRC-ICP-ID-RENEWAL#P2", "بنفس مدة صلاحية البطاقة الأصلية"):
+                        "source_notes", "AE-SRC-ICP-ID-RENEWAL#p1:L149-L156", "بنفس مدة صلاحية البطاقة الأصلية"):
             self.assertNotIn(private, serialized)
         self.assertEqual({t["name"] for t in first["tools"]}, tools.TOOL_NAMES)
         self.assertFalse(first["store"])
         self.assertFalse(first["parallel_tool_calls"])
 
     def test_wrong_scope_with_real_citation_is_pending_not_automatic_semantic_pass(self):
-        wrong = "يجوز تجديد هوية كل مقيم غير خليجي فورياً بموجب شروط المواطنين. [AE-SRC-ICP-ID-RENEWAL#P3]"
+        wrong = "يجوز تجديد هوية كل مقيم غير خليجي فورياً بموجب شروط المواطنين. [AE-SRC-ICP-ID-RENEWAL#p1:L132-L140]"
         directory, summary, _, _ = self.execute(self.two_source_replies(wrong))
         evaluation = json.loads((directory / "evaluation.pending.json").read_text())
         self.assertTrue(evaluation["checks"]["citation_references"]["passed"])
@@ -96,7 +93,7 @@ class UAEIdentityModelTests(unittest.TestCase):
         for language in ("ar", "en"):
             with self.subTest(language=language):
                 replies = [response(call("browser_search", '{"query":"invented"}', 1)),
-                           response(call("read_source_document", '{"source_id":"MISSING"}', 2)),
+                           response(call("read_document", '{"document_id":"MISSING"}', 2)),
                            response(message("تعذر العثور على المصدر المطلوب."))]
                 _, summary, record, requests = self.execute(replies, language)
                 errors = conditions.error_messages_for(language)

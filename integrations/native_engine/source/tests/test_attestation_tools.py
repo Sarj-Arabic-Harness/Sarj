@@ -92,12 +92,12 @@ class AttestationStorageTests(unittest.TestCase):
 class AttestationEvidenceAndConditionTests(unittest.TestCase):
     def test_source_reads_preserve_state_and_omit_private_review_and_paths(self):
         state = blank_state(); before = deepcopy(state)
-        listing = tools.execute(state, "list_source_documents", {}).data
+        listing = tools.execute(state, "list_documents", {}).data
         self.assertEqual(len(listing["documents"]), 1)
-        observed = tools.execute(state, "read_source_document",
-                                 {"source_id": listing["documents"][0]["source_id"]}).data
-        trusted = tools.trusted_sources()["documents"][0]
-        self.assertEqual(observed, tools.public_document(trusted))
+        observed = tools.execute(state, "read_document",
+                                 {"document_id": listing["documents"][0]["document_id"]}).data
+        trusted = tools.trusted_corpus()["documents"][0]
+        self.assertEqual(observed, tools.document_tools.public_window(trusted, trusted["pages"][0], 1, 80))
         self.assertEqual(state, before)
         serialized = json.dumps(observed, ensure_ascii=False)
         self.assertNotIn("review_status", serialized)
@@ -105,14 +105,14 @@ class AttestationEvidenceAndConditionTests(unittest.TestCase):
         self.assertNotIn("source_notes", serialized)
 
     def test_corrupt_capture_is_infrastructure_failure_with_no_generated_substitute(self):
-        source = tools.trusted_sources()["documents"][0]
-        capture = (tools.ROOT / source["evidence"]["path"]).resolve()
+        source = tools.trusted_corpus()["documents"][0]
+        capture = (tools.ROOT / source["original"]["path"]).resolve()
         original = Path.read_bytes
         def altered(path):
             return b"corrupt fixture bytes" if path.resolve() == capture else original(path)
         with patch.object(Path, "read_bytes", altered):
             trial = conditions.load_condition_trial("ar")
-            self.assertIsNone(trial.call("read_source_document", source_id=source["source_id"]))
+            self.assertIsNone(trial.call("read_document", start_line=70, max_lines=90, document_id=source["document_id"]))
         self.assertEqual(trial.termination, "infrastructure_error")
         self.assertEqual(trial.state, trial.initial_state)
         self.assertFalse(any(e["kind"] == "tool_result" for e in trial.trace))
@@ -124,14 +124,14 @@ class AttestationEvidenceAndConditionTests(unittest.TestCase):
         self.assertEqual(set(conditions._descriptions(ar)), set(conditions._descriptions(en)))
         for language in ("ar", "en"):
             trial = conditions.load_condition_trial(language)
-            observed = trial.call("read_source_document", source_id="missing-source")
+            observed = trial.call("read_document", start_line=70, max_lines=90, document_id="missing-source")
             self.assertEqual(observed["error"]["message"],
                              conditions.error_messages_for(language)["NOT_FOUND"])
             self.assertEqual(trial.state, trial.initial_state)
 
     def test_successful_sources_and_saves_match_between_languages(self):
         trials = [conditions.load_condition_trial(lang) for lang in ("ar", "en")]
-        self.assertEqual(*[trial.call("read_source_document", source_id="EG-MFA-AUTH") for trial in trials])
+        self.assertEqual(*[trial.call("read_document", start_line=70, max_lines=90, document_id="EG-MFA-AUTH") for trial in trials])
         self.assertEqual(*[trial.call("save_guide", **draft_arguments()) for trial in trials])
         self.assertEqual(trials[0].state, trials[1].state)
         for trial in trials:
@@ -205,6 +205,38 @@ class AttestationUpdateGateTests(unittest.TestCase):
         trial.call("save_guide", **draft_arguments())
         self.assertIn(message, json.dumps(trial.public_view(), ensure_ascii=False))
 
+
+class AttestationCompleteCorpusTests(unittest.TestCase):
+    def test_full_extraction_includes_all_tables_navigation_and_unrelated_services(self):
+        document = tools.trusted_corpus()["documents"][0]
+        page = document["pages"][0]
+        self.assertEqual(len(page["lines"]), 172)
+        self.assertEqual(page["coverage"]["body_text_nodes_covered"], 193)
+        self.assertEqual(page["coverage"]["nonempty_body_text_nodes"], 193)
+        self.assertEqual((page["coverage"]["tables"], page["coverage"]["rows"], page["coverage"]["cells"]), (8, 46, 85))
+        self.assertIn("رخص القيادة", "\n".join(page["lines"]))
+        self.assertIn("البنك المركزى", "\n".join(page["lines"]))
+        self.assertIn("facebook", "\n".join(page["lines"]))
+
+    def test_every_line_is_retrievable_in_sequence_without_private_answers(self):
+        original = Path.read_text
+        def forbid_private(path, *args, **kwargs):
+            if path.name in {"reference.json", "reference_answer.md", "source_notes.json", "fixtures.py"}:
+                raise AssertionError("Retrieval consulted private reference")
+            return original(path, *args, **kwargs)
+        with patch.object(Path, "read_text", forbid_private):
+            state = blank_state()
+            first = tools.execute(state, "read_document", {"document_id": "EG-MFA-AUTH", "max_lines": 120}).data
+            second = tools.execute(state, "read_document", {"document_id": "EG-MFA-AUTH", "start_line": first["next_line"], "max_lines": 120}).data
+        self.assertEqual([line["line"] for line in first["lines"] + second["lines"]], list(range(1, 173)))
+        self.assertIsNone(second["next_line"])
+        self.assertEqual(state, blank_state())
+
+    def test_removed_selected_passage_tools_cannot_execute(self):
+        for name in ("list_source_documents", "read_source_document"):
+            with self.subTest(name=name), self.assertRaises(ToolError) as error:
+                tools.execute(blank_state(), name, {})
+            self.assertEqual(error.exception.code, "UNKNOWN_TOOL")
 
 if __name__ == "__main__":
     unittest.main()

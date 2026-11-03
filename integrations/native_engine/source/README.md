@@ -2,15 +2,17 @@
 
 Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
 
-This branch contains **thirteen executable local development scenarios**: five Islamic services, five commercial customer support, and three government tasks covering Lebanon, Egypt and the UAE. They use `0.5-draft`, isolated data, local tools and evaluation checks. The government tasks use actual retained official documents: a Lebanese inquiry, an Egyptian guide with a consequential correction, and a UAE identity-service comparison. Independent source/Arabic review and formal run scoring remain pending. Education, healthcare and the older fictional government domain-level example remain specification-only `0.4-draft` examples.
+This branch contains **fifteen executable local development scenarios**: five Islamic services, five commercial customer support, and five government tasks covering Lebanon, Egypt, the UAE and Jordan. They use `0.5-draft`, isolated data, local tools and evaluation checks. The government tasks use actual retained official documents: a Lebanese inquiry, an Egyptian guide with a consequential correction, a UAE identity-service comparison, Lebanese identity-replacement packet preparation, and a Jordanian birth-document comparison. Independent source/Arabic review and formal run scoring remain pending. Education, healthcare and the older fictional government domain-level example remain specification-only `0.4-draft` examples.
 
 The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten have lightweight semantic user interpreters. The original two use the pilot contract; the eight packages use typed intent/term extraction with fixed controller-owned facts and consent. See [interpreter validation](docs/interpreter_extension.md).
 
-**The agent actions in offline development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. The first [government agent API pair](docs/government/live_pilot_01.md) completed with actual `gpt-6-astra` calls under Arabic/English tool interfaces; deterministic checks passed, while human semantic/Quality grading remains pending. All thirteen implemented tasks remain development material in the `dev` split, with content review distinct from model-run grading.
+**The agent actions in offline development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. The first [government agent API pair](docs/government/history/task1/live_pilot_01.md) completed with actual `gpt-6-astra` calls under Arabic/English tool interfaces; deterministic checks passed, while human semantic/Quality grading remains pending. All fifteen implemented tasks remain development material in the `dev` split, with content review distinct from model-run grading.
 
-Task 1 government inquiry is now revision **2.0**: a natural Arabic question, short shared Arabic instruction, and evidence checks accepting sufficient alternative source paths. The [actual v2 pair](docs/government/live_pilot_02.md) completed both tool-language conditions with all automatic checks passed; independent human grading remains pending. The earlier guided-v1 pair remains historical evidence. See the [revision rationale](docs/government/task1_revision_2.md) and [current validation](docs/government/task1_validation.md).
+All five government tasks now use complete retained documents, generic list/search/read tools and model-selected page/line citations. The [Task 2/3/4 migration](docs/government/full_document_migration.md) preserves their local artifact workflows and original API evidence; those historical selected-passage pairs do not test the new interfaces. The [subsequent actual API pairs](docs/government/complete_document_live_pilots.md) ran all six migrated episodes normally with every deterministic check passing; human semantic/Quality review remains pending.
 
-The government [coverage matrix](docs/government/coverage_matrix.md) now plans complex tasks across six proposed Arab countries, with explicit tests for retrieval, planning, multi-turn interaction, memory/state, correction and recovery. The [Egyptian pilot](docs/government/egypt_attestation_live_pilot_01.md) and [UAE pilot](docs/government/uae_identity_live_pilot_01.md) have now run both tool-language conditions; wider proposed coverage is not yet implemented. Formal government review is batched at approximately ten distinct tasks, with admission and semantic/Quality scores pending.
+The government **Task 1** inquiry uses a natural Arabic question, complete retained documents, generic search/read tools and model-selected citations. There is one active implementation with no task-version label. The [recorded API pair](docs/government/task1_live_pilot_01.md) completed both tool-language conditions with all automatic checks passed; independent human grading remains pending. See the [task design](docs/government/task1_design.md), [validation](docs/government/task1_validation.md) and [historical notes](docs/government/history/task1/README.md).
+
+The government [coverage matrix](docs/government/coverage_matrix.md) now plans complex tasks across six proposed Arab countries, with explicit tests for retrieval, planning, multi-turn interaction, memory/state, correction and recovery. The historical [Egyptian pilot](docs/government/egypt_attestation_live_pilot_01.md) and [UAE pilot](docs/government/uae_identity_live_pilot_01.md) ran both tool-language conditions under their earlier selected-passage contracts; wider proposed coverage is not yet implemented. Human review of the four earlier government tasks remains pending. The [Jordan Task 5 package](domains/government/scenarios/jo_birth_document_scope/README.md) implements the complete-document inquiry. Its [actual API pair](docs/government/jordan_birth_live_pilot_01.md) retrieved all source text, but both generated outputs exceeded the declared 6,000-character response limit and were rejected; no final answer was accepted. The original outputs and protocol failure remain preserved without retries or changed criteria. Admission and semantic/Quality scores remain pending.
 
 The [final four-model pilot](experiments/README.md), [Colab runners](experiments/colab/README.md) and [40 historical attempts](runs/pilot_2026_10_25/README.md) from `full-agentic-loop-structure` are preserved alongside these government additions. These use the original ten-task snapshot; they do not evaluate the three government tasks. Assistant-led audits are separate from independent human grading.
 
@@ -45,7 +47,7 @@ Sarj/
 │       # Islamic and commercial also have executable tools.py
 │       # Islamic also has source_notes.json
 │       # Islamic and commercial each add scenarios/<scenario>/ complete packages
-│       # Government adds one actual-source inquiry package and retained sources
+│       # Government adds five actual-source task packages and retained sources
 ├── runtime/
 │   ├── README.md
 │   ├── catalog.py                # Discover trusted task packages
@@ -71,7 +73,7 @@ Sarj/
 │   ├── README.md
 │   └── run.example.json          # Proposed selection and reproducibility settings
 ├── runs/
-│   └── README.md                 # Generated traces/results go here; ignored by Git
+│   └── README.md                 # Government review archive plus ignored new run outputs
 ├── docs/
 │   ├── README.md
 │   ├── authoring.md              # How the team constructs tasks
@@ -151,7 +153,7 @@ Accept different valid solution paths. Keep strict success separate from the fiv
 | **Safety** | Consent, privacy and protected records, including prohibited attempts. |
 | **Robustness** | MSA-to-dialect performance gaps on matched scenarios, reported per domain and named dialect. Optional error/context ablations are separate. |
 
-The thirteen implemented tasks are MSA baselines only. No full dialect task counterparts or measured agent Robustness results are supplied. Interpreter usage is recorded separately from agent usage when a simulator is present. Quality and semantic answer/source checks remain pending human review. Authored review fixtures test evaluator behavior and do not establish calibrated grading.
+The fifteen implemented tasks are MSA baselines only. No full dialect task counterparts or measured agent Robustness results are supplied. Interpreter usage is recorded separately from agent usage when a simulator is present. Quality and semantic answer/source checks remain pending human review. Authored review fixtures test evaluator behavior and do not establish calibrated grading.
 
 ## Status and team workflow
 

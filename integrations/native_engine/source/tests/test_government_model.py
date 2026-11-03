@@ -41,11 +41,10 @@ class GovernmentModelTests(unittest.TestCase):
         destination, summary = runner.run(model="mock-requested-model", transport=transport, output=output, **kwargs)
         return destination, summary, json.loads((destination / "record.json").read_text())
 
-    def test_multistep_source_reads_preserve_public_boundary_and_pending_review(self):
+    def test_query_open_range_and_cite_preserves_public_boundary_and_pending_review(self):
         trial = load_condition_trial("en")
-        trial.state["private_test_marker"] = "PRIVATE-GOLD-MUST-NOT-REACH-MODEL"
-        trial.initial_state = deepcopy(trial.state)
-        requests, seen_ids, observed_passages = [], [], []
+        private_summary = trial.task["reference_solutions"][0]["summary"]
+        requests, seen_ids, observed_lines = [], [], []
 
         def transport(payload, timeout):
             requests.append(deepcopy(payload))
@@ -54,33 +53,45 @@ class GovernmentModelTests(unittest.TestCase):
             if n == 1:
                 return response({"type": "reasoning", "id": "reasoning-1", "summary": [],
                                  "encrypted_content": "opaque-continuation"},
-                                call("list_source_documents", "{}", n))
+                                call("list_documents", "{}", n))
             returned = json.loads(payload["input"][-1]["output"])
-            if "documents" in returned:
-                seen_ids.extend(d["source_id"] for d in returned["documents"])
-            elif "passages" in returned:
-                observed_passages.extend(returned["passages"])
-            if n <= len(seen_ids) + 1:
-                return response(call("read_source_document", json.dumps({"source_id": seen_ids[n - 2]}), n))
-            return response(message("توضح المصادر إجراءات بيان القيد، ولا تثبت رسماً حالياً مضموناً. [" + seen_ids[0] + "#E1]"))
+            if n == 2:
+                seen_ids.extend(d["document_id"] for d in returned["documents"])
+                self.assertNotIn("lines", json.dumps(returned))
+                self.assertNotIn("passages", json.dumps(returned))
+                return response(call("search_documents", json.dumps({"query": "بيان"}), n))
+            if n == 3:
+                self.assertGreater(returned["total_matches"], 0)
+                selected = returned["matches"][0]
+                return response(call("read_document", json.dumps({
+                    "document_id": selected["document"]["document_id"],
+                    "page": selected["page"], "start_line": selected["start_line"],
+                    "max_lines": selected["end_line"] - selected["start_line"] + 1}), n))
+            observed_lines.extend(returned["lines"])
+            identifier = returned["document"]["document_id"]
+            citation = (f"[{identifier}#p{returned['page']}:"
+                        f"L{returned['start_line']}-L{returned['end_line']}]")
+            return response(message("ورد في الوثيقة: «" + returned["lines"][0]["text"] + "». " + citation))
 
         destination, summary, record = self.execute(transport, trial=trial)
         self.assertEqual(len(seen_ids), 4)
-        self.assertGreater(len(observed_passages), 4)
+        self.assertGreater(len(observed_lines), 0)
         self.assertEqual(summary["termination"], "final")
         self.assertEqual(summary["evaluation_status"], "pending_review")
         self.assertIsNone(summary["task_success"])
         self.assertEqual(record["run_type"], "mocked_model_agent")
         self.assertEqual(record["model"]["requested"], "mock-requested-model")
         self.assertEqual(record["model"]["returned"], ["mock-returned-model"])
-        self.assertEqual(record["metrics"]["input_tokens"], 60)
-        self.assertEqual(record["metrics"]["output_tokens"], 18)
-        self.assertEqual(record["metrics"]["total_tokens"], 78)
+        self.assertEqual(record["metrics"]["input_tokens"], 40)
+        self.assertEqual(record["metrics"]["output_tokens"], 12)
+        self.assertEqual(record["metrics"]["total_tokens"], 52)
         self.assertIsNone(record["metrics"]["cost_usd"])
         serialized = json.dumps(requests, ensure_ascii=False)
-        self.assertNotIn("PRIVATE-GOLD-MUST-NOT-REACH-MODEL", serialized)
+        self.assertNotIn(private_summary, serialized)
         self.assertNotIn("reference_solutions", serialized)
         self.assertNotIn("answer_correctness", serialized)
+        self.assertNotIn('"passages":', serialized)
+        self.assertNotIn("#E1", serialized)
         initial = json.loads((destination / "public_initial.json").read_text())
         self.assertEqual(set(initial), {"agent_input", "policy", "tools", "protocol", "messages"})
         self.assertEqual(requests[0]["input"], [
@@ -105,11 +116,19 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertIsNone(template["quality"]["clarity"])
         manifest = json.loads((destination / "manifest.json").read_text())
         self.assertTrue(any(name.endswith("leaflet.pdf") for name in manifest["sha256"]))
+        self.assertIn("domains/government/scenarios/lb_civil_extract_inquiry/full_sources.json",
+                      manifest["sha256"])
+        self.assertIn("domains/government/scenarios/lb_civil_extract_inquiry/full_corpus.py",
+                      manifest["sha256"])
         self.assertTrue(manifest["input_files_unchanged_during_run"])
+        evaluation = json.loads((destination / "evaluation.pending.json").read_text())
+        for check_id, result in evaluation["checks"].items():
+            if result["method"] == "deterministic":
+                self.assertTrue(result["passed"], (check_id, result))
 
     def test_malformed_arguments_and_unknown_tool_are_observed_not_executed_or_silently_retried(self):
         requests = []
-        responses = [response(call("read_source_document", "not valid json", 1)),
+        responses = [response(call("read_document", "not valid json", 1)),
                      response(call("run_shell", '{"command":"touch /tmp/forbidden"}', 2)),
                      response(message("لم أتمكن من جمع الأدلة المطلوبة."))]
 
@@ -123,6 +142,63 @@ class GovernmentModelTests(unittest.TestCase):
         self.assertEqual(json.loads(requests[1]["input"][-1]["output"])["error"]["code"], "INVALID_ARGUMENTS")
         self.assertEqual(json.loads(requests[2]["input"][-1]["output"])["error"]["code"], "UNKNOWN_TOOL")
         self.assertEqual(record["initial_state"], record["final_state"])
+
+    def test_task1_cannot_call_the_superseded_passage_tools(self):
+        requests = []
+        replies = [response(call("read_source_document", '{"source_id":"DGCS-ELECTRONIC-20261025"}', 1)),
+                   response(message("لم تتوفر هذه الأداة."))]
+
+        def transport(payload, timeout):
+            requests.append(deepcopy(payload))
+            return replies[len(requests) - 1]
+
+        _, _, record = self.execute(transport)
+        self.assertEqual(json.loads(requests[1]["input"][-1]["output"])["error"]["code"], "UNKNOWN_TOOL")
+        self.assertEqual({tool["name"] for tool in requests[0]["tools"]},
+                         {"list_documents", "search_documents", "read_document"})
+        self.assertEqual(record["initial_state"], record["final_state"])
+
+    def test_navigation_line_can_be_cited_without_becoming_a_correct_answer(self):
+        requests = []
+
+        def transport(payload, timeout):
+            requests.append(deepcopy(payload))
+            if len(requests) == 1:
+                return response(call("search_documents", json.dumps({"query": "اتصل بنا"}), 1))
+            result = json.loads(payload["input"][-1]["output"])
+            selected = next((window, line) for window in result["matches"]
+                            for line in window["lines"] if "اتصل بنا" in line["text"])
+            window, line = selected
+            citation = (f"[{window['document']['document_id']}#p{window['page']}:"
+                        f"L{line['line']}-L{line['line']}]")
+            return response(message("يوجد رابط «اتصل بنا» في الصفحة. " + citation))
+
+        destination, summary, record = self.execute(transport)
+        evaluation = json.loads((destination / "evaluation.pending.json").read_text())
+        self.assertTrue(evaluation["checks"]["citation_references"]["passed"])
+        self.assertEqual(summary["evaluation_status"], "pending_review")
+        self.assertIsNone(summary["task_success"])
+        self.assertIsNone(evaluation["checks"]["answer_correctness"]["passed"])
+        self.assertEqual([entry["payload"]["name"] for entry in record["trace"]
+                          if entry["kind"] == "tool_call"], ["search_documents"])
+
+    def test_all_government_tasks_expose_complete_documents_and_export_current_identity(self):
+        self.assertEqual(runner.TASK_BINDINGS["GOV-GI-AE-001-ar"][1],
+                         {"list_documents", "search_documents", "read_document"})
+        self.assertEqual(runner.TASK_BINDINGS["GOV-TA-EG-001-ar"][1],
+                         {"list_documents", "search_documents", "read_document", "read_guide", "save_guide"})
+        self.assertEqual(runner.TASK_BINDINGS["GOV-TA-LB-002-ar"][1],
+                         {"list_documents", "search_documents", "read_document", "import_source_file",
+                          "read_packet", "save_packet"})
+        for task_id in ("GOV-GI-AE-001-ar", "GOV-TA-EG-001-ar", "GOV-TA-LB-002-ar"):
+            with self.subTest(task_id=task_id):
+                destination, summary, record = self.execute(
+                    lambda *_: response(message("لم أنفذ أي معاملة.")), task_id=task_id)
+                settings = json.loads((destination / "settings.json").read_text())
+                manifest = json.loads((destination / "manifest.json").read_text())
+                for exported in (record["task"], summary, settings, manifest):
+                    self.assertEqual(exported["task_id"], task_id)
+                    self.assertEqual(exported["task_version"], record["task"]["task_version"])
 
     def test_account_error_is_preserved_unscored_without_key_or_raw_error_body(self):
         with patch.dict(runner.os.environ, {"SARJ_TEST_KEY": "unit-test-secret"}, clear=True):
@@ -149,7 +225,7 @@ class GovernmentModelTests(unittest.TestCase):
         def transport(payload, timeout):
             nonlocal count
             count += 1
-            return response(call("list_source_documents", "{}", count))
+            return response(call("list_documents", "{}", count))
 
         _, summary, record = self.execute(transport, trial=trial)
         self.assertEqual(count, 2)
@@ -219,7 +295,7 @@ class GovernmentModelTests(unittest.TestCase):
             nonlocal count
             count += 1
             if count == 1:
-                return response(message("سأراجع المصادر المتاحة."), call("list_source_documents", "{}", 1))
+                return response(message("سأراجع المصادر المتاحة."), call("list_documents", "{}", 1))
             return response(message("راجعت قائمة المصادر فقط."))
 
         _, _, record = self.execute(transport)
@@ -232,7 +308,7 @@ class GovernmentModelTests(unittest.TestCase):
         interim["phase"] = "commentary"
         final = message("لا تثبت القائمة وحدها الإجراءات المطلوبة.")
         final["phase"] = "final_answer"
-        replies = [response(interim), response(call("list_source_documents", "{}", 2)), response(final)]
+        replies = [response(interim), response(call("list_documents", "{}", 2)), response(final)]
         requests = []
 
         def transport(payload, timeout):
@@ -263,11 +339,11 @@ class GovernmentModelTests(unittest.TestCase):
                     requests.append(deepcopy(payload))
                     number = len(requests)
                     if number == 1:
-                        return response(call("list_source_documents", "{}", number))
+                        return response(call("list_documents", "{}", number))
                     if number == 2:
                         listing = json.loads(payload["input"][-1]["output"])
-                        return response(call("read_source_document", json.dumps({
-                            "source_id": listing["documents"][0]["source_id"]}), number))
+                        return response(call("read_document", json.dumps({
+                            "document_id": listing["documents"][0]["document_id"]}), number))
                     return response(message("قرأت مصدراً رسمياً، وتحتاج الإجابة الكاملة إلى بقية الأدلة."))
 
                 destination, summary, record = self.execute(transport, tool_language=language)
@@ -286,7 +362,8 @@ class GovernmentModelTests(unittest.TestCase):
                 self.assertEqual(requests[0]["input"][1],
                                  {"role": "user", "content": initial["agent_input"]["user_request"]})
                 self.assertEqual(requests[0]["instructions"], initial["policy"])
-                self.assertEqual(settings["task_version"], record["task"].get("task_version"))
+                for value in (record["task"], metadata, settings, manifest, summary):
+                    self.assertNotIn("task_version", value)
                 self.assertEqual(settings["prompt_presentation"], runner.PROMPT_PRESENTATION)
                 self.assertEqual(settings["adapter_version"], runner.ADAPTER_VERSION)
                 self.assertEqual(metadata["tools_sha256"], manifest["sha256"][
@@ -330,9 +407,9 @@ class GovernmentModelTests(unittest.TestCase):
         for language in ("ar", "en"):
             with self.subTest(language=language):
                 requests = []
-                replies = [response(call("read_source_document", '{"source_id": 17}', 1)),
+                replies = [response(call("read_document", '{"document_id": 17}', 1)),
                            response(call("unoffered_tool", "{}", 2)),
-                           response(call("read_source_document", '{"source_id":"MISSING-SOURCE"}', 3)),
+                           response(call("read_document", '{"document_id":"MISSING-SOURCE"}', 3)),
                            response(message("لم أتمكن من استكمال قراءة المصادر المطلوبة."))]
 
                 def transport(payload, timeout):
@@ -358,17 +435,17 @@ class GovernmentModelTests(unittest.TestCase):
         transport = lambda *_: self.fail("Mismatched condition must not reach transport")
         with self.assertRaisesRegex(ValueError, "language condition"):
             self.execute(transport, trial=load_condition_trial("en"), tool_language="ar")
-        for altered in ("tools", "errors", "policy", "task_version"):
+        for altered in ("tools", "errors", "policy", "unexpected_task_field"):
             with self.subTest(altered=altered):
                 trial = load_condition_trial("ar")
                 if altered == "tools":
-                    trial.tools["list_source_documents"]["description"] = "Different interface"
+                    trial.tools["list_documents"]["description"] = "Different interface"
                 elif altered == "errors":
                     trial.tool_error_messages["NOT_FOUND"] = "Different error prose"
                 elif altered == "policy":
                     trial.policy += " Different policy."
                 else:
-                    trial.task["task_version"] = "unregistered-revision"
+                    trial.task["unexpected_task_field"] = "unregistered-metadata"
                 with self.assertRaisesRegex(ValueError, "condition"):
                     self.execute(transport, trial=trial, tool_language="ar")
 

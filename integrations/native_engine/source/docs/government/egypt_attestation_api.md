@@ -1,6 +1,6 @@
 # Egyptian task: development API pilot
 
-The shared `scripts/run_government_model.py` supports `GOV-TA-EG-001-ar` v1.0 using the existing bounded Responses API transport. The provider adapter changes; the task's natural request, source passages, tool contracts, correction and evaluation criteria remain fixed. The original default task remains the Lebanese inquiry.
+The shared `scripts/run_government_model.py` supports `GOV-TA-EG-001-ar` using the existing bounded Responses API transport. The active contract uses the same complete-document retrieval and arbitrary observed page/line citations as Tasks 1 and 5. The original request, saved-guide correction and budgets remain unchanged. The historical pilot linked below used selected passages and does not validate the migrated contract. The original default task remains the Lebanese inquiry.
 
 This pilot checks actual execution before constructing the next task. A valid model failure is evidence to inspect. Change the task or software only for a demonstrated defect; retain the original attempt and do not silently rerun until a model passes. Formal human source/Arabic/interface review and run scores remain pending until completed independently.
 
@@ -10,7 +10,7 @@ Use `gpt-6-astra`, 4096 maximum output tokens per API response, 45-second per-ca
 
 Only tool documentation and ordinary errors change language. Arabic user wording, the short Arabic evidence instruction, source text, tool identifiers/schemas and task scoring do not. Initial neutral Arabic execution limits disclose a maximum of one user follow-up without revealing its text or trigger. The actual correction enters the API history only after the runtime delivers it, immediately after the successful save's function result. Failed saves do not deliver or consume it. A wrong but successfully saved draft does receive it.
 
-Only the four local registered source/guide functions are offered. No hosted browsing/code tools, shell or external government API is enabled. The runner never supplies the reference, private rubric, future event definition or applicant database. A model still has pretrained knowledge; grounding checks assess its observable claims rather than claiming to remove that knowledge.
+Only the five local registered document/guide functions are offered. No hosted browsing/code tools, shell or external government API is enabled. The runner never supplies the reference, private rubric, future event definition or applicant database. A model still has pretrained knowledge; grounding checks assess its observable claims rather than claiming to remove that knowledge.
 
 ## Commands
 
@@ -51,3 +51,5 @@ python3 scripts/grade_attestation.py --record EPISODE_DIRECTORY/record.json --re
 The grader verifies retained/current input hashes, exact task/event/condition, empty initial store and review digest before scoring. It rejects fixture/AI annotations as human ratings, incomplete ratings, stale versions and overwritten outputs. A completed review finding task failure is a valid evaluation result, not a CLI/infrastructure error. Use the original frozen checkout for historical runs; never edit their manifests to match later code.
 
 The [first actual paired pilot](egypt_attestation_live_pilot_01.md) completed both episodes with six automatic checks passing in each; semantic/Quality grading remains pending. See the [task explanation](egypt_attestation_task.md) and [evaluation protocol](../../domains/government/scenarios/eg_document_attestation/evaluation_protocol.md).
+
+The [new complete-document paired pilot](egypt_attestation_live_pilot_02.md) completed both episodes normally with all deterministic checks passed. Its exact inputs, answers, local deliverables and unfilled reviews are preserved at frozen commit `783d40f`. Semantic/Quality and source/interface review remain pending. The first selected-passage pilot remains historical evidence.
