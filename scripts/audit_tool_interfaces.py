@@ -13,16 +13,16 @@ from inspect_ai.model._openai import openai_chat_tools
 from runtime.experiments import registry_for
 from runtime.native_tools import functions
 from runtime.tool_contracts import VERSION
-
-PACKS = ["sarj-curated-en", "sarj-curated-ar", "team-current", "government-development"]
-
+from runtime.paths import benchmark_config, read_config
 
 def audit(root=ROOT):
-    registry = registry_for({"packs": PACKS, "plugins": [
-        "integrations.curated.pack:register", "integrations.native_engine.bridge:register"]}, root)
+    configs = [read_config(benchmark_config(lang, root=root), root) for lang in ('en', 'ar')]
+    packs = list(dict.fromkeys([p for config in configs for p in config['packs']] + ['team-current', 'government-development']))
+    plugins = list(dict.fromkeys([p for config in configs for p in config['plugins']] + ['integrations.native_engine.bridge:register']))
+    registry = registry_for({"packs": packs, "plugins": plugins}, root)
     rows = []
     populations = {}
-    for pack_id in PACKS:
+    for pack_id in packs:
         pack = registry.get(pack_id)
         tasks = pack.tasks()
         populations[pack_id] = len(tasks)

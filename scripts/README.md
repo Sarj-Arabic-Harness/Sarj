@@ -10,7 +10,8 @@ The entry point is [the benchmark guide](../docs/BENCHMARK.md), backed by
 | `verify_system.py` | Current plan, offline execution and receipt reporting |
 | `build_expanded100.py verify` | Current data, source hashes and EN/AR integrity |
 | `audit_expanded100.py` | Private/public boundaries, denied actions and state resets |
-| `inspect_expanded100.py` | Inline 500-pair inspection; preserve owner notes |
+| `inspect_final_translations.py` | Final current English–Arabic inspection, without superseded drafts |
+| `inspect_expanded100.py` | Original expansion authoring inspection; preserve owner notes |
 | `run_hosted_benchmark.py` | Bounded API-only execution; defaults to the current cohort |
 | `validate.py` | Construction, references, Markdown links and documentation layout |
 | `benchmark.py freeze` | Explicit legacy corpus/software freeze; no semantic approval |

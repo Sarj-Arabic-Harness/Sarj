@@ -30,8 +30,8 @@ These require prepared data. The private EHR cache, compiled tasks and authoring
 inspection are ignored. A fresh clone must follow [data preparation](guides/cloning.md);
 missing source files are preparation blockers, never model failures.
 
-[Every actual bilingual sample](../runs/translation-review-20261101/INSPECTION.html)
-contains text inline, policies, tools, source evidence and private grading panels.
+[Every actual bilingual sample](../runs/translation-final-500-20261102/INDEX.html)
+contains text inline, policies, tools, current paired grading prose.
 Keep that authoring document out of evaluated-model inputs. Owner review notes
 are described in [reviewing](guides/reviewing.md).
 
@@ -80,8 +80,8 @@ uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The offline suite runs the software suite and 2,075 controls: 2,000 over all current
-language versions, 60 legacy regressions, two learner fixtures and 13 current
+The offline suite runs the software suite and 2,077 controls: 2,000 over all current
+language versions, 60 legacy regressions, two learner fixtures and 15 current
 native controls. Native/source data and human notes are not rewritten. Each
 experiment writes fresh records, grades, configs, hashes and pending review forms.
 Previous output directories are never overwritten. `verify_system.py report`

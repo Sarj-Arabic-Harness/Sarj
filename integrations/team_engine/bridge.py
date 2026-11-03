@@ -82,7 +82,9 @@ class Worker:
         self.request_timeout = request_timeout
         self.temp = tempfile.TemporaryDirectory(prefix="sarj-team-worker-")
         source, _ = snapshot(root, source_ref)
-        self.agent = CommandAgent([sys.executable, "-u", str(Path(__file__).with_name("worker.py")), "--root", str(source)],
+        artifacts = Path(root).resolve() / "runs/native-artifacts"
+        artifacts.mkdir(parents=True, exist_ok=True)
+        self.agent = CommandAgent([sys.executable, "-u", str(Path(__file__).with_name("worker.py")), "--root", str(source), "--artifact-root", str(artifacts)],
                                   cwd=source, stderr_path=Path(self.temp.name) / "stderr.txt", request_timeout=30)
 
     def request(self, **value):

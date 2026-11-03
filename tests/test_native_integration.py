@@ -94,3 +94,41 @@ class NativeIntegrationTests(unittest.TestCase):
         task["agent_input"]["user_request"] += " unregistered alteration"
         with self.assertRaises(ValueError):
             pack.open_session(task)
+
+    def test_execution_selection_preserves_exact_source_blobs(self):
+        manifest = json.loads((ROOT / "integrations/native_engine/manifest.json").read_text())
+        def blobs(tree):
+            raw = subprocess.check_output(["git", "ls-tree", "-r", "-z", tree], cwd=ROOT)
+            return {row.split(b"\t", 1)[1]: row.split(b"\t", 1)[0]
+                    for row in raw.split(b"\0") if row}
+        full = blobs(manifest["git_tree"])
+        expected = {p: value for p, value in full.items()
+                    if p.decode().split('/')[0] not in manifest['execution_tree_exclusions']}
+        self.assertEqual(blobs(manifest['execution_tree']), expected)
+        self.assertTrue(any(p.startswith(b'runs/') for p in full))
+
+    def test_packet_grading_requires_retained_files_and_never_recreates_them(self):
+        pack = self.packs[1]
+        task = next(t for t in pack.tasks() if t['task_id'] == 'GOV-TA-LB-002-ar')
+        record = pack.run(task, pack.reference(task))
+        episode = ROOT / 'runs/native-artifacts' / record['team_record']['artifact_episode']
+        files = list((episode / 'artifacts').rglob('*.pdf'))
+        self.assertTrue(files)
+        self.assertIsNone(pack.grade(task, record)['task_success'])
+        victim = files[0]
+        original = victim.read_bytes()
+        try:
+            victim.unlink()
+            try:
+                grade = pack.grade(task, record)
+            except ValueError:
+                pass  # The source may reject unavailable evidence as an evaluator error.
+            else:
+                self.assertFalse(grade['task_success'])
+            self.assertFalse(victim.exists())
+        finally:
+            victim.write_bytes(original)
+        forged = deepcopy(record)
+        forged['team_record']['artifact_episode'] = '../outside'
+        with self.assertRaises(ValueError):
+            pack.grade(task, forged)

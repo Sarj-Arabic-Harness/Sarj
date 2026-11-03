@@ -34,6 +34,16 @@ def fidelity_ok(record,after):
  a=record.get('adjudication',{})
  return a.get('reviewer_type')=='AI' and a.get('decision')=='faithful_to_source' and a.get('after_sha256')==sha(after) and bool(a.get('reason'))
 def build():
+ # Re-create absent local snapshots only from byte-identical prepared originals.
+ # This supports a fresh checkout without substituting new source material.
+ pinned=load(DATA/'manifest.json')['source_tasks']
+ for lang in ('en','ar'):
+  snapshot=RUN/f'before/runs/expansion-100-20261031/compiled/tasks.{lang}.json'
+  original=ROOT/f'runs/expansion-100-20261031/compiled/tasks.{lang}.json'
+  raw=original.read_bytes()
+  if hashlib.sha256(raw).hexdigest()!=pinned[lang]['sha256']:raise ValueError('Prepared original differs from the pinned translation source: '+lang)
+  if not snapshot.exists():
+   snapshot.parent.mkdir(parents=True,exist_ok=True);snapshot.write_bytes(raw)
  inputs=load(DATA/'units.before.json');review=load(DATA/'ai-review.json');units=inputs['units']
  origins=load(DATA/'translation_origins.json')['units']
  if set(units)!=set(review['units']):raise ValueError('Editorial coverage incomplete')
@@ -95,6 +105,7 @@ def build():
   assetrefs[original]=str(ref.relative_to(ROOT))
  for task in ar:
   cid=task['benchmark_metadata']['underlying_case_id']
+  task['evaluation']['axes']['quality']['rubric_ref']='translations/review-20261101/assets/quality_rubric.ar.json'
   for kind in ('policy_ref','tools_ref'):task['environment'][kind]=assetrefs[task['environment'][kind]]
   task['benchmark_metadata'].update(translation_status='AI_editorially_reviewed_pending_human',translation_revision='ar-editorial-20261101',semantic_review_status='pending',human_reviews=[])
   task['benchmark_metadata']['translation_review']={'reviewer_type':'AI','model':review['review_model'],'unit_ids':case_history[cid],'human_review_status':'pending'}
@@ -126,6 +137,7 @@ def build():
   cid=t['benchmark_metadata']['underlying_case_id'];path=RUN/'human-review'/f'{cid}.json'
   form={'case_id':cid,'english_task_sha256':digest(next(x for x in old['en'] if x['benchmark_metadata']['underlying_case_id']==cid)),'arabic_task_sha256':digest(t),'decision':'pending','human_reviews':[],'reviewer_id':None,'notes':''}
   form['public_assets_sha256']={lang:{kind:hashlib.sha256((ROOT/task['environment'][kind]).read_bytes()).hexdigest() for kind in ('policy_ref','tools_ref')} for lang,task in [('en',en_by[cid]),('ar',t)]}
+  for lang,task in [('en',en_by[cid]),('ar',t)]:form['public_assets_sha256'][lang]['quality_rubric']=hashlib.sha256((ROOT/task['evaluation']['axes']['quality']['rubric_ref']).read_bytes()).hexdigest()
   if path.exists() and any(load(path).get(key)!=form[key] for key in ('english_task_sha256','arabic_task_sha256','public_assets_sha256')):
    previous=load(path)
    if previous.get('decision')!='pending' or previous.get('human_reviews') or previous.get('reviewer_id') or previous.get('notes') or set(previous)-set(form):raise ValueError('Preserve human notes bound to an earlier revision: '+cid)
@@ -175,6 +187,7 @@ def verify():
   cid=before['benchmark_metadata']['underlying_case_id'];a=deepcopy(before);b=deepcopy(after)
   for task in (a,b):
    task.pop('benchmark_metadata')
+   task['evaluation']['axes']['quality'].pop('rubric_ref')
    for kind in ('policy_ref','tools_ref'):task['environment'].pop(kind)
    try:task['agent_input']['context']=json.loads(task['agent_input']['context'])
    except (ValueError,TypeError,KeyError):pass

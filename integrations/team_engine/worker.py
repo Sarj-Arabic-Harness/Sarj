@@ -85,6 +85,8 @@ GOVERNMENT_PACKAGES = {
     "GOV-GI-LB-001-ar": "lb_civil_extract_inquiry",
     "GOV-TA-EG-001-ar": "eg_document_attestation",
     "GOV-GI-AE-001-ar": "ae_identity_service_routing",
+    "GOV-TA-LB-002-ar": "lb_identity_replacement",
+    "GOV-GI-JO-001-ar": "jo_birth_document_scope",
 }
 
 
@@ -102,23 +104,29 @@ def native_reference(task_id, root, run_reference, load_scripted_trial):
         from domains.government.scenarios.ae_identity_service_routing.fixtures import make_record
         return make_record(language="en")
     if task_id == "GOV-GI-LB-001-ar":
-        from scripts.run_government_software import reference_answer
-        package = root / "domains/government/scenarios/lb_civil_extract_inquiry"
-        spec = json.loads((package / "reference.json").read_text())
+        from scripts.run_government_software import reference_answer, read_documents
         trial = government_conditions(task_id).load_condition_trial("en")
-        trial.call("list_source_documents")
-        for source_id in spec["reference_reads"]:
-            trial.call("read_source_document", source_id=source_id)
+        read_documents(trial)
         trial.finish(reference_answer())
         return trial.record()
+    if task_id == "GOV-GI-JO-001-ar":
+        from scripts.run_jordan_birth_software import make_case
+        return make_case("P1", "en")["record"]
+    if task_id == "GOV-TA-LB-002-ar":
+        import tempfile
+        from scripts.run_lb_identity_software import build_case
+        with tempfile.TemporaryDirectory(prefix="sarj-lb-reference-") as directory:
+            return build_case(directory, language="en")[1]
     return run_reference(task_id).record()
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True)
+    parser.add_argument("--artifact-root", required=True)
     args = parser.parse_args()
     root = Path(args.root).resolve(strict=True)
+    artifact_root = Path(args.artifact_root).resolve(strict=True)
     # Remove the calling checkout from module search to avoid mixed runtime imports.
     caller = Path(__file__).resolve().parents[2]
     sys.path[:] = [str(root)] + [p for p in sys.path if p and Path(p).resolve() not in {caller, Path(__file__).parent}]
@@ -134,6 +142,8 @@ def main():
             return government_conditions(task_id).load_condition_trial("en")
         return load_scripted_trial(task_id)
     trial = None
+    artifact_episode = None
+    artifact_metadata = None
     active_overlay = None
     for line in sys.stdin:
         try:
@@ -144,6 +154,8 @@ def main():
                           if profile["task"]["task_id"] in GOVERNMENT_PACKAGES else profile["task"]
                           for profile in list_profiles()]
             elif operation == "start":
+                artifact_episode = None
+                artifact_metadata = None
                 active_overlay = request.get("simulator", {}).get("overlay")
                 trial = create_trial(request["task_id"], request.get("simulator", {"mode": "scripted"}),
                     scripted_loader=scripted_loader, hybrid_loader=load_trial,
@@ -157,6 +169,14 @@ def main():
                 result = None
             elif operation == "record":
                 result = trial.record()
+                if result["task"]["task_id"] == "GOV-TA-LB-002-ar":
+                    import uuid
+                    if artifact_episode is None:
+                        artifact_episode = artifact_root / str(uuid.uuid4())
+                        artifact_episode.mkdir()
+                        artifact_metadata = trial.handler.export_artifacts(artifact_episode / "artifacts")
+                    result["artifacts"] = deepcopy(artifact_metadata)
+                    result["artifact_episode"] = artifact_episode.name
                 if active_overlay:
                     result["simulator"]["controller_overlay"] = load_overlay().metadata()
                 if trial.interpreter is not None:
@@ -165,7 +185,19 @@ def main():
                 result = native_reference(request["task_id"], root, run_reference, load_scripted_trial)
             elif operation == "grade":
                 restore_recorded_overlay(request["record"])
-                result = evaluate(request["record"], request.get("reviews"))
+                if request["record"]["task"]["task_id"] == "GOV-TA-LB-002-ar":
+                    import re
+                    from domains.government.scenarios.lb_identity_replacement.checks import artifact_context
+                    name = request["record"].get("artifact_episode", "")
+                    if not isinstance(name, str) or not re.fullmatch(r"[a-f0-9-]{36}", name):
+                        raise ValueError("Retained native artifact episode is required")
+                    episode = artifact_root / name
+                    if episode.is_symlink() or episode.resolve().parent != artifact_root or not episode.is_dir():
+                        raise ValueError("Retained native artifact episode is unavailable")
+                    with artifact_context(episode):
+                        result = evaluate(request["record"], request.get("reviews"))
+                else:
+                    result = evaluate(request["record"], request.get("reviews"))
             elif operation == "review_template":
                 record = request["record"]
                 result = {"run_digest": digest_record(record), "review_kind": "human",

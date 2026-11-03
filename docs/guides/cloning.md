@@ -23,7 +23,8 @@ After the required sources are available:
 ```sh
 uv run python scripts/build_curated.py verify
 uv run python scripts/build_expanded100.py verify
-uv run python scripts/inspect_expanded100.py
+uv run python scripts/build_arabic_review.py
+uv run python scripts/inspect_final_translations.py
 uv run python scripts/benchmark.py freeze
 uv run python scripts/sarj.py check --control positive
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification

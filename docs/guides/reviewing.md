@@ -1,8 +1,8 @@
 # Human review
 
-The [current sample inspection](../../runs/translation-review-20261101/INSPECTION.html)
+The [current sample inspection](../../runs/translation-final-500-20261102/INDEX.html)
 contains all 500 English–Arabic pairs inline, including policies/tools and private
-source/outcome panels. Structural checks and successful execution approve no meaning.
+grading prose. Structural checks and successful execution approve no meaning.
 
 - The original 150 forms remain in `curated/reviews/`, untouched.
 - The 350 added forms are in `runs/expansion-100-20261031/inspection/reviews/`.

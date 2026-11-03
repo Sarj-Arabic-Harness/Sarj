@@ -186,7 +186,10 @@ if __name__ == "__main__":
             from contextlib import redirect_stdout
             if current_benchmark().get('translation_revision'):
                 from scripts.build_arabic_review import build
-                with redirect_stdout(sys.stderr):build()
+                with redirect_stdout(sys.stderr):
+                    build()
+                    import runpy
+                    runpy.run_module("scripts.inspect_final_translations", run_name="__main__")
             else:
                 from scripts.inspect_expanded100 import main as render_current
                 with redirect_stdout(sys.stderr):render_current()

@@ -35,7 +35,7 @@ Use `--language en` for its matched English counterpart. No local model is requi
 
 ## Inspect and verify
 
-- [All 500 actual English–Arabic sample pairs](runs/translation-review-20261101/INSPECTION.html)
+- [All 500 actual English–Arabic sample pairs](runs/translation-final-500-20261102/INDEX.html)
 - [Exact Arabic before/after and original translation methods](runs/translation-review-20261101/REVIEW.html)
 - [Translation revision history](translations/review-20261101/README.md)
 - [Source selection, adaptations and preparation](expansion/100/README.md)
@@ -49,8 +49,8 @@ uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The offline suite runs software tests and 2,075 trials: 2,000 benchmark controls,
-60 legacy regressions, two learner fixtures and 13 native team/government controls.
+The offline suite runs software tests and 2,077 trials: 2,000 benchmark controls,
+60 legacy regressions, two learner fixtures and 15 native team/government controls.
 These populations are reported separately. No model inference occurs in this phase.
 
 ## Repository map

@@ -2,6 +2,7 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [3 November: current branch and benchmark alignment](alignment/2026-11-03/REPORT.md) — latest upstream sources, 500 pairs, native integration, tool contracts and actual verification.
 - [2 November: source-fidelity follow-up](translation/2026-11-02/REPORT.md) — terminology, source meaning and editing-rule regressions, with exact correction history.
 - [1 November: Arabic translation revision](translation/2026-11-01/REPORT.md) — exact old/new text, previous methods, 500-case controls and human review pending.
 - [1 November: repository organization and full verification](organization/2026-11-01/REPORT.md) — current entry point, archives, 374 root + 514 native tests, 2,075 offline trials.

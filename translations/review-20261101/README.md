@@ -6,7 +6,7 @@ source arrays/caches remain unchanged. No human reviewer or approval is invented
 
 | Artifact | Contents |
 |---|---|
-| [Current inspection](../../runs/translation-review-20261101/INSPECTION.html) | Complete current English–Arabic sample text, policies, tools, source evidence and revised grading prose inline |
+| [Current inspection](../../runs/translation-final-500-20261102/INDEX.html) | Complete current English–Arabic sample text, policies, tools, revised grading prose inline |
 | [Before/after inspection](../../runs/translation-review-20261101/REVIEW.html) | Every previous/current Arabic field, source English, per-case method evidence, reasons, raw AI caveats and specific AI adjudications |
 | [CHANGELOG.json](CHANGELOG.json) | Exact source/before/after text, hashes, membership, methods, corrections and receipt references |
 | [translation_origins.json](translation_origins.json) | Previous method evidence per case and field; unknown models stay unknown |
@@ -63,3 +63,9 @@ exist. Materialize the current accepted AI edits with `build_arabic_review.py`;
 replaying earlier bulk editing rules must not silently undo a later correction.
 Blank human forms now bind hashes of the actual EN/AR policies and tool text as
 well as task JSON. Older empty forms are archived, and human notes are protected.
+
+## Current final inspection and coverage
+
+[Final English–Arabic text](../../runs/translation-final-500-20261102/INDEX.html) shows all 500 current pairs without superseded drafts. Rebuild it with `uv run python scripts/benchmark_inventory.py --render`. [semantic-coverage.json](semantic-coverage.json) retains the full 500-case AI semantic comparison and exact current text hashes. The [full source comparison](../corrections/2026-11-02-full-500-semantic.json) corrected 299 distinct units affecting 444 cases; 56 cases needed no edits in that pass. The [3 November follow-up](../corrections/2026-11-03-followup.json) corrected four wording/agreement issues and verified all pairs mechanically; it was a targeted semantic pass, not a second independent full reading. Human approval remains pending.
+
+The revised quality rubric is a versioned translation asset. The original baseline rubric remains unchanged so historical 150-case checks stay reproducible. All current Arabic tasks explicitly reference the revised asset.

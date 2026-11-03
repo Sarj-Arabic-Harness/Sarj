@@ -29,7 +29,7 @@ uv run python scripts/verify_system.py run --phase offline --output runs/my-veri
 uv run python scripts/verify_system.py report --output runs/my-verification
 ```
 
-The offline phase runs software tests and 2,075 controls, including all 2,000
+The offline phase runs software tests and 2,077 controls, including all 2,000
 current benchmark positive/negative controls. It performs no model inference.
 The separate model phase has 1,064 trials including 1,000 selected benchmark
 versions and explicit regressions/calibration. It requires explicit model/user

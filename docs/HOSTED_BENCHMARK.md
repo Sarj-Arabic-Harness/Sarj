@@ -30,8 +30,8 @@ are distinct roles. Shared historical ledgers may contain earlier work: report
 run-specific differences as well as the cumulative balance. Estimates are not invoices.
 
 `--cohort baseline` explicitly selects the historical 150-pair population plus
-current team/government profiles: 313 full versions or 13 smoke versions. It is
-not the current default. Hybrid interpreter configuration and usage remain
+current team/government profiles: 315 full versions or 13 smoke versions. It is
+not the current default and does not reproduce the old 313-version native revision. Hybrid interpreter configuration and usage remain
 separate from the evaluated agent in that historical profile.
 
 Runs preserve exact configs, hashes, actual records, grades and failure classes.

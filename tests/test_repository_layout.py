@@ -48,7 +48,7 @@ class RepositoryLayoutTests(unittest.TestCase):
 
     def test_current_and_historical_suites_have_distinct_exact_populations(self):
         current=load_plan();old=load_plan('verification/pre_review.suite.json')
-        self.assertEqual(current['expected_trials'],3139)
+        self.assertEqual(current['expected_trials'],3141)
         self.assertEqual(old['expected_trials'],1026)
         self.assertEqual(sum(g['expected_trials'] for g in current['groups'] if g['population']=='active_benchmark'),1000)
 

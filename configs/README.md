@@ -6,7 +6,7 @@ Use [the benchmark guide](../docs/BENCHMARK.md) and `scripts/sarj.py`.
 | Directory | Purpose |
 | --- | --- |
 | [benchmark/](benchmark/README.md) | Current 500-case matched Arabic/English benchmark |
-| [native/](native/README.md) | Current ten team and three government scenarios |
+| [native/](native/README.md) | Current ten team and five government scenarios |
 | [fixtures/](fixtures/README.md) | Learner engineering fixtures and interpreter calibration |
 | [archive/](archive/README.md) | Prior baselines, staging and regressions; excluded from active counts |
 
