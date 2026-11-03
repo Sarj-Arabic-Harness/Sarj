@@ -20,3 +20,5 @@ Start with [the current 500-case benchmark](BENCHMARK.md), selected by
 source-expansion reports and the earlier Word snapshot. They retain their original
 scope; their counts do not define the current benchmark. [history/](history/README.md)
 retains the earlier root README.
+
+Adding a benchmark: use [the shared intake and opt-in registration workflow](BENCHMARK_ADDING.md). Human approval remains pending; registration never changes the default cohort.

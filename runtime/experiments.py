@@ -21,7 +21,7 @@ from jsonschema.exceptions import ValidationError
 from evaluation.aggregate import summarize
 from evaluation.check_functions import digest, review_template
 from runtime.adapters import CommandAgent, InspectTransport, ModelAgent, attach_agent_usage, strict_json
-from runtime.packs import ROOT, builtin_registry
+from runtime.packs import ROOT, builtin_registry, EvaluationPack, read_asset
 from runtime.simulators import DialogueUser
 
 
@@ -80,6 +80,11 @@ def registry_for(config, root=ROOT):
         return DialogueUser(task, mode=user["mode"], transport=transport)
     registry = builtin_registry(root, dialogue_user=user_factory)
     registry.trusted_plugins = {}
+    for ref in config.get('pack_manifests', []):
+        # Data-only packs use the existing standard environment and graders.
+        # Executable adapters still require explicit trusted plugin configuration.
+        manifest = strict_json(read_asset(root, ref).read_text(encoding='utf-8'))
+        registry.register(EvaluationPack(Path(root).resolve(), manifest, manifest_ref=ref))
     for spec in config.get("plugins", []):
         module, function = spec.split(":")
         loaded = importlib.import_module(module)

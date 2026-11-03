@@ -120,3 +120,7 @@ uv run python scripts/benchmark_inventory.py --render
 
 The render command materializes the current revision. Original authoring pages
 under `runs/expansion-100-20261031/` retain the previous Arabic for historical inspection.
+
+## Adding and admitting another pack
+
+Use [the shared intake workflow](BENCHMARK_ADDING.md): one draft, validation, inspection, offline control verification and opt-in registration process for data-only packs and existing native backends. Registration preserves pending human approval and never changes this default cohort or activates curation candidates.

@@ -24,3 +24,7 @@ QA, conversation fixtures and stateful workflows use the same lifecycle. Actual
 semantic validity, learner realism and pair equivalence still need human review.
 The [previous runtime notes](../docs/archive/2026-11-01/runtime.before.md) remain
 historical authoring guidance, not the current capability inventory.
+
+## Benchmark intake
+
+`benchmark_intake.py` supplies one development-intake contract around existing pack validation, sessions, graders and `run_experiment`. It records source/case/pair identity, authored controls and hash-bound receipts. Opt-in registration never edits the default registry or native curation. See [the author workflow](../docs/BENCHMARK_ADDING.md).

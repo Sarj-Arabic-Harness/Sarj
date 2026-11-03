@@ -38,3 +38,5 @@ existing cost ledger; they are not benchmark-model evaluations.
 `build_arabic_review.py` materializes the accepted AI revision; its `verify` command
 needs no credentials and checks hashes, source preservation, permitted prose edits,
 protocols, tool schemas and state/grading contracts.
+
+`benchmark_add.py` is dispatched by `sarj.py benchmark`: one draft/validate/inspect/verify/register workflow for standard manifests and trusted backend adapters. See [benchmark adding](../docs/BENCHMARK_ADDING.md). `migrate_benchmark_intake.py` captures only explicit existing selections, without activating candidates.

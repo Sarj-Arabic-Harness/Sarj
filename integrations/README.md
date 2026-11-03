@@ -18,3 +18,5 @@ Native state, event ordering, permissions, graders and frozen experiment package
 remain authoritative. The bridge preserves contracts rather than translating
 native tasks into the clinical schema. See [architecture](../docs/RUNTIME_AND_BENCHMARKS.md)
 and [running](../docs/BENCHMARK.md).
+
+Adding a benchmark: use [the shared intake and opt-in registration workflow](../docs/BENCHMARK_ADDING.md). Human approval remains pending; registration never changes the default cohort.

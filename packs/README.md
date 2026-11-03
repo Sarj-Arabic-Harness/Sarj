@@ -19,3 +19,5 @@ code. Canonical execution keys reject duplicate selection through aliases.
 `uv run python scripts/sarj.py packs` lists the selected current pack. `--all`
 includes other packs registered by that configuration, not every optional plugin.
 Use an explicit config for a different population. See [the guide](../docs/BENCHMARK.md).
+
+Adding a benchmark: use [the shared intake and opt-in registration workflow](../docs/BENCHMARK_ADDING.md). Human approval remains pending; registration never changes the default cohort.

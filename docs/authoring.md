@@ -1,5 +1,7 @@
 # Constructing a Sarj task
 
+**Use [the shared benchmark intake workflow](BENCHMARK_ADDING.md) for adding, validating, inspecting, testing and registering every pack.** The steps below describe domain construction; the intake workflow supplies the enforced development-admission gates.
+
 Start with an outcome a user would recognize, then design the environment and checks needed to establish that outcome. Do not start from a desired sequence of tool names.
 
 1. **Choose scope.** Pick a domain, primary track, language variety, and a small set of task types and abilities.

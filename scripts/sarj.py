@@ -21,19 +21,28 @@ from evaluation.check_functions import review_template
 
 
 def main(argv=None):
+    values = list(sys.argv[1:] if argv is None else argv)
+    if values[:1] == ['benchmark']:
+        from scripts.benchmark_add import main as benchmark_main
+        return benchmark_main(values[1:])
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    sub.add_parser('benchmark', help='Unified benchmark intake; use benchmark --help')
     packs = sub.add_parser("packs")
     packs.add_argument("--config", type=Path)
     packs.add_argument("--language", choices=("ar", "en"))
+    packs.add_argument('--benchmark', help='Explicit verified intake registration; never changes the default')
+    packs.add_argument('--variant', default='ar')
     packs.add_argument("--all", action="store_true", help="Include other registered populations")
     tasks = sub.add_parser("tasks")
     tasks.add_argument("--pack", action="append")
     tasks.add_argument("--config", type=Path)
     tasks.add_argument("--language", choices=("ar", "en"))
+    tasks.add_argument('--benchmark'); tasks.add_argument('--variant', default='ar')
     for name in ("check", "run"):
         command = sub.add_parser(name)
         command.add_argument("--config", type=Path)
+        command.add_argument('--benchmark'); command.add_argument('--variant', default='ar')
         command.add_argument("--language", choices=("ar", "en"))
         command.add_argument("--control", choices=("positive", "negative"), help="Explicit engineering controls, never model performance")
         command.add_argument("--pack", action="append")
@@ -52,7 +61,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if getattr(args,"control",None) and (args.config or args.model):
         parser.error('Choose --control alone, or an explicit --config/--model')
-    config_path=args.config or benchmark_config(getattr(args,'language','ar'),getattr(args,'control',None))
+    if getattr(args, 'benchmark', None):
+        if args.config or getattr(args, 'control', None) or getattr(args, 'language', None):
+            parser.error('Choose --benchmark/--variant separately from --config, --control and --language')
+        from runtime.benchmark_intake import config_for
+        config_path = config_for(args.benchmark, args.variant)
+    else:
+        config_path=args.config or benchmark_config(getattr(args,'language','ar'),getattr(args,'control',None))
     if args.command in {"packs", "tasks"}:
         config = read_config(config_path)
         # Discovery loads explicit trusted registrations without requiring model credentials.

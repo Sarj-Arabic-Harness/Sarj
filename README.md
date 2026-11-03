@@ -1,6 +1,7 @@
 # Sarj
 
 **Start here: [the 500-case benchmark guide](docs/BENCHMARK.md).**
+To add a benchmark, follow [the unified intake workflow](docs/BENCHMARK_ADDING.md).
 [benchmark.current.json](benchmark.current.json) is the authoritative entry point
 for the selected data, run configurations, inspection document and verification suite.
 
@@ -80,3 +81,5 @@ additions are labelled Sarj adaptations of released records. Karnib's native sou
 permissions and graders stay behind the existing bridge. See [native integration](integrations/native_engine/README.md).
 Old CLI configuration paths resolve through the [archive map](configs/archive/aliases.json);
 they keep their original population and never silently select the current benchmark.
+
+Adding a benchmark: use [the shared intake and opt-in registration workflow](docs/BENCHMARK_ADDING.md). Human approval remains pending; registration never changes the default cohort.
