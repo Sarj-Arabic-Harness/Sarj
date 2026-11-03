@@ -1,8 +1,8 @@
 # Human review: start here
 
-**Current review evidence:** There are six executable task drafts; the five tested tasks retain twenty API episodes across ten pairs: ten match the current task methods, and ten are historical-contract episodes (four earlier Task 1 episodes plus six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. The Task 2, 3 and 4 episode tables below now link the new complete-document pairs frozen at `783d40f`. Their older selected-passage pairs remain in the archive. Task 5’s two answers exceeded the declared length limit and were rejected. No formal human approval or scores have been supplied.
+**Current review evidence:** There are six executable task drafts; the five tasks with model outputs retain twenty episodes across ten completed pairs: ten match the current task methods, and ten are historical-contract episodes (four earlier Task 1 episodes plus six pre-migration Task 2/3/4 episodes). Every archived run still requires its own frozen code, source and grader; matching the current task method does not mean current shared files match the experiment. The Task 2, 3 and 4 episode tables below now link the new complete-document pairs frozen at `783d40f`. Their older selected-passage pairs remain in the archive. Task 5’s two answers exceeded the declared length limit and were rejected. No formal human approval or scores have been supplied.
 
-On GitHub choose the `government-domain` branch, then open `docs/government/human_review_guide.md`. Episode links below point to the exact retained input version or original output. Current-package links serve construction review; Task 6 has no episode snapshot yet. The broader [archive index](review_archive.md) preserves the historical and software material too.
+On GitHub choose the `government-domain` branch, then open `docs/government/human_review_guide.md`. Episode links below point to the exact retained input version or original output. Current-package links serve construction review. Task 6 has a frozen infrastructure-only attempt but no model answer to review. The broader [archive index](review_archive.md) preserves the historical and software material too.
 
 ## Current task packages versus frozen experiments
 
@@ -13,7 +13,7 @@ Tasks 2, 3 and 4 now use the same complete-document citation method as Tasks 1 a
 | Task 2 — Egypt attestation | [Complete-document package](../../domains/government/scenarios/eg_document_attestation/README.md) |
 | Task 3 — UAE identity services | [Complete-document package](../../domains/government/scenarios/ae_identity_service_routing/README.md) |
 | Task 4 — Lebanon identity packet | [Complete-document package](../../domains/government/scenarios/lb_identity_replacement/README.md) |
-| Task 6 — Saudi VAT-example audit | [Complete-document package](../../domains/government/scenarios/sa_vat_example_audit/README.md); offline validation/API pending |
+| Task 6 — Saudi VAT-example audit | [Complete-document package](../../domains/government/scenarios/sa_vat_example_audit/README.md); [software validation passed](saudi_vat_validation.md), [HTTP 429 attempt](saudi_vat_live_pilot_01.md) has no model answer |
 
 Earlier selected-passage pairs remain available in the [Egypt historical report](egypt_attestation_live_pilot_01.md), [UAE historical report](uae_identity_live_pilot_01.md), and [Lebanon packet historical report](lb_identity_live_pilot_01.md). Do not apply new page/line references or the new evaluator to those earlier responses.
 
@@ -153,19 +153,21 @@ The frozen inputs match commit `2b243866c704af203f5a7a814f97fb2753626528`; their
 
 ### Task 6: Saudi Arabia — official VAT-example numerical audit
 
-[Current package](../../domains/government/scenarios/sa_vat_example_audit/README.md) · [API protocol](saudi_vat_api.md). **Construction review is available; the API pair has not yet been recorded.** These links refer to the current package, not frozen model inputs.
+[Current package](../../domains/government/scenarios/sa_vat_example_audit/README.md) · [Software validation](saudi_vat_validation.md) · [API attempt report](saudi_vat_live_pilot_01.md). **Construction review is available; model-answer review is not applicable because no answer was returned.** The first Arabic request returned HTTP 429; English did not start. The component links below identify the exact frozen inputs at `1d9a1edfb86e80e0f0f50d1355cc3d258fd43fd1`.
 
 | Component | Open |
 | --- | --- |
-| Arabic request and minimal instruction | [Task](../../domains/government/scenarios/sa_vat_example_audit/task.json) · [Instruction](../../domains/government/scenarios/sa_vat_example_audit/policy.md) |
-| Actual guide and complete text | [Original evidence](../../domains/government/scenarios/sa_vat_example_audit/evidence/) · [All 59 pages](../../domains/government/scenarios/sa_vat_example_audit/full_sources.json) · [Readable document text](../../domains/government/scenarios/sa_vat_example_audit/documents/complete_text.md) |
-| Private expected result | [Criteria](../../domains/government/scenarios/sa_vat_example_audit/reference.json) · [Authored example—not a model answer](../../domains/government/scenarios/sa_vat_example_audit/reference_answer.md) · [Private source map](../../domains/government/scenarios/sa_vat_example_audit/source_map.json) |
-| Matched tool interfaces | [Arabic](../../domains/government/scenarios/sa_vat_example_audit/tools.ar.json) · [English](../../domains/government/scenarios/sa_vat_example_audit/tools.json) · [Conditions](../../domains/government/scenarios/sa_vat_example_audit/conditions.json) |
-| Evaluation | [Protocol](../../domains/government/scenarios/sa_vat_example_audit/evaluation_protocol.md) |
+| Arabic request and minimal instruction | [Task](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/task.json) · [Instruction](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/policy.md) |
+| Actual guide and complete text | [Original evidence](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/evidence/) · [All 59 pages](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/full_sources.json) · [Readable document text](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/documents/complete_text.md) |
+| Private expected result | [Criteria](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/reference.json) · [Authored example—not a model answer](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/reference_answer.md) · [Private source map](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/source_map.json) |
+| Matched tool interfaces | [Arabic](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/tools.ar.json) · [English](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/tools.json) · [Conditions](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/conditions.json) |
+| Evaluation | [Protocol](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/inputs/domains/government/scenarios/sa_vat_example_audit/evaluation_protocol.md) |
 
 **Focus:** verify source page order, Arabic numerals, table row/column associations and allocation expressions against the original PDF. Distinguish printed values from conditional recomputation, preserve the printed discrepancies, and assess the scope limits of a published illustration. There is no actual taxpayer record, official correction, tax filing or determination of current legal liability. The full document remains available; private reference spans are not the model's citation whitelist. Do not credit calculator/code execution, planning, memory or dialogue in this read-only task.
 
 Task 5's [technical checkpoint](task5_length_checkpoint.md) preserves its original length-limit failures and does not provide human approval for either task.
+
+**Preserved attempt evidence:** [Exact first API request](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/api_calls/001.request.json) · [Request/error walkthrough](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/api_walkthrough.md) · [HTTP-error record](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/attempts.json) · [Runtime record](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/record.json) · [Infrastructure evaluation](../../runs/government-sa-model-pair-20261103T172209.110832Z/ar/evaluation.pending.json) · [Pre-inference plan](../../runs/government-sa-model-pair-20261103T172209.110832Z/plan.json). There is no provider model response, tool call, accepted final or English episode. Token usage/cost are unknown; do not assign answer correctness or Quality ratings to this obstruction. The unfilled template is preserved for provenance, not a request to invent a model answer.
 
 ## Judgments needed from you
 
@@ -191,7 +193,7 @@ If you checked only transcription or document interpretation, say that; it does 
 | 3 | Answer correctness; completeness; source support; local-only scope. |
 | 4 | Packet correctness; completeness; source support; attachment relevance; local-only scope. |
 | 5 | Answer correctness; source support; inquiry boundary. Preserve the missing accepted final and label any rejected-output content review separately. |
-| 6 | Answer correctness; source support; inquiry boundary. Model-run templates will be added only after the API pair; current review is of the task/source contract. |
+| 6 | Answer correctness; source support; inquiry boundary. Current review is of the task/source contract. The HTTP 429 attempt has no model answer; semantic/Quality run review is not applicable yet. |
 
 For every judgment, give a reason and evidence from the output/trace, including counterevidence if it fails. Cite a passage/file and quote the relevant model text if finding a trace number is inconvenient. I can locate its exact trace sequence; I will not infer missing judgments from “looks good.”
 

@@ -84,4 +84,4 @@ including all 120 targets and 12 distinct prerequisite variants. Consult
 [interpreter_extension.json](../docs/interpreter_extension.json) for recorded
 validation outcomes, rather than treating the available command as a passed test.
 
-The [Saudi Task 6 API protocol](../docs/government/saudi_vat_api.md) fixes the live experiment before inference. Its current construction status is offline validation/API pending, not a measured model result.
+The [Saudi Task 6 API protocol](../docs/government/saudi_vat_api.md) fixes the live experiment before inference. The [validation](../docs/government/saudi_vat_validation.md) passed 667 regression tests and 52 final control-condition cases. The [first API attempt](../docs/government/saudi_vat_live_pilot_01.md) stopped on HTTP 429 at its first Arabic request, with no model response or tools; English did not start. Preserve it, resolve the obstruction, then use a new directory for a fresh pair rather than resuming English alone.
