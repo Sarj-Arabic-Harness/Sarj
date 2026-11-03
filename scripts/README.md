@@ -16,11 +16,13 @@ python3 scripts/run_batch_software.py
 | [run_software_pilot.py](run_software_pilot.py) | Retained original two-task regression exporter, with 11 authored conversations. |
 | [run_government_software.py](run_government_software.py) | Eighteen authored Task 1 cases per Arabic/English tool condition (36 controls by default); actual DGCS captures, no model calls or human ratings. |
 | [run_attestation_software.py](run_attestation_software.py) | Twelve authored Egyptian guide/correction cases per Arabic/English tool condition (24 checks); actual retained MFA source and local saved drafts, no model calls or human ratings. |
-| [run_government_model.py](run_government_model.py) | Bounded agent API loop for all five registered government tasks; defaults to Lebanese Task 1. Select Jordan Task 5 with `--task-id GOV-GI-JO-001-ar`. Requires explicit `--live --model MODEL_ID --tool-language ar` (or `en`). See the [Jordan API protocol](../docs/government/jordan_birth_api.md) and other task-specific protocols. |
+| [run_government_model.py](run_government_model.py) | Bounded agent API loop for all six registered government tasks; defaults to Lebanese Task 1. Select Jordan Task 5 with `--task-id GOV-GI-JO-001-ar` or Saudi Task 6 with `--task-id GOV-GI-SA-001-ar`. Requires explicit `--live --model MODEL_ID --tool-language ar` (or `en`). See the [Jordan API protocol](../docs/government/jordan_birth_api.md) and other task-specific protocols. |
 | [export_government_walkthrough.py](export_government_walkthrough.py) | Render exact retained API inputs/outputs and delivered updates without rerunning inference. |
 | [grade_attestation.py](grade_attestation.py) | Apply an actual completed human review to Egyptian Task2 using its exact source/code/condition snapshot. |
 | [run_jordan_birth_software.py](run_jordan_birth_software.py) | Authored Arabic/English full-document inquiry controls, frozen source/code inputs and pending actual semantic review; no model calls. |
 | [grade_jordan_birth.py](grade_jordan_birth.py) | Apply an identified human review to Jordan Task 5 only after exact input/condition/record integrity verification; rejects fixture or LLM labels as human reviews. |
+| [run_saudi_vat_software.py](run_saudi_vat_software.py) | Authored Arabic/English Task 6 document and numerical-audit controls; no model calls or human ratings. |
+| [grade_saudi_vat.py](grade_saudi_vat.py) | Bind a separately supplied human review to the exact Saudi Task 6 inputs, condition and record. |
 | [grade_government.py](grade_government.py) | Apply a completed, digest-bound human review to saved task-1 evidence using the matching source/code version. |
 
 The pilot saves a report, summary, exact source/input snapshots, and per-case public input, private run record, fixture annotations and grading results. It exits unsuccessfully if expected pass/fail checks differ or an unreviewed run receives a task score. Existing outputs are never overwritten.
@@ -29,7 +31,7 @@ The original ten scenarios are local development fixtures. The government packag
 
 Construction validation is not a full JSON Schema implementation or evidence of semantic task quality. Independent review and checked interpreter behavior remain necessary before broad model-comparison claims. See [runtime](../runtime/README.md), [evaluation](../evaluation/README.md) and [run records](../runs/README.md).
 
-All five government tasks now offer complete-document listing, search and arbitrary page/line reading. The [Tasks 2–4 migration](../docs/government/full_document_migration.md) preserves Egypt's saved-guide correction and Lebanon's actual PDF/packet operations. Their earlier API runs retain the old passage-based tools in frozen snapshots; use the matching historical grader when reviewing them. No migrated-interface model result is implied by those runs.
+All six government tasks now offer complete-document listing, search and arbitrary page/line reading. The [Tasks 2–4 migration](../docs/government/full_document_migration.md) preserves Egypt's saved-guide correction and Lebanon's actual PDF/packet operations. Their earlier API runs retain the old passage-based tools in frozen snapshots; use the matching historical grader when reviewing them. No migrated-interface model result is implied by those runs.
 
 ## Live Arabic interpreter checks
 
@@ -81,3 +83,5 @@ project owner approved the new wording and expected replies in [R12](../docs/tas
 including all 120 targets and 12 distinct prerequisite variants. Consult
 [interpreter_extension.json](../docs/interpreter_extension.json) for recorded
 validation outcomes, rather than treating the available command as a passed test.
+
+The [Saudi Task 6 API protocol](../docs/government/saudi_vat_api.md) fixes the live experiment before inference. Its current construction status is offline validation/API pending, not a measured model result.

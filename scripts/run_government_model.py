@@ -30,9 +30,10 @@ from domains.government.scenarios.eg_document_attestation import conditions as e
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
 from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
 from domains.government.scenarios.jo_birth_document_scope import conditions as jo_conditions
+from domains.government.scenarios.sa_vat_example_audit import conditions as sa_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v9"
+ADAPTER_VERSION = "government-responses-v10"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
@@ -40,6 +41,7 @@ ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
     "GOV-GI-JO-001-ar": (jo_conditions, ALLOWED_TOOLS),
+    "GOV-GI-SA-001-ar": (sa_conditions, ALLOWED_TOOLS),
     "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
     "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     "GOV-TA-LB-002-ar": (lb_identity_conditions,
@@ -162,6 +164,7 @@ def snapshot_inputs(destination):
              ROOT / "scripts/grade_attestation.py", ROOT / "scripts/grade_uae_identity.py",
              ROOT / "scripts/grade_identity_replacement.py",
              ROOT / "scripts/grade_jordan_birth.py", ROOT / "scripts/run_jordan_birth_software.py",
+             ROOT / "scripts/grade_saudi_vat.py", ROOT / "scripts/run_saudi_vat_software.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
