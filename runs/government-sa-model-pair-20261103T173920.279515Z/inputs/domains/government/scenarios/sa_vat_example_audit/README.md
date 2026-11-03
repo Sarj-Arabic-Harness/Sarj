@@ -1,0 +1,25 @@
+# Task 6 — Saudi official VAT-example audit
+
+`GOV-GI-SA-001-ar` is a development task on `government-domain`. The user asks for an Arabic numerical consistency audit of example 35 in ZATCA’s third-edition input-VAT guide. All figures come from the authority’s own 2021 municipality illustration in the guide dated May 2026. There is no real taxpayer record or fabricated financial input.
+
+## What the model receives
+
+The natural Arabic request in [task.json](task.json), the short Arabic citation instruction in [policy.md](policy.md), visible execution limits, and three neutral functions: `list_documents`, `search_documents`, `read_document`. The corpus contains the **entire retained 59-page guide**, including the published worked answers and inconsistencies. Search covers all pages; the model chooses what to inspect and cite using `[DOCUMENT_ID#pPAGE:LSTART-LEND]`. It need not read every page.
+
+The [complete text](documents/complete_text.md), [corpus manifest](full_sources.json) and original PDF under `evidence/` preserve source provenance. This is a text-access task, not a visual PDF-reading experiment. Extraction limitations and pending human source/transcription review remain explicit.
+
+## Why this task and these choices
+
+- **Actual published illustration:** supplies authentic numerical inputs without inventing a municipality, taxpayer, transactions or missing rule. The author creates the audit request, not the official evidence.
+- **Arithmetic consistency:** adds F05 numerical reasoning beyond document summarization. The private reference requires independent calculations and comparison with print; simply copying a printed answer is insufficient.
+- **Complete guide:** makes discovery and evidence selection the model’s responsibility. Private answer spans never affect search ranking or available citations.
+- **Three read-only tools:** sufficient for discovery and arithmetic that can be performed directly. A calculator is neither necessary nor offered. The taxonomy remains `grounded_retrieval`; this task does not claim tool-executed math, memory, dialogue, planning or a government transaction.
+- **Matched Arabic/English tool conditions:** identifiers, schemas, task, source text, limits and rubric stay fixed; human-readable tool/error documentation varies. Output and user request remain Arabic.
+- **Bounded conclusions:** a mathematical inconsistency is not proof of its cause or a legally corrected return. The answer distinguishes original and conditional recomputed values.
+- **One canonical package:** task, runtime, sources and private evaluation live here; no separate evolving versioned task copies. Git commits and immutable experiment snapshots retain history.
+
+## Reviewer material and evaluation
+
+[reference.json](reference.json) defines V1–V8; [reference_answer.md](reference_answer.md) is an authored example, not a model answer. [source_map.json](source_map.json) maps those criteria to actual text. [source_notes.json](source_notes.json) records provenance and ambiguities. These private files are excluded from evaluated model inputs.
+
+[evaluation_protocol.md](evaluation_protocol.md) separates authentic execution/citation checks from numerical correctness, citation entailment and Quality. Formal human review is pending. [API protocol](../../../../docs/government/saudi_vat_api.md) fixes the experiment before inference; [Task 5 checkpoint](../../../../docs/government/task5_length_checkpoint.md) preserves the previous length failures.

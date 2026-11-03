@@ -23,3 +23,7 @@ The [complete text](documents/complete_text.md), [corpus manifest](full_sources.
 [reference.json](reference.json) defines V1–V8; [reference_answer.md](reference_answer.md) is an authored example, not a model answer. [source_map.json](source_map.json) maps those criteria to actual text. [source_notes.json](source_notes.json) records provenance and ambiguities. These private files are excluded from evaluated model inputs.
 
 [evaluation_protocol.md](evaluation_protocol.md) separates authentic execution/citation checks from numerical correctness, citation entailment and Quality. Formal human review is pending. [API protocol](../../../../docs/government/saudi_vat_api.md) fixes the experiment before inference; [Task 5 checkpoint](../../../../docs/government/task5_length_checkpoint.md) preserves the previous length failures.
+
+## Actual API results
+
+The [paired API outputs](../../../../docs/government/saudi_vat_live_pilot_03.md) are retained in full. Both answers exceeded the unchanged 6,000-character limit (Arabic tools:6,303; English tools:6,372) and were rejected. The report also preserves the earlier HTTP 429 attempt and transport interruption, and explains the separately declared 90-second request timeout within the original 300-second task budget. These are recorded results, not task admission or human approval.

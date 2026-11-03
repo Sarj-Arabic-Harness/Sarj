@@ -26,3 +26,9 @@ The orchestrator supplies correctly separated option/value arguments, records th
 Verify first requests against previews; compare all frozen hashes; replay strict input/condition verification and pending evaluation. Do not rewrite historical inputs to match later documentation. Content inspection is labelled AI inspection; formal human correctness, citation support, scope and Quality remain pending. Unknown dollar cost stays null. One fixed-order pair does not establish a tool-language effect.
 
 Before inference, V1 was clarified to make repetition of publication/example dates optional when the intended example and scope are clear. Wrong date-based interpretations remain assessable; omission alone is not a completeness failure. This clarification does not change the public request, sources, tools or execution budgets.
+
+## Recorded transport recovery and actual outputs
+
+The [original HTTP 429 attempt](saudi_vat_live_pilot_01.md) remains unchanged. The user requested another attempt; the [45-second retry](saudi_vat_live_pilot_02.md) retrieved documents, then timed out before a final response. The assistant separately announced and froze a **90-second request timeout** for a fresh matched pair, keeping the task’s **300-second total budget** and all source/question/tool/scoring/output limits fixed. This is an explicitly recorded transport variation, not a retrospective change to either earlier experiment.
+
+The [90-second pair](saudi_vat_live_pilot_03.md) returned both full answers; both exceeded the unchanged 6,000-character limit and were rejected. All outputs and failures are retained. No further inference or relaxed length criterion was used to obtain a passing result. Human review remains pending.
