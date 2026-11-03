@@ -25,3 +25,7 @@ Freeze source/tool/grader/task hashes before a fresh episode. Save every API req
 Software controls carry `review_kind:software_fixture` and test evaluator aggregation with authored labels; they do not perform Arabic semantic judgment. AI inspections carry `review_kind:llm_judge` or an explicit AI-inspection label and never become human ratings. Use `scripts/grade_saudi_vat.py` with an identified human review and exact frozen inputs for formal scoring. Until then, `task_success` remains null even when all automatic checks pass.
 
 This first fixed-order Arabic/English pair is an integration pilot. It cannot estimate a language effect, country competence or task-family admission. Group guide-derived variants together for data splits.
+
+## Current message-length contract
+
+Following the user’s explicit request on 3 November 2026, Task 6 now allows **12,000 characters** per public assistant message/final response. The shared runtime applies this hard protocol limit equally to both tool-language conditions. Tokens, time, factual correctness, evidence support and inquiry scope remain separately assessed. This change applies prospectively to a new frozen experiment. Historical 6,000-character episodes retain their original rejection status and empty accepted finals; any inspection of their saved attempted text remains diagnostic. No other task’s length limit changes.

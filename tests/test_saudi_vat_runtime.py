@@ -89,6 +89,37 @@ class SaudiVatRuntimeTests(unittest.TestCase):
         for name in ('answer_correctness', 'source_support'):
             self.assertIsNone(evaluation['checks'][name]['passed'])
 
+    def test_new_message_boundary_accepts_longer_finals_without_semantic_credit(self):
+        # Authored padding checks the actual task protocol, not answer quality.
+        # Include a real observed citation so a length acceptance cannot hide a
+        # missing-citation failure or turn into an automatic semantic pass.
+        prefix = f'اختبار حدود الرسالة [{DOCUMENT}#p1:L1-L2]\n'
+        for language in ('ar', 'en'):
+            for characters in (6001, 12000, 12001):
+                with self.subTest(language=language, characters=characters):
+                    trial = conditions.load_condition_trial(language)
+                    self.assertEqual(trial.task['protocol']['limits']['max_message_characters'], 12000)
+                    trial.call('read_document', document_id=DOCUMENT,
+                               page=1, start_line=1, max_lines=2)
+                    answer = prefix + 'س' * (characters - len(prefix))
+                    trial.finish(answer)
+                    record = trial.record()
+                    record['condition'] = conditions.condition_metadata(language)
+                    if characters <= 12000:
+                        self.assertEqual(record['termination'], 'final')
+                        self.assertEqual(record['final_answer'], answer)
+                        evaluation = evaluate_run(record)
+                        self.assertIsNone(evaluation['task_success'])
+                        for name in AUTOMATIC:
+                            self.assertTrue(evaluation['checks'][name]['passed'], name)
+                        for name in ('answer_correctness', 'source_support'):
+                            self.assertIsNone(evaluation['checks'][name]['passed'])
+                    else:
+                        self.assertEqual(record['termination'], 'agent_error')
+                        self.assertEqual(record['final_answer'], '')
+                        self.assertFalse(any(event['kind'] == 'final'
+                                             for event in record['trace']))
+
     def test_adjacent_windows_union_and_early_unread_range_citations(self):
         trial = conditions.load_condition_trial('en')
         trial.call('read_document', document_id=DOCUMENT, page=1, start_line=1, max_lines=1)

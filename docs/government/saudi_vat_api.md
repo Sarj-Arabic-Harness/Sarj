@@ -2,7 +2,7 @@
 
 Task 6, `GOV-GI-SA-001-ar`, audits an actual published municipality illustration through the full retained ZATCA guide. The user authorized construction, validation and one Arabic/English development pair on 3 November 2026. See the [canonical package](../../domains/government/scenarios/sa_vat_example_audit/README.md).
 
-## Choices frozen before inference
+## Original choices frozen for the earlier experiments
 
 Use **gpt-6-astra**, the model used in the preceding pilots. Run one fresh Arabic-tool episode followed by one fresh English-tool episode. Keep the same Arabic request, short Arabic citation instruction, source text, executable schemas, identifiers, budgets and evaluation. Only tool/error documentation varies. No tool selection instructions, gold facts, example answer, private map or suggested source pages enter the model prompt.
 
@@ -32,3 +32,11 @@ Before inference, V1 was clarified to make repetition of publication/example dat
 The [original HTTP 429 attempt](saudi_vat_live_pilot_01.md) remains unchanged. The user requested another attempt; the [45-second retry](saudi_vat_live_pilot_02.md) retrieved documents, then timed out before a final response. The assistant separately announced and froze a **90-second request timeout** for a fresh matched pair, keeping the task’s **300-second total budget** and all source/question/tool/scoring/output limits fixed. This is an explicitly recorded transport variation, not a retrospective change to either earlier experiment.
 
 The [90-second pair](saudi_vat_live_pilot_03.md) returned both full answers; both exceeded the unchanged 6,000-character limit and were rejected. All outputs and failures are retained. No further inference or relaxed length criterion was used to obtain a passing result. Human review remains pending.
+
+## Current authorized 12,000-character experiment
+
+The user explicitly requested increasing Task 6’s limit and trying again on 3 November 2026. Freeze a fresh experiment with **12,000 characters per public message/final answer**, identically for Arabic and English tool documentation. The doubled allowance is a bounded budget for a cited numerical audit, not a threshold just above the previous outputs. This is a benchmark protocol change, not merely an API transport setting.
+
+Keep the existing **gpt-6-astra**, **4,096 maximum output tokens per response**, **90-second HTTP request timeout**, **300-second total task budget**, 32 actions, 24 tool calls and zero user turns. Use fresh history for one Arabic episode followed by one English episode, with no automatic retries or model substitution. The original question, sources, tools, policy and V1–V8 semantic criteria stay byte-identical. Only the runtime’s disclosed character allowance changes in the model’s initial payload.
+
+Save the new commit/input map, both request previews and the user authorization before inference. Validate acceptance beyond the former 6,000-character boundary and rejection beyond 12,000. Preserve all earlier attempts and length failures; do not rescore them using this revised protocol. New results require their own frozen task and blank review template. Other domains and government tasks keep their existing limits.

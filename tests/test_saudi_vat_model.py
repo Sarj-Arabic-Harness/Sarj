@@ -35,9 +35,14 @@ class SaudiVatModelTests(unittest.TestCase):
 
     def test_paired_requests_change_only_tool_documentation_and_keep_scores_pending(self):
         exchanges = {}
+        # This authored 6,200-character response crosses the old 6,000 limit.
+        # Successful transport/runtime acceptance must still leave semantics
+        # pending and preserve the exact text in each frozen model record.
+        prefix = f'بداية الوثيقة [{DOCUMENT}#p1:L1-L2]\n'
+        answer = prefix + 'س' * (6200 - len(prefix))
         for language in ('ar', 'en'):
             with self.subTest(language=language):
-                directory, summary, record, requests = self.execute(self.replies(), language)
+                directory, summary, record, requests = self.execute(self.replies(answer), language)
                 self.assertEqual(summary['termination'], 'final')
                 self.assertEqual(summary['model_requests'], 2)
                 self.assertEqual(summary['tool_calls'], 1)
@@ -46,6 +51,9 @@ class SaudiVatModelTests(unittest.TestCase):
                 self.assertEqual(record['run_type'], 'mocked_model_agent')
                 self.assertEqual(record['initial_state'], record['final_state'])
                 self.assertEqual(record['metrics']['user_turns'], 0)
+                self.assertEqual(record['task']['protocol']['limits']['max_message_characters'], 12000)
+                self.assertIn('12000 حرفاً', requests[0]['input'][0]['content'])
+                self.assertNotIn('6000 حرفاً', requests[0]['input'][0]['content'])
                 evaluation = json.loads((directory / 'evaluation.pending.json').read_text())
                 for name in ('observed_evidence_integrity', 'citation_references', 'unchanged_sources'):
                     self.assertTrue(evaluation['checks'][name]['passed'])
@@ -54,7 +62,7 @@ class SaudiVatModelTests(unittest.TestCase):
                 manifest = json.loads((directory / 'manifest.json').read_text())
                 self.assertIn('scripts/grade_saudi_vat.py', manifest['sha256'])
                 self.assertIn('scripts/run_saudi_vat_software.py', manifest['sha256'])
-                self.assertEqual(record['final_answer'], f'بداية الوثيقة [{DOCUMENT}#p1:L1-L2]')
+                self.assertEqual(record['final_answer'], answer)
                 exchanges[language] = requests
         for ar, en in zip(exchanges['ar'], exchanges['en']):
             self.assertEqual({k: v for k, v in ar.items() if k != 'tools'},
