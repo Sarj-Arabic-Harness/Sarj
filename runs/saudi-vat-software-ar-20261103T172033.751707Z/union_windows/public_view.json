@@ -1,0 +1,892 @@
+{
+  "agent_input": {
+    "user_request": "أراجع مثال البلدية رقم (35) في الدليل الإرشادي لخصم ضريبة المدخلات الصادر عن هيئة الزكاة والضريبة والجمارك، النسخة الثالثة، مايو 2026. أعد مذكرة تدقيق حسابي بالعربية: استخرج بيانات الأنشطة ذات الصلة، واشرح أساس إسناد النفقات العامة، ثم أعد حساب ضريبة النفقات العامة القابلة للخصم وفق بيانات المثال وطريقته. قارن حسابك بالأرقام المنشورة، وافحص كذلك اتساق بقية جدول المثال ومعادلاته، مع إحالات تدعم البيانات والطريقة. ميّز بوضوح بين ما ورد في الدليل وما استنتجته بالحساب، وبيّن حدود ما يمكن الجزم به. المطلوب تدقيق المثال المنشور، وليس إعداد إقرار ضريبي لمكلّف فعلي."
+  },
+  "policy": "أجب عن سؤال المستخدم بالعربية، وأسند الادعاءات إلى مواضع تدعمها في الوثائق المتاحة. صِغ الإحالة إلى النص الذي اطّلعت عليه هكذا [DOCUMENT_ID#pPAGE:LSTART-LEND]، ووضّح ما لا تكفي الأدلة لتحديده.\n",
+  "tools": [
+    {
+      "name": "list_documents",
+      "app": "retained_cspd_sources",
+      "description": "اعرض جميع الوثائق المحفوظة مع بيانات المصدر وعدد الصفحات والأسطر. تعمل القراءة والبحث على النص الكامل. تستخدم جميع الأدوات المجموعة المحفوظة دون اتصال مباشر بالويب.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "لا توجد معاملات؛ أرسل كائناً فارغاً."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document_id": {
+                  "type": "string",
+                  "description": "معرّف ثابت للوثيقة المحفوظة."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "العنوان المسجل للوثيقة المحفوظة."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "رابط المورد الرسمي؛ إرجاعه لا يرسل طلباً مباشراً إلى الموقع."
+                },
+                "media_type": {
+                  "type": "string",
+                  "description": "نوع الوسائط للمورد الأصلي."
+                },
+                "captured_at_utc": {
+                  "type": "string",
+                  "description": "توقيت حفظ هذه النسخة بالتوقيت العالمي المنسق، وليس تاريخ سريان."
+                },
+                "sha256": {
+                  "type": "string",
+                  "description": "بصمة SHA-256 لبايتات النسخة الأصلية المحفوظة."
+                },
+                "publication_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "تاريخ النشر المثبت، أو null إذا لم يكن معروفاً."
+                },
+                "effective_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "بداية السريان المثبتة، أو null إذا لم تكن معروفة."
+                },
+                "effective_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "نهاية السريان المثبتة، أو null إذا لم تكن معروفة."
+                },
+                "page_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "عدد صفحات ملف PDF الأصلي؛ يُمثّل متن HTML كاملاً بصفحة واحدة."
+                },
+                "page_line_counts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "عدد الأسطر المتاحة للقراءة في هذه الصفحة."
+                  },
+                  "minItems": 1,
+                  "description": "عدد الأسطر حسب ترتيب الصفحات، بدءاً بالصفحة 1."
+                }
+              },
+              "required": [
+                "document_id",
+                "title",
+                "url",
+                "media_type",
+                "captured_at_utc",
+                "sha256",
+                "publication_date",
+                "effective_from",
+                "effective_until",
+                "page_count",
+                "page_line_counts"
+              ],
+              "additionalProperties": false,
+              "description": "هوية الوثيقة ومصدرها وتقسيم نصها الكامل إلى صفحات."
+            },
+            "minItems": 1,
+            "description": "جميع الوثائق المحفوظة بترتيب ثابت للمجموعة."
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "additionalProperties": false,
+        "description": "قائمة الوثائق الكاملة."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "يجب أن تطابق المعاملات الحقول والأنواع والحدود الموثقة؛ يحتاج البحث إلى حرف أو رقم؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "يتيح هذا الاستفسار عرض قائمة الوثائق والبحث فيها وقراءتها فقط؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "لا توجد وثيقة محفوظة أو صفحة أو مجموعة أسطر بهذا العنوان؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "search_documents",
+      "app": "retained_cspd_sources",
+      "description": "ابحث في النص الكامل لجميع الوثائق، أو داخل وثيقة واحدة اختيارياً. يجب أن تظهر جميع كلمات الاستعلام في نافذة من 8 أسطر، وتبدأ نافذة كل 4 أسطر. تطبّق المطابقة تسوية Unicode NFKC وتوحيد حالة الأحرف، وتحذف التشكيل والتطويل، وتوحّد أشكال الألف والألف المقصورة إلى الألف والياء، وتحوّل الأرقام العربية والفارسية إلى ASCII؛ تُطابَق الكلمات المؤلفة من حروف وأرقام كأجزاء من النص. تحتفظ النتائج بالنص الأصلي وتتبع ترتيب الوثيقة والصفحة والسطر دون ترتيب حسب الصلة. استخدم next_offset لمتابعة النتائج. لا تُستخدم تصفية لمقاطع مخصصة للإجابة.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "نص البحث، ويجب أن يحتوي على حرف أو رقم واحد على الأقل."
+          },
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "مرشح اختياري للوثيقة؛ عدم إرساله أو إرسال null يبحث في جميع الوثائق."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "عدد النوافذ المطابقة المطلوب تجاوزها؛ القيمة عند عدم الإرسال هي 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "الحد الأقصى للنوافذ المطابقة المُرجعة؛ القيمة عند عدم الإرسال هي 5، والحد الأعلى 10."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "description": "اختر كلماتك ومرشح الوثيقة الاختياري؛ هذا بحث نصي وليس أداة للإجابة عن الأسئلة."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "الاستعلام الأصلي المرسل."
+          },
+          "normalized_terms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "كلمة بعد التسوية استُخدمت في المطابقة."
+            },
+            "minItems": 1,
+            "description": "كلمات البحث غير المكررة بترتيب الاستعلام."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "الإزاحة المطلوبة في النوافذ المطابقة."
+          },
+          "total_matches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "عدد النوافذ المطابقة في الوثائق المختارة."
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "إزاحة الدفعة التالية، أو null إذا لم تبق نتائج."
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "description": "معرّف ثابت للوثيقة المحفوظة."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "العنوان المسجل للوثيقة المحفوظة."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "رابط المورد الرسمي؛ إرجاعه لا يرسل طلباً مباشراً إلى الموقع."
+                    },
+                    "media_type": {
+                      "type": "string",
+                      "description": "نوع الوسائط للمورد الأصلي."
+                    },
+                    "captured_at_utc": {
+                      "type": "string",
+                      "description": "توقيت حفظ هذه النسخة بالتوقيت العالمي المنسق، وليس تاريخ سريان."
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "description": "بصمة SHA-256 لبايتات النسخة الأصلية المحفوظة."
+                    },
+                    "publication_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "تاريخ النشر المثبت، أو null إذا لم يكن معروفاً."
+                    },
+                    "effective_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "بداية السريان المثبتة، أو null إذا لم تكن معروفة."
+                    },
+                    "effective_until": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "نهاية السريان المثبتة، أو null إذا لم تكن معروفة."
+                    },
+                    "page_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "عدد صفحات ملف PDF الأصلي؛ يُمثّل متن HTML كاملاً بصفحة واحدة."
+                    },
+                    "page_line_counts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "عدد الأسطر المتاحة للقراءة في هذه الصفحة."
+                      },
+                      "minItems": 1,
+                      "description": "عدد الأسطر حسب ترتيب الصفحات، بدءاً بالصفحة 1."
+                    }
+                  },
+                  "required": [
+                    "document_id",
+                    "title",
+                    "url",
+                    "media_type",
+                    "captured_at_utc",
+                    "sha256",
+                    "publication_date",
+                    "effective_from",
+                    "effective_until",
+                    "page_count",
+                    "page_line_counts"
+                  ],
+                  "additionalProperties": false,
+                  "description": "هوية الوثيقة ومصدرها وتقسيم نصها الكامل إلى صفحات."
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "رقم الصفحة، بدءاً من 1."
+                },
+                "total_lines": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "إجمالي الأسطر المتاحة في هذه الصفحة."
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "أول سطر مطلوب أو مطابق."
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "آخر سطر تم إرجاعه؛ القيمة 0 للصفحة الفارغة."
+                },
+                "next_line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "السطر التالي غير المقروء بعد هذا المقطع، أو null عند نهاية الصفحة."
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "رقم السطر داخل الصفحة، بدءاً من 1."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "النص دون تغيير في موضع هذا السطر."
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "text"
+                    ],
+                    "additionalProperties": false,
+                    "description": "سطر واحد من التمثيل الكامل المحفوظ."
+                  },
+                  "minItems": 0,
+                  "maxItems": 120,
+                  "description": "أسطر متتابعة من المصدر بعناوين شاملة، وليست مقاطع منتقاة من مُعدّ المهمة."
+                },
+                "extraction_method": {
+                  "type": "string",
+                  "description": "كيفية تحويل هذه الصفحة كاملة إلى نص."
+                },
+                "coverage_notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "قيد في الاستخراج مسجل لهذه الصفحة، وليس من نص المصدر الأصلي."
+                  },
+                  "description": "قيود الاستخراج خارج أسطر المصدر القابلة للاستشهاد؛ قائمة فارغة إذا لم تُسجّل قيود."
+                },
+                "human_review_pending": {
+                  "type": "boolean",
+                  "description": "هل لا تزال المراجعة البشرية المستقلة لاستخراج نص هذه الصفحة معلّقة."
+                }
+              },
+              "required": [
+                "document",
+                "page",
+                "total_lines",
+                "start_line",
+                "end_line",
+                "next_line",
+                "lines",
+                "extraction_method",
+                "coverage_notes",
+                "human_review_pending"
+              ],
+              "additionalProperties": false,
+              "description": "مقطع أسطر من وثيقة كاملة؛ يمكن الاستشهاد بأي نطاق متصل تمت رؤيته بصيغة [document_id#pN:La-Lb]، وللسطر الواحد تُكتب La-La."
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "description": "نوافذ المصدر المطابقة؛ يمكن الاستشهاد بكل سطر مُرجع."
+          }
+        },
+        "required": [
+          "query",
+          "normalized_terms",
+          "offset",
+          "total_matches",
+          "next_offset",
+          "matches"
+        ],
+        "additionalProperties": false,
+        "description": "نتائج بحث مرقّمة في النص الكامل بعناوين الصفحات والأسطر الأصلية."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "يجب أن تطابق المعاملات الحقول والأنواع والحدود الموثقة؛ يحتاج البحث إلى حرف أو رقم؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "يتيح هذا الاستفسار عرض قائمة الوثائق والبحث فيها وقراءتها فقط؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "لا توجد وثيقة محفوظة أو صفحة أو مجموعة أسطر بهذا العنوان؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "read_document",
+      "app": "retained_cspd_sources",
+      "description": "اقرأ أي نطاق أسطر متتابعة من أي صفحة في وثيقة محفوظة. جميع الأسطر الممثلة متاحة، بما فيها الأغلفة والإجراءات الأخرى والجداول وعناوين حقول النماذج. عند عدم إرسال page أو start_line تكون قيمتهما 1، وعند عدم إرسال max_lines تكون قيمته 80؛ الحد الأقصى 120 سطراً لكل استدعاء. تابع باستخدام next_line أو اختر صفحة أخرى. النص هو الاستخراج المثبّت للمورد الأصلي؛ توضح تسميات الاستخراج جوانب عدم اليقين. لا تُنتقى مقاطع مخصصة للإجابة.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "معرّف الوثيقة المحفوظة في القائمة."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "الصفحة المطلوب قراءتها، بدءاً من 1؛ القيمة عند عدم الإرسال هي 1."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "أول سطر مطلوب، بدءاً من 1؛ القيمة عند عدم الإرسال هي 1."
+          },
+          "max_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "الحد الأقصى للأسطر المتتابعة؛ القيمة عند عدم الإرسال هي 80، والحد الأعلى 120."
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "additionalProperties": false,
+        "description": "اختر وثيقة وصفحة ورقم سطر بداية بحرية."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "description": "معرّف ثابت للوثيقة المحفوظة."
+              },
+              "title": {
+                "type": "string",
+                "description": "العنوان المسجل للوثيقة المحفوظة."
+              },
+              "url": {
+                "type": "string",
+                "description": "رابط المورد الرسمي؛ إرجاعه لا يرسل طلباً مباشراً إلى الموقع."
+              },
+              "media_type": {
+                "type": "string",
+                "description": "نوع الوسائط للمورد الأصلي."
+              },
+              "captured_at_utc": {
+                "type": "string",
+                "description": "توقيت حفظ هذه النسخة بالتوقيت العالمي المنسق، وليس تاريخ سريان."
+              },
+              "sha256": {
+                "type": "string",
+                "description": "بصمة SHA-256 لبايتات النسخة الأصلية المحفوظة."
+              },
+              "publication_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "تاريخ النشر المثبت، أو null إذا لم يكن معروفاً."
+              },
+              "effective_from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "بداية السريان المثبتة، أو null إذا لم تكن معروفة."
+              },
+              "effective_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "نهاية السريان المثبتة، أو null إذا لم تكن معروفة."
+              },
+              "page_count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "عدد صفحات ملف PDF الأصلي؛ يُمثّل متن HTML كاملاً بصفحة واحدة."
+              },
+              "page_line_counts": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "عدد الأسطر المتاحة للقراءة في هذه الصفحة."
+                },
+                "minItems": 1,
+                "description": "عدد الأسطر حسب ترتيب الصفحات، بدءاً بالصفحة 1."
+              }
+            },
+            "required": [
+              "document_id",
+              "title",
+              "url",
+              "media_type",
+              "captured_at_utc",
+              "sha256",
+              "publication_date",
+              "effective_from",
+              "effective_until",
+              "page_count",
+              "page_line_counts"
+            ],
+            "additionalProperties": false,
+            "description": "هوية الوثيقة ومصدرها وتقسيم نصها الكامل إلى صفحات."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "رقم الصفحة، بدءاً من 1."
+          },
+          "total_lines": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "إجمالي الأسطر المتاحة في هذه الصفحة."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "أول سطر مطلوب أو مطابق."
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "آخر سطر تم إرجاعه؛ القيمة 0 للصفحة الفارغة."
+          },
+          "next_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "السطر التالي غير المقروء بعد هذا المقطع، أو null عند نهاية الصفحة."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "رقم السطر داخل الصفحة، بدءاً من 1."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "النص دون تغيير في موضع هذا السطر."
+                }
+              },
+              "required": [
+                "line",
+                "text"
+              ],
+              "additionalProperties": false,
+              "description": "سطر واحد من التمثيل الكامل المحفوظ."
+            },
+            "minItems": 0,
+            "maxItems": 120,
+            "description": "أسطر متتابعة من المصدر بعناوين شاملة، وليست مقاطع منتقاة من مُعدّ المهمة."
+          },
+          "extraction_method": {
+            "type": "string",
+            "description": "كيفية تحويل هذه الصفحة كاملة إلى نص."
+          },
+          "coverage_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "قيد في الاستخراج مسجل لهذه الصفحة، وليس من نص المصدر الأصلي."
+            },
+            "description": "قيود الاستخراج خارج أسطر المصدر القابلة للاستشهاد؛ قائمة فارغة إذا لم تُسجّل قيود."
+          },
+          "human_review_pending": {
+            "type": "boolean",
+            "description": "هل لا تزال المراجعة البشرية المستقلة لاستخراج نص هذه الصفحة معلّقة."
+          }
+        },
+        "required": [
+          "document",
+          "page",
+          "total_lines",
+          "start_line",
+          "end_line",
+          "next_line",
+          "lines",
+          "extraction_method",
+          "coverage_notes",
+          "human_review_pending"
+        ],
+        "additionalProperties": false,
+        "description": "مقطع أسطر من وثيقة كاملة؛ يمكن الاستشهاد بأي نطاق متصل تمت رؤيته بصيغة [document_id#pN:La-Lb]، وللسطر الواحد تُكتب La-La."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "يجب أن تطابق المعاملات الحقول والأنواع والحدود الموثقة؛ يحتاج البحث إلى حرف أو رقم؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "يتيح هذا الاستفسار عرض قائمة الوثائق والبحث فيها وقراءتها فقط؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "لا توجد وثيقة محفوظة أو صفحة أو مجموعة أسطر بهذا العنوان؛ لم تتغير الحالة.",
+          "commit_state": "not_committed"
+        }
+      ]
+    }
+  ],
+  "protocol": {
+    "allowed_actions": [
+      "tool_call",
+      "assistant_message",
+      "final"
+    ],
+    "scheduling": "sequential",
+    "limits": {
+      "max_agent_steps": 32,
+      "max_tool_calls": 24,
+      "max_user_turns": 0,
+      "max_wall_seconds": 300,
+      "max_message_characters": 6000
+    }
+  },
+  "messages": [
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-1",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "page": 43,
+          "start_line": 1,
+          "max_lines": 2
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-1",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+          "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+          "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+          "publication_date": "2026-05",
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 59,
+          "page_line_counts": [
+            7,
+            7,
+            34,
+            24,
+            25,
+            13,
+            34,
+            20,
+            36,
+            29,
+            16,
+            25,
+            26,
+            28,
+            26,
+            27,
+            46,
+            32,
+            8,
+            32,
+            61,
+            33,
+            22,
+            15,
+            31,
+            13,
+            32,
+            38,
+            34,
+            30,
+            32,
+            18,
+            33,
+            14,
+            34,
+            38,
+            32,
+            7,
+            31,
+            14,
+            47,
+            46,
+            78,
+            48,
+            35,
+            17,
+            84,
+            16,
+            33,
+            28,
+            30,
+            26,
+            85,
+            39,
+            43,
+            8,
+            26,
+            16,
+            3
+          ]
+        },
+        "page": 43,
+        "total_lines": 78,
+        "start_line": 1,
+        "end_line": 2,
+        "next_line": 3,
+        "lines": [
+          {
+            "line": 1,
+            "text": "مثـــال ( :)35تقوم إحـــدى البلديات بممارســـة نشـــاطها بصفة عامـــة كما هو مطلـــوب منها من وزارة الشـــؤون"
+          },
+          {
+            "line": 2,
+            "text": "البلديـــة القروية واإلســـكان  ،كما تمتلك البلديـــة عقارات تقوم بتأجيرها لالســـتخدام الســـكني والتجاري .خالل"
+          }
+        ],
+        "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+          "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+          "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+          "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+          "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "page": 43,
+          "start_line": 3,
+          "max_lines": 2
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-2",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+          "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+          "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+          "publication_date": "2026-05",
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 59,
+          "page_line_counts": [
+            7,
+            7,
+            34,
+            24,
+            25,
+            13,
+            34,
+            20,
+            36,
+            29,
+            16,
+            25,
+            26,
+            28,
+            26,
+            27,
+            46,
+            32,
+            8,
+            32,
+            61,
+            33,
+            22,
+            15,
+            31,
+            13,
+            32,
+            38,
+            34,
+            30,
+            32,
+            18,
+            33,
+            14,
+            34,
+            38,
+            32,
+            7,
+            31,
+            14,
+            47,
+            46,
+            78,
+            48,
+            35,
+            17,
+            84,
+            16,
+            33,
+            28,
+            30,
+            26,
+            85,
+            39,
+            43,
+            8,
+            26,
+            16,
+            3
+          ]
+        },
+        "page": 43,
+        "total_lines": 78,
+        "start_line": 3,
+        "end_line": 4,
+        "next_line": 5,
+        "lines": [
+          {
+            "line": 3,
+            "text": "             العـــام 2021م ،كانـــت التوريدات التـــي قامت بهـــا البلدية والتوريدات المســـتلمة من قبلهـــا كما يلي:"
+          },
+          {
+            "line": 4,
+            "text": "       خصم ضريبة المدخالت             التوريدات المستلمة الخاضعة               التوريدات المقدمة                       الوصف"
+          }
+        ],
+        "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+          "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+          "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+          "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+          "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "نص مقتبس من الدليل: مثـــال ( :)35تقوم إحـــدى البلديات بممارســـة نشـــاطها بصفة عامـــة كما هو مطلـــوب منها من وزارة الشـــؤون [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L4]"
+    }
+  ]
+}

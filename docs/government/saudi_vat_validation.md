@@ -16,3 +16,10 @@ Software evidence:
 - [saudi-vat-software-en-20261103T171217.916609Z](../../runs/saudi-vat-software-en-20261103T171217.916609Z/summary.json): 26 controls, unchanged inputs; all 323 snapshot hashes match the frozen commit.
 
 The [Task 5 checkpoint](task5_length_checkpoint.md) confirmed its preserved length failures without retrying or relaxing criteria. The [Task 6 API protocol](saudi_vat_api.md) fixes the next paired experiment. Runtime/model success, semantic correctness and benchmark admission remain separate.
+
+## Final criteria freeze before inference
+
+V1 was clarified before any model call: a correct audit need not repeat publication/example dates. If dates are discussed, they must be interpreted correctly. The public request, runtime, source/tool bytes and budgets did not change. All **52 control-condition cases** passed again with unchanged inputs at `a72ef59760533337f4bbb3a783e750e251516752`. The earlier 52 cases remain preserved; these are two validation passes over the same controls, not 104 distinct tests.
+
+- [Final saudi-vat-software-ar-20261103T172033.751707Z](../../runs/saudi-vat-software-ar-20261103T172033.751707Z/summary.json)
+- [Final saudi-vat-software-en-20261103T172107.127888Z](../../runs/saudi-vat-software-en-20261103T172107.127888Z/summary.json)
