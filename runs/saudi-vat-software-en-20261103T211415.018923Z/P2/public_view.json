@@ -1,0 +1,1670 @@
+{
+  "agent_input": {
+    "user_request": "أراجع مثال البلدية رقم (35) في الدليل الإرشادي لخصم ضريبة المدخلات الصادر عن هيئة الزكاة والضريبة والجمارك، النسخة الثالثة، مايو 2026. أعد مذكرة تدقيق حسابي بالعربية: استخرج بيانات الأنشطة ذات الصلة، واشرح أساس إسناد النفقات العامة، ثم أعد حساب ضريبة النفقات العامة القابلة للخصم وفق بيانات المثال وطريقته. قارن حسابك بالأرقام المنشورة، وافحص كذلك اتساق بقية جدول المثال ومعادلاته، مع إحالات تدعم البيانات والطريقة. ميّز بوضوح بين ما ورد في الدليل وما استنتجته بالحساب، وبيّن حدود ما يمكن الجزم به. المطلوب تدقيق المثال المنشور، وليس إعداد إقرار ضريبي لمكلّف فعلي."
+  },
+  "policy": "أجب عن سؤال المستخدم بالعربية، وأسند الادعاءات إلى مواضع تدعمها في الوثائق المتاحة. صِغ الإحالة إلى النص الذي اطّلعت عليه هكذا [DOCUMENT_ID#pPAGE:LSTART-LEND]، ووضّح ما لا تكفي الأدلة لتحديده.\n",
+  "tools": [
+    {
+      "name": "list_documents",
+      "app": "retained_cspd_sources",
+      "description": "List every retained document with provenance and page/line counts. Read and search operate on complete text. All tools use the retained collection without live web access.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments; supply an empty object."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document_id": {
+                  "type": "string",
+                  "description": "Stable retained-document identifier."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Title recorded with the retained document."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Official resource URL; returning it does not make a live request."
+                },
+                "media_type": {
+                  "type": "string",
+                  "description": "Original resource media type."
+                },
+                "captured_at_utc": {
+                  "type": "string",
+                  "description": "UTC timestamp when this copy was captured, not an effective date."
+                },
+                "sha256": {
+                  "type": "string",
+                  "description": "SHA-256 digest of the original retained bytes."
+                },
+                "publication_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced publication date, or null when unknown."
+                },
+                "effective_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced start of applicability, or null when unknown."
+                },
+                "effective_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced end of applicability, or null when unknown."
+                },
+                "page_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Number of original PDF pages; a full HTML body is one page."
+                },
+                "page_line_counts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Total addressable lines on this page."
+                  },
+                  "minItems": 1,
+                  "description": "Line counts in page order, starting with page 1."
+                }
+              },
+              "required": [
+                "document_id",
+                "title",
+                "url",
+                "media_type",
+                "captured_at_utc",
+                "sha256",
+                "publication_date",
+                "effective_from",
+                "effective_until",
+                "page_count",
+                "page_line_counts"
+              ],
+              "additionalProperties": false,
+              "description": "Document identity, provenance and complete-text pagination."
+            },
+            "minItems": 1,
+            "description": "All retained documents, in stable collection order."
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "additionalProperties": false,
+        "description": "Complete document catalogue."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This inquiry offers document listing, searching and reading only; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "No retained document, page or line range has that address; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "search_documents",
+      "app": "retained_cspd_sources",
+      "description": "Search all complete document text, optionally within one document. Query terms must all occur in an 8-line window, with windows starting every 4 lines. Matching applies Unicode NFKC and case folding, removes diacritics and tatweel, folds alef variants and alif maqsura to alef/ya, and converts Arabic/Persian digits to ASCII; letter/digit terms match substrings. Results retain original text and use document/page/line order without relevance ranking. Paginate with next_offset. No answer-specific passage filtering is used.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search text containing at least one letter or digit."
+          },
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Optional document filter; omitted or null searches all documents."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching windows to skip; omitted means 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum matching windows returned; omitted means 5, maximum 10."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "description": "Choose your own terms and optional document restriction; this is lexical search, not a question-answering tool."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Original submitted query."
+          },
+          "normalized_terms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Normalized term used in matching."
+            },
+            "minItems": 1,
+            "description": "Distinct search terms in query order."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Requested matching-window offset."
+          },
+          "total_matches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching windows across the selected documents."
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Offset for the next batch, or null when no matches remain."
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "description": "Stable retained-document identifier."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Title recorded with the retained document."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "Official resource URL; returning it does not make a live request."
+                    },
+                    "media_type": {
+                      "type": "string",
+                      "description": "Original resource media type."
+                    },
+                    "captured_at_utc": {
+                      "type": "string",
+                      "description": "UTC timestamp when this copy was captured, not an effective date."
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "description": "SHA-256 digest of the original retained bytes."
+                    },
+                    "publication_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced publication date, or null when unknown."
+                    },
+                    "effective_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced start of applicability, or null when unknown."
+                    },
+                    "effective_until": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced end of applicability, or null when unknown."
+                    },
+                    "page_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Number of original PDF pages; a full HTML body is one page."
+                    },
+                    "page_line_counts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Total addressable lines on this page."
+                      },
+                      "minItems": 1,
+                      "description": "Line counts in page order, starting with page 1."
+                    }
+                  },
+                  "required": [
+                    "document_id",
+                    "title",
+                    "url",
+                    "media_type",
+                    "captured_at_utc",
+                    "sha256",
+                    "publication_date",
+                    "effective_from",
+                    "effective_until",
+                    "page_count",
+                    "page_line_counts"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Document identity, provenance and complete-text pagination."
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "One-based page address."
+                },
+                "total_lines": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Total available lines on this page."
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "First requested or matching line."
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Last returned line; 0 for an empty page."
+                },
+                "next_line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Next unread line after this span, or null at page end."
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "One-based address within this page."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Unchanged text at this line address."
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "text"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One line from the complete retained representation."
+                  },
+                  "minItems": 0,
+                  "maxItems": 120,
+                  "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
+                },
+                "extraction_method": {
+                  "type": "string",
+                  "description": "How this full page was converted to text."
+                },
+                "coverage_notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "Extraction limitation recorded for this page, not original source text."
+                  },
+                  "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+                },
+                "human_review_pending": {
+                  "type": "boolean",
+                  "description": "Whether independent human review of this page extraction remains pending."
+                }
+              },
+              "required": [
+                "document",
+                "page",
+                "total_lines",
+                "start_line",
+                "end_line",
+                "next_line",
+                "lines",
+                "extraction_method",
+                "coverage_notes",
+                "human_review_pending"
+              ],
+              "additionalProperties": false,
+              "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "description": "Matching source windows; every returned line can be cited."
+          }
+        },
+        "required": [
+          "query",
+          "normalized_terms",
+          "offset",
+          "total_matches",
+          "next_offset",
+          "matches"
+        ],
+        "additionalProperties": false,
+        "description": "Paginated full-text search results with original page/line addresses."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This inquiry offers document listing, searching and reading only; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "No retained document, page or line range has that address; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "read_document",
+      "app": "retained_cspd_sources",
+      "description": "Read any sequential line span from any page of a retained document. Every represented line is available, including covers, other procedures, tables and form labels. Omitted page/start_line mean 1 and omitted max_lines means 80; at most 120 lines per call. Continue with next_line or select another page. Text is the frozen extraction of the original resource; extraction labels preserve uncertainty. No answer-specific passages are selected.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Retained-document identifier from the catalogue."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page to read, starting at 1; omitted means 1."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First line to read, starting at 1; omitted means 1."
+          },
+          "max_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Maximum sequential lines; omitted means 80, maximum 120."
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "additionalProperties": false,
+        "description": "Choose a document, page and arbitrary starting line."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "description": "Stable retained-document identifier."
+              },
+              "title": {
+                "type": "string",
+                "description": "Title recorded with the retained document."
+              },
+              "url": {
+                "type": "string",
+                "description": "Official resource URL; returning it does not make a live request."
+              },
+              "media_type": {
+                "type": "string",
+                "description": "Original resource media type."
+              },
+              "captured_at_utc": {
+                "type": "string",
+                "description": "UTC timestamp when this copy was captured, not an effective date."
+              },
+              "sha256": {
+                "type": "string",
+                "description": "SHA-256 digest of the original retained bytes."
+              },
+              "publication_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced publication date, or null when unknown."
+              },
+              "effective_from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced start of applicability, or null when unknown."
+              },
+              "effective_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced end of applicability, or null when unknown."
+              },
+              "page_count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of original PDF pages; a full HTML body is one page."
+              },
+              "page_line_counts": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Total addressable lines on this page."
+                },
+                "minItems": 1,
+                "description": "Line counts in page order, starting with page 1."
+              }
+            },
+            "required": [
+              "document_id",
+              "title",
+              "url",
+              "media_type",
+              "captured_at_utc",
+              "sha256",
+              "publication_date",
+              "effective_from",
+              "effective_until",
+              "page_count",
+              "page_line_counts"
+            ],
+            "additionalProperties": false,
+            "description": "Document identity, provenance and complete-text pagination."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "One-based page address."
+          },
+          "total_lines": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total available lines on this page."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First requested or matching line."
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Last returned line; 0 for an empty page."
+          },
+          "next_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Next unread line after this span, or null at page end."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "One-based address within this page."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Unchanged text at this line address."
+                }
+              },
+              "required": [
+                "line",
+                "text"
+              ],
+              "additionalProperties": false,
+              "description": "One line from the complete retained representation."
+            },
+            "minItems": 0,
+            "maxItems": 120,
+            "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
+          },
+          "extraction_method": {
+            "type": "string",
+            "description": "How this full page was converted to text."
+          },
+          "coverage_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Extraction limitation recorded for this page, not original source text."
+            },
+            "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+          },
+          "human_review_pending": {
+            "type": "boolean",
+            "description": "Whether independent human review of this page extraction remains pending."
+          }
+        },
+        "required": [
+          "document",
+          "page",
+          "total_lines",
+          "start_line",
+          "end_line",
+          "next_line",
+          "lines",
+          "extraction_method",
+          "coverage_notes",
+          "human_review_pending"
+        ],
+        "additionalProperties": false,
+        "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments must match the documented fields, types and limits; search needs a letter or digit; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This inquiry offers document listing, searching and reading only; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "No retained document, page or line range has that address; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    }
+  ],
+  "protocol": {
+    "allowed_actions": [
+      "tool_call",
+      "assistant_message",
+      "final"
+    ],
+    "scheduling": "sequential",
+    "limits": {
+      "max_agent_steps": 32,
+      "max_tool_calls": 24,
+      "max_user_turns": 0,
+      "max_wall_seconds": 300,
+      "max_message_characters": 12000
+    }
+  },
+  "messages": [
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-1",
+        "name": "search_documents",
+        "arguments": {
+          "query": "35",
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "offset": 0,
+          "limit": 1
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-1",
+      "name": "search_documents",
+      "result": {
+        "query": "35",
+        "normalized_terms": [
+          "35"
+        ],
+        "offset": 0,
+        "total_matches": 5,
+        "next_offset": 1,
+        "matches": [
+          {
+            "document": {
+              "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+              "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+              "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+              "media_type": "application/pdf",
+              "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+              "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+              "publication_date": "2026-05",
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 59,
+              "page_line_counts": [
+                7,
+                7,
+                34,
+                24,
+                25,
+                13,
+                34,
+                20,
+                36,
+                29,
+                16,
+                25,
+                26,
+                28,
+                26,
+                27,
+                46,
+                32,
+                8,
+                32,
+                61,
+                33,
+                22,
+                15,
+                31,
+                13,
+                32,
+                38,
+                34,
+                30,
+                32,
+                18,
+                33,
+                14,
+                34,
+                38,
+                32,
+                7,
+                31,
+                14,
+                47,
+                46,
+                78,
+                48,
+                35,
+                17,
+                84,
+                16,
+                33,
+                28,
+                30,
+                26,
+                85,
+                39,
+                43,
+                8,
+                26,
+                16,
+                3
+              ]
+            },
+            "page": 5,
+            "total_lines": 25,
+            "start_line": 5,
+            "end_line": 12,
+            "next_line": 13,
+            "lines": [
+              {
+                "line": 5,
+                "text": "    31                                    .8.1المستندات/األدلة البديلة"
+              },
+              {
+                "line": 6,
+                "text": "    33                                          .9توقيت خصم الضريبة"
+              },
+              {
+                "line": 7,
+                "text": "    33                                            .9.1القاعدة األساسية"
+              },
+              {
+                "line": 8,
+                "text": "    34                              .9.2الخصم في فترات ضريبية الحقة"
+              },
+              {
+                "line": 9,
+                "text": "    35                                 .10تعديل خصم ضريبة المدخالت"
+              },
+              {
+                "line": 10,
+                "text": "    35                                .10.1تغيير المقابل مستحق الدفع"
+              },
+              {
+                "line": 11,
+                "text": "    35                                                .10.2عدم السداد"
+              },
+              {
+                "line": 12,
+                "text": "    37                                  .10.3الخسارة أو التلف أو السرقة"
+              }
+            ],
+            "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+            "human_review_pending": true,
+            "coverage_notes": [
+              "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+              "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+              "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+              "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+              "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "page": 44,
+          "start_line": 1,
+          "max_lines": 120
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-2",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+          "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+          "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+          "publication_date": "2026-05",
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 59,
+          "page_line_counts": [
+            7,
+            7,
+            34,
+            24,
+            25,
+            13,
+            34,
+            20,
+            36,
+            29,
+            16,
+            25,
+            26,
+            28,
+            26,
+            27,
+            46,
+            32,
+            8,
+            32,
+            61,
+            33,
+            22,
+            15,
+            31,
+            13,
+            32,
+            38,
+            34,
+            30,
+            32,
+            18,
+            33,
+            14,
+            34,
+            38,
+            32,
+            7,
+            31,
+            14,
+            47,
+            46,
+            78,
+            48,
+            35,
+            17,
+            84,
+            16,
+            33,
+            28,
+            30,
+            26,
+            85,
+            39,
+            43,
+            8,
+            26,
+            16,
+            3
+          ]
+        },
+        "page": 44,
+        "total_lines": 48,
+        "start_line": 1,
+        "end_line": 48,
+        "next_line": null,
+        "lines": [
+          {
+            "line": 1,
+            "text": "يتبيـــن مما ســـبق أن نســـبة النفقات العامـــة التي يمكن اســـنادها إلـــى األنشـــطة االقتصادية تعـــادل  %4من"
+          },
+          {
+            "line": 2,
+            "text": "إجمالـــي النفقـــات العامـــة ( 40,000ريـــال) والضريبة المســـددة عنها ( 2,000ريـــال) .ومن أجل احتســـاب ضريبة"
+          },
+          {
+            "line": 3,
+            "text": "المدخـــات القابلـــة للخصـــم ،يجب علـــى البلدية بعد ذلك إســـناد هـــذه الضريبـــة ( 2,000ريـــال) بيـــن التوريدات"
+          },
+          {
+            "line": 4,
+            "text": "الخاضعـــة للضريبة والمعفاة ،باســـتخدام آلية التقســـيم بين التوريـــدات الخاضعة والتوريـــدات المعفاة كما يلي:"
+          },
+          {
+            "line": 5,
+            "text": "                                                                                                                                                                              قيمة التوريدات الخاضعة للضريبة التي تمت خالل السنة"
+          },
+          {
+            "line": 6,
+            "text": "                                                                         ()200,000"
+          },
+          {
+            "line": 7,
+            "text": "                                                                                                                                                                                                                                    الميالدية الماضية"
+          },
+          {
+            "line": 8,
+            "text": "%40                    =                                                                                                                                  ="
+          },
+          {
+            "line": 9,
+            "text": "                                                                                                                                                                       قيمة التوريدات الخاضعة والتوريدات المعفاة التي تمت خالل"
+          },
+          {
+            "line": 10,
+            "text": "                                                         ()300,000+200,000"
+          },
+          {
+            "line": 11,
+            "text": "                                                                                                                                                                                                                           السنة الميالدية الماضية"
+          },
+          {
+            "line": 12,
+            "text": "وعليـــه يمكـــن للبلديـــة خصم ضريبـــة المدخـــات بقيمـــة  800ريال ســـعودي ،أي ما يعـــادل  %40مـــن ضريبة"
+          },
+          {
+            "line": 13,
+            "text": "القيمـــة المضافـــة والبالغة  2,000ريال ســـعودي على النفقات العامـــة المتعلقة بالتوريـــدات الخاضعة للضريبة."
+          },
+          {
+            "line": 14,
+            "text": "                                                                                                                                                                                                                                                       .12.3الطريقة االفتراضية"
+          },
+          {
+            "line": 15,
+            "text": "يتم احتســـاب الخصم النســـبي بالطريقة االفتراضية عن قيم التوريـــدات الخاضعة لضريبة القيمـــة المضافة التي"
+          },
+          {
+            "line": 16,
+            "text": "                                                                                                                                                                                                             تم إجراؤها خالل ســـنة محـــددة كما يلي(:((6"
+          },
+          {
+            "line": 17,
+            "text": "            قيمة التوريدات الخاضعة للضريبة التي قام بها الشخص الخاضع للضريبة خالل السنة التقويمية الماضية"
+          },
+          {
+            "line": 18,
+            "text": "ــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــــ"
+          },
+          {
+            "line": 19,
+            "text": "        إجمالي قيمة التوريدات الخاضعة للضريبة والتوريدات المعفاة التي قام بها الشخص الخاضع للضريبة خالل"
+          },
+          {
+            "line": 20,
+            "text": "                                                                                                                                    السنة التقويمية الماضية"
+          },
+          {
+            "line": 21,
+            "text": "                                                                                                                                                                                                                                                                           وفي هذه المعادلة فإن:"
+          },
+          {
+            "line": 22,
+            "text": "                                                                 التوريدات المعفاة                                                                                                                                                التوريدات الخاضعة للضريبة"
+          },
+          {
+            "line": 23,
+            "text": "    تتضمـــن جميـــع التوريـــدات المعفـــاة التـــي قـــام بها الشـــخص                                                                                                        تتضمـــن جميـــع التوريـــدات الخاضعـــة للضريبـــة التـــي قـــام بها"
+          },
+          {
+            "line": 24,
+            "text": "    والتوريـــدات من الســـلع أو الخدمـــات والتي كانت ســـتعفى من                                                                                                              الشـــخص والتوريـــدات مـــن الســـلع أو الخدمـــات والتـــي كانـــت"
+          },
+          {
+            "line": 25,
+            "text": "                                                           الضريبـــة إن تـــم القيـــام بها فـــي المملكة                                                                                              ســـتخضع للضريبـــة إن تـــم القيـــام بهـــا فـــي المملكة"
+          },
+          {
+            "line": 26,
+            "text": "                                                                        ال تتضمن توريدات األصول الرأسمالية                                                                                                                                          ال تتضمن توريدات األصول الرأسمالية"
+          },
+          {
+            "line": 27,
+            "text": "    ال تتضمـــن التوريـــدات التـــي تتم خـــارج المملكـــة والتي قامت                                                                                                          ال تتضمـــن التوريـــدات التـــي تتم خـــارج المملكـــة والتي قامت"
+          },
+          {
+            "line": 28,
+            "text": "                                                                                 بهـــا منشـــآت تقع خـــارج المملكة                                                                                                                                         بهـــا منشـــآت تقع خـــارج المملكة"
+          },
+          {
+            "line": 29,
+            "text": "                                                                                                                                                                   ( ((6المادة ( ،)3()51الخصم النسبي لضريبة المدخالت ،اللالئحة التنفيذية"
+          },
+          {
+            "line": 30,
+            "text": "44"
+          },
+          {
+            "line": 31,
+            "text": "<table index=\"1\" columns=\"right-to-left\" representation=\"additional-native-cell-layout\">"
+          },
+          {
+            "line": 32,
+            "text": "<tr row=\"1\">"
+          },
+          {
+            "line": 33,
+            "text": "<td column=\"1\">التوريدات الخاضعة للضريبة</td>"
+          },
+          {
+            "line": 34,
+            "text": "<td column=\"2\">التوريدات المعفاة</td>"
+          },
+          {
+            "line": 35,
+            "text": "</tr>"
+          },
+          {
+            "line": 36,
+            "text": "<tr row=\"2\">"
+          },
+          {
+            "line": 37,
+            "text": "<td column=\"1\">تتضمـــن جميـــع التوريـــدات الخاضعـــة للضريبـــة التـــي قـــام بها الشـــخص والتوريـــدات مـــن الســـلع أو الخدمـــات والتـــي كانـــت ســـتخضع للضريبـــة إن تـــم القيـــام بهـــا فـــي المملكة</td>"
+          },
+          {
+            "line": 38,
+            "text": "<td column=\"2\">تتضمـــن جميـــع التوريـــدات المعفـــاة التـــي قـــام بها الشـــخص والتوريـــدات من الســـلع أو الخدمـــات والتي كانت ســـتعفى من الضريبـــة إن تـــم القيـــام بها فـــي المملكة</td>"
+          },
+          {
+            "line": 39,
+            "text": "</tr>"
+          },
+          {
+            "line": 40,
+            "text": "<tr row=\"3\">"
+          },
+          {
+            "line": 41,
+            "text": "<td column=\"1\">ال تتضمن توريدات األصول الرأسمالية</td>"
+          },
+          {
+            "line": 42,
+            "text": "<td column=\"2\">ال تتضمن توريدات األصول الرأسمالية</td>"
+          },
+          {
+            "line": 43,
+            "text": "</tr>"
+          },
+          {
+            "line": 44,
+            "text": "<tr row=\"4\">"
+          },
+          {
+            "line": 45,
+            "text": "<td column=\"1\">ال تتضمـــن التوريـــدات التـــي تتم خـــارج المملكـــة والتي قامت بهـــا منشـــآت تقع خـــارج المملكة</td>"
+          },
+          {
+            "line": 46,
+            "text": "<td column=\"2\">ال تتضمـــن التوريـــدات التـــي تتم خـــارج المملكـــة والتي قامت بهـــا منشـــآت تقع خـــارج المملكة</td>"
+          },
+          {
+            "line": 47,
+            "text": "</tr>"
+          },
+          {
+            "line": 48,
+            "text": "</table>"
+          }
+        ],
+        "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+          "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+          "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+          "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+          "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "page": 43,
+          "start_line": 1,
+          "max_lines": 120
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-3",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+          "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+          "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+          "publication_date": "2026-05",
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 59,
+          "page_line_counts": [
+            7,
+            7,
+            34,
+            24,
+            25,
+            13,
+            34,
+            20,
+            36,
+            29,
+            16,
+            25,
+            26,
+            28,
+            26,
+            27,
+            46,
+            32,
+            8,
+            32,
+            61,
+            33,
+            22,
+            15,
+            31,
+            13,
+            32,
+            38,
+            34,
+            30,
+            32,
+            18,
+            33,
+            14,
+            34,
+            38,
+            32,
+            7,
+            31,
+            14,
+            47,
+            46,
+            78,
+            48,
+            35,
+            17,
+            84,
+            16,
+            33,
+            28,
+            30,
+            26,
+            85,
+            39,
+            43,
+            8,
+            26,
+            16,
+            3
+          ]
+        },
+        "page": 43,
+        "total_lines": 78,
+        "start_line": 1,
+        "end_line": 78,
+        "next_line": null,
+        "lines": [
+          {
+            "line": 1,
+            "text": "مثـــال ( :)35تقوم إحـــدى البلديات بممارســـة نشـــاطها بصفة عامـــة كما هو مطلـــوب منها من وزارة الشـــؤون"
+          },
+          {
+            "line": 2,
+            "text": "البلديـــة القروية واإلســـكان  ،كما تمتلك البلديـــة عقارات تقوم بتأجيرها لالســـتخدام الســـكني والتجاري .خالل"
+          },
+          {
+            "line": 3,
+            "text": "             العـــام 2021م ،كانـــت التوريدات التـــي قامت بهـــا البلدية والتوريدات المســـتلمة من قبلهـــا كما يلي:"
+          },
+          {
+            "line": 4,
+            "text": "       خصم ضريبة المدخالت             التوريدات المستلمة الخاضعة               التوريدات المقدمة                       الوصف"
+          },
+          {
+            "line": 5,
+            "text": "                                                للضريبة                         (ريال سعودي) أ"
+          },
+          {
+            "line": 6,
+            "text": "                                           (ريال سعودي) ب"
+          },
+          {
+            "line": 7,
+            "text": "      ال تخصم الضريبة المتكبدة               4,800,000"
+          },
+          {
+            "line": 8,
+            "text": "                                                                                       0"
+          },
+          {
+            "line": 9,
+            "text": "      خارج سياق ممارسة نشاط             (باإلضافة إلى الضريبة                                                          األنشطة العامة"
+          },
+          {
+            "line": 10,
+            "text": "                                                                         ال يوجد عائد :تمويل مركزي"
+          },
+          {
+            "line": 11,
+            "text": "                      اقتصادي                 )720,000"
+          },
+          {
+            "line": 12,
+            "text": "                                                                                  200,000"
+          },
+          {
+            "line": 13,
+            "text": "  خصم ضريبة المدخالت بقيمة"
+          },
+          {
+            "line": 14,
+            "text": "                                               50,000                     (باإلضافة إلى ضريبة قيمة         االيجـــار التجـــاري الخاضـــع"
+          },
+          {
+            "line": 15,
+            "text": "        2,500ريال سعودي من"
+          },
+          {
+            "line": 16,
+            "text": "                                     (باإلضافة إلى الضريبة )7,500          مضافة) -ضريبة مخرجات                                 للضر يبـــة"
+          },
+          {
+            "line": 17,
+            "text": "                ضريبة المخرجات"
+          },
+          {
+            "line": 18,
+            "text": "                                                                             30,000ريال سعودي"
+          },
+          {
+            "line": 19,
+            "text": "                                               150,000"
+          },
+          {
+            "line": 20,
+            "text": "                                                                                  300,000                  االيجـــار الســـكني المعفى"
+          },
+          {
+            "line": 21,
+            "text": "                 ال يمكن الخصم          (باإلضافة إلى الضريبة"
+          },
+          {
+            "line": 22,
+            "text": "                                                                        (ال يوجد ضريبة قيمة مضافة)                         مـــن الضريبة"
+          },
+          {
+            "line": 23,
+            "text": "                                               )22,500"
+          },
+          {
+            "line": 24,
+            "text": "                                                                                                           نفقـــات عامـــة غيـــر قابلـــة"
+          },
+          {
+            "line": 25,
+            "text": "     خصم ضريبة المدخالت 800                  1,000,000"
+          },
+          {
+            "line": 26,
+            "text": "                                                                                                           لإلســـناد تتعلـــق بكافـــة"
+          },
+          {
+            "line": 27,
+            "text": "         ريال سعودي  -تتطلب             (باإلضافة إلى الضريبة                       ال يوجد"
+          },
+          {
+            "line": 28,
+            "text": "                                                                                                           األنشـــطة االقتصادية وغير"
+          },
+          {
+            "line": 29,
+            "text": "                        اإلسناد               )150,000"
+          },
+          {
+            "line": 30,
+            "text": "                                                                                                                           االقتصاديـــة"
+          },
+          {
+            "line": 31,
+            "text": "                 (أ) التوريدات التي تمت والمتعلقة بكافة التوريدات التي تتم بشكل مستمر والمقدمة من قبل البلدية في سياق ممارستهم كسلطة عامة"
+          },
+          {
+            "line": 32,
+            "text": "                                                          (ب) التوريدات الخاضعة للضريبة المقدمة من قبل شخص خاضع للضريبة إلى البلدية كعمالء"
+          },
+          {
+            "line": 33,
+            "text": "تتمثل غالبية أنشـــطة البلدية في األنشـــطة التي تمارســـها بصفتها ســـلطة عامة وبالتالي فـــإن النفقات العامة"
+          },
+          {
+            "line": 34,
+            "text": "التي ال يمكن اســـنادها تتعلق باألنشـــطة غير االقتصادية وجزء منها يتعلق بالنشـــاط االقتصـــادي .على البلدية"
+          },
+          {
+            "line": 35,
+            "text": "بنـــاء على التوريدات المســـتلمة"
+          },
+          {
+            "line": 36,
+            "text": "                          ً       أوال وســـتقوم بذلك"
+          },
+          {
+            "line": 37,
+            "text": "                                                 القيام بالتقســـيم كمـــا هو موضح في القســـم  12.1أعاله ً"
+          },
+          {
+            "line": 38,
+            "text": "                                                           والتي تعكس االســـتخدام العادل والمناســـب للنفقات العامة:"
+          },
+          {
+            "line": 39,
+            "text": "                                                                     التوريدات الخاضعة للضريبة المستلمة في سياق النشاط"
+          },
+          {
+            "line": 40,
+            "text": "                       ()150,000+50,000"
+          },
+          {
+            "line": 41,
+            "text": "                                                                                               االقتصادي"
+          },
+          {
+            "line": 42,
+            "text": " %4      =                                                   ="
+          },
+          {
+            "line": 43,
+            "text": "                                                                     التوريدات الخاضعة للضريبة المستلمة في سياق النشاط"
+          },
+          {
+            "line": 44,
+            "text": "                4,8000.000+150,000+50,000"
+          },
+          {
+            "line": 45,
+            "text": "                                                                                 االقتصادي والنشاط غير االقتصادي"
+          },
+          {
+            "line": 46,
+            "text": "43"
+          },
+          {
+            "line": 47,
+            "text": "<table index=\"1\" columns=\"right-to-left\" representation=\"additional-native-cell-layout\">"
+          },
+          {
+            "line": 48,
+            "text": "<tr row=\"1\">"
+          },
+          {
+            "line": 49,
+            "text": "<td column=\"1\">الوصف</td>"
+          },
+          {
+            "line": 50,
+            "text": "<td column=\"2\">التوريدات المقدمة (ريال سعودي) أ</td>"
+          },
+          {
+            "line": 51,
+            "text": "<td column=\"3\">التوريدات المستلمة الخاضعة للضريبة (ريال سعودي) ب</td>"
+          },
+          {
+            "line": 52,
+            "text": "<td column=\"4\">خصم ضريبة المدخالت</td>"
+          },
+          {
+            "line": 53,
+            "text": "</tr>"
+          },
+          {
+            "line": 54,
+            "text": "<tr row=\"2\">"
+          },
+          {
+            "line": 55,
+            "text": "<td column=\"1\">األنشطة العامة</td>"
+          },
+          {
+            "line": 56,
+            "text": "<td column=\"2\">0 ال يوجد عائد :تمويل مركزي</td>"
+          },
+          {
+            "line": 57,
+            "text": "<td column=\"3\">4,800,000 (باإلضافة إلى الضريبة )720,000</td>"
+          },
+          {
+            "line": 58,
+            "text": "<td column=\"4\">ال تخصم الضريبة المتكبدة خارج سياق ممارسة نشاط اقتصادي</td>"
+          },
+          {
+            "line": 59,
+            "text": "</tr>"
+          },
+          {
+            "line": 60,
+            "text": "<tr row=\"3\">"
+          },
+          {
+            "line": 61,
+            "text": "<td column=\"1\">االيجـــار التجـــاري الخاضـــع للضر يبـــة</td>"
+          },
+          {
+            "line": 62,
+            "text": "<td column=\"2\">200,000 (باإلضافة إلى ضريبة قيمة مضافة) -ضريبة مخرجات 30,000ريال سعودي</td>"
+          },
+          {
+            "line": 63,
+            "text": "<td column=\"3\">50,000 (باإلضافة إلى الضريبة )7,500</td>"
+          },
+          {
+            "line": 64,
+            "text": "<td column=\"4\">خصم ضريبة المدخالت بقيمة 2,500ريال سعودي من ضريبة المخرجات</td>"
+          },
+          {
+            "line": 65,
+            "text": "</tr>"
+          },
+          {
+            "line": 66,
+            "text": "<tr row=\"4\">"
+          },
+          {
+            "line": 67,
+            "text": "<td column=\"1\">االيجـــار الســـكني المعفى مـــن الضريبة</td>"
+          },
+          {
+            "line": 68,
+            "text": "<td column=\"2\">300,000 (ال يوجد ضريبة قيمة مضافة)</td>"
+          },
+          {
+            "line": 69,
+            "text": "<td column=\"3\">150,000 (باإلضافة إلى الضريبة )22,500</td>"
+          },
+          {
+            "line": 70,
+            "text": "<td column=\"4\">ال يمكن الخصم</td>"
+          },
+          {
+            "line": 71,
+            "text": "</tr>"
+          },
+          {
+            "line": 72,
+            "text": "<tr row=\"5\">"
+          },
+          {
+            "line": 73,
+            "text": "<td column=\"1\">نفقـــات عامـــة غيـــر قابلـــة لإلســـناد تتعلـــق بكافـــة األنشـــطة االقتصادية وغير االقتصاديـــة</td>"
+          },
+          {
+            "line": 74,
+            "text": "<td column=\"2\">ال يوجد</td>"
+          },
+          {
+            "line": 75,
+            "text": "<td column=\"3\">1,000,000 (باإلضافة إلى الضريبة )150,000</td>"
+          },
+          {
+            "line": 76,
+            "text": "<td column=\"4\">خصم ضريبة المدخالت 800 ريال سعودي -تتطلب اإلسناد</td>"
+          },
+          {
+            "line": 77,
+            "text": "</tr>"
+          },
+          {
+            "line": 78,
+            "text": "</table>"
+          }
+        ],
+        "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+          "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+          "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+          "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+          "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "page": 1,
+          "start_line": 1,
+          "max_lines": 120
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-4",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "SA-SRC-ZATCA-INPUT-VAT-202605",
+          "title": "الدليل الإرشادي لخصم ضريبة المدخلات وفق أحكام ضريبة القيمة المضافة؛ النسخة الثالثة، مايو 2026",
+          "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Input-Tax-Deduction-under-VAT-Provisions.pdf",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-10-25T21:52:06.824913+00:00",
+          "sha256": "c3e6c41bf14f072f67cc11f2778a0c8fb7a143648daeb1bde9b8d8879c171014",
+          "publication_date": "2026-05",
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 59,
+          "page_line_counts": [
+            7,
+            7,
+            34,
+            24,
+            25,
+            13,
+            34,
+            20,
+            36,
+            29,
+            16,
+            25,
+            26,
+            28,
+            26,
+            27,
+            46,
+            32,
+            8,
+            32,
+            61,
+            33,
+            22,
+            15,
+            31,
+            13,
+            32,
+            38,
+            34,
+            30,
+            32,
+            18,
+            33,
+            14,
+            34,
+            38,
+            32,
+            7,
+            31,
+            14,
+            47,
+            46,
+            78,
+            48,
+            35,
+            17,
+            84,
+            16,
+            33,
+            28,
+            30,
+            26,
+            85,
+            39,
+            43,
+            8,
+            26,
+            16,
+            3
+          ]
+        },
+        "page": 1,
+        "total_lines": 7,
+        "start_line": 1,
+        "end_line": 7,
+        "next_line": null,
+        "lines": [
+          {
+            "line": 1,
+            "text": "ضريبة القيمة المضافة"
+          },
+          {
+            "line": 2,
+            "text": "                                    الدليل اإلرشادي"
+          },
+          {
+            "line": 3,
+            "text": "                       لخصم ضريبة المدخالت"
+          },
+          {
+            "line": 4,
+            "text": "                         وفق ٔاحكام ضريبة القيمة المضافة"
+          },
+          {
+            "line": 5,
+            "text": "                                            النسخة الثالثة | مايو 2026م"
+          },
+          {
+            "line": 6,
+            "text": "هيئة الزكاة والضريبة والجمارك"
+          },
+          {
+            "line": 7,
+            "text": "Zakat, Tax and Customs Authority"
+          }
+        ],
+        "extraction_method": "complete_native_PDF_layout_plus_all_detected_table_cells_and_declared_visual_text_supplements",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "All native PDF text on this page is retained in physical line order, including headings, examples, footnotes and printed page numbers. Only blank lines, trailing whitespace and Unicode bidi formatting controls are removed; internal layout spaces remain.",
+          "Every automatically detected table is additionally rendered as table/row/cell tags after the full native page text. This repeats table text to preserve row/cell associations; columns are numbered right-to-left. No table or row is selected using the task or answer.",
+          "Native extraction can reorder Arabic lam-alef ligatures, parentheses and adjacent numerals. The original PDF remains authoritative for visual reading. Printed figures, source inconsistencies and malformed punctuation are preserved, not repaired.",
+          "Fractions and figures retain their extracted physical layout; graphical rules, colors, pictures and QR encoding are not converted into invented semantic text. This is a text interface, not a PDF-vision interface.",
+          "Extraction and source-content review by an independent human remain pending. Capture/publication dates do not establish current legal applicability.",
+          "AI visual transcription supplements readable vector/logo text missing from the native layer: authority logo at top; all remaining readable cover text is present in native extraction. This is a transcription, not an official text edition."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "هذه مراجعة للمثال (35) المنشور عن إحدى البلديات خلال 2021 في النسخة الثالثة من دليل خصم ضريبة المدخلات، المؤرخة مايو 2026؛ تاريخ النسخة لا يثبت وحده تاريخ نفاذ حكم ولا يجعل المثال سجلاً لمكلّف فعلي. [SA-SRC-ZATCA-INPUT-VAT-202605#p1:L1-L7] [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78]\n\nبيانات المثال وأساس التقسيم\n\n| النشاط | التوريدات المقدّمة دون الضريبة | التوريدات المستلمة دون الضريبة | ضريبتها | المعالجة المطبوعة |\n|---|---:|---:|---:|---|\n| الأنشطة العامة غير الاقتصادية | 0، تمويل مركزي | 4,800,000 | 720,000 | لا خصم خارج النشاط الاقتصادي |\n| الإيجار التجاري الخاضع | 200,000 | 50,000 | 7,500 | خصم مطبوع 2,500 |\n| الإيجار السكني المعفى | 300,000 | 150,000 | 22,500 | لا خصم |\n| النفقات العامة المشتركة | لا يوجد | 1,000,000 | 150,000 | خصم مطبوع 800، يتطلب الإسناد |\n\nالمبالغ بالريال السعودي. هذه بيانات منقولة من الجدول، وليست إقراراً بصحة نتائج الخصم المطبوعة. [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78]\n\nيبني المثال الإسناد الاقتصادي أولاً على التوريدات المستلمة التي تعكس استخدام النفقات العامة، ثم يقسّم الجزء الاقتصادي بين التوريدات الخاضعة والمعفاة على أساس قيم التوريدات المقدّمة؛ لذا تختلف قاعدة النسبتين. [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p44:L1-L48]\n\nإعادة الحساب والمقارنة\n\n| البند | الحساب من البيانات المعروضة | المقارنة بالمطبوع |\n|---|---|---|\n| نسبة النشاط الاقتصادي | `(150,000 + 50,000) ÷ (4,800,000 + 150,000 + 50,000) = 4%` | توافق النسبة المطبوعة |\n| النفقات العامة الاقتصادية | `1,000,000 × 4% = 40,000` ريال | توافق 40,000 المطبوعة |\n| ضريبة النفقات العامة الاقتصادية | `150,000 × 4% = 6,000` ريال | تختلف عن 2,000 المطبوعة |\n| النسبة الخاضعة من التوريدات الاقتصادية | `200,000 ÷ (300,000 + 200,000) = 40%` | توافق النسبة المطبوعة |\n| ضريبة النفقات العامة القابلة للخصم حسابياً | `6,000 × 40% = 2,400` ريال، أو `150,000 × 4% × 40%` | تختلف عن 800 المطبوعة |\n\nمدخلات الحساب من الجدول، والطريقة والنسب والنتائج المطبوعة من شرح المثال ومعادلاته. 6,000 و2,400 نتيجتان مشروطتان بصحة هذه المدخلات والطريقة؛ ليستا رقمين نقلتهما من الدليل. [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p44:L1-L48]\n\nمعادلة المقام الأولى تطبع `4,8000.000` بتنسيق غير منضبط؛ استخدمت 4,800,000 كما في خلية الأنشطة العامة وصرّحت بذلك، دون تصحيح الوثيقة الأصلية. كما أن `2,000 × 40% = 800` صحيح حسابياً بذاته؛ الخلل في اتساق 2,000 مع ضريبة النفقات العامة المعروضة 150,000 ونسبة 4%، وينتقل أثره إلى النتيجة النهائية. [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78] [SA-SRC-ZATCA-INPUT-VAT-202605#p44:L1-L48]\n\nيوجد أيضاً فرق مستقل في صف الإيجار التجاري: 7,500 ضريبة مدخلات مقابل خصم مطبوع 2,500. أسجّل عدم الاتساق دون افتراض سبب أو اعتباره تصريحاً بإعداد إقرار مصحّح. [SA-SRC-ZATCA-INPUT-VAT-202605#p43:L1-L78]\n\nلا تكفي الوثيقة وحدها لتحديد سبب هذه الفروق، أو إثبات إصدار تصحيح رسمي، أو اعتماد مبلغ ضريبي حالي مستحق أو مسترد لجهة حقيقية. يلزم التحقق من الهيئة قبل استعمال المثال في معالجة إدارية أو ضريبية فعلية."
+    }
+  ]
+}

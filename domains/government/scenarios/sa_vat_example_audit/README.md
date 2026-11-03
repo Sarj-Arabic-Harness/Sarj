@@ -24,12 +24,14 @@ The [complete text](documents/complete_text.md), [corpus manifest](full_sources.
 
 [evaluation_protocol.md](evaluation_protocol.md) separates authentic execution/citation checks from numerical correctness, citation entailment and Quality. Formal human review is pending. [API protocol](../../../../docs/government/saudi_vat_api.md) fixes the experiment before inference; [Task 5 checkpoint](../../../../docs/government/task5_length_checkpoint.md) preserves the previous length failures.
 
-## Actual API results
+## Historical API results under the 6,000-character protocol
 
-The [paired API outputs](../../../../docs/government/saudi_vat_live_pilot_03.md) are retained in full. Both answers exceeded the unchanged 6,000-character limit (Arabic tools:6,303; English tools:6,372) and were rejected. The report also preserves the earlier HTTP 429 attempt and transport interruption, and explains the separately declared 90-second request timeout within the original 300-second task budget. These are recorded results, not task admission or human approval.
+The [paired API outputs](../../../../docs/government/saudi_vat_live_pilot_03.md) are retained in full. Both answers exceeded that experiment's 6,000-character limit (Arabic tools: 6,303; English tools: 6,372) and were rejected. The report also preserves the earlier HTTP 429 attempt and transport interruption, and explains the separately declared 90-second request timeout within the original 300-second task budget. These are recorded results, not task admission or human approval.
 
 ## Current Task 6 message budget
 
 On 3 November 2026 the user explicitly requested a larger Task 6 response limit and a fresh API test. The task now permits **12,000 characters per public assistant message, including the final answer**, in both tool-language conditions. This doubled allowance gives a numerical audit, tables and citations more room while retaining a bounded response; it is not a cutoff chosen just above the two observed outputs. The shared runtime still enforces it. Other tasks keep their existing limits.
 
 The natural question, source corpus, tool contracts, content criteria and remaining task budgets are unchanged. The API pair retains 4,096 output tokens per response, a 90-second request timeout and the original 300-second total task limit. Earlier 6,000-character experiments remain failures under their own frozen protocol; their answers are not rescored or substituted into the new experiment. Git commits and experiment plans distinguish the protocols without adding a task-version name. Formal human review remains pending.
+
+The [fresh API pair](../../../../docs/government/saudi_vat_live_pilot_04.md) produced accepted answers of **9,157 characters with Arabic tools and 9,187 with English tools**. All automatic checks passed. The report links full answers, every API exchange, frozen inputs and unfilled human review templates. [Focused validation](../../../../docs/government/saudi_vat_limit_validation.md) passed 26 tests and 52 authored control-condition cases. Formal correctness, evidence support and Quality review remain pending.
