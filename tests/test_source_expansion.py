@@ -97,7 +97,7 @@ class SourceBankTests(unittest.TestCase):
 class SourceQATests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config=json.loads((ROOT/"configs/run.source_qa.reserve.probe.json").read_text())
+        cls.config=json.loads((ROOT/"configs/archive/source-staging/run.source_qa.reserve.probe.json").read_text())
         cls.pack=registry_for(resolve_config(cls.config)).get("source-qa-en")
 
     def test_only_self_contained_text_cases_are_executable(self):

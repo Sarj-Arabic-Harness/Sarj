@@ -13,12 +13,12 @@ The team pack is optional and kept separate from the 48 education/healthcare cas
 The normalized report applies Sarj's common strict rule: a known required failure or agent/budget termination is a failure even if other human criteria are pending. The original evaluator result remains unchanged under `native_evaluation`. Native records used for grading carry the actual outer execution kind/model and measured usage; original engine records are also retained.
 
 ```sh
-uv run python scripts/sarj.py run --config configs/run.team.json
+uv run python scripts/sarj.py run --config configs/archive/team-reviewed/run.team.json
 ```
 
 This default configuration uses scripted users and reference agents, requiring no model credentials or inference network calls. A new or single-branch clone must first supply the pinned Git object with `git fetch origin b85315bc57a95a4ced88361a273cccbf50b512c8`. This downloads the dependency without checking it out. Once that object is available, the bridge itself runs offline.
 
-For real agents use [run.team.hybrid.json](../../configs/run.team.hybrid.json), with `SARJ_MODEL`, `SARJ_USER_MODEL` and `OPENAI_API_KEY` in the environment. The user model must be an explicit `openai/MODEL` because the team's original interpreter uses the official OpenAI Responses endpoint. Agent and simulator models are configured separately, even if the same model snapshot is chosen.
+For real agents use [run.team.hybrid.json](../../configs/archive/team-reviewed/run.team.hybrid.json), with `SARJ_MODEL`, `SARJ_USER_MODEL` and `OPENAI_API_KEY` in the environment. The user model must be an explicit `openai/MODEL` because the team's original interpreter uses the official OpenAI Responses endpoint. Agent and simulator models are configured separately, even if the same model snapshot is chosen.
 
 Hybrid mode reuses the original `openai_interpreter_for` factory and `load_trial(..., simulator_mode="hybrid")`. The interpreter identifies dialogue acts and evidence from visible conversation only; the existing controlled user supplies authored facts and enforces permission/disclosure gates. It receives no task state, hidden user profile, tools or grading answers. Unsupported or invalid interpretations are retained as evidence rather than silently repaired. Free-form `llm` users are not supported for this pack.
 
@@ -26,6 +26,6 @@ The versioned local extension [simulator_overlay.py](simulator_overlay.py) fixes
 
 Both affected profiles make two bounded interpreter calls per question (return status only for actual return-consent questions); no retry is hidden in that pipeline. Usage and phase logs include both calls. Worker deadlines cover both stages. Other package profiles retain their original interpreter. Scripted behavior and task data are unchanged. Native outcome, scope, prerequisite and stale-disclosure checks remain intact; receipt replay uses the same versioned fact-clarification controller. Grading rejects extension source/version mismatches rather than applying changed simulation semantics to historical receipts. Exact versions and hashes are recorded.
 
-[Two-case rerun configuration](../../configs/run.failed2.hybrid.json) and [the follow-up report](../../docs/simulator_fix_report.md) cover actual model trials separately from frozen-dialogue, negative and authored positive controls.
+[Two-case rerun configuration](../../configs/archive/team-reviewed/run.failed2.hybrid.json) and [the follow-up report](../../docs/archive/2026-11-01/simulator_fix_report.md) cover actual model trials separately from frozen-dialogue, negative and authored positive controls.
 
 `record.user_simulator` and `record.team_record.simulator` contain interpreter metadata, separate usage and bounded call logs. The native interpreter makes direct API requests in its isolated worker; these are outside Inspect's model-call log. They are never included in evaluated-agent token totals. Requests use `store=false`, no retries, explicit time/output budgets and no tools. These controls do not establish semantic validity; human review remains required.

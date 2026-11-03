@@ -29,16 +29,16 @@ class VerificationTests(unittest.TestCase):
 
     def test_whole_suite_separates_all_populations_without_sampling(self):
         plan = load_plan()
-        self.assertEqual(plan["expected_trials"], 1026)
+        self.assertEqual(plan["expected_trials"], 3139)
         active = [g for g in plan["groups"] if g["population"] == "active_benchmark"]
         self.assertEqual(len(active), 10)
-        self.assertEqual(sum(g["expected_trials"] for g in active), 300)
-        self.assertEqual(len({t for g in active for t in g["task_ids"]}), 300)
+        self.assertEqual(sum(g["expected_trials"] for g in active), 1000)
+        self.assertEqual(len({t for g in active for t in g["task_ids"]}), 1000)
         self.assertEqual(
             sum(
                 g["expected_trials"] for g in plan["groups"] if g["phase"] == "offline"
             ),
-            662,
+            2075,
         )
         self.assertFalse(
             any(
@@ -49,7 +49,7 @@ class VerificationTests(unittest.TestCase):
 
     def test_provider_override_preserves_language_interface_and_budgets(self):
         original = json.loads(
-            (ROOT / "configs/tasks/learner.ar.hybrid.json").read_text()
+            (ROOT / "configs/fixtures/learner.ar.hybrid.json").read_text()
         )
         before = deepcopy(original)
         config = configure_model(
@@ -88,7 +88,7 @@ class VerificationTests(unittest.TestCase):
                     [
                         "run",
                         "--config",
-                        str(ROOT / "configs/tasks/es2.ar.json"),
+                        str(ROOT / "configs/archive/baseline150/tasks/es2.ar.json"),
                         "--model",
                         "vllm/override",
                         "--output",

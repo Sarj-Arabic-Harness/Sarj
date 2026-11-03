@@ -1,8 +1,8 @@
 # Curated local source integration
 
 Register `integrations.coverage.pack:register` explicitly, using
-[run.coverage.json](../../configs/run.coverage.json) or its
-[engineering probe](../../configs/run.coverage.probe.json).
+[run.coverage.json](../../configs/archive/source-staging/run.coverage.json) or its
+[engineering probe](../../configs/archive/source-staging/run.coverage.probe.json).
 The familiar `run.source_qa*` configurations now select this curated pack.
 
 This adapter verifies the frozen source/resource hashes and deterministic

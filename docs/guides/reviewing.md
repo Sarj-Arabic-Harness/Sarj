@@ -1,35 +1,58 @@
-# Reviewing samples and executed responses
+# Human review
 
-Translation-pair review and response grading are separate decisions. Executing
-a case or passing a structural check approves neither.
+The [current sample inspection](../../runs/translation-review-20261101/INSPECTION.html)
+contains all 500 English–Arabic pairs inline, including policies/tools and private
+source/outcome panels. Structural checks and successful execution approve no meaning.
 
-The [latest prepared review queue](../../runs/post-hosted-audit-20261028/final/human-review/INDEX.md)
-contains links to all 150 pair forms and 133 unfilled response-semantic templates
-from the hosted GPT-4.1 mini run. Its viewer includes full text and actual model
-responses. No reviews have been submitted by the automated preparation.
+- The original 150 forms remain in `curated/reviews/`, untouched.
+- The 350 added forms are in `runs/expansion-100-20261031/inspection/reviews/`.
+- Excluded draft notes remain separately preserved under `reviews-excluded/`.
+- Executed responses use each run's `record.json`, `evaluation.json` and
+  `review_template.json`; response grading is separate from pair equivalence.
 
-1. Inspect actual public text in the [family pages](../../packs/curated/families/INDEX.md)
-   or `curated/PAIR_REVIEW.html`. Complete authoring/review documents include
-   private source evidence and grading expectations.
-2. Record bilingual equivalence and terminology findings in the existing
-   hash-bound forms under `curated/reviews/`. Preparation preserves these notes.
-3. Inspect each run's `record.json` and `evaluation.json`. Local traces are in
-   `trace`; native team evidence is in `team_record.trace`.
-   The [completed full run's response pages](../../runs/full-system-20261026/execution-002/review/INDEX.md)
-   contain all 150 actual prompt pairs and 300 actual model outputs, with rejected
-   generations clearly distinguished from delivered responses. The public policy,
-   tool contracts, budgets and response schemas are included. These private local
-   pages include source outcomes and must stay out of evaluated-model inputs.
-4. Follow the generated `review_template.json` and cite actual trace indices.
-   Curated/local semantic grading requires two independent human reviews; the
-   native team pack retains its own review contract.
-5. Use `scripts/sarj.py grade` with the appropriate config. Preserve previous
-   results and reviewer provenance. Never replay a potentially committed action
-   to reconstruct evidence or alter gold criteria to fit a model's response.
+Record terminology, mathematical/clinical meaning, factual values, instructions,
+permission boundaries and equivalent success criteria. Do not manufacture reviewer
+identities or approvals. Original notes remain authoritative; inspect before editing.
+[Actual recent model outputs](../../runs/expansion-100-20261031/MODEL_SMOKE.html)
+cover only five new pairs, not a full cohort model run. Historical 150-pair model
+outputs and review queues remain preserved in older reports/runs.
 
-Simulator validity needs separate review: check interpretation and authored
-learner replies/transitions. A simulator error must not become an evaluated-tutor
-failure. Authored state transitions do not establish actual learning gains.
+Use `scripts/sarj.py grade --record PATH --reviews PATH --output NEW_PATH`.
+For English records pass `--config configs/benchmark/en.json`; for other backends
+select their exact config. Grading loads no evaluated agent. Follow the generated
+review contract: curated/local semantic criteria require independent human reviews;
+native packs retain their source contracts. Cite actual trace indices and preserve
+previous grades. Never replay an uncertain committed write to reconstruct evidence.
 
-The pre-review report is an execution audit. Semantic and translation decisions
-remain pending until genuine human review is supplied.
+Simulator facts/transitions and interpreter behavior require separate validation.
+The [reports](../../reports/README.md) distinguish measured model failures,
+engineering issues and pending human decisions. Public development tasks are not
+a private held-out benchmark, and fixtures establish no learning gains.
+
+## Arabic revision of 1 November 2026
+
+[Exact before/after text](../../runs/translation-review-20261101/REVIEW.html) records
+English source, previous Arabic, prior recorded method, AI corrections, receipt
+references, uncertainties and specific AI adjudications. All fixes are AI editorial
+work; zero completed human reviews are claimed. The automated auditor's original
+objections remain visible even when Codex rejects them as corrections to intentionally
+wrong student work.
+
+The original 500 owner forms above stay untouched. Revised text has **new blank
+hash-bound forms** in `runs/translation-review-20261101/human-review/`; these are
+for human pair review, not semantic scoring of model responses. Historical Arabic
+annotations inside preserved private gold evidence are not revised active prompts
+or new approvals. The active Arabic grading prose is shown separately.
+
+## 2 November: ES2 request correction
+
+The [dated correction](../../translations/corrections/2026-11-02-es2-request.json)
+replaces the awkward programming-object wording with «بنية بيانات» and removes
+the schema-reference clause introduced by the previous AI edit. All 100 ES2
+Arabic requests are updated. Previous wording stays in the history; schema keys,
+English, state and grading contracts are unchanged. Human review stays pending.
+
+The [2 November follow-up](../../reports/translation/2026-11-02/REPORT.md) records
+additional corrections and a secondary-audit limitation. Current human forms also
+bind policy/tool content hashes; current grading prose is paired directly in the
+inspection, while original private gold annotations stay labelled historical.

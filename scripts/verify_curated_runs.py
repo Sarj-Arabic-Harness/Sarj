@@ -156,11 +156,11 @@ def render_report(result, root=ROOT):
     lines += ['', '## Reproduce verification','', 'From the repository root after installing the locked project dependencies:', '', '```sh',
         'uv run python scripts/build_curated.py verify',
         'uv run python -m unittest discover -s tests -v',
-        'uv run python scripts/sarj.py run --config configs/run.active.en.controls.json --output runs/recheck-en-positive',
-        'uv run python scripts/sarj.py run --config configs/run.active.ar.controls.json --output runs/recheck-ar-positive',
-        'uv run python scripts/sarj.py run --config configs/run.active.en.negative-controls.json --output runs/recheck-en-negative',
-        'uv run python scripts/sarj.py run --config configs/run.active.ar.negative-controls.json --output runs/recheck-ar-negative',
-        'uv run python scripts/sarj.py run --config configs/run.all.json --output runs/recheck-legacy-reference',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.controls.json --output runs/recheck-en-positive',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.controls.json --output runs/recheck-ar-positive',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.negative-controls.json --output runs/recheck-en-negative',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.negative-controls.json --output runs/recheck-ar-negative',
+        'uv run python scripts/sarj.py run --config configs/archive/framework/run.all.json --output runs/recheck-legacy-reference',
         'uv run python scripts/verify_curated_runs.py', '```', '',
         'The final audit reads the saved original run directory `runs/focused-bilingual-20261025/`; call `audit(new_directory)` from the module to audit a new run set with the same four positive/negative directory names. Outputs are intentionally never overwritten by the runner. To repeat the local model smoke, start the exact loopback server command above and run the saved `en-model-smoke.config.json` and `ar-model-smoke.config.json` through `scripts/sarj.py run` with fresh output directories. Stop that server after collection. Source/native live-parity reacquisition commands are in README.md.']
     (Path(root)/'curated/VERIFICATION.md').write_text('\n'.join(lines)+'\n')

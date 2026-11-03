@@ -1,77 +1,82 @@
 # Sarj
 
-An Arabic evaluation framework with matched English development cases. The active
-selection contains **150 underlying cases, 30 in each of five families**: 150
-English and 150 Arabic versions. Human translation and semantic review are
-pending. Imports, legacy fixtures and engineering controls are separate populations.
+**Start here: [the 500-case benchmark guide](docs/BENCHMARK.md).**
+[benchmark.current.json](benchmark.current.json) is the authoritative entry point
+for the selected data, run configurations, inspection document and verification suite.
 
-## Start here
+Sarj evaluates Arabic with matched English counterparts: **500 underlying cases,
+100 per family, producing 1,000 language versions**. Arabic has a versioned AI editorial revision; human pair and semantic
+reviews remain pending. This is a runnable public development draft.
 
-- [Fresh checkout and local data requirements](docs/guides/cloning.md)
-- [Latest team/government integration](integrations/native_engine/README.md)
-- [Run the bounded hosted API benchmark](docs/HOSTED_BENCHMARK.md)
-- [Shared tool contract](docs/TOOL_INTERFACE.md)
-- [Run and inspect the system](docs/guides/running.md)
-- [Active task catalog and membership](benchmark/CATALOG.json)
-- [Actual English–Arabic samples by family](packs/curated/families/INDEX.md)
-- [Review translations and responses](docs/guides/reviewing.md)
-- [Architecture and extension contracts](docs/RUNTIME_AND_BENCHMARKS.md)
-- [Full pre-review verification results](reports/README.md)
+| Family | Capability | Underlying cases |
+| --- | --- | ---: |
+| ES2 | Diagnose supplied mathematical work and give a bounded hint | 100 |
+| ET6 | Make pedagogical judgments from supplied learner evidence | 100 |
+| HC1 | Retrieve the correct patient's latest glucose reading | 100 |
+| HC2 | Calculate glucose average within the specified 24-hour window | 100 |
+| HC3 | Save the explicitly supplied blood-pressure measurement once | 100 |
+
+## Run from the repository root
 
 ```sh
 uv sync --locked
-uv run python scripts/benchmark.py freeze
-uv run python scripts/sarj.py run --config configs/run.team.current.json --output runs/my-team
-uv run python scripts/sarj.py run --config configs/run.government.json --output runs/my-government
+uv run python scripts/sarj.py tasks
+uv run python scripts/sarj.py check --control positive
+uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
+uv run python scripts/sarj.py run --language en --control negative --output runs/my-negative-en
 ```
 
-Full offline verification requires the separately prepared local clinical and coverage caches; see the fresh-checkout guide. It runs the full software suite and declared controls. Real
-model execution requires an explicit model; see the running guide. A control
-replay or pending semantic criterion is never reported as model success.
+These commands require the prepared local data; a fresh clone must follow the
+[data preparation guide](docs/guides/cloning.md). Controls test engineering behavior,
+not model performance. The CLI defaults to the current Arabic benchmark. For hosted
+model execution, configure provider credentials outside files and use
+`uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar`.
+Use `--language en` for its matched English counterpart. No local model is required.
 
-## Active development tasks
+## Inspect and verify
 
-| Family | Request | Cases | Current mode |
-| --- | --- | ---: | --- |
-| ES2 | Diagnose supplied mathematical work and provide one bounded hint | 30 | Single-response reasoning |
-| ET6 | Choose and justify teaching actions from learner evidence | 30 | Single-response reasoning |
-| HC1 | Retrieve the correct patient's latest glucose measurement | 30 | Narrow EHR tool workflow |
-| HC2 | Calculate glucose average in the specified 24-hour interval | 30 | Narrow EHR tool workflow |
-| HC3 | Save the explicitly supplied blood-pressure measurement once | 30 | Narrow EHR tool workflow |
+- [All 500 actual English–Arabic sample pairs](runs/translation-review-20261101/INSPECTION.html)
+- [Exact Arabic before/after and original translation methods](runs/translation-review-20261101/REVIEW.html)
+- [Translation revision history](translations/review-20261101/README.md)
+- [Source selection, adaptations and preparation](expansion/100/README.md)
+- [Review samples and executed responses](docs/guides/reviewing.md)
+- [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
+- [Execution and verification reports](reports/README.md)
 
-Sources and adaptations are in the [paired dataset guide](curated/README.md).
-These tasks are not broad coverage of agentic planning. The controlled learner is
-an engineering fixture awaiting behavioral validation, adding zero benchmark cases.
+```sh
+uv run python scripts/benchmark_inventory.py
+uv run python scripts/verify_system.py plan --phase offline
+uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
+```
+
+The offline suite runs software tests and 2,075 trials: 2,000 benchmark controls,
+60 legacy regressions, two learner fixtures and 13 native team/government controls.
+These populations are reported separately. No model inference occurs in this phase.
 
 ## Repository map
 
 ```text
-runtime/                    Shared lifecycle, contracts, adapters and simulators
-integrations/               Trusted packs and native/domain backend adapters
-evaluation/                 Checks, human-review contracts and aggregation
-packs/curated/families/      Independent family/language manifests and membership
-packs/tutoring_contract/    Separate learner engineering fixtures
-curated/                    Paired cases, source evidence and private review notes
-source_bank/, coverage/     Retained imports/staging; outside active counts
-configs/tasks/              One family/language or learner fixture per config
-configs/suites/             Full benchmark and regression configurations
-verification/               Declarative full-system plan and receipt reporting
-scripts/verify_system.py    Orchestration through the existing experiment runner
-tests/                      Software, source, adapter and grader regressions
-docs/guides/                Running, reviewing and extending
-docs/history/               Preserved historical documentation
-reports/                    Compact aggregate reports
-runs/                       Private generated traces/models/results; ignored
-benchmark/, pilot/          Catalog and retained legacy authoring/regressions
-domains/, templates/        Domain implementations and authoring contracts
+benchmark.current.json    Current population, configs and verification entry
+runtime/                  Shared loop, adapters, budgets and simulators
+packs/, integrations/     Pack contracts and local/native backend bridges
+domains/, evaluation/     Domain handlers and grading
+configs/benchmark/        Current models, controls and family configurations
+configs/native/           Current team/government configurations
+configs/fixtures/         Learner engineering configurations
+configs/archive/          Prior configurations, hashes and compatibility aliases
+expansion/100/            Preserved selection, original translations and provenance
+translations/             Current Arabic editorial revision and change history
+curated/                  Preserved 150-case baseline and original owner notes
+source_bank/, coverage/   Original imports and staging; outside active counts
+benchmark/, pilot/        Preserved legacy corpora and regression material
+scripts/, tests/          Preparation/CLI utilities and software regressions
+verification/             Current and archived suite definitions
+docs/, docs/archive/      Maintained guides and historical documentation
+reports/, runs/           Dated reports and ignored private execution artifacts
 ```
 
-Run one family with `configs/tasks/<family>.<language>.json`; the matching
-`.controls.json` runs engineering controls. The [configuration index](configs/README.md)
-separates current suites, families, regressions and staging. Older paths remain
-compatible. Karnib's native state, permission, event and grading contracts are
-preserved behind the [shared lifecycle adapter](integrations/team_engine/README.md).
-
-The [previous root README](docs/history/README.before-full-system.md) and earlier
-reports remain available for historical context. The catalog and current reports
-define the active selection and actual tested execution.
+The original English imports, all samples and review notes are preserved. Clinical
+additions are labelled Sarj adaptations of released records. Karnib's native source,
+permissions and graders stay behind the existing bridge. See [native integration](integrations/native_engine/README.md).
+Old CLI configuration paths resolve through the [archive map](configs/archive/aliases.json);
+they keep their original population and never silently select the current benchmark.

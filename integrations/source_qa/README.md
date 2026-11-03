@@ -16,9 +16,9 @@ the upstream automated judges or claim comparable source leaderboard scores.
 MathDial tasks use an explicitly new bounded-hint wrapper and human rubric; no
 new first-error labels or model-written gold solutions are presented as source gold.
 
-Use [the reserve source QA configuration](../../configs/run.source_qa.reserve.json) with
+Use [the reserve source QA configuration](../../configs/archive/source-staging/run.source_qa.reserve.json) with
 `SARJ_MODEL=PROVIDER/MODEL`. Reference mode is rejected because no gold response
-replay is fabricated. [The reserve engineering probe](../../configs/run.source_qa.reserve.probe.json)
+replay is fabricated. [The reserve engineering probe](../../configs/archive/source-staging/run.source_qa.reserve.probe.json)
 exercises execution only; its text is deliberately not an answer key.
 
 The current `run.source_qa*` commands use the separately

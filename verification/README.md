@@ -1,25 +1,15 @@
-# Full pre-review verification
+# System verification
 
-`pre_review.suite.json` declares every selected population and expected count.
-`scripts/verify_system.py` calls the existing experiment runner. It adds no agent
-execution loop.
+[benchmark.current.json](../benchmark.current.json) selects
+[benchmark.suite.json](benchmark.suite.json), the current default of
+`scripts/verify_system.py`.
 
-| Population | Trials | Meaning |
-| --- | ---: | --- |
-| Active positive controls | 300 | Software controls in both languages |
-| Active negative controls | 300 | Known-failing controls in both languages |
-| Legacy/team references | 60 | Separate regression controls |
-| Learner controls | 2 | One engineering fixture in two languages |
-| Active evaluated model | 300 | All 150 English–Arabic pairs |
-| Legacy/team evaluated model | 60 | Separate regression diagnostics |
-| Learner evaluated model | 2 | Tutor/interpreter configured separately |
-| Interpreter calibration | 2 | Authored tutor; actual interpreter model |
+- Offline: 2,075 engineering trials: 2,000 selected benchmark controls, 60 legacy
+  regressions, two learner fixtures and 13 current native controls.
+- Model phase: 1,064 versions: 1,000 benchmark versions, 60 legacy regressions,
+  two evaluated-tutor fixtures and two interpreter calibrations. A model run
+  requires explicit provider settings; it is not run by the offline phase.
 
-Total: 1,026 logical trials—662 engineering and 364 model-bearing. Of the latter,
-362 evaluate an assistant; two exercise simulator calibration only. The active
-benchmark still has 150 underlying cases, not 1,026 independent samples.
-
-`reporting.py` reads actual receipts and keeps pending semantics separate from
-passes. Simulator/runtime/provider/grader issues and model failures remain
-distinct. Exact inference, grading, source and configuration evidence stays in
-standard experiment artifacts.
+All execution delegates to `runtime.experiments.run_experiment` and the shared
+lifecycle. Reporting separates populations and preserves pending reviews.
+[archive/](archive/README.md) retains the former 150-case suite unchanged.

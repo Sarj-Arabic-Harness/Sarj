@@ -2,7 +2,7 @@
 
 Initial audit date 23 October 2026; framework integration updated 25 October. This is an engineering and content-consistency audit of the 48-case development set. It does not certify human Arabic/pedagogical validity, clinical safety, model difficulty or release readiness. All 48 records remain `dev` and `draft`.
 
-The [operating guide](../docs/READY_TO_USE.md) describes the implemented model/pack runner, bounded dialogue fixtures, native Inspect bridge and isolated team-engine adapter. The conversation fixtures and team scenarios are separate populations. Framework regressions now include real provider SDKs against local HTTP fixtures, no-hidden-retry checks, independent simulator roles and native team state/event/grader parity. No hosted inference was used for this verification.
+The [operating guide](../docs/BENCHMARK.md) describes the implemented model/pack runner, bounded dialogue fixtures, native Inspect bridge and isolated team-engine adapter. The conversation fixtures and team scenarios are separate populations. Framework regressions now include real provider SDKs against local HTTP fixtures, no-hidden-retry checks, independent simulator roles and native team state/event/grader parity. No hosted inference was used for this verification.
 
 ## Are these the right tasks
 

@@ -101,7 +101,7 @@ class SelectionTests(unittest.TestCase):
 class CuratedPackTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.config = cc.read(cc.ROOT / "configs/run.coverage.probe.json")
+        cls.config = cc.read(cc.ROOT / "configs/archive/source-staging/run.coverage.probe.json")
         cls.pack = registry_for(resolve_config(cls.config)).get("coverage-qa-en")
         cls.records = cc.rows(cc.LOCAL / "selected.jsonl")
 

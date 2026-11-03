@@ -1,7 +1,9 @@
 # Expanded sources and curated coverage
 
+> Imported English staging; outside the active benchmark. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+
 This supersedes the first availability-driven expansion for the active English
-selection. Read [the correction report](../docs/coverage_correction_report.md).
+selection. Read [the correction report](../docs/archive/2026-11-01/coverage_correction_report.md).
 
 The pool has 18,799 source records. The selected development set has **2,199
 cases across 22 functional families**: **1,345 executable QA cases** and **854
@@ -33,8 +35,8 @@ uv run --extra source-import python scripts/coverage_corpus.py build
 uv run python scripts/build_coverage_pack.py
 uv run python scripts/coverage_corpus.py verify
 uv run python scripts/coverage_corpus.py inspect l2bench--3
-uv run python scripts/sarj.py check --config configs/run.coverage.probe.json
-uv run python scripts/sarj.py run --config configs/run.coverage.probe.json
+uv run python scripts/sarj.py check --config configs/archive/source-staging/run.coverage.probe.json
+uv run python scripts/sarj.py run --config configs/archive/source-staging/run.coverage.probe.json
 ```
 
 `inspect` prints a private author record; use an ID from the index and do not send

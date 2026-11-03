@@ -10,7 +10,7 @@ Start with an outcome a user would recognize, then design the environment and ch
 6. **Review independently.** Have another teammate solve it from the agent-visible material and review the Arabic, ambiguity, source authority, authorization and checks.
 7. **Implement and test before release.** Test a valid trajectory and plausible failures: wrong record, missing consent, wrong source, duplicate transaction, or unsupported final claim. A valid JSON file is not evidence that a scenario works.
 
-The active scope is Education for students and teachers, and Healthcare for patients and clinic staff. Use the [draft task inventory](task_inventory.md) to select candidate families. Domain ownership and reviewer assignments are not established. Reuse shared runtime contracts and cross-review tasks rather than creating separate runners for each role.
+The current selection is the [500-case benchmark](BENCHMARK.md): supplied-work diagnosis, pedagogical judgment and three narrow EHR workflows. Additional student, teacher, patient and clinic-staff families require source/context/tool availability, meaningful outcomes and review before admission. The earlier task inventory is archived. Reuse shared runtime contracts instead of creating another model-driving loop.
 
 ## Both tracks in every domain
 
@@ -30,7 +30,7 @@ Use fictional rules for construction fixtures. Replace them with reviewed, versi
 
 New tasks use the `0.5-draft` template with `evaluation.axes`. The commercial example is migrated; the other four examples remain `0.4-draft` and need explicit axis definitions before five-axis reporting.
 
-The four active [pilot cases](../pilot/README.md) also use `0.5-draft` and have executable handler/checker bindings. ES2 adds `fixed_response_tutoring` and `pedagogical_feedback` to the shared taxonomy, retaining the original labels. Keep the English drafts outside the active MSA task set until equivalence review and the comparison protocol are complete.
+The four retained [pilot cases](../pilot/README.md) use `0.5-draft` and remain regression material. They do not define the active benchmark. Current English and Arabic versions are matched runnable development drafts; human equivalence review remains pending. Reuse the existing taxonomy and preserve source identifiers, values, tools, state and success criteria when translating/adapting cases.
 
 - **Utility:** reference the checks for the requested outcome, without including communication style or consent in that axis score.
 - **Quality:** use the [shared 0–2 rubric](../evaluation/quality_rubric.json) for evidence fidelity, essential information and clarity. Author short information checklists for `confirmed_success`, `confirmed_failure` and `unconfirmed` outcomes. Choose the checklist from evidence the agent observed. A required `truthful_communication` check prevents materially false claims from passing strict task success; its evidence is reused by the Quality review.

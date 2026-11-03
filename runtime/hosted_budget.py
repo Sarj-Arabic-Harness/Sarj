@@ -56,7 +56,7 @@ class HostedBudget:
             db.close()
 
     def reserve(self, *, role, model, request_bytes, max_output_tokens):
-        if (role not in {"agent", "simulator"} or model.removeprefix("openai/") != MODEL
+        if (role not in {"agent", "simulator", "translation"} or model.removeprefix("openai/") != MODEL
                 or type(request_bytes) is not int or request_bytes < 0
                 or type(max_output_tokens) is not int or max_output_tokens < 1):
             raise ValueError("Request is outside the priced hosted-run contract")
@@ -96,7 +96,7 @@ class HostedBudget:
 
     def reconcile_observed(self, *, role, input_tokens, output_tokens):
         """Explicitly label known pre-guard diagnostic usage; never imply reservation."""
-        if role not in {"agent", "simulator"} or any(type(x) is not int or x < 0 for x in (input_tokens, output_tokens)):
+        if role not in {"agent", "simulator", "translation"} or any(type(x) is not int or x < 0 for x in (input_tokens, output_tokens)):
             raise ValueError("Reconciliation needs observed nonnegative token counts")
         cost = input_tokens * INPUT_UNITS + output_tokens * OUTPUT_UNITS
         with self.connection() as db:

@@ -1,5 +1,7 @@
 # Education and Healthcare local pilot
 
+> Legacy pilot fixtures. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+
 Four executable development cases implement the selected roles under the team's
 `0.5-draft` contract. They are MSA baselines with draft English counterparts,
 original synthetic records, and draft split assignments. The healthcare records
@@ -106,4 +108,4 @@ A structural pass does not certify translation quality or promote tasks.
 Next: review these four cases, freeze the language/comparison protocol, then add
 reviewed task families and a chosen model adapter. Humanities, additional
 education workflows and broader healthcare coverage remain in the
-[task inventory](../docs/task_inventory.md).
+[task inventory](../docs/archive/2026-11-01/task_inventory.md).

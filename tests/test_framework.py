@@ -94,12 +94,12 @@ class FrameworkTests(unittest.TestCase):
         from scripts.sarj import main
         out = StringIO()
         with redirect_stdout(out):
-            self.assertEqual(main(["tasks", "--config", "configs/run.team.json", "--pack", "team-reviewed"]), 0)
+            self.assertEqual(main(["tasks", "--config", "configs/archive/team-reviewed/run.team.json", "--pack", "team-reviewed"]), 0)
         rows = json.loads(out.getvalue())
         self.assertEqual(len(rows), 10)
         self.assertEqual({r["pack"] for r in rows}, {"team-reviewed"})
         with patch.dict("os.environ", {}, clear=True), redirect_stdout(StringIO()):
-            self.assertEqual(main(["packs", "--config", "configs/run.model.json"]), 0)
+            self.assertEqual(main(["packs", "--config", "configs/archive/framework/run.model.json"]), 0)
 
     def test_all_registered_references_preserve_required_checks_and_modes(self):
         modes, count = set(), 0

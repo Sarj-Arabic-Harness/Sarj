@@ -60,8 +60,8 @@ Intermediate serving/namespace/deadline diagnostics, including incomplete attemp
 uv run python scripts/build_curated.py verify
 uv run python scripts/prepare_curated_review.py
 uv run python -m unittest discover -s tests -v
-uv run python scripts/sarj.py run --config configs/run.active.en.native.json --output runs/new-en-native
-uv run python scripts/sarj.py run --config configs/run.active.ar.native.json --output runs/new-ar-native
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.native.json --output runs/new-en-native
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.native.json --output runs/new-ar-native
 uv run python scripts/report_curated_fixes.py
 ```
 

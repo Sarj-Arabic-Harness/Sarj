@@ -1,15 +1,20 @@
-# Framework integrations
+# Trusted integrations
 
-The active focused bilingual development draft is documented in [curated/README.md](../curated/README.md), with explicit `run.active.en` and `run.active.ar` configurations. The earlier packs below remain separate source/staging or legacy regression collections.
+[benchmark.current.json](../benchmark.current.json) selects the current 500-case
+benchmark. Integrations adapt packs/backends to the existing shared lifecycle;
+none defines a separate outer model-driving loop.
 
-The [coverage adapter](coverage/README.md) executes the current curated English
-source selection, preserving private answers, native label/span checks and weighted
-human rubric review. Source text and Oxford resources remain local.
+| Integration | Role |
+| --- | --- |
+| [expanded100/](expanded100/README.md) | Current 500-case aggregate and family views |
+| [curated/](curated/README.md) | Original source-backed checks and scoped FHIR snapshot handler |
+| [native_engine/](native_engine/README.md) | Preserved current team/government source tree |
+| [team_engine/](team_engine/README.md) | Shared session bridge and isolated native worker |
+| [tutoring/](tutoring/README.md) | Authored controlled-learner engineering fixture |
+| [inspect_ai/](inspect_ai/README.md) | Inspect solver/scorer integration |
+| [coverage/](coverage/README.md), [source_qa/](source_qa/README.md) | Retained source/staging adapters |
 
-The [Inspect integration](inspect_ai/README.md) runs the same Sarj trial and graders inside Inspect's native solver/scorer lifecycle. Sarj remains the authority for state, consent and trace evidence.
-
-The [source QA adapter](source_qa/README.md) registers imported self-contained English
-cases with private source criteria and pending human grading. The [team bridge](team_engine/README.md)
-retains the separately pinned native engine and its workflow contracts.
-
-[native_engine/](native_engine/README.md) retains and connects the latest team/government branches in an isolated Git subtree. The historical team bridge remains available unchanged in version scope.
+Native state, event ordering, permissions, graders and frozen experiment packages
+remain authoritative. The bridge preserves contracts rather than translating
+native tasks into the clinical schema. See [architecture](../docs/RUNTIME_AND_BENCHMARKS.md)
+and [running](../docs/BENCHMARK.md).

@@ -1,73 +1,41 @@
-# Running Sarj
+# Running the current benchmark
 
-Use the repository root and locked dependencies. Verification orchestrates the
-existing experiment runner; it does not introduce another agent loop.
-
-```sh
-uv sync --locked
-uv run python scripts/verify_system.py plan
-uv run python scripts/verify_system.py run --phase offline --output runs/my-offline-verification
-```
-
-The plan covers 662 engineering/control trials and 364 model-bearing trials.
-Model execution separates 300 active language versions, 60 legacy/team
-regressions, two evaluated-tutor fixture trials and two interpreter-calibration
-trials. Regression/calibration trials do not increase benchmark counts.
-
-## Full model run
-
-Configure provider/model IDs and credentials outside repository files:
+Start with [the benchmark guide](../BENCHMARK.md). All commands run at the repo root;
+[benchmark.current.json](../../benchmark.current.json) supplies the default Arabic
+500-case selection. Use `--language en` for the matched English selection.
 
 ```sh
-uv run python scripts/verify_system.py run --phase model \
-  --model "$SARJ_MODEL" --base-url "$SARJ_BASE_URL" \
-  --user-model "$SARJ_USER_MODEL" --user-base-url "$SARJ_USER_BASE_URL" \
-  --output runs/my-model-verification
+uv run python scripts/sarj.py tasks
+uv run python scripts/sarj.py check --control positive
+uv run python scripts/sarj.py run --control positive --output runs/my-controls
+uv run python scripts/sarj.py run --language en --control negative --output runs/my-negatives
 ```
 
-For previously downloaded MLX weights, supply actual local paths:
+For a hosted model, configure its provider credential outside files and pass
+`--model "$SARJ_MODEL"`. Native actions, controller language and the 4,000-token
+limit come from the selected model config. Use `--family HC2`, `--task ID` or
+`--trials N` for explicit filters/repetitions. A filtered run is not a full run.
+For a monetary cap use [the bounded hosted runner](../HOSTED_BENCHMARK.md).
+
+`--config PATH` selects another explicit pack configuration. Current native
+profiles are `configs/native/team.json` and `configs/native/government.json`.
+Fixtures and [archived configs](../../configs/archive/README.md) are separate
+populations. No implicit local model starts. The original source/data contracts,
+permissions and graders remain authoritative through every backend.
 
 ```sh
-uv run python scripts/verify_system.py run --local-mlx \
-  --weights /absolute/path/to/model --mlx-python /absolute/path/to/mlx/python \
-  --local-user-model --output runs/my-full-verification
+uv run python scripts/verify_system.py plan --phase offline
+uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
+uv run python scripts/verify_system.py report --output runs/my-verification
 ```
 
-`--local-user-model` explicitly selects those same weights for the independently
-configured interpreter role. The temporary server binds to loopback, loads
-offline and stops on completion/failure. This command downloads no model.
+The offline phase runs software tests and 2,075 controls, including all 2,000
+current benchmark positive/negative controls. It performs no model inference.
+The separate model phase has 1,064 trials including 1,000 selected benchmark
+versions and explicit regressions/calibration. It requires explicit model/user
+provider settings. Keep all those populations separate in reporting.
 
-The existing 4,000-token agent limit and task budgets remain explicit. Inference
-is sequential, with one trial per version and zero hidden infrastructure retries.
-Every family has separate records, exact configs/hashes and grading evidence.
-
-## One family or task
-
-```sh
-uv run python scripts/sarj.py tasks --config configs/tasks/hc2.ar.controls.json
-uv run python scripts/sarj.py check --config configs/tasks/hc2.ar.controls.json
-uv run python scripts/sarj.py run --config configs/tasks/hc2.ar.controls.json --output runs/my-hc2-ar-controls
-```
-
-Use `configs/tasks/hc2.ar.json` with `SARJ_MODEL` for model execution. CLI `--model`
-overrides preserve the chosen language, native interface and budgets. `--task`
-selects explicit diagnostics; a filtered run is not a full benchmark execution.
-
-## Inspect progress
-
-```sh
-uv run python scripts/verify_system.py report --output runs/my-full-verification
-```
-
-Reports read actual receipts. Each trial has `record.json`, `evaluation.json` and
-`review_template.json`. Raw records include private state and must never become
-model input. Classifications separate model protocol/budget/check failures,
-runtime/provider errors, simulator issues and pending semantics. Learner-path
-mismatches require trace inspection before assigning blame.
-
-Existing output folders are not overwritten. Preserve partial runs before
-starting an explicitly identified continuation.
-
-A fresh clone must first follow the [checkout/data preparation guide](cloning.md). Full paired and staging verification requires ignored source caches; runnable public sample pages are inspection artifacts, not clinical environments.
-
-For the pinned low-cost API run over the paired and current native packs, use the [hosted benchmark guide](../HOSTED_BENCHMARK.md). It shares one spending guard across evaluated agents and hybrid interpreters.
+Outputs include actual records, evaluations, review templates, measured usage,
+configuration and provenance. Existing output directories are never overwritten.
+Private traces and authoring documents must stay out of evaluated-model input.
+See [fresh checkout requirements](cloning.md) before running without local caches.

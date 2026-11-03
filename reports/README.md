@@ -1,21 +1,16 @@
 # Verification reports
 
-[Automated follow-up and prepared human-review queue](followup/2026-10-28/REPORT.md)
-reproduce the saved results and diagnose the three native interactions.
+Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
-Latest: [hosted API run and tool normalization](hosted/2026-10-28/REPORT.md),
-313 completed GPT-4.1 mini versions with corrected native receipt replay.
+- [2 November: source-fidelity follow-up](translation/2026-11-02/REPORT.md) — terminology, source meaning and editing-rule regressions, with exact correction history.
+- [1 November: Arabic translation revision](translation/2026-11-01/REPORT.md) — exact old/new text, previous methods, 500-case controls and human review pending.
+- [1 November: repository organization and full verification](organization/2026-11-01/REPORT.md) — current entry point, archives, 374 root + 514 native tests, 2,075 offline trials.
+- [31 October: 100-per-family expansion](expansion/2026-10-31/REPORT.md) — 500 pairs, source/adaptation details and a 10-version hosted smoke.
+- [28 October: full historical hosted run](hosted/2026-10-28/REPORT.md) — 313 versions from the earlier 150-pair benchmark plus native scenarios.
+- [28 October: automated follow-up](followup/2026-10-28/REPORT.md) — independent regrades and unfilled human-review queues.
+- [28 October: branch integration](integration/2026-10-28/REPORT.md) — source histories and preserved native packages.
+- [26 October: earlier pre-review verification](pre_review/2026-10-26/REPORT.md) and [findings](pre_review/2026-10-26/FINDINGS.md).
 
-The [findings](pre_review/2026-10-26/FINDINGS.md) summarize the completed full local
-run. The [receipt report](pre_review/2026-10-26/REPORT.md) gives every group and
-family/language result. Private raw records/configuration hashes and paired
-response-review pages are under `runs/full-system-20261026/execution-002/`.
-
-Earlier audits in `runs/runtime-unification-20261026/` and
-`runs/runtime-design-audit-20261026/` cover software and limited model smokes.
-They are not substitutes for a complete evaluated-model run.
-
-Human translation, pedagogical, clinical and simulator validity reviews remain
-separate. No automatic human approvals are generated.
-
-[Latest branch integration and verification](integration/2026-10-28/REPORT.md): fetched team/government updates, preserved samples and fresh-checkout controls.
+Historical reports retain their own population, versions and dates. Engineering
+controls, source preparation, model runs and human approvals are separate evidence.
+Private traces remain under ignored `runs/`; pending human reviews remain pending.

@@ -1,8 +1,10 @@
 # Imported source-case bank
 
+> Original imports; outside the active benchmark. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+
 This is the initial 823-record reserve. The [current coverage selection](../coverage/README.md)
 combines it with additional sources and removes excess only after expanding the
-thin families. Its [report](../docs/coverage_correction_report.md) is authoritative
+thin families. Its [report](../docs/archive/2026-11-01/coverage_correction_report.md) is authoritative
 for current selection counts and source-QA configurations.
 
 This versioned collection expands source coverage without silently replacing the
@@ -43,7 +45,7 @@ The template covers selected per-case prose. Shared policies/tool descriptions,
 images, math/code representation and complete workflow localization need their own
 review before an Arabic environment can run. It is not a complete translated pack.
 
-Read the [expansion report](../docs/source_expansion_report.md) for counts, task
+Read the [expansion report](../docs/archive/2026-11-01/source_expansion_report.md) for counts, task
 definitions, source reuse, environment dependencies and verification evidence.
 
 The [English source QA pack](../packs/source_qa/README.md) executes only the

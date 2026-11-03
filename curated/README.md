@@ -1,5 +1,7 @@
 # Focused Arabic benchmark with matched English baselines
 
+> Preserved 150-case baseline. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+
 This is the active **public development draft**, with five source-backed families and a target of 30 distinct underlying cases per family. English is the matched baseline; Arabic MSA is the target language. A pair counts once. Language variants, engineering controls and repeated trials never increase the source-case count. Independent translation, pedagogical and clinical validity review remains pending.
 
 | Family | Capability | Released source availability | Selected underlying cases | Source reuse and declared changes |
@@ -40,21 +42,21 @@ From the repository root:
 ```sh
 uv sync --locked
 uv run python scripts/build_curated.py verify
-uv run python scripts/sarj.py check --config configs/run.active.en.controls.json
-uv run python scripts/sarj.py check --config configs/run.active.ar.controls.json
-uv run python scripts/sarj.py run --config configs/run.active.en.controls.json --output runs/my-en-controls
-uv run python scripts/sarj.py run --config configs/run.active.ar.controls.json --output runs/my-ar-controls
-uv run python scripts/sarj.py run --config configs/run.active.en.negative-controls.json --output runs/my-en-negative
-uv run python scripts/sarj.py run --config configs/run.active.ar.negative-controls.json --output runs/my-ar-negative
+uv run python scripts/sarj.py check --config configs/archive/baseline150/run.active.en.controls.json
+uv run python scripts/sarj.py check --config configs/archive/baseline150/run.active.ar.controls.json
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.controls.json --output runs/my-en-controls
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.controls.json --output runs/my-ar-controls
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.negative-controls.json --output runs/my-en-negative
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.negative-controls.json --output runs/my-ar-negative
 ```
 
 The command controller is explicitly tagged `engineering_control`. Clinical positives calculate only from delivered records or persist the supplied BP. Education positives verify protocol delivery only; semantic scores remain pending. These are not evaluated-model results or additional benchmark samples.
 
-For an evaluated model, configure its Inspect provider/model in the environment, outside repository files, then use `configs/run.active.en.json` and `configs/run.active.ar.json`. Both use temperature 0, max 4,000 output tokens and one trial; the controller language matches the pack. The source FHIR tool names are literal action strings inside Sarj's JSON controller protocol, preserving the existing model/agent adapter interface.
+For an evaluated model, configure its Inspect provider/model in the environment, outside repository files, then use `configs/archive/baseline150/run.active.en.json` and `configs/archive/baseline150/run.active.ar.json`. Both use temperature 0, max 4,000 output tokens and one trial; the controller language matches the pack. The source FHIR tool names are literal action strings inside Sarj's JSON controller protocol, preserving the existing model/agent adapter interface.
 
 ```sh
-uv run python scripts/sarj.py run --config configs/run.active.en.json --output runs/my-en-model
-uv run python scripts/sarj.py run --config configs/run.active.ar.json --output runs/my-ar-model
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.json --output runs/my-en-model
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.json --output runs/my-ar-model
 ```
 
 Results retain task/config/code/data/native-evaluator hashes, actual traces and errors. Both languages must use the same model version, generation options and population for a matched comparison. Pending education semantics are not failures or passes until reviewed; known deterministic failures remain failures. Clinical source validity and translation review remain separate from deterministic execution outcomes.
@@ -123,13 +125,13 @@ Timed practice events, confidence records, learner scores and table values are t
 
 ## Native model interface and grouped public runs
 
-Use `configs/run.active.en.native.json` and `configs/run.active.ar.native.json` for providers supporting native function calls. Set `SARJ_MODEL` to the actual Inspect model ID and configure credentials outside files when needed. The default JSON-action configs remain available. No fallback, action repair, argument correction or grading relaxation is performed. Canonical names such as `GET {api_base}/Observation` remain unchanged in pack files and traces; native API aliases such as `GET_Observation` are explicit reversible wire encodings. Unoffered attempts still reach the original runner's denial/scope checks.
+Use `configs/archive/baseline150/run.active.en.native.json` and `configs/archive/baseline150/run.active.ar.native.json` for providers supporting native function calls. Set `SARJ_MODEL` to the actual Inspect model ID and configure credentials outside files when needed. The default JSON-action configs remain available. No fallback, action repair, argument correction or grading relaxation is performed. Canonical names such as `GET {api_base}/Observation` remain unchanged in pack files and traces; native API aliases such as `GET_Observation` are explicit reversible wire encodings. Unoffered attempts still reach the original runner's denial/scope checks.
 
 ```sh
-uv run python scripts/sarj.py run --config configs/run.active.en.native.json --output runs/new-en-native
-uv run python scripts/sarj.py run --config configs/run.active.ar.native.json --output runs/new-ar-native
-uv run python scripts/sarj.py run --config configs/run.active.en.fold-0.json --output runs/new-en-fold0
-uv run python scripts/sarj.py run --config configs/run.active.ar.fold-0.json --output runs/new-ar-fold0
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.native.json --output runs/new-en-native
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.native.json --output runs/new-ar-native
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.fold-0.json --output runs/new-en-fold0
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.fold-0.json --output runs/new-ar-fold0
 uv run python scripts/prepare_curated_review.py
 ```
 

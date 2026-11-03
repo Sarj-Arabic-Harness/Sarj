@@ -17,12 +17,12 @@ the bridge uses the upstream English-tool condition and its error translations.
 Their Arabic requests are not matched English-request counterparts.
 
 ```sh
-uv run python scripts/sarj.py run --config configs/run.team.current.json --output runs/my-current-team
-uv run python scripts/sarj.py run --config configs/run.government.json --output runs/my-government
+uv run python scripts/sarj.py run --config configs/native/team.json --output runs/my-current-team
+uv run python scripts/sarj.py run --config configs/native/government.json --output runs/my-government
 ```
 
 These are ten team and three government development scenarios, separate from
-150 paired education/healthcare cases. Do not combine `team-current` with the
+500 paired education/healthcare cases. Do not combine `team-current` with the
 older `team-reviewed` as independent samples. The latter remains pinned to its
 original revision so historical runs and overlay contracts remain reproducible.
 The merged engine is explicitly versioned; old pilot outputs are not regraded

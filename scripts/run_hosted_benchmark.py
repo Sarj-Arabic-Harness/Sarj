@@ -18,6 +18,7 @@ from runtime.adapters import InspectTransport, reported_usage
 from runtime.experiments import registry_for, resolve_config, run_experiment
 from runtime.hosted_budget import HostedBudget, HostedBudgetExceeded, MODEL
 from runtime.native_tools import NativeToolAgent
+from runtime.paths import benchmark_config, read_config
 from verification.reporting import failure_kind
 
 
@@ -42,19 +43,28 @@ class BudgetTransport(InspectTransport):
             raise
 
 
-def configurations():
+def configurations(cohort="expanded100"):
     result = []
+    if cohort == "expanded100":
+        for language in ("en", "ar"):
+            config = read_config(benchmark_config(language))
+            config["execution_purpose"] = "model_evaluation"
+            config["agent"]["model"] = "openai/" + MODEL
+            config["agent"]["base_url"] = "https://api.openai.com/v1"
+            config["infrastructure_retries"] = 0
+            result.append(("paired-" + language, config))
+        return result
     for language in ("en", "ar"):
-        config = json.loads((ROOT / f"configs/run.organized.{language}.json").read_text())
+        config = json.loads((ROOT / f"configs/archive/baseline150/run.organized.{language}.json").read_text())
         result.append(("paired-" + language, config))
-    team = json.loads((ROOT / "configs/run.team.current.json").read_text())
+    team = json.loads((ROOT / "configs/native/team.json").read_text())
     team["agent"] = {"type": "inspect", "model": "openai/" + MODEL,
                      "action_interface": "native", "controller_language": "ar",
                      "request_timeout": 90, "generation": {"temperature": 0, "max_tokens": 4000}}
     team["user_simulator"] = {"mode": "hybrid", "model": "openai/" + MODEL,
                               "request_timeout": 60, "max_output_tokens": 1024}
     result.append(("team-hybrid", team))
-    government = json.loads((ROOT / "configs/run.government.json").read_text())
+    government = json.loads((ROOT / "configs/native/government.json").read_text())
     government["agent"] = deepcopy(team["agent"])
     result.append(("government", government))
     for _, config in result:
@@ -65,9 +75,12 @@ def configurations():
     return result
 
 
-def smoke_selection(config, name):
+def smoke_selection(config, name, *, new_cases_only=False):
     registry = registry_for(resolve_config(config))
     tasks = [task for pack in config["packs"] for task in registry.get(pack).tasks()]
+    if new_cases_only:
+        baseline = {r["underlying_case_id"] for r in json.loads((ROOT / "curated/index.json").read_text())}
+        tasks = [t for t in tasks if t.get("benchmark_metadata", {}).get("underlying_case_id") not in baseline]
     if name.startswith("paired"):
         seen = set()
         selected = []
@@ -116,6 +129,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--api-key-stdin", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument("--cohort", choices=("baseline", "expanded100"), default="expanded100")
     parser.add_argument("--max-usd", type=float, default=5)
     parser.add_argument("--budget-db", type=Path, help="Reuse a smoke run's ledger so the total cap spans both runs")
     args = parser.parse_args()
@@ -128,6 +142,7 @@ def main():
     ledger = HostedBudget(args.budget_db.resolve()) if args.budget_db else HostedBudget.create(output / "budget.sqlite", args.max_usd)
     os.environ["SARJ_HOSTED_BUDGET_DB"] = ledger.path
     (output / "run.json").write_text(json.dumps({"model": MODEL, "smoke": args.smoke,
+        "cohort": args.cohort, "smoke_selection": "new cases only" if args.smoke and args.cohort == "expanded100" else "full selection or baseline smoke",
         "api_endpoint": "https://api.openai.com/v1", "agent_max_output_tokens": 4000,
         "simulator_max_output_tokens": 1024, "simulator_model": MODEL,
         "max_retries": 0, "local_inference": False, "budget": ledger.summary()}, indent=2) + "\n")
@@ -138,9 +153,9 @@ def main():
         return NativeToolAgent(transport, controller_language=spec["controller_language"], request_timeout=spec["request_timeout"])
     stopped = None
     try:
-        for name, config in configurations():
+        for name, config in configurations(args.cohort):
             if args.smoke:
-                config["task_ids"] = smoke_selection(config, name)
+                config["task_ids"] = smoke_selection(config, name, new_cases_only=args.cohort == "expanded100")
             count = 0
             def observer(record, grade):
                 nonlocal count

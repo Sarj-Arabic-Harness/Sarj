@@ -24,13 +24,15 @@ from runtime.experiments import (
     select_tasks,
 )
 from runtime.packs import read_asset
+from runtime.paths import current_benchmark, read_config
 from verification.reporting import write_report
 
 
-DEFAULT_SUITE = "verification/pre_review.suite.json"
+DEFAULT_SUITE = current_benchmark()["verification_suite"]
 
 
 def load_plan(suite=DEFAULT_SUITE, *, root=ROOT, phases=("offline", "model")):
+    if suite=='verification/pre_review.suite.json':suite='verification/archive/pre_review-20261026.suite.json'
     definition = json.loads(read_asset(root, suite).read_text())
     if definition.get("schema_version") != "sarj-system-verification-v1":
         raise ValueError("Unsupported verification suite")
@@ -47,7 +49,7 @@ def load_plan(suite=DEFAULT_SUITE, *, root=ROOT, phases=("offline", "model")):
         seen_ids.add(group["id"])
         if group["phase"] not in phases:
             continue
-        config = json.loads(read_asset(root, group["config"]).read_text())
+        config = read_config(group["config"],root)
         discovery = {
             **deepcopy(config),
             "agent": {"type": "reference"},
@@ -207,7 +209,7 @@ def execute(
     output = Path(output)
     for group in plan["groups"]:
         folder = output / "trials" / group["id"]
-        config = json.loads(read_asset(ROOT, group["config"]).read_text())
+        config = read_config(group["config"])
         if group["phase"] == "model":
             config = configure_model(config, model, base_url, user_model, user_base_url)
         print(
@@ -314,7 +316,7 @@ def main(argv=None):
                 user_candidate, user_url = candidate, candidate_url
         for group in plan["groups"]:
             if group["phase"] == "model":
-                config = json.loads(read_asset(ROOT, group["config"]).read_text())
+                config = read_config(group["config"])
                 resolve_config(
                     configure_model(
                         config, candidate, candidate_url, user_candidate, user_url

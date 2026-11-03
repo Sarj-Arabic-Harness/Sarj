@@ -65,8 +65,8 @@ def main():
         'uv run python scripts/build_curated.py verify',
         'uv run python scripts/prepare_curated_review.py',
         'uv run python -m unittest discover -s tests -v',
-        'uv run python scripts/sarj.py run --config configs/run.active.en.native.json --output runs/new-en-native',
-        'uv run python scripts/sarj.py run --config configs/run.active.ar.native.json --output runs/new-ar-native',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.native.json --output runs/new-en-native',
+        'uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.native.json --output runs/new-ar-native',
         'uv run python scripts/report_curated_fixes.py','```','',
         'Configure the same actual `SARJ_MODEL` and provider environment for both model runs. The reporting command audits saved runs in `runs/fixes-20261026/`; it does not rerun models. Source preparation, positive/negative control commands and the optional local serving shim are described in [README.md](README.md). [fixes.verification.json](fixes.verification.json) contains full machine-readable evidence.','',
         'No push or cloud rental was performed. Temporary local servers are stopped after collection.']

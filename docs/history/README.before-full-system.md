@@ -6,15 +6,15 @@ The previous root README is retained below, including existing local edits. Rela
 
 The active local selection is the [focused paired development benchmark](../../curated/README.md): **150 underlying source cases across ES2, ET6, HC1, HC2 and HC3**, with matched English and MSA Arabic versions. Arabic semantic review remains pending. See the [complete per-case inspection](../../curated/INSPECTION.md), [manifest](../../curated/manifest.json) and [actual verification](../../curated/VERIFICATION.md). Use the explicit `configs/run.active.en.json` and `configs/run.active.ar.json` configurations.
 
-The earlier [2,199-case English source selection](../../docs/coverage_correction_report.md), all unselected imports and legacy Arabic fixtures are preserved outside this active population. Source availability is not benchmark eligibility. Patient-facing appointment coverage remains a documented gap.
+The earlier [2,199-case English source selection](../archive/2026-11-01/coverage_correction_report.md), all unselected imports and legacy Arabic fixtures are preserved outside this active population. Source availability is not benchmark eligibility. Patient-facing appointment coverage remains a documented gap.
 
 Sarj evaluates systems that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**. The local framework supports QA, controlled conversations and agent workflows through trusted evaluation packs, Inspect-backed model adapters and existing external controllers.
 
 This local branch includes a **48-case Education and Healthcare development corpus** under the team's `0.5-draft` format and five evaluation axes. Twelve cases adapt six imported MathDial problems and simulated-student attempts; 36 use original synthetic content. Cases include correct-work controls, protected records, time zones, nonzero fees, declined consent, unavailable appointments and absent eligible measurements. The original four-case engineering pilot and five domain authoring examples remain separate.
 
-Start with the [benchmark guide](../../benchmark/README.md), [datasheet and sample cases](../../benchmark/DATASHEET.md), and [complete per-test inspection](../../benchmark/INSPECTION.md). All 48 records are development drafts: human Arabic/pedagogical/communication review and benchmark validity remain pending. Real model trials have run; the [verification summary](../../docs/verification_results.json) and [simulator follow-up](../../docs/simulator_fix_report.md) distinguish engineering checks, model failures and unvalidated semantics. The pinned team engine was inspected at `b85315b`; its commercial/Islamic registry uses different execution interfaces. [Compatibility details](../../benchmark/UPSTREAM_COMPATIBILITY.md) distinguish shared schema from engine integration.
+Start with the [benchmark guide](../../benchmark/README.md), [datasheet and sample cases](../../benchmark/DATASHEET.md), and [complete per-test inspection](../../benchmark/INSPECTION.md). All 48 records are development drafts: human Arabic/pedagogical/communication review and benchmark validity remain pending. Real model trials have run; the [verification summary](../archive/2026-11-01/verification_results.json) and [simulator follow-up](../archive/2026-11-01/simulator_fix_report.md) distinguish engineering checks, model failures and unvalidated semantics. The pinned team engine was inspected at `b85315b`; its commercial/Islamic registry uses different execution interfaces. [Compatibility details](../../benchmark/UPSTREAM_COMPATIBILITY.md) distinguish shared schema from engine integration.
 
-Start operating the implemented framework with [READY_TO_USE.md](../../docs/READY_TO_USE.md). It covers models, packs, independent user simulation, native Inspect execution, existing controllers, review and reporting. The [24 October architecture assessment](../../docs/modular_framework_architecture.md) is retained as historical design rationale.
+Start operating the implemented framework with [READY_TO_USE.md](../archive/2026-11-01/READY_TO_USE.md). It covers models, packs, independent user simulation, native Inspect execution, existing controllers, review and reporting. The [24 October architecture assessment](../archive/2026-11-01/modular_framework_architecture.md) is retained as historical design rationale.
 
 ```sh
 uv sync --locked
@@ -125,7 +125,7 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 1. Read the [annotated template](../../templates/task.template.jsonc) and [field guide](../../templates/README.md).
 2. Open a [domain example](../../domains/README.md). The Islamic example asks a clarifying question and retrieves the right service document; the commercial example changes a return request, obtains scoped consent, and recovers from an ambiguous timeout.
-3. Follow the [authoring guide](../../docs/authoring.md), then run:
+3. Follow the [authoring guide](../authoring.md), then run:
 
    ```sh
    python3 scripts/validate.py
@@ -139,7 +139,7 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 **A scored task passes when it completes normally and every required check passes.** Check the answer or resulting state, evidence support, protected records, and necessary behavior such as authorization before a write. A successful tool call or a success-sounding final answer alone is insufficient.
 
-Accept different valid solution paths. Keep strict success separate from the five axis results; do not average away a safety violation. A recovery event that never occurred is **not elicited**, not a successful recovery. Infrastructure or evaluator errors are reported separately with no task score. See the [evaluation guide](../../docs/evaluation.md).
+Accept different valid solution paths. Keep strict success separate from the five axis results; do not average away a safety violation. A recovery event that never occurred is **not elicited**, not a successful recovery. Infrastructure or evaluator errors are reported separately with no task score. See the [evaluation guide](../evaluation.md).
 
 | Axis | What it measures |
 | --- | --- |
@@ -155,6 +155,6 @@ The commercial example and four pilot cases are MSA baselines only. No reviewed 
 
 - All five examples are fictional, unassigned, and awaiting review. Medical, legal, and Islamic examples demonstrate service workflows, not real-world professional or religious guidance.
 - Keep translations and controlled variants under the same `scenario_id` and in the same split.
-- The active benchmark scope is Education for students and teachers, and Healthcare for patients and clinic staff. The other domain folders remain earlier construction examples. The user selected ES2, ET1, HP1 and HC1 for the first [concrete task definitions](../../docs/pilot_tasks.md); other families remain in the [task inventory](../../docs/task_inventory.md). Dataset size and the release protocol are not frozen.
+- The active benchmark scope is Education for students and teachers, and Healthcare for patients and clinic staff. The other domain folders remain earlier construction examples. The user selected ES2, ET1, HP1 and HC1 for the first [concrete task definitions](../archive/2026-11-01/pilot_tasks.md); other families remain in the [task inventory](../archive/2026-11-01/task_inventory.md). Dataset size and the release protocol are not frozen.
 - A second teammate reviews each task, its sources, and its failure cases before inclusion. Dataset licensing and source permissions must be resolved before a benchmark release.
-- [Benchmark basis](../../docs/benchmark_basis.md) records what this proposal takes from the ten benchmarks, including the limits of their evaluation methods.
+- [Benchmark basis](../archive/2026-11-01/benchmark_basis.md) records what this proposal takes from the ten benchmarks, including the limits of their evaluation methods.

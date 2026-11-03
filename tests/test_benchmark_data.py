@@ -167,8 +167,9 @@ class BenchmarkDataTests(unittest.TestCase):
 
     def test_freeze_detects_added_runtime_and_data_files(self):
         data.freeze(self.root)
-        for relative in ("runtime/new_adapter.py", "benchmark/new_rows.json"):
+        for relative in ("runtime/new_adapter.py", "benchmark/new_rows.json", "translations/new_revision.json"):
             path = self.root / relative
+            path.parent.mkdir(parents=True,exist_ok=True)
             path.write_text("{}" if path.suffix == ".json" else "# new code\n")
             with self.assertRaisesRegex(ValueError, "inventory drift"):
                 data.validate_corpus(self.root)

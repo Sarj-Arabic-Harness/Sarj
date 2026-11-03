@@ -2,4 +2,4 @@
 
 `manifest.json` selects exactly thirty IDs from the canonical en pack using `members.json`. Source: TeachArena S1 pedagogical judgment. These are the same underlying cases as the other language, with equivalent state, budgets, permissions and grading contracts.
 
-Run through [the independent config](../../../../../configs/tasks/et6.en.json). [Actual text pairs](../SAMPLES.html) are readable locally. Translation and task semantics require human review.
+Run through [the independent config](../../../../../configs/archive/baseline150/tasks/et6.en.json). [Actual text pairs](../SAMPLES.html) are readable locally. Translation and task semantics require human review.

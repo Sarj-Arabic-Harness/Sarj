@@ -161,6 +161,8 @@ def provenance(root):
                 files[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     for name in ("pyproject.toml", "uv.lock"):
         files[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
+    if (root/'benchmark.current.json').is_file():
+        files['benchmark.current.json']=hashlib.sha256((root/'benchmark.current.json').read_bytes()).hexdigest()
     revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, check=True).stdout.strip()
     return {"git_revision": revision, "working_files_sha256": files,
             "inspect_ai_version": importlib.metadata.version("inspect-ai")}

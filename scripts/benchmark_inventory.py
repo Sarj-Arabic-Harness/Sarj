@@ -12,6 +12,33 @@ sys.path.insert(0, str(ROOT))
 from integrations.curated.family_packs import FAMILIES, register
 from runtime.packs import PackRegistry
 from scripts.render_curated_review import CSS, pair_table, public_pairs
+from runtime.paths import current_benchmark, benchmark_config, read_config
+
+
+def current_inventory(root=ROOT):
+    """Read the current registry; retain inventory() for baseline reproductions."""
+    from collections import Counter
+    from copy import deepcopy
+    from runtime.experiments import registry_for,resolve_config,select_tasks
+    root=Path(root);entry=current_benchmark(root);paired={}
+    for language in ('en','ar'):
+        config=read_config(benchmark_config(language,root=root),root)
+        config['agent']={'type':'reference'}
+        rows=select_tasks(config,registry_for(resolve_config(config,root),root))
+        paired[language]={t['benchmark_metadata']['underlying_case_id']:t for _,t in rows}
+        if len(paired[language])!=entry['underlying_cases'] or Counter(t['domain_context']['pilot_family'] for _,t in rows)!=Counter(entry['families']):
+            raise ValueError('Current registry differs from actual task membership')
+    if paired['en'].keys()!=paired['ar'].keys():raise ValueError('Current language pairing differs')
+    result=deepcopy(json.loads((root/entry['catalog']).read_text()))
+    for family,value in result['families'].items():
+        value['configs']={lang:str(Path(entry['family_configs'])/(family.lower()+'.'+lang+'.json')) for lang in paired}
+    result.update(population_id=entry['benchmark_id'],registry='benchmark.current.json',
+        aggregate_configs=entry['configs'],selection_manifest=entry['data_manifest'],
+        underlying_cases=len(paired['en']),language_versions=sum(map(len,paired.values())),
+        human_validation='pending')
+    if entry.get('translation_revision'):
+        result.update(translation_revision=entry['translation_revision'],inspection=entry['inspection'],translation_review=entry['translation_review'])
+    return result
 
 
 def inventory(root=ROOT, *, render=False):
@@ -86,7 +113,7 @@ def inventory(root=ROOT, *, render=False):
             "independent_translation_approvals": 0,
             "cases": rows,
             "configs": {
-                language: f"configs/tasks/{family.lower()}.{language}.json"
+                language: f"configs/archive/baseline150/tasks/{family.lower()}.{language}.json"
                 for language in seen
             },
             "samples": f"packs/curated/families/{family.lower()}/SAMPLES.html",
@@ -98,8 +125,8 @@ def inventory(root=ROOT, *, render=False):
         population_id="sarj-focused-paired-development",
         selection_manifest="curated/manifest.json",
         aggregate_configs={
-            "en": "configs/run.organized.en.json",
-            "ar": "configs/run.organized.ar.json",
+            "en": "configs/archive/baseline150/run.organized.en.json",
+            "ar": "configs/archive/baseline150/run.organized.ar.json",
         },
         underlying_cases=len(seen["en"]),
         language_versions=sum(len(x) for x in seen.values()),
@@ -107,17 +134,17 @@ def inventory(root=ROOT, *, render=False):
         exclusions="Source-bank imports, legacy packs and tutoring-contract fixtures are separate populations.",
         other_populations={
             "legacy_regression": {
-                "config": "configs/run.offline.json",
+                "config": "configs/archive/framework/run.offline.json",
                 "included_in_active_count": False,
             },
             "pinned_team_workflows": {
-                "config": "configs/run.team.json",
+                "config": "configs/archive/team-reviewed/run.team.json",
                 "included_in_active_count": False,
             },
             "learner_engineering_fixture": {
                 "configs": [
-                    "configs/tasks/learner.en.controls.json",
-                    "configs/tasks/learner.ar.controls.json",
+                    "configs/fixtures/learner.en.controls.json",
+                    "configs/fixtures/learner.ar.controls.json",
                 ],
                 "underlying_fixtures": 1,
                 "included_in_active_count": False,
@@ -150,8 +177,19 @@ if __name__ == "__main__":
         help="Write per-family public sample inspection pages",
     )
     parser.add_argument("--output", type=Path)
+    parser.add_argument("--baseline150", action="store_true", help="Explicit preserved 30-per-family baseline")
     args = parser.parse_args()
-    result = inventory(render=args.render)
+    if args.baseline150:result=inventory(render=args.render)
+    else:
+        result=current_inventory()
+        if args.render:
+            from contextlib import redirect_stdout
+            if current_benchmark().get('translation_revision'):
+                from scripts.build_arabic_review import build
+                with redirect_stdout(sys.stderr):build()
+            else:
+                from scripts.inspect_expanded100 import main as render_current
+                with redirect_stdout(sys.stderr):render_current()
     text = json.dumps(result, ensure_ascii=False, indent=2) + "\n"
     if args.output:
         with args.output.open("x", encoding="utf-8") as out:

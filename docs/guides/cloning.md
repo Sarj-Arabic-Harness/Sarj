@@ -1,47 +1,39 @@
-# What a fresh checkout can run
+# Fresh checkout and private data
 
-The repository includes the framework, all original English source-bank imports,
-Arabic translation drafts, public paired sample pages, independent pack
-configurations and the integrated native team/government source. Independent
-semantic and translation approvals remain pending.
+The current benchmark has 500 underlying cases and 1,000 EN/AR versions.
+[benchmark.current.json](../../benchmark.current.json) points to it. The repository
+retains code, source imports, selection/translation manifests and pack/config
+contracts. Full compiled clinical tasks, EHR source caches and private inspection
+files are deliberately ignored. A fresh clone alone is not 1,000 runnable trials.
 
 ```sh
 uv sync --locked
-uv run python scripts/benchmark.py freeze
-uv run python scripts/sarj.py run --config configs/run.team.current.json --output runs/my-team
-uv run python scripts/sarj.py run --config configs/run.government.json --output runs/my-government
 ```
 
-The active **150-case paired clinical/education selection is prepared locally**.
-Its full compiled case files and real source EHR cache are deliberately ignored:
-a repository-code license does not establish blanket clinical-data redistribution
-rights. A fresh clone does not contain 300 ready clinical/education executions.
-The [public sample pages](../../packs/curated/families/INDEX.md) contain every
-actual request/context in both languages; they contain no private EHR records or
-grading answers. Inspect the [curated preparation guide](../../curated/README.md)
-for pinned source acquisition and rebuilding. Arabic drafts and their exact
-source hashes are retained in `curated/translations.ar.json`; no translation
-model needs to be rerun merely to restore those drafts.
+Restore the original baseline's authorized pinned source cache using the
+[baseline preparation guide](../../curated/README.md), then follow the
+[500-case source preparation guide](../../expansion/100/README.md). Existing
+translation drafts are retained, so restoration does not require new translation
+model calls. Do not overwrite owner notes or substitute generated EHRs when a
+source cache is missing. Source-code licenses do not establish blanket clinical
+data redistribution rights. Retained source/staging caches have their own guides.
 
-After acquiring the authorized original source image/cache, rebuild and verify:
+After the required sources are available:
 
 ```sh
-uv run python scripts/build_curated.py prepare
-uv run python scripts/build_curated.py build
-uv run python scripts/inspect_curated.py
-uv run python scripts/prepare_curated_review.py
+uv run python scripts/build_curated.py verify
+uv run python scripts/build_expanded100.py verify
+uv run python scripts/inspect_expanded100.py
 uv run python scripts/benchmark.py freeze
-uv run python scripts/verify_system.py run --phase offline --output runs/my-offline-verification
+uv run python scripts/sarj.py check --control positive
+uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The full root software suite also exercises local coverage caches and paired
-clinical data. Restore these using their source guides before treating a full
-suite run as complete. Missing private files are preparation blockers, not model
-failures. No tests are suppressed to make an unprepared clone look complete.
-Source-bank and coverage staging remain separate from the active selection.
+If compiled files are absent, use the source guides' explicit build steps before
+verification. A missing private file is a preparation blocker, not a model failure.
+The native source is bundled under `integrations/native_engine/source/`; the older
+reviewed bridge additionally needs its pinned Git object, as documented in its guide.
 
-The legacy freeze manifest also covers local prepared files. For a new checkout,
-explicit `scripts/benchmark.py freeze` records its own available file inventory
-without modifying task contracts. That does not fabricate clinical data or
-certify semantic validity. The original local run fingerprints and reports stay
-historical evidence; re-freezing is never a way to validate changed old receipts.
+The legacy `benchmark.py freeze` records a fresh local software/corpus inventory;
+it does not validate semantics or certify prior receipts under changed code. The
+current data manifests and historical run fingerprints remain independent evidence.

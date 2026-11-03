@@ -1,19 +1,21 @@
-# Trusted evaluation packs
+# Evaluation packs
 
-The active focused bilingual development draft is documented in [curated/README.md](../curated/README.md), with explicit `run.active.en` and `run.active.ar` configurations. The earlier packs below remain separate source/staging or legacy regression collections.
+The current selection is [benchmark.current.json](../benchmark.current.json):
+`sarj-expanded100-ar` and `sarj-expanded100-en`, 500 versions each. Five family
+views contain 100 versions per family/language. Views do not add cases.
 
-`runtime.packs.PackRegistry` registers trusted implementations. JSON assets cannot import executable code.
+| Pack group | Scope |
+| --- | --- |
+| [expanded100/](expanded100/README.md) | Current 500 paired underlying cases, pending human validation |
+| [curated/](curated/README.md) | Preserved original 150-case baseline and family views |
+| [tutoring_contract/](tutoring_contract/README.md), `dialogue_smoke/` | Engineering fixtures; zero benchmark cases |
+| `education/`, `healthcare/` | Retained legacy corpus, 48 records in total |
+| `coverage/`, `source_qa/` | Imported English staging/reserve populations; excluded |
 
-| Pack | Content | Status |
-| --- | --- | --- |
-| `education` | Existing 12 ES2 fixed-response and 12 ET1 feedback workflows. | Development benchmark; independent content review pending. |
-| `healthcare` | Existing 12 HP1 appointment and 12 HC1 record workflows. | Development benchmark; independent content review pending. |
-| `dialogue-smoke` | Two synthetic student conversations with controlled utterances. | Engineering fixtures only; excluded from the 48-case benchmark. |
-| `source-qa-en` | Original 332-case English source QA reserve; ES1/ES2/ET6. | Explicit reserve configuration; human-review adaptation. |
-| `coverage-qa-en` | Current 1,345-case curated English QA selection across 12 functional families. | Local text/private rubrics; human validation and Arabic translation pending. |
+Native team/government packs are registered by [their bridge](../integrations/native_engine/README.md).
+`runtime.packs.EvaluationPack` is the common interface; task JSON cannot import
+code. Canonical execution keys reject duplicate selection through aliases.
 
-Run `uv run python scripts/sarj.py packs` and read [the operational guide](../docs/READY_TO_USE.md).
-
-The current curated pack is selected with [its configuration](../configs/run.source_qa.json),
-and registered by [the coverage adapter](../integrations/coverage/README.md).
-It supplies no fabricated reference answers and is not in the default reference run.
+`uv run python scripts/sarj.py packs` lists the selected current pack. `--all`
+includes other packs registered by that configuration, not every optional plugin.
+Use an explicit config for a different population. See [the guide](../docs/BENCHMARK.md).

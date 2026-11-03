@@ -1,31 +1,15 @@
-# Low-cost hosted benchmark execution
+# Bounded hosted execution of the current benchmark
 
-[Completed 28 October run](../reports/hosted/2026-10-28/REPORT.md): 313 actual
-versions, outcomes, accounting, fixes and local inline sample/output viewer.
+The default cohort is the [500-case benchmark](BENCHMARK.md): 500 Arabic and 500
+matched English versions. `scripts/run_hosted_benchmark.py` uses the existing
+`run_experiment` path, native function calls and a shared monetary guard. It starts
+no local model or inference server. Provider credentials stay outside files.
 
-`scripts/run_hosted_benchmark.py` uses the existing `run_experiment` path with
-native function calls. It runs 150 English versions, 150 Arabic versions, ten
-current team workflows with the hybrid controlled user, and three government
-workflows without an interactive user. These are separate named populations;
-English/Arabic pairs and repeated smoke trials do not inflate case counts.
-
-The explicitly selected hosted snapshot is `gpt-4.1-mini-2025-04-14` for the
-evaluated agent. The hybrid interpreter is configured separately with the same
-snapshot, a fresh restricted context and 1,024 output tokens. Evaluated agents
-have 4,000 output tokens, temperature zero and the unchanged per-task limits.
-There are no infrastructure retries, fallback models or repaired actions.
-No local weights or inference server are loaded by this command. Hosted evaluation sends the public task inputs and tool-delivered source evidence to the selected API; full private authoring records are not forwarded.
-
-[Official model capabilities](https://developers.openai.com/api/docs/models/gpt-4.1-mini)
-include function calling. [Published standard token prices](https://developers.openai.com/api/docs/pricing)
-checked for this run are $0.40/M input and $1.60/M output; cached-input pricing
-can reduce the actual bill. This command deliberately does not enable built-in
-paid tools or regional processing.
-
-## Run
-
-With the existing source caches prepared, supply the credential through the
-process environment or hidden terminal input, never a tracked configuration:
+The existing priced profile pins `gpt-4.1-mini-2025-04-14`, temperature 0, 4,000
+agent output tokens and no infrastructure retries. Its accounting constants and
+pricing-source URL are recorded in `runtime/hosted_budget.py`; this is an explicit
+profile, not a claim that it is the latest model or pricing. Revalidate pricing
+before changing the profile. No human judgments are generated.
 
 ```sh
 uv run python scripts/run_hosted_benchmark.py --smoke --api-key-stdin \
@@ -34,39 +18,29 @@ uv run python scripts/run_hosted_benchmark.py --api-key-stdin \
   --budget-db runs/my-hosted-smoke/budget.sqlite --output runs/my-hosted-full
 ```
 
-`--smoke` selects one case from every paired family in both languages, one
-Islamic and one commercial workflow, and one government workflow: 13 versions.
-The full run selects all 313 versions. Keep these as separate experiments and
-preserve earlier attempts. Reusing `--budget-db` shares the spending cap across
-smoke and full runs; it never resumes/retries a case or merges populations.
+The smoke selects one new underlying case per family in both languages: **5 pairs,
+10 versions**. Full execution selects all **1,000 versions**. Reusing the ledger
+shares the spending ceiling; it does not resume or merge trials. The cap can stop
+an incomplete run, and incomplete populations must be reported as such.
 
-The cross-process SQLite ledger reserves a conservative cost bound before each
-agent/interpreter request. It includes request bytes, framing allowance and the
-maximum output tokens. Reported usage settles the reservation; unknown usage
-retains its full reserved cost. Input is charged at uncached list prices for a
-conservative estimate. The ledger contains accounting only: no key, prompt or
-response. Its estimate is not an invoice. The native worker forwards the same
-guarded transport to both the primary and supplementary overlay interpreters.
+Each request reserves a conservative bound before dispatch. Measured usage settles
+it; uncertain requests keep their reservation. The ledger contains accounting,
+not credentials or task text. Evaluated-agent, simulator and translation charges
+are distinct roles. Shared historical ledgers may contain earlier work: report
+run-specific differences as well as the cumulative balance. Estimates are not invoices.
 
-Execution stops after an infrastructure/grader problem, preserving completed
-receipts and reporting the unexecuted population. It does not turn the remaining
-cases into failures or invent results. A budget stop is an engineering condition,
-not evidence that the model failed the underlying task.
+`--cohort baseline` explicitly selects the historical 150-pair population plus
+current team/government profiles: 313 full versions or 13 smoke versions. It is
+not the current default. Hybrid interpreter configuration and usage remain
+separate from the evaluated agent in that historical profile.
 
-## Inspect
+Runs preserve exact configs, hashes, actual records, grades and failure classes.
+Private authoring data is not forwarded; hosted inference receives public task
+inputs and tool-delivered evidence. The runner stops after infrastructure/grader
+issues without filling unexecuted cases or weakening criteria. Semantic, clinical,
+translation and simulator validity reviews remain pending.
 
-Each group keeps its exact configuration, source/code hashes and individual
-records/evaluations in the output folder. `results.json` reports completed trials,
-classifications, source-native clinical outcomes and budget accounting. Full
-records contain private state and belong in ignored local storage. The observer
-prints per-trial progress and spending estimates without credentials.
-
-Human translation, education semantics, clinical validity and simulator behavior
-remain independent reviews. A well-formed response is not an automatically
-approved semantic answer. No human scores are manufactured by this runner.
-
-`scripts/report_hosted_benchmark.py --run RUN --output NEW_FOLDER` renders saved
-requests and actual model responses inline as HTML and Markdown. Optionally pass
-`--regrades RUN/regrade` for versioned native evaluations bound to original
-record/evaluation hashes. It makes no model calls, excludes regrade files from
-population counts, and never changes owner notes or approvals.
+See the [31 October 10-version smoke](../reports/expansion/2026-10-31/REPORT.md)
+and [28 October historical run](../reports/hosted/2026-10-28/REPORT.md).
+For saved output inspection use `scripts/report_hosted_benchmark.py --run RUN
+--output NEW_FOLDER`; it makes no inference calls and preserves original receipts.

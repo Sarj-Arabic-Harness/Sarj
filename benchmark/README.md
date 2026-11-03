@@ -1,6 +1,8 @@
 # Sarj education and healthcare development corpus
 
-For the implemented modular model/pack runner, start with [the operating guide](../docs/READY_TO_USE.md). This corpus retains exactly 48 cases; conversation engineering fixtures and the team's ten commercial/Islamic records are separate packs.
+> Legacy 48-case authoring/regression corpus. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+
+For the implemented modular model/pack runner, start with [the operating guide](../docs/BENCHMARK.md). This corpus retains exactly 48 cases; conversation engineering fixtures and the team's ten commercial/Islamic records are separate packs.
 
 This folder contains **48 runnable Arabic MSA development cases**, with 12 cases for each requester role: student (ES2), teacher (ET1), patient (HP1) and clinic staff (HC1). They use the team's `0.5-draft` task envelope and the local sequential runtime. Every task is split `dev` and remains a draft; no model was evaluated to construct these records.
 

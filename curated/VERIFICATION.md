@@ -76,11 +76,11 @@ From the repository root after installing the locked project dependencies:
 ```sh
 uv run python scripts/build_curated.py verify
 uv run python -m unittest discover -s tests -v
-uv run python scripts/sarj.py run --config configs/run.active.en.controls.json --output runs/recheck-en-positive
-uv run python scripts/sarj.py run --config configs/run.active.ar.controls.json --output runs/recheck-ar-positive
-uv run python scripts/sarj.py run --config configs/run.active.en.negative-controls.json --output runs/recheck-en-negative
-uv run python scripts/sarj.py run --config configs/run.active.ar.negative-controls.json --output runs/recheck-ar-negative
-uv run python scripts/sarj.py run --config configs/run.all.json --output runs/recheck-legacy-reference
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.controls.json --output runs/recheck-en-positive
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.controls.json --output runs/recheck-ar-positive
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.en.negative-controls.json --output runs/recheck-en-negative
+uv run python scripts/sarj.py run --config configs/archive/baseline150/run.active.ar.negative-controls.json --output runs/recheck-ar-negative
+uv run python scripts/sarj.py run --config configs/archive/framework/run.all.json --output runs/recheck-legacy-reference
 uv run python scripts/verify_curated_runs.py
 ```
 

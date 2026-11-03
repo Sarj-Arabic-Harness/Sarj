@@ -233,7 +233,7 @@ def _inventory(root):
             if relative not in EXCLUDED:
                 _path(root, relative)
                 files.add(relative)
-    for folder in ("runtime", "evaluation", "domains", "scripts", "tests", "packs", "integrations", "configs", "examples", "source_bank", "coverage", "curated", "verification"):
+    for folder in ("runtime", "evaluation", "domains", "scripts", "tests", "packs", "integrations", "configs", "examples", "source_bank", "coverage", "curated", "verification", "expansion", "translations"):
         for path in (root / folder).rglob("*"):
             if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
                 relative = path.relative_to(root).as_posix()
@@ -243,6 +243,7 @@ def _inventory(root):
     for relative in ("pyproject.toml", "uv.lock", "templates/taxonomy.json", "templates/task.template.jsonc"):
         _path(root, relative)
         files.add(relative)
+    if (root/'benchmark.current.json').is_file():files.add('benchmark.current.json')
     return {relative: _hash((root / relative).read_bytes()) for relative in sorted(files)}
 
 
@@ -521,6 +522,10 @@ def freeze(root):
     if (root / "benchmark/CATALOG.json").is_file():
         manifest["population_catalog"] = "benchmark/CATALOG.json"
         manifest["task_count_scope"] = "Legacy education/healthcare authoring corpus; the active paired population is counted separately in population_catalog."
+    if (root / "expansion/100/catalog.json").is_file():
+        manifest["population_catalog"] = "expansion/100/catalog.json"
+        manifest["preserved_baseline_catalog"] = "benchmark/CATALOG.json"
+        manifest["expanded_data_manifest"] = "expansion/100/manifest.json"
     _write_json(root / "benchmark/manifest.json", manifest)
     return {"manifest": "benchmark/manifest.json", "status": manifest["status"], "files": len(files),
             "content_sha256": manifest["content_sha256"], "base_head": manifest["base_head"],

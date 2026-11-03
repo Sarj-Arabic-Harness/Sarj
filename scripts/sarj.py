@@ -16,6 +16,7 @@ sys.path.insert(0, str(ROOT))
 from runtime.adapters import strict_json
 from runtime.experiments import resolve_config, registry_for, select_tasks, preflight, run_experiment, write_json, grade_record, provenance
 from runtime.packs import builtin_registry
+from runtime.paths import benchmark_config, read_config
 from evaluation.check_functions import review_template
 
 
@@ -23,13 +24,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     packs = sub.add_parser("packs")
-    packs.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+    packs.add_argument("--config", type=Path)
+    packs.add_argument("--language", choices=("ar", "en"))
+    packs.add_argument("--all", action="store_true", help="Include other registered populations")
     tasks = sub.add_parser("tasks")
     tasks.add_argument("--pack", action="append")
-    tasks.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+    tasks.add_argument("--config", type=Path)
+    tasks.add_argument("--language", choices=("ar", "en"))
     for name in ("check", "run"):
         command = sub.add_parser(name)
-        command.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json")
+        command.add_argument("--config", type=Path)
+        command.add_argument("--language", choices=("ar", "en"))
+        command.add_argument("--control", choices=("positive", "negative"), help="Explicit engineering controls, never model performance")
         command.add_argument("--pack", action="append")
         command.add_argument("--family", action="append")
         command.add_argument("--task", action="append")
@@ -42,25 +48,30 @@ def main(argv=None):
     grade.add_argument("--record", type=Path, required=True)
     grade.add_argument("--reviews", type=Path)
     grade.add_argument("--output", type=Path, required=True)
-    grade.add_argument("--config", type=Path, default=ROOT / "configs/run.offline.json", help="Required for custom trusted plugins")
+    grade.add_argument("--config", type=Path, help="Defaults to the current Arabic pack; select a config for other backends")
     args = parser.parse_args(argv)
+    if getattr(args,"control",None) and (args.config or args.model):
+        parser.error('Choose --control alone, or an explicit --config/--model')
+    config_path=args.config or benchmark_config(getattr(args,'language','ar'),getattr(args,'control',None))
     if args.command in {"packs", "tasks"}:
-        config = strict_json(args.config.read_text(encoding="utf-8"))
+        config = read_config(config_path)
         # Discovery loads explicit trusted registrations without requiring model credentials.
         discovery = deepcopy(config)
         discovery["agent"] = {"type": "reference"}
         discovery["user_simulator"] = {"mode": "scripted"}
         registry = registry_for(resolve_config(discovery))
         if args.command == "packs":
-            print(json.dumps([p.validate() for p in registry.packs()], ensure_ascii=False, indent=2))
+            visible=registry.packs() if args.all else [registry.get(p) for p in config['packs']]
+            print(json.dumps([p.validate() for p in visible], ensure_ascii=False, indent=2))
             return 0
         selected = [registry.get(p) for p in (args.pack or config["packs"])]
         print(json.dumps([{"pack": p.id, "task_id": t["task_id"], "mode": p.mode(t), "status": p.manifest["status"]}
                           for p in selected for t in p.tasks()], ensure_ascii=False, indent=2))
         return 0
-    config = strict_json(args.config.read_text(encoding="utf-8"))
+    config = read_config(config_path)
     if args.command == "grade":
-        registry = registry_for(resolve_config(config))
+        grading=deepcopy(config);grading['agent']={'type':'reference'}
+        registry = registry_for(resolve_config(grading))
         record = strict_json(args.record.read_text(encoding="utf-8"))
         pack = registry.get(record["pack_id"])
         task = record["task_snapshot"]

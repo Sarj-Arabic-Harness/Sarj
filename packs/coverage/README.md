@@ -11,6 +11,6 @@ manifest. `policy.md`, `tools.json` and `db.json` define a response-only environ
 
 Use the [coverage guide](../../coverage/README.md),
 [integration guide](../../integrations/coverage/README.md), and
-[distribution/source report](../../docs/coverage_correction_report.md).
+[distribution/source report](../../docs/archive/2026-11-01/coverage_correction_report.md).
 The engineering probe can fail source label/span checks because its responses are
 deliberate nonanswers. Such failures test the grader; they are not model results.

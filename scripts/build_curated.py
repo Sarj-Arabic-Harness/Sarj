@@ -449,27 +449,27 @@ def build():
                   "execution_purpose": "model_evaluation",
                   "agent": {"type": "inspect", "model": "$SARJ_MODEL", "controller_language": language, "request_timeout": 120, "generation": {"max_tokens": 4000, "temperature": 0}},
                   "user_simulator": {"mode": "scripted"}, "trials_per_task": 1, "infrastructure_retries": 0}
-        write(ROOT / f"configs/run.active.{language}.json", config)
+        write(ROOT / f"configs/archive/baseline150/run.active.{language}.json", config)
         native = deepcopy(config)
         native["agent"]["action_interface"] = "native"
         native["agent"]["request_timeout"] = 180
-        write(ROOT / f"configs/run.active.{language}.native.json", native)
+        write(ROOT / f"configs/archive/baseline150/run.active.{language}.native.json", native)
         config["agent"] = {"type": "command", "command": [".venv/bin/python", "examples/curated_control.py", "--mode", "positive"]}
         config["execution_purpose"] = "engineering_control"
-        write(ROOT / f"configs/run.active.{language}.controls.json", config)
+        write(ROOT / f"configs/archive/baseline150/run.active.{language}.controls.json", config)
         config["agent"]["command"][-1] = "negative"
-        write(ROOT / f"configs/run.active.{language}.negative-controls.json", config)
+        write(ROOT / f"configs/archive/baseline150/run.active.{language}.negative-controls.json", config)
     patient_audit = audit_patients()
     lineage(rows)
     write(DATA / "index.json", index)
     from scripts.prepare_curated_review import build_folds
     development_folds = build_folds(ROOT)
     for language in tasks:
-        native = load(ROOT / f"configs/run.active.{language}.native.json")
+        native = load(ROOT / f"configs/archive/baseline150/run.active.{language}.native.json")
         for fold in range(development_folds["fold_count"]):
             config = deepcopy(native)
             config["task_ids"] = [task["task_id"] for task in tasks[language] if development_folds["assignments"][task["benchmark_metadata"]["underlying_case_id"]] == fold]
-            write(ROOT / f"configs/run.active.{language}.fold-{fold}.json", config)
+            write(ROOT / f"configs/archive/baseline150/run.active.{language}.fold-{fold}.json", config)
     preserved = {name: sha((ROOT / name).read_bytes()) for name in ["source_bank/records.jsonl", "source_bank/manifest.json", "coverage/manifest.json"]}
     files = {ref: sha((ROOT / ref).read_bytes()) for ref in ["packs/curated/empty_state.json", "packs/curated/no_reference_responses.json"]}
     for source in sources:
