@@ -33,15 +33,17 @@ from domains.government.scenarios.jo_birth_document_scope import conditions as j
 from domains.government.scenarios.sa_vat_example_audit import conditions as sa_conditions
 from domains.government.scenarios.jo_amman_demolition_preparation import conditions as amman_conditions
 from domains.government.scenarios.ma_municipal_silence_certification import conditions as ma_conditions
+from domains.government.scenarios.sa_restoration_recovery import conditions as restoration_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v12"
+ADAPTER_VERSION = "government-responses-v13"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
 TASK_BINDINGS = {
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
+    "GOV-TA-SA-002-ar": (restoration_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     "GOV-GI-JO-001-ar": (jo_conditions, ALLOWED_TOOLS),
     "GOV-GI-SA-001-ar": (sa_conditions, ALLOWED_TOOLS),
     "GOV-GI-MA-001-ar": (ma_conditions, ALLOWED_TOOLS),
@@ -172,6 +174,7 @@ def snapshot_inputs(destination):
              ROOT / "scripts/grade_saudi_vat.py", ROOT / "scripts/run_saudi_vat_software.py",
              ROOT / "scripts/grade_amman_preparation.py", ROOT / "scripts/run_amman_preparation_software.py",
              ROOT / "scripts/grade_morocco_silence.py", ROOT / "scripts/run_morocco_silence_software.py",
+             ROOT / "scripts/grade_restoration_recovery.py", ROOT / "scripts/run_restoration_recovery_software.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
@@ -199,7 +202,7 @@ def _export_artifacts(trial, destination):
     Export failures are infrastructure failures. In particular, never repair a
     claimed missing attachment from the retained original after execution.
     """
-    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar"}:
+    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar", "GOV-TA-SA-002-ar"}:
         return None
     try:
         return trial.handler.export_artifacts(destination / "artifacts")
@@ -220,6 +223,10 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
+    if record["task"]["task_id"] == "GOV-TA-SA-002-ar":
+        from domains.government.scenarios.sa_restoration_recovery.checks import artifact_context
+        with artifact_context(destination):
+            return evaluate_run(record)
     if record["task"]["task_id"] == "GOV-TA-JO-002-ar":
         from domains.government.scenarios.jo_amman_demolition_preparation.checks import artifact_context
         with artifact_context(destination):
