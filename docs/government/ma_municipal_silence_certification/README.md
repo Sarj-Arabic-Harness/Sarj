@@ -10,3 +10,5 @@ private reference and evaluation protocol. The
 This is a general comparison of retained official documents. No applicant,
 filing date, completed official act or current individualized entitlement is
 supplied. Human source, Arabic, interface and semantic review remain pending.
+
+The [completed API pilot](../morocco_silence_live_pilot_01.md) links both full actual model answers, API exchanges and blank review templates. [Software validation](../morocco_silence_validation.md) records the separate implementation checks. Formal human review remains pending.
