@@ -21,4 +21,4 @@ For each future task, establish real official resources, a natural Arabic reques
 
 Freeze task/source/tool/evaluator inputs before any model experiment. Retain all attempts and distinguish software controls, actual model outputs and human reviews. Variants sharing a procedure, source lineage or solution template belong in a common split group. A failed model attempt is not by itself evidence that a task is invalid.
 
-The requested next construction stage is expansion toward 100 distinct base government tasks. Complete the [ten-task review](review_10_tasks.md) and agree the expansion coverage before adding more tasks; no new batch or review score is created by this cleanup.
+The [100-task construction plan](expansion_plan.md) now defines the expansion allocation and ten next research priorities. Audit their official sources and reuse options before selecting new packages. The existing task review statuses remain unchanged; neither an allocation nor a research slot is an executable or admitted task.

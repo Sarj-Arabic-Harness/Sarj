@@ -40,7 +40,7 @@ Task 1 is included above as an F01 baseline; it is not counted as an admitted co
 
 ## Expansion and splits
 
-The target discussed next is 100 distinct base government tasks total. Agree the jurisdiction/service/family allocation after reviewing this batch; the current ten do not set a representative quota. Prefer new procedures and necessary capabilities over paraphrases of existing requests. Country/language variants and repeated runs remain linked observations, not new independent procedure families.
+The [100-task construction plan](expansion_plan.md) and [allocation JSON](expansion_plan.json) now set working country, family, service and capability targets, with ten next research slots. The target includes these ten development tasks; it is not an admitted count or a representative quota. The plan owns future numerical targets; this page describes current demonstrated scope. Prefer new procedures and necessary capabilities over paraphrases of existing requests. Country/language variants and repeated runs remain linked observations, not new independent procedure families.
 
 Group tasks by common procedure, authority/source lineage, form and solution template before assigning splits. These publicly discussed tasks remain development material; they must not become supposedly untouched hidden tests. Reserve separate sources/procedures for held-out evaluation and check leakage through shared full documents.
 

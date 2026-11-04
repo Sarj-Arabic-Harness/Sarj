@@ -2,6 +2,8 @@
 
 Status: proposed construction blueprint, expanded at the user’s request from a Lebanon pilot to a multi-country Arabic government benchmark. The initial reuse audit was performed on 25 October 2026. Formal human scoring is deferred while coverage and source selection are planned. The planning update imports no tasks, creates no official procedures, and makes no model calls.
 
+The current numerical allocation and implementation sequence are in the [100-task construction plan](expansion_plan.md). This document retains the reuse methodology and initial audit findings; its historical sourcing observations are not new source verification.
+
 ## Goal and scope
 
 Construct an Arabic government agent benchmark across several countries, task types and capabilities. The user specifically requires carefully selected complex tasks, including multi-turn interaction, planning, retrieval and memory. Civil registration and municipal services remain the pilot areas; identity/document services, business administration, residency, benefits and revenue are additional service areas to investigate, not verified task content.
@@ -73,7 +75,7 @@ For every candidate service/procedure family, record:
 
 Prefer candidates that add a distinct procedure or genuinely elicited capability. Do not create many paraphrases of the same DGCS procedure and count them as independent coverage. Do not assign every taxonomy ability to every task. A missing deadline in a real source can test uncertainty; an invented missing deadline cannot be presented as documentary evidence.
 
-The proposed first country audit slate is **Lebanon, Jordan, Egypt, Saudi Arabia, the United Arab Emirates and Morocco**. This is a manageable design proposal spanning several jurisdictions and Arabic-language contexts, not a claim to represent all Arab countries. Actual procedural evidence has now been captured across all six proposed countries; source completeness varies by candidate. The first development design slate covers five countries, while Morocco remains a scoped research candidate and targeted source-acquisition priority. Country selection and reviewer capacity must be revisited when the candidate evidence is known.
+The proposed first country audit slate is **Lebanon, Jordan, Egypt, Saudi Arabia, the United Arab Emirates and Morocco**. This is a manageable design proposal spanning several jurisdictions and Arabic-language contexts, not a claim to represent all Arab countries. Actual procedural evidence has now been captured across all six proposed countries; source completeness varies by candidate. The initial development design slate covered five countries; the current ten-task set includes Morocco. See the task catalog for implemented scope and the expansion plan for future targets. Country selection and reviewer capacity must be revisited when the candidate evidence is known.
 
 The matrix organizes six complex archetypes:
 
@@ -119,4 +121,4 @@ Group overlapping procedures, paraphrases, translations and answer-revealing sou
 
 Continue on `government-domain`. Research, inventory and proposed coverage live in `docs/government/`; new accepted task packets will live in `domains/government/scenarios/`. Existing Task 1 source/code snapshots and runs stay unchanged. Reuse the current runner while the task requirements are being established; a larger harness is not required for these construction decisions.
 
-The next concrete deliverable is an evidence-backed candidate shortlist populating the defined multi-country matrix, followed by a justified batch selection. Every selected core task must pass the complexity and source gates. There is no commitment to synthesize all examples, directly import an unverified corpus, force every country/family cell to exist, or select a particular municipality before inspecting its evidence.
+The original shortlist and ten-task development batch now exist. The next concrete deliverable is source/reuse auditing of the research slots in the [100-task plan](expansion_plan.md), followed by evidence-qualified selection. Every selected core task must pass the complexity and source gates. There is no commitment to synthesize all examples, directly import an unverified corpus, force every country/family cell to exist, or select a particular municipality before inspecting its evidence.

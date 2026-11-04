@@ -11,7 +11,8 @@ source/Arabic review, formal model grading and admission remain pending.
 | **[Review of the ten tasks](review_10_tasks.md)** | Task-specific strengths, limitations, cleanup findings and the boundary before expanding to 100. |
 | [Human review workflow](human_review_guide.md) | Exact frozen materials, answer locations, blank forms and how to submit judgments. |
 | [Package layout](package_layout.md) | Where task content, sources, code, evaluation and experiments belong. |
-| [Coverage matrix](coverage_matrix.md) | Countries, task families, elicited capabilities and gaps. |
+| **[100-task construction plan](expansion_plan.md)** | Country/family allocation, capability targets, next research slots and implementation/review gates. |
+| [Coverage matrix](coverage_matrix.md) | Current countries, task families, elicited capabilities and gaps. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
 | [Construction blueprint](benchmark_construction_plan.md) / [selection protocol](task_selection_protocol.md) | Source-backed authoring, benchmark reuse, complexity and split methodology. |
@@ -33,7 +34,7 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 and `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The ten tasks are the current development set. The proposed 100-task expansion is
-the next construction stage, not 90 automatically approved paraphrases or an
-already completed benchmark. Historical design packets and experiments remain
+The ten tasks are the current development set. The [100-task allocation](expansion_plan.md)
+sets working construction targets; the next step is source/reuse auditing for its
+ten research slots. These are not 90 approved paraphrases or an already completed benchmark. Historical design packets and experiments remain
 available for provenance; the catalog identifies each active package.

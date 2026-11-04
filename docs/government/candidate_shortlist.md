@@ -22,4 +22,4 @@ Reserve selection still needs a source-complete outcome and a useful coverage co
 
 The [reuse inventory](reuse_inventory.json), [pinned upstream examples](upstream_examples.json), [Arabic follow-up](upstream_arabic_examples.json) and source-audit records distinguish factual imports from reused task/evaluation methods. No upstream method license establishes rights to every government source.
 
-Use the [selection protocol](task_selection_protocol.md) and [coverage matrix](coverage_matrix.md) for expansion. Keep genuine source contradictions and missing details when relevant, but avoid building the entire set around uncertainty/refusal. Do not fill unavailable official content with synthetic facts.
+Use the [selection protocol](task_selection_protocol.md), [coverage matrix](coverage_matrix.md) and [100-task allocation](expansion_plan.md) for expansion. The allocation reopens two UAE reserves for investigation; it does not change their current unselected status. Keep genuine source contradictions and missing details when relevant, but avoid building the entire set around uncertainty/refusal. Do not fill unavailable official content with synthetic facts.

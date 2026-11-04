@@ -47,4 +47,4 @@ Current coverage is four source inquiries, two correction tasks, two packet task
 
 Review the ten source/rubric packages and the selected outputs using the [human workflow](human_review_guide.md). Then agree source/authority/family targets, reserve a separate held-out pool, and author in reviewable batches. Group shared procedures, source documents and template variants before splitting. Retain actual-source requirements; label authored user updates and local failures. Admit each task only when its resources, outcome, evaluation and review are complete.
 
-This cleanup authorizes no additional source invention, model reruns, semantic ratings or automatic admission. Task 11–100 construction is the subsequent stage requested by the user.
+This cleanup authorizes no additional source invention, model reruns, semantic ratings or automatic admission. Task 11–100 construction is the subsequent stage requested by the user. The subsequent [100-task plan](expansion_plan.md) defines its working allocation without changing this review or the recorded admission statuses.

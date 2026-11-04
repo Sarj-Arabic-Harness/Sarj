@@ -95,7 +95,7 @@ Do not withhold information only to force a question. The missing information mu
 
 **Episode memory** means retaining and correctly using earlier observations and the latest supplied intent within the current task. **Workspace state tracking** means inspecting and using actual local artifacts, versions and outcomes. Neither establishes persistent cross-session memory.
 
-Allow the agent to reread evidence or inspect a saved artifact. Record the efficiency consequences, but do not forbid retrieval or truncate context simply to manufacture a memory score. If a later study deliberately evaluates constrained context or persistent memory, it needs a separately named condition, visible interface contract, reset rules and independent interpretation. Cross-session memory is deferred in this construction plan.
+Allow the agent to reread evidence or inspect a saved artifact. Record the efficiency consequences, but do not forbid retrieval or truncate context simply to manufacture a memory score. If a later study deliberately evaluates constrained context or persistent memory, it needs a separately named condition, visible interface contract, reset rules and independent interpretation. The [100-task plan](expansion_plan.md) now specifies a proposed two-session workspace-handoff protocol; implementation, isolation controls and independent review remain outstanding. Existing tasks receive no new memory credit from that proposal.
 
 For a `stateful_transaction` claim, identify an actual permitted state-dependent operation, valid transitions and protected state. For `cross_application_workflow`, identify the actual distinct app/tool boundaries and required information transfer. Government agencies named in text are not automatically separate executable apps.
 
