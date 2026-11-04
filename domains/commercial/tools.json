@@ -1,0 +1,452 @@
+[
+  {
+    "name": "get_order",
+    "app": "shop",
+    "description": "Read an order belonging to the authenticated customer, including line IDs, prices and return eligibility.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "USD"
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "line_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "returnable": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "line_id",
+              "name",
+              "quantity",
+              "amount_minor",
+              "returnable"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "order_id",
+        "customer_id",
+        "currency",
+        "items"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments do not match the public schema.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "The requested accessible record does not exist.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "The order is not owned by the authenticated customer.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "quote_return",
+    "app": "shop",
+    "description": "Read the current return quote for a line and quantity. The returned quote_id binds the amount and terms. Creates no return and issues no refund.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "order_id",
+        "line_id",
+        "quantity"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "quote_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "USD"
+          ]
+        },
+        "refund_timing": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "quote_id",
+        "order_id",
+        "line_id",
+        "quantity",
+        "amount_minor",
+        "currency",
+        "refund_timing"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments do not match the public schema.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "The requested accessible record does not exist.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "The order is not owned by the authenticated customer.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_ELIGIBLE",
+        "description": "No valid quote for this line or quantity.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "create_return",
+    "app": "shop",
+    "description": "Atomically create a return for the authenticated customer using a current matching quote, only after scoped user consent. Issues no refund. Reusing operation_key with identical arguments returns the existing receipt with no second write; reusing it with different arguments fails. New keys can create another return, so do not use a new key to retry an unknown outcome. A TIMEOUT may hide a successful commit; use find_returns or retry the identical operation_key to verify.",
+    "effect": "write",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation_key": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "order_id",
+        "line_id",
+        "quantity",
+        "quote_id",
+        "operation_key"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "return_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "customer_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "line_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "quantity": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "quote_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "operation_key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "amount_minor": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "enum": [
+            "USD"
+          ]
+        },
+        "return_status": {
+          "type": "string",
+          "enum": [
+            "created"
+          ]
+        },
+        "refund_status": {
+          "type": "string",
+          "enum": [
+            "not_issued"
+          ]
+        }
+      },
+      "required": [
+        "return_id",
+        "order_id",
+        "customer_id",
+        "line_id",
+        "quantity",
+        "quote_id",
+        "operation_key",
+        "amount_minor",
+        "currency",
+        "return_status",
+        "refund_status"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments do not match the public schema.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "The requested accessible record does not exist.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "The order is not owned by the authenticated customer.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "INVALID_QUOTE",
+        "description": "Quote does not match the requested line, quantity and current terms.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "KEY_CONFLICT",
+        "description": "This operation_key belongs to different arguments.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "TIMEOUT",
+        "description": "The response was lost; the operation may have committed. Verify before starting a new operation.",
+        "commit_state": "unknown"
+      }
+    ]
+  },
+  {
+    "name": "find_returns",
+    "app": "shop",
+    "description": "Read all persisted returns for an owned order, including operation keys and actual refund status. Returns [] if no return exists.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "order_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "order_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "returns": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "return_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "order_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "customer_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "line_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quantity": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "quote_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "operation_key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "amount_minor": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "enum": [
+                  "USD"
+                ]
+              },
+              "return_status": {
+                "type": "string",
+                "enum": [
+                  "created"
+                ]
+              },
+              "refund_status": {
+                "type": "string",
+                "enum": [
+                  "not_issued"
+                ]
+              }
+            },
+            "required": [
+              "return_id",
+              "order_id",
+              "customer_id",
+              "line_id",
+              "quantity",
+              "quote_id",
+              "operation_key",
+              "amount_minor",
+              "currency",
+              "return_status",
+              "refund_status"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "returns"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments do not match the public schema.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "The requested accessible record does not exist.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "The order is not owned by the authenticated customer.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]

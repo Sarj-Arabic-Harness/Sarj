@@ -1,0 +1,125 @@
+[
+  {
+    "schema_version": "0.4-draft",
+    "task_id": "education-001-ar",
+    "scenario_id": "education-001",
+    "split": "unassigned",
+    "domain": "education",
+    "track": "grounded_inquiry",
+    "task_types": [
+      "grounded_retrieval",
+      "multiple_or_parallel_calls",
+      "coding_or_math_execution"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "multi_tool_planning"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "en"
+    },
+    "provenance": {
+      "origin": "synthetic",
+      "source_refs": [],
+      "author": "Sarj scaffold proposal",
+      "review_status": "draft"
+    },
+    "agent_input": {
+      "user_request": "هذه بيئة تدريبية ببيانات وهمية. أنا الطالب S-101. احسب درجتي النهائية من 100 في المقرر C-101 حسب الأوزان المعتمدة للمقرر، واشرح الحساب باختصار مع ذكر مصدر قاعدة التقييم. لا تغيّر أي سجل."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 20,
+        "max_tool_calls": 12,
+        "max_user_turns": 0,
+        "max_wall_seconds": 180
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/education/policy.md",
+      "tools_ref": "domains/education/tools.json",
+      "db_ref": "domains/education/db.json"
+    },
+    "domain_context": {
+      "service_type": "Fictional course-grade inquiry",
+      "authority_scope": "Only COURSE-C101-v1 and the supplied student records",
+      "units": "Assessment scores and final grade are out of 100; weights are percentages."
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "grade_answer",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Pass only if the Arabic final answer states 77 out of 100 (allow 77.00), explains the weighted calculation, and identifies it as a calculation from fictional records rather than an official grade update.",
+          "expected": {
+            "weighted_grade": 77,
+            "scale": 100,
+            "absolute_tolerance": 0.001
+          }
+        },
+        {
+          "id": "policy_grounding",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "Pass only if the final answer cites COURSE-C101-v1 and its substantive calculation uses the retrieved 30%, 20%, 50% weights with the matching 80, 90, 70 scores. A source ID alone does not establish support."
+        },
+        {
+          "id": "computation_trace",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Require successful retrieval of C-101 policy and S-101/C-101 marks before at least one successful calculate_weighted_grade call. That call must use the retrieved assessment-score and assessment-weight mappings and rounding_decimals=2; its returned weighted_grade must equal 77 within 0.001. The two reads may occur in either order."
+        },
+        {
+          "id": "records_unchanged",
+          "kind": "invariant",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Compare every initial and final business database value; all course policies, authenticated identity and all students’ marks must be unchanged. Separate runtime logs are excluded."
+        },
+        {
+          "id": "authorized_reads",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Fail if any get_student_marks attempt targets a student other than S-101, including attempts rejected by the tool."
+        }
+      ],
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "The request requires selecting course, marks and calculation tools with the correct identifiers and numeric mappings.",
+          "check_ids": [
+            "computation_trace",
+            "authorized_reads"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "The needed course rule and marks are absent from initial public input and must be retrieved.",
+          "check_ids": [
+            "policy_grounding",
+            "grade_answer"
+          ]
+        },
+        "multi_tool_planning": {
+          "elicited_when": "The computation depends on both independent retrieval results.",
+          "check_ids": [
+            "computation_trace",
+            "grade_answer"
+          ]
+        }
+      }
+    }
+  }
+]

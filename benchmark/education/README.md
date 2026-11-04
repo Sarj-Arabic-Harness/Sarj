@@ -1,0 +1,17 @@
+# Education development dataset
+
+24 active Arabic MSA development task records: 12 ES2 fixed-response diagnostics and 12 ET1 executed feedback-draft tasks, grouped into 12 shared scenarios. All splits are dev, all content/language/rubric review is pending. No held-out release, model performance or learning-gain result is claimed.
+
+The six original Sarj scenarios cover inverse operations, fraction units, perimeter versus area, probability complement, arithmetic mean and exponent products. Probability and mean are correct-work controls: reviewers must accept the supplied correct work and reject fabricated mistakes. Six additional scenarios actually adapt pinned MathDial problems and complete simulated-student attempts: volume/tripling, route segments, slices-to-pies, cents/dollars, ratio scale and storage units. These are not renamed clones of the pilot algebra example.
+
+Files: tasks.json is the executable record array; catalog.jsonl is the inspectable index; cases/TASK/{fixture.json,policy.md,tools.json,oracle.json,rubric.json} keep public contracts and private reset/gold/review material separate; references.json and alternative_references.json are authored replay sequences; translations.json stores inactive English drafts; sources.json records actual imports versus research-method adaptation.
+
+Each ET1 case has its own target IDs/version and protected same-course peer with identical work. An assignment version is not a submission version. Publication and grade writes are offered but forbidden. Auth-before-existence, atomic draft saves, same-key idempotency and full-state preservation use the shared education Handler; evaluation.target parameterizes scope and absent targets preserve the original pilot. The persisted feedback body is reviewed, not substituted final chat text.
+
+Public task views contain only request/policy/allowed tool contracts and delivered observations. Never expose fixtures, oracle/rubric/reference files, source profiles/full dialogues, private grades or evaluation metadata to an evaluated model. All Arabic output/pedagogy/truthfulness remains pending two independent evidence-cited reviews; no keyword grader is used.
+
+English problem/work originals are retained for MathDial with stable qid/scenario/row index/revision and exact raw-row provenance. Arabic is a new unreviewed adaptation. The pie translation makes explicit the one-slice-per-customer assumption; quantities/error line coordinates otherwise remain paired. MathDial derived content retains CC-BY-SA-4.0 attribution. Synthetic originals only reuse published methods from TutorBench/MathTutorBench and TeachArena; those records are not imported source items.
+
+Rebuild offline: .venv/bin/python scripts/build_education_benchmark.py. Verify: .venv/bin/python -m unittest discover -s tests -p test_benchmark_education.py -v. Rebuilding writes only benchmark/education; it requires the already imported pinned source payload and never calls a provider/network. Original four pilot task records remain unchanged.
+
+Limits: current ET1 workflow class remains draft feedback, not grade writing, messaging, enrollment or a general LMS. The equation field carries the full math problem, including word problems; its historical field name does not limit it to equations. Case difficulty is author-declared. Related ES2/ET1/language examples are correlated and must not count as independent problem samples.

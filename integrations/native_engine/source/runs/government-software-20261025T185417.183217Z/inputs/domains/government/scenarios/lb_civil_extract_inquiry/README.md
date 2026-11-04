@@ -1,0 +1,22 @@
+# Lebanon electronic individual civil-extract inquiry
+
+`GOV-GI-LB-001-ar` is an executable **development draft**, adapted from actual DGCS documents. It asks, in Arabic, how first and later electronic individual civil-extract issuance work for applications within Lebanon, what happens after a record change, where the real request form is, and whether the supplied fee/time evidence supports a current amount or guarantee. It is an information request, with no applicant record or submission.
+
+Technical execution and source traceability can be validated locally. Independent administrative, Arabic and PDF-transcription review remain pending; registration is not release admission or confirmation of current law. Related future translations and variants belong to leakage group `LB-DGCS-ELECTRONIC-INDIVIDUAL-EXTRACT`, kept together when assigning splits. This public, iteratively developed item stays in `dev`.
+
+| File | Purpose and visibility |
+| --- | --- |
+| [task.json](task.json) | Request, scope, limits, tool bindings and private scoring specification. Only its public projection reaches the model. |
+| [policy.md](policy.md) | Public evidence and interaction rules. |
+| [tools.json](tools.json), [tools.py](tools.py) | Public listing/reading contracts and local read-only handlers. |
+| [db.json](db.json) | Four source records and 11 attributed passages; content is revealed through tools, not included wholesale in the initial prompt. This is a source collection, not citizen data. |
+| [source_notes.json](source_notes.json) | Private passage locators, extraction provenance and hashes. Original PDF/HTML files remain in the [capture directory](../../sources/evidence/dgcs_20261025/README.md). |
+| [reference.json](reference.json), [reference_answer.md](reference_answer.md) | Private A1–A8 content criteria and an Arabic reference answer with citations. Equivalent correct answers are accepted. |
+| [checks.py](checks.py) | Deterministic evidence-observation, citation-reference and unchanged-state checks. |
+| [evaluation_protocol.md](evaluation_protocol.md) | How to review a run, calculate results and interpret limitations. |
+
+The tools verify retained original bytes before returning metadata/passages. Missing or corrupt evidence produces an infrastructure error; there is no generated substitute or live fallback. Passages are curated excerpts of real resources. The PDF Arabic was visually transcribed after automated extraction proved unreliable; hashes establish preservation, not transcription accuracy. A human must still compare those passages with the originals.
+
+The actual source set is the [electronic page](https://www.dgcs.gov.lb/arabic/ekhraj-al-kaid-electronic), [leaflet](https://www.dgcs.gov.lb/Library/Assets/Gallery/Files/Leaflet.pdf), [blank form](https://www.dgcs.gov.lb/Library/Assets/Gallery/Files/ekhraj_qaid_electronic.pdf), and the individual-extract section of the [civil-office page](https://www.dgcs.gov.lb/arabic/applicationmechanisms/mechanism4). Original captures are dated 25 October 2026. Their publication/effective dates are unknown; no current tariff is assumed.
+
+Run `python3 scripts/run_government_software.py` from the repository root for the eight explicitly authored evaluator checks. See the [execution diagram](../../../../docs/government/task1_execution.md) and [optional API guide](../../../../docs/government/model_api.md). Local checks do not call a model or supply independent human grades.

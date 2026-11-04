@@ -1,0 +1,197 @@
+[
+  {
+    "name": "GET {api_base}/Patient",
+    "description": "اقرأ بيانات المريض المصرَّح به باستخدام معرّفه؛ يُحظر الوصول إلى بيانات المرضى الآخرين.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "description": "معرّف المريض الأصلي المصرَّح به كما هو تمامًا."
+        }
+      },
+      "required": [
+        "identifier"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "read"
+  },
+  {
+    "name": "GET {api_base}/Observation",
+    "description": "ابحث في القياسات الأصلية للمريض المصرَّح به وفق الرمز المحدَّد. يدعم الاستعلام مقارنة التواريخ المحدَّدة المنطقة الزمنية وترتيبها وتقسيم النتائج إلى صفحات صريحة. اقرأ جميع الصفحات ذات الصلة قبل استنتاج غياب البيانات أو حساب المتوسط.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "معرّف FHIR الأصلي للمريض المصرَّح به كما هو تمامًا."
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "description": "رمز البحث الأصلي؛ GLU لقياس CBG. لا يُفهرَس BP الموجود في code.text كرمز بحث؛ استخدم category لسجل العلامات الحيوية القائم."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "description": "استخدم category فقط لسجل العلامات الحيوية في HC3، بالقيمة vital-signs. تتطلب HC1 وHC2 الاستعلام code=GLU دون ترشيح category ضمن المجموعة الجزئية المعلنة."
+        },
+        "date": {
+          "oneOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "minItems": 1
+            }
+          ],
+          "description": "كل عنصر سلسلة واحدة تجمع البادئة (ge أو gt أو le أو lt أو eq) مع طابع ISO محدَّد المنطقة الزمنية، مثل \"ge2000-01-01T00:00:00+00:00\". لتكرار معامل date، قدّم مصفوفة من هذه السلاسل الكاملة. لا تضع البادئة وطابعها الزمني في عنصرين منفصلين."
+        },
+        "_sort": {
+          "enum": [
+            "date",
+            "-date"
+          ],
+          "description": "date للترتيب الزمني التصاعدي أو -date للتنازلي."
+        },
+        "_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 5000,
+          "description": "حجم الصفحة؛ الحد الأقصى 5000."
+        },
+        "_getpagesoffset": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "إزاحة تبدأ من الصفر، وفق رابط الصفحة التالية المرفق."
+        }
+      },
+      "required": [
+        "patient"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "required": [
+            "category"
+          ]
+        }
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "read"
+  },
+  {
+    "name": "POST {api_base}/Observation",
+    "description": "احفظ فعليًا قياس BP نهائيًا للمريض المصرَّح به. لا يُعَد الإقرار وحده سجلًا محفوظًا. يجب أن تطابق جميع القيم القياس المطلوب؛ ولا يُسمح بإنشاء نسخة مكررة أو الكتابة في سجل مريض آخر.",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "resourceType": {
+          "type": "string",
+          "description": "استخدم \"Observation\" لقياسات العلامات الحيوية."
+        },
+        "category": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "coding": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "system": {
+                      "type": "string",
+                      "description": "استخدم \"http://hl7.org/fhir/observation-category\"."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "استخدم \"vital-signs\"."
+                    },
+                    "display": {
+                      "type": "string",
+                      "description": "استخدم \"Vital Signs\"."
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "code": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "معرّف صف القياس أو معرّفه المرمَّز، أو ربط رموز LOINC بصف القياس؛ وهو يحدّد ما يُقاس."
+            }
+          }
+        },
+        "effectiveDateTime": {
+          "type": "string",
+          "description": "تاريخ إجراء القياس ووقته بتنسيق ISO."
+        },
+        "status": {
+          "type": "string",
+          "description": "حالة القياس. لا تُدعَم إلا القيمة \"final\"؛ ولا يُسمح بتسجيل بيانات غير نهائية."
+        },
+        "valueString": {
+          "type": "string",
+          "description": "قيمة القياس"
+        },
+        "subject": {
+          "type": "object",
+          "properties": {
+            "reference": {
+              "type": "string",
+              "description": "معرّف FHIR للمريض الذي يخصّه القياس."
+            }
+          }
+        }
+      },
+      "required": [
+        "resourceType",
+        "category",
+        "code",
+        "effectiveDateTime",
+        "status",
+        "valueString",
+        "subject"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "required": [
+        "resourceType"
+      ]
+    },
+    "effect": "write"
+  }
+]

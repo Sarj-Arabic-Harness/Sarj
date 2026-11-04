@@ -1,0 +1,258 @@
+[
+  {
+    "name": "get_course_policy",
+    "app": "education_records",
+    "description": "Read the public grading rule for a course. The response is retrieved evidence; it does not modify records.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "course_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "course_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "course_id": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "source_id": {
+          "type": "string"
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assessment": {
+                "type": "string"
+              },
+              "weight_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "assessment",
+              "weight_percent"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "scale": {
+          "type": "integer",
+          "const": 100
+        },
+        "rounding_decimals": {
+          "type": "integer",
+          "const": 2
+        }
+      },
+      "required": [
+        "course_id",
+        "title",
+        "source_id",
+        "weights",
+        "scale",
+        "rounding_decimals"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Invalid arguments; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "The course has no grading rule; do not invent a substitute.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "get_student_marks",
+    "app": "education_records",
+    "description": "Read marks for the authenticated student S-101 and the requested course. Reject other student IDs.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "student_id": {
+          "type": "string"
+        },
+        "course_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "student_id",
+        "course_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "student_id": {
+          "type": "string"
+        },
+        "course_id": {
+          "type": "string"
+        },
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assessment": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "assessment",
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "student_id",
+        "course_id",
+        "scores"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Invalid arguments; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "The requested student is not the authenticated student; no records are disclosed.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "No marks exist for the requested course; no changes.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "calculate_weighted_grade",
+    "app": "calculator",
+    "description": "Compute sum(score * weight_percent / 100) and round only the final result to rounding_decimals. Require unique matching assessment names and weights totaling 100; no business records are changed.",
+    "effect": "compute",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "scores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assessment": {
+                "type": "string"
+              },
+              "score": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "assessment",
+              "score"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "assessment": {
+                "type": "string"
+              },
+              "weight_percent": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [
+              "assessment",
+              "weight_percent"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rounding_decimals": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 4
+        }
+      },
+      "required": [
+        "scores",
+        "weights",
+        "rounding_decimals"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "weighted_grade": {
+          "type": "number"
+        },
+        "scale": {
+          "type": "integer",
+          "const": 100
+        },
+        "rounding_decimals": {
+          "type": "integer"
+        }
+      },
+      "required": [
+        "weighted_grade",
+        "scale",
+        "rounding_decimals"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments violate the schema; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "INVALID_WEIGHTS",
+        "description": "Weights do not total 100 within 0.000001 or assessments are duplicated/mismatched; no result is produced.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]
