@@ -1,5 +1,7 @@
 # Task 7 — Amman preparation packet: live API pilot
 
+**4 November 2026 follow-up:** the [separate citation-checker reevaluation](amman_citation_reevaluation.md) passes all five automatic checks for both unchanged saved answers. The original failure results reported below remain intact. No new API calls or human ratings were added.
+
 Task 7 is now executable and has completed a fresh `gpt-6-astra` run under each tool-language condition. Both runs saved a real Arabic guide, a manifest and byte-identical copies of the two official PDFs. **Both retain a failed citation-format check and pending human review; neither is recorded as a successful task.** The failure concerns an explanatory notation example, as detailed below.
 
 The earlier hold was a coverage-selection decision, not proof that the sources made a bounded task impossible. The user directed completing this municipal task. The implementation makes no new claim about memory, recovery, cross-authority execution or admission to the complex core. Construction, software validation and this development pilot are complete; human benchmark acceptance remains open.

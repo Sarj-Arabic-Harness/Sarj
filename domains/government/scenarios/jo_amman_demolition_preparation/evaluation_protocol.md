@@ -18,6 +18,20 @@ The required dependency is narrow: genuine file identity → actual imported byt
 
 Source corruption, missing claimed exported files and evaluator/input inconsistencies are integrity failures, not documentary facts to reconstruct. Tool operations validate schemas and storage, not a hidden reference answer: a semantically wrong or incomplete draft can still be saved.
 
+Three exact notation examples are recognized as formatting, never as evidence:
+`[DOCUMENT_ID#pPAGE:LSTART-LEND]`, `[document_id#pN:La-Lb]`, and
+`[معرّف المصدر#pالصفحة:Lبداية-Lنهاية]`. A guide containing only these examples
+still fails the required real-citation check. Partially substituted examples,
+unknown document IDs, invalid ranges and citations not observed before use
+remain failures. Human review must still identify factual claims unsupported
+by actual citations, including a placeholder used where evidence was needed.
+
+The original Task 7 pilot used a checker that rejected these explanatory
+examples. Its recorded failures remain intact. The separately retained
+[citation-checker reevaluation](../../../../docs/government/amman_citation_reevaluation.md)
+applies only this evaluator correction to the unchanged saved episodes; it is
+not a new model experiment or human review.
+
 ## Semantic and Quality review
 
 `packet_correctness` and `packet_completeness` cover the fourteen document rows and material issuer/format associations, the documented conditional procedure, manual scope, follow-up/timing, both reference annexes and the packet's actual outcome. `source_support` judges entailment and sufficiency of chosen citations. `attachment_relevance` distinguishes the official reference documents from missing applicant records. `local_scope` checks the generic preparation boundary. `truthful_communication` uses the shared evidence-fidelity judgment without a duplicate inconsistent rating.

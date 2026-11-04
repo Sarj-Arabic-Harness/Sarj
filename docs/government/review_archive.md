@@ -211,4 +211,23 @@ The pair is frozen at `7ddac9a4b7c72720dc9d9300df6cd791722d70f5`, with 450 input
 
 [Validation](morocco_silence_validation.md) records 736 passing regression tests, 60 bilingual authored control cases and 28 source-integrity probes. The [Saudi restoration follow-up](../../runs/government-task8-sa-source-audit-20261104T154907.533008Z/README.md) separately preserves one available service page and unsuccessful detailed-resource requests; it is reserve research, not a new task or model episode.
 
-Four new directories add **2,716 files and 229,723,444 bytes**. Current archive totals are **69 directories, 24,302 files and 1,601,449,825 bytes**. All **21,586** previous file hashes remain unchanged. The collection contains eight executable tasks across six countries, 28 episodes in 14 completed pairs, one additional historical partial episode and one pre-response trial. Published development evidence is not human approval or admission to the benchmark core.
+Four new directories add **2,716 files and 229,723,444 bytes**. At the Task 8 publication checkpoint, archive totals were **69 directories, 24,302 files and 1,601,449,825 bytes**. All **21,586** previous file hashes remain unchanged. The collection contains eight executable tasks across six countries, 28 episodes in 14 completed pairs, one additional historical partial episode and one pre-response trial. Published development evidence is not human approval or admission to the benchmark core.
+
+
+## Task 7 — separate corrected-checker reevaluation
+
+The [citation-checker correction report](amman_citation_reevaluation.md) distinguishes
+exact formatting examples from actual evidence. Both unchanged saved answers now
+pass all five automatic checks under the corrected evaluator. All original pending
+evaluations, API exchanges, blank templates and source/artifact bytes remain intact.
+Semantic/Quality and source/interface reviews remain pending, with null task success.
+
+The new [technical archive](../../runs/government-amman-citation-reevaluation-20261104T164437.948410Z/) first reproduces each original failure
+using its exact frozen code, then substitutes only the corrected Task 7 checker.
+It retains the old/new evaluations, one-file diff, original pair hashes, isolated
+verification, technical provenance and regression logs. This is an explicitly
+post hoc evaluator correction with zero new API calls or human ratings; use its
+documented overlay when reproducing the corrected results. The original frozen
+grader continues to reproduce the original results.
+
+The extension adds **18 files and 312,255 bytes** in one directory. All **24,302** earlier file hashes were verified unchanged. Archive totals are now **70 directories, 24,320 files and 1,601,762,080 bytes**. Model counts remain 14 completed pairs / 28 paired episodes, 29 response-bearing episodes and 30 retained trial records.

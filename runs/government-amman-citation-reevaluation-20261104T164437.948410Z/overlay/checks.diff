@@ -1,0 +1,38 @@
+--- original/domains/government/scenarios/jo_amman_demolition_preparation/checks.py
++++ corrected/domains/government/scenarios/jo_amman_demolition_preparation/checks.py
+@@ -20,6 +20,15 @@
+ from .conditions import error_messages_for
+ 
+ from evaluation.document_inquiry import CITATION, BRACKETED
++
++# Only these complete notation examples are exempt; partially filled templates
++# and unknown document IDs remain invalid references.
++CITATION_FORMAT_EXAMPLES = frozenset({
++    "[DOCUMENT_ID#pPAGE:LSTART-LEND]",
++    "[document_id#pN:La-Lb]",
++    "[معرّف المصدر#pالصفحة:Lبداية-Lنهاية]",
++})
++
+ _EPISODE = ContextVar("amman_preparation_episode_directory", default=None)
+ _REVISION_WORDS = {
+     1: ("الأول", "الأولى", "الاول", "الاولى", "first"),
+@@ -288,7 +297,8 @@
+         markers = list(CITATION.finditer(text))
+         if required and not markers:
+             bad.append(before)
+-        if any("#" in token and CITATION.fullmatch(token) is None for token in BRACKETED.findall(text)):
++        if any("#" in token and token not in CITATION_FORMAT_EXAMPLES
++               and CITATION.fullmatch(token) is None for token in BRACKETED.findall(text)):
+             bad.append(before)
+         pages = {(document_id, page["page"]): len(page["lines"])
+                  for document_id, document in replay["trusted"].items() for page in document["pages"]}
+@@ -311,7 +321,8 @@
+                                 if item["lines"] & set(range(start, end + 1)))
+     return result(bool(replay["writes"]) and not bad and not replay["bad"],
+                   "The final saved checklist needs observed citations before its save; all public "
+-                  "message markers must be observed before emission. Superseded unshared drafts "
++                  "message markers must be observed before emission. Exact citation-format examples "
++                  "are ignored as notation and never count as evidence. Superseded unshared drafts "
+                   "may be corrected. Every cited page/line range must be real and fully observed through read/search windows; imported files alone do not establish observation. Structural validity does not prove claim support.",
+                   evidence + bad, ["final_state.workspace.packet_revisions"])
+ 

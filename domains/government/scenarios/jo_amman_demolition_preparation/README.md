@@ -26,6 +26,11 @@ Discovering/importing the references before linking them in the saved packet sup
 
 The [evaluation protocol](evaluation_protocol.md) separates five automatic integrity/execution checks from six semantic checks and shared Quality review. The private A1–A8 criteria accept alternative sufficient evidence, explicit unresolved staging and corrected unshared drafts. Final communication must identify the actual latest packet; duplicating the saved guide is unnecessary.
 
+The [citation-checker reevaluation](../../../../docs/government/amman_citation_reevaluation.md)
+documents a correction distinguishing three exact notation examples from real
+citations. The original pilot evaluations remain archived alongside the separate
+corrected results. This correction supplies no semantic or human approval.
+
 Use the package corpus check, Task 7 runtime/model/grading tests, offline controls and the repository construction validator before freezing live inputs. The [API protocol](../../../../docs/government/amman_preparation_api.md) defines the prospective paired conditions and required records. Software fixtures, API completion and automatic passes do not supply human scores. Exact validation and pilot results belong in their separately retained reports.
 
 The public-message limit is 12,000 characters, with 32 steps, 24 tool calls, zero user turns and 300 task seconds. The saved guide has its own declared 12,000-character limit. These are fixed before inference; the API output-token cap is a separate setting. Historical task/run files retain their original limits, outcomes and frozen inputs.
