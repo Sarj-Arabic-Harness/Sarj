@@ -1,6 +1,6 @@
 # Government coverage matrix
 
-The [structured research matrix](coverage_matrix.json) records six countries × six archetypes: **36 research cells, not 36 selected tasks**. The [active task catalog](tasks.md) lists ten executable development tasks. All remain pending human review/admission.
+The [structured initial research matrix](coverage_matrix.json) records the first six countries × six archetypes: **36 historical research cells, not 36 selected tasks**. The current [expansion plan](expansion_plan.md) adds Qatar/Kuwait to the sourcing slate and selects deliverables independently of capability/archetype labels. The [active task catalog](tasks.md) lists ten executable development tasks. All remain pending human review/admission.
 
 ## Current task distribution
 
@@ -40,7 +40,7 @@ Task 1 is included above as an F01 baseline; it is not counted as an admitted co
 
 ## Expansion and splits
 
-The [100-task construction plan](expansion_plan.md) and [allocation JSON](expansion_plan.json) now set working country, family, service and capability targets, with ten next research slots. The target includes these ten development tasks; it is not an admitted count or a representative quota. The plan owns future numerical targets; this page describes current demonstrated scope. Prefer new procedures and necessary capabilities over paraphrases of existing requests. Country/language variants and repeated runs remain linked observations, not new independent procedure families.
+The [100-task construction plan](expansion_plan.md) and [allocation JSON](expansion_plan.json) now set an eight-country sourcing envelope, primary-deliverable bands and independently verified capability goals, with ten next research slots. The former fixed country/archetype allocation is superseded. The target includes these ten development tasks; it is not an admitted count or a representative quota. The plan owns future numerical targets; this page describes current demonstrated scope. Prefer new procedures and necessary capabilities over paraphrases of existing requests. Country/language variants and repeated runs remain linked observations, not new independent procedure families.
 
 Group tasks by common procedure, authority/source lineage, form and solution template before assigning splits. These publicly discussed tasks remain development material; they must not become supposedly untouched hidden tests. Reserve separate sources/procedures for held-out evaluation and check leakage through shared full documents.
 

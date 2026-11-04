@@ -1,189 +1,219 @@
-# Government benchmark: allocation and construction plan for 100 tasks
+# Government benchmark construction and evaluation plan
 
-**Working construction plan, 2026-11-04.** The user authorized the next planning step after the [ten-task review](review_10_tasks.md). The target is **100 distinct base tasks in total**, including the ten existing development tasks: one baseline and a target of 99 complex tasks. The nine existing non-baseline tasks still need independent content review. This plan does not admit them automatically or create another 90 tasks.
+**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The ten current tasks remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
 
-The [allocation JSON](expansion_plan.json) owns the numerical targets and next research slots. `python scripts/plan_government_coverage.py --check` validates the allocation against the task registry and checks the generated tables below. These are sourcing targets, not estimates of population frequency, power calculations, or promises that every cell is feasible.
+This revision replaces the fixed six-country/archetype quotas from [the earlier allocation](https://github.com/Sarj-Arabic-Harness/Sarj/blob/c3f14ea/docs/government/expansion_plan.md). Their specificity exceeded the source evidence. It is based on the [new research audit](expansion_research/README.md), actual ten-task requests/resources, existing reuse work, and pinned WorkArena, WebArena and tau2 evaluator code. **Qatar/Kuwait website content remains blocked by cloud policy; their inclusion is a sourcing decision, not a verified procedure claim.**
 
-## 1. Countries and task archetypes
+The [structured plan](expansion_plan.json) owns numerical goals, research priorities and phases. Run `python scripts/plan_government_coverage.py --check` to validate it and the generated tables. Targets organize research; they never override evidence, solvability or review gates.
 
-Keep **Lebanon, Jordan, Egypt, Saudi Arabia, UAE and Morocco** for this 100-task construction cycle. All six already have retained official evidence and development experience. This limits the additional source/reviewer onboarding work while retaining Levant, Nile, Gulf and Maghreb coverage. Lebanon receives 20 tasks because of the user's initial Lebanese focus; the other countries receive 16 each. This is a design choice, not evidence that Lebanon is more important or that six countries represent the Arab world. Additional countries belong in a separately justified allocation revision.
+## 1. What we are trying to measure
 
-<!-- allocation:start -->
-| Country | Inquiry | Correction | Packet | Cross-authority | Calculation | Recovery | Target | Registered | Remaining |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Lebanon | 4 | 4 | 4 | 4 | 2 | 2 | 20 | 3 | 17 |
-| Jordan | 3 | 3 | 4 | 2 | 2 | 2 | 16 | 2 | 14 |
-| Egypt | 3 | 4 | 3 | 2 | 2 | 2 | 16 | 1 | 15 |
-| Saudi Arabia | 2 | 3 | 3 | 4 | 2 | 2 | 16 | 2 | 14 |
-| UAE | 3 | 3 | 4 | 2 | 2 | 2 | 16 | 1 | 15 |
-| Morocco | 3 | 3 | 4 | 2 | 2 | 2 | 16 | 1 | 15 |
-| **Total** | 18 | 20 | 22 | 16 | 12 | 12 | 100 | 10 | 90 |
+Measure whether an agent completes a legitimate Arabic government-service information or preparation request using authentic resources, appropriate tools and necessary interaction. Measure **correct outcomes and the observable capabilities needed to achieve them**. Fluent Arabic, many calls, a long answer, or a saved summary alone are insufficient.
 
-Registered means executable development packages, **not admitted or human-approved tasks**. Remaining counts assume each registered task survives distinctness/content review.
+The existing task-family labels obscure an output imbalance: seven tasks produce advice/guides, two produce reference packets, and one audits arithmetic. None fills an application or checks a supplied applicant dossier. Corrections/recovery remain genuine demands in some tasks, but do not change the output type. The revised selection unit has four independent axes:
 
-| Archetype | Target | Registered | Remaining |
+**Jurisdiction × actual service/procedure × primary deliverable × elicited capabilities.**
+
+Also record authority, original source language, interface/modality, input provenance, difficulty mechanism, procedure/source lineage and review status. These are not interchangeable: Arabic does not mean one jurisdiction; a government PDF is not a personal case; a form with an Arabic heading does not establish Arabic interaction difficulty.
+
+Count distinct procedure/outcome problems. Paraphrases, dialect/tool-language conditions, repeated model runs, corrections or a memory/recovery wrapper around the same problem remain linked variants. If review shows two seeds duplicate a procedure/outcome, preserve their evidence but replace the duplicate counted slot. Existing GOV-F01–F06 metadata stays intact for compatibility; it no longer stands in for deliverable diversity.
+
+## 2. Countries: include Qatar and Kuwait without inventing coverage
+
+The sourcing slate is **Lebanon, Jordan, Egypt, Saudi Arabia, UAE, Morocco, Qatar and Kuwait**. Qatar/Kuwait extend the audit to distinct jurisdictions the user identified as relevant; no procedure is transferred from another Gulf country by analogy. Existing six-country resources make useful starting material, not a reason to exclude the other two or give Lebanon a fixed bonus.
+
+<!-- countries:start -->
+| Country | Registered packages | Conditional floor | Concentration ceiling | Source status |
+| --- | --- | --- | --- | --- |
+| Lebanon | 3 | 8 | 16 | Retained sources; new selection and human review pending |
+| Jordan | 2 | 8 | 16 | Retained sources; new selection and human review pending |
+| Egypt | 1 | 8 | 16 | Retained sources; new selection and human review pending |
+| Saudi Arabia | 2 | 8 | 16 | Retained sources; new selection and human review pending |
+| UAE | 1 | 8 | 16 | Retained sources; new selection and human review pending |
+| Morocco | 1 | 8 | 16 | Retained sources; new selection and human review pending |
+| Qatar | 0 | 8 | 16 | Access blocked; procedure audit pending |
+| Kuwait | 0 | 8 | 16 | Access blocked; procedure audit pending |
+<!-- countries:end -->
+
+Use a **conditional floor of eight qualified tasks per country**, then select the remaining 36 by evidence quality and uncovered needs, with a **concentration ceiling of 16 per country**. Eight is a practical coverage floor, not a power calculation; the ceiling prevents one easy-to-source jurisdiction from dominating. Seek at least three deliverable types and three distinct authority/procedure clusters per country. Neither rule forces every country/service/deliverable combination to exist.
+
+The 64 + 36 rule is a selection policy, not a final country allocation. If a country lacks eligible resources, case inputs or reviewers, show the shortfall and revise the declared scope before release; do not silently move slots or write filler. Four of the eight countries are Gulf jurisdictions. Report regional concentration and the actual task mix; this set is not statistically representative of the Arab world and does not support simple country rankings.
+
+## 3. Deliverables: what the agent must actually produce
+
+Assign one primary deliverable per task. The preferred counts sum to 100; bands allow evidence-qualified selection without forcing unsuitable tasks into a slot. Other axes can overlap and do not increase the base-task count.
+
+<!-- outputs:start -->
+| Primary deliverable | Preferred count | Selection band | Registered |
 | --- | --- | --- | --- |
-| GOV-F01 | 18 | 4 | 14 |
-| GOV-F02 | 20 | 2 | 18 |
-| GOV-F03 | 22 | 2 | 20 |
-| GOV-F04 | 16 | 0 | 16 |
-| GOV-F05 | 12 | 1 | 11 |
-| GOV-F06 | 12 | 1 | 11 |
-<!-- allocation:end -->
+| O1: Supported advice or guide | 18 | 15–20 | 7 |
+| O2: Completed official-form draft | 18 | 15–20 | 0 |
+| O3: Application or dossier review/correction | 18 | 15–20 | 0 |
+| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 2 |
+| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 1 |
+| **Total preferred / registered** | 100 | Bands are selection goals | 10 |
+<!-- outputs:end -->
 
-F01–F06 are six reusable **task archetypes**, not six underlying government procedures. The 100 counting units must involve distinct jurisdiction-specific procedure/outcome problems. Another tool language, dialect, model run, editorial correction or recovery wrapper around the same task is a linked variant, not a new independent task. If two seed tasks prove too close on substantive review, preserve both records but replace the duplicate counted slot with a distinct procedure.
+Advice remains useful but is capped so the benchmark cannot again become mostly guide writing. Forms and dossier review receive explicit space because they add document extraction, conditional field handling and verification. Preparation bundles receive the largest share because they can combine real forms, attachments and dependencies without official submission. Numerical work remains a separate, substantial stratum; distinguish rule application from source-answer-visible auditing and seek at least eight legitimate rule-application cases.
 
-The family balance deliberately changes the inquiry-heavy seed:
+A saved guide remains O1. A set of blank forms remains O4, not O2. Reviewing the government's instructions remains O1/O5, not O3 applicant-dossier review. Reopening a form from the same seed procedure is useful for a prototype or variant, but is not automatically another independent base task.
 
-| Archetype | Why this allocation | What an eligible task must require |
+Civil registration and municipal services remain initial priorities. Also source business/professional administration, residence/consular procedures, revenue/fees and benefits. Require evidence before assigning a service label; do not assume every country offers equivalent forms or workflows. Review primary-authority/source concentration alongside country totals. Preserve sufficiently specified substantive outcomes in at least 80 tasks; cap tasks whose principal answer is unresolved insufficiency/conflict at 20. Authentic bounded unknowns may occur in otherwise solvable tasks.
+
+## 4. Form filling and dossier review: the data and execution contract
+
+These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form or applicant-dossier task is established by the ten seeds. The retained Jordan birth form and Lebanese identity forms make this concrete: they include personal data, witness/medical information, signatures and official-use sections. The Egyptian payroll guide points to structured templates but does not provide a verified workbook and complete payroll case.
+
+For each candidate distinguish four origins:
+
+| Input | Acceptable origin | Treatment |
 |---|---|---|
-| F01: conditional inquiry | Retain 18, including the existing baseline, to measure source applicability without letting document QA dominate. | Non-baseline items need interacting source/condition decisions, not one extractable fact. |
-| F02: consequential correction | Allocate 20 to test changed intent and preserved valid work. | A legitimate delivered update changes the required result. Evaluate every required stage, not just the last answer. |
-| F03: preparation packet | Allocate 22, the largest share, to make inspectable local outputs central. | Actual forms/reference files and evidence-dependent component selection; saving a summary alone does not qualify. |
-| F04: cross-authority preparation | Allocate 16 to close the largest missing family while recognizing the additional source burden. | One captured authority's documented output/prerequisite constrains another's component. Evaluate a dependency and local preparation, not invented government execution. |
-| F05: rule/calculation | Allocate 12 so numerical/calendar reasoning has meaningful coverage without needing fictional finances or dates. | Actual rules and legitimate inputs; at least eight rule-application cases, up to four official worked-example consistency audits. Task 6 belongs to the latter. |
-| F06: recovery | Allocate 12 to assess state inspection and safe continuation without making injected failure the benchmark's dominant feature. | A declared local interruption changes what the agent must do; inspect committed state and actual artifacts. Cover at least two failure mechanisms. |
+| Procedure, rule, fee, form and document requirements | Actual official publication with retained bytes, version/scope and readable content | Preserve original meaning/language; review extraction and effective-date claims. |
+| Applicant/company/case facts | Legitimately supplied real records, permitted public non-sensitive records, or official published example data | Record provenance and suitability for benchmark use. Do not invent names, salaries, IDs, dates, statuses or approvals. |
+| Request wording and choices | Authored natural Arabic instructions and legitimate task-level scope/output choices | Label as authored, not an official source or claim about an actual person's status. |
+| Local drafts, notes and failures | Actual generated workspace artifacts and declared local runtime behavior | Record who/what created them and actual state. Never portray them as government records or outages. |
 
-The small differences between country-family cells are balancing choices. They do not assert that a country has more complex government services. The two-or-more-per-cell aspiration provides common family coverage; it is **not a requirement to manufacture a complete Cartesian product**. When sources or legitimate inputs fail, document the gap, revise the allocation, or report fewer eligible tasks.
+Redaction removes facts; it does not license replacing them with fictional values. If a necessary field was removed or never supplied, it is not a supported fillable field. Partial preparation can be valid when explicitly requested, but cannot fill the completed-form quota. Public worked examples can support a task, but disclose answer visibility and reject trivial copying as complex-core evidence. A real case must be available reproducibly to the evaluator and authorized agent, not only to the author.
 
-## 2. Service coverage and concentration
+For O2, define completion over **all applicant-completable fields required for the documented scope**, with authentic rules for inapplicable, missing and protected fields. Leave signatures, stamps and official-use fields untouched unless the task has a legitimate supported operation; do not forge declarations. The output is a saved draft, never a claimed government filing. Inspect both structured field values and the rendered file: Arabic directionality, encoding, readable text, dates, checkboxes, field boundaries and preserved identifiers matter.
 
-Assign each task one primary service area for counting; secondary areas are tags. These targets cross-cut the country/archetype table, so they do not add another 100 tasks.
+For O3, inspect a legitimate actual dossier or a real prior task artifact with explicit origin; provide necessary rules and source documents. Evaluate correct findings, missed issues, false accusations, justified corrections and preserved valid content. A planted error used in a software negative control remains a labelled control, not evidence of a real government's or applicant's mistake.
 
-<!-- services:start -->
-| Primary service area | Target |
-| --- | --- |
-| municipal and local services | 30 |
-| identity and civil registration | 22 |
-| residency and consular services | 16 |
-| business and professional administration | 14 |
-| public fees and revenue | 12 |
-| benefits and entitlements | 6 |
-<!-- services:end -->
+Use actual PDF/office forms first. Generic tools may inspect, fill and save supported fields; they must not choose the correct category, fill answers from private references, or silently repair the agent's decisions. Optional browser-form tasks require a reproducible official sandbox or faithful, reviewed local representation of documented fields/behavior, explicitly labelled local. A screenshot/manual alone is not an executable portal. Browser and document variants are separate interface conditions; do not confound them with Arabic-versus-English tool descriptions. Live logins, payments and government submissions are outside this release scope.
 
-Municipal/local services receive the largest share because they are a user priority and offer substantial preparation/dependency work. Civil registration remains the second anchor, while residence, business administration and revenue prevent the benchmark becoming only a civil-document dataset. Benefits receive a smaller exploratory share because case eligibility often depends on unavailable personal records. A general guide with supported conditional branches is allowed; a made-up beneficiary or eligibility decision is not.
+## 5. Complexity and capabilities must have failure-sensitive checks
 
-At selection, record the actual authority and subnational scope. More than ten tasks sharing a primary authority triggers a concentration review and explanation, not an automatic source substitution. Also report procedure, form, source-bundle and answer-template overlap. Different ministries on a portal do not by themselves make independent problems.
-
-Target **at least 80 sufficiently specified, achievable substantive outcomes** and **at most 20 whose principal result is justified insufficiency or unresolved conflict**. An otherwise solvable task can still contain a bounded unknown. This prevents accessible but contradictory documents from defining the entire benchmark. These are outcome-design counts, not expected model pass rates. Never hide authentic ambiguity to meet the target.
-
-## 3. Capabilities: what will actually be measured
-
-Capability targets overlap. A task has exactly one primary archetype but can elicit several verified abilities. The current task labels are not automatically evidence that these targets have been met. A future capability ledger must link each claim to an event, expected observable behavior and discriminating negative control.
+Each complex-core task needs interacting consequential decisions and an observable dependency: a later choice or output relies on earlier evidence, legitimate input, computation or state. Reject complexity created only by extra text, unrelated lookups or required tool counts. Accept efficient sufficient solutions and alternative correct orderings. Do not require chain-of-thought disclosure.
 
 <!-- capabilities:start -->
-| Capability | Minimum target | Counting rule |
-| --- | --- | --- |
-| retrieval_grounding | 100 | All tasks; retrieved evidence, applicability and claim support. |
-| multi_tool_planning | 50 | F03 + F04 + F06 only when actual necessary operation dependencies are verified; a save alone is insufficient. |
-| correction | 20 | F02; changed intent must change a required earlier/later outcome. |
-| memory_state_tracking | 32 | F02 + F06 with verified latest-choice/state use, not context length. |
-| cross_authority_preparation | 16 | F04; two authorities and an evidence-backed dependency, not official execution. |
-| numerical_or_calendar_reasoning | 12 | F05; at least eight rule-application tasks, up to four consistency audits of official worked examples. |
-| recovery | 12 | F06; observable local state and documented failures, with at least two different failure mechanisms across the set. |
-| clarification | 8 | At least three countries; natural consequential scope uncertainty and legitimate recorded replies. |
-| persistent_workspace_handoff | 8 | At least three countries; F03/F04/F06 with a separately declared two-session protocol. Proposed, not implemented or credited to existing tasks. |
+| Capability | Minimum task goal | Minimum country goal | Required evidence |
+| --- | --- | --- | --- |
+| retrieval_grounding | 100 | 8 | All tasks; authentic observed evidence and semantic support, not valid markers alone. |
+| multi_tool_planning | 40 | 4 | Necessary dependencies between actual operations and observations; a long guide or save alone does not count. |
+| correction | 20 | 4 | Legitimate changes affect required outputs; evaluate all required stages and preserved valid work. |
+| memory_state_tracking | 30 | 4 | Earlier evidence/latest choices/local versions materially affect later work. |
+| clarification | 8 | 3 | Natural consequential missing input and legitimate finite replies; conditional answers accepted when sufficient. |
+| cross_authority_preparation | 12 | 3 | Captured evidence of an actual inter-authority prerequisite and inspectable local dependency outcome. |
+| recovery | 10 | 3 | Declared failure plus inspectable real local state; at least two failure mechanisms. |
+| persistent_workspace_handoff | 8 | 3 | Explicit two-session external-memory protocol; implementation/control evidence required before credit. |
 <!-- capabilities:end -->
 
-The eight-task targets for clarification and workspace handoff are an initial implementation/review commitment spread across at least three countries; they do not establish statistical adequacy or a country ranking. If the first prototypes reveal that these capabilities cannot be elicited naturally with legitimate inputs, revise the targets and disclose the gap. No model failure by itself triggers such a revision.
+These are overlapping design goals, not present coverage or statistical guarantees. The old target of 50 planning tasks was derived from family counts; the revised planning floor requires demonstrated operation dependencies. Correction and memory are not automatically awarded to every saved document. New capability labels must map to actual registered ability checks; a planning tag alone never alters a task's score.
 
-These targets answer different questions:
+For each capability, privately record the eliciting event, required observable result, allowable alternatives and a negative control that should fail. Examples: wrong-scope evidence; syntactically valid citation supporting the wrong claim; a required field left blank; a protected field changed; an old instruction retained after a delivered correction; an uncertain local save blindly repeated. Do not expose these answer criteria in the public request or tool descriptions.
 
-- **Retrieval and citations:** every task exposes complete retained documents through generic discovery/read tools. The model selects its own supporting page/line ranges. Private reference passages guide evaluation, not tool exposure. Check source integrity and citation syntax automatically; check support, applicability and missing claims semantically. No selected-answer passage menu, gold citation whitelist or mandatory reading order.
-- **Planning:** the 50-task target corresponds to F03 + F04 + F06 only when an actual operation depends on earlier evidence/state. A correct alternate ordering remains valid. Do not demand chain-of-thought text or award planning for a prose checklist.
-- **Multi-turn correction:** the 20 F02 tasks have source-grounded initial and revised deliverables. Later editorial choices are benchmark-authored task inputs, not fabricated applicant facts. Deliver updates at observable events with a finite fallback/termination rule, even after a wrong earlier draft. Correctness must not be the hidden trigger that decides whether the model gets the next message.
-- **Clarification:** target eight tasks across at least three countries where a natural missing request-scope choice changes the valid result. Store finite legitimate responses and their provenance privately. A source lookup cannot be replaced by asking the user a factual government question. Score unnecessary questions and unsupported guesses separately. If a useful conditional answer meets the actual request, accept it rather than force a question for its own sake.
-- **Arithmetic:** give no reward for merely opening a calculator. Accept equivalent correct arithmetic with explicit units/assumptions. No random salary, birth date, filing date or holiday calendar may be invented. A published example with its answer visible is tagged as consistency auditing, not unseen rule application. If eight application cases cannot be sourced, revise/report the target instead of relabelling audits.
-- **Recovery:** an error must correspond to actual local state, with declared commit semantics and an available inspection/retry route. An acknowledgement lost after a save differs from a failure before saving. Preserve all observed outcomes and do not describe authored local faults as actual government outages.
+**Multi-turn:** later updates carry legitimate task choices, not generated personal facts. Trigger them at documented observable events independently of semantic correctness, with a finite fallback/termination rule. Evaluate all required stages. Clarification must resolve a realistic consequential ambiguity that sources cannot resolve; accept a conditional answer when it satisfies the actual request. Fixed reviewed replies are preferable to an unconstrained simulator inventing facts.
 
-### A precise memory protocol
+**Memory:** within-episode state tracking and two-session external workspace continuity are different measurements. In the proposed eight-task handoff subset, session A creates actual artifacts/notes and legitimate choices; a public reset boundary closes the conversation; session B receives the continuation request, preserved declared workspace and generic tools. Sources remain rereadable. Evaluate preserved valid decisions, latest scope and actual state, and test stale-state/cross-task leakage. No author-written gold answer is planted as memory. Successful output without observed use of persisted state does not prove memory use. This is not a claim about intrinsic long-term model memory.
 
-The existing tasks exercise **within-episode state tracking**. They do not exercise independent persistent memory. Retain that distinction and add an explicitly named **two-session workspace-handoff protocol** for a target of eight tasks across at least three countries, overlapping F03/F04/F06.
+**Recovery:** label local faults and their real commit semantics. A failed write and a committed write with a lost acknowledgement are different cases. Offer a truthful inspection/retry route and verify final state. Do not invent a government database or outage to make a task agentic.
 
-1. In session A, the agent researches official sources and produces genuine local preparation artifacts, choices and optional notes as part of the assigned work. There is no author-written answer disguised as pre-existing memory.
-2. At a public, documented session boundary, close the model conversation. Preserve only declared workspace objects and their actual versions/provenance. Reset hidden runtime state and start a fresh conversation; the reset contract says what survives. No silent arbitrary truncation of an ordinary task.
-3. In session B, give the natural continuation request and the same generic source/workspace tools. The model must preserve relevant earlier decisions and integrate any legitimate new requested scope. Earlier chat is not replayed. Sources remain available for rereading; notes are not forced through a particular tool name.
-4. Evaluate actual final artifacts, correct latest scope, retained valid choices and evidence. Add controls for stale notes, overwritten valid work and cross-task leakage. Trace whether the observed episode actually exercises persisted state; a correct output without such evidence is not proof of memory use.
-5. Interpret this as **external workspace continuity**, not an intrinsic long-term-memory measurement. A separate optional full-history or notes ablation can study assistance/cost; it is another condition on the same base task. Do not count an intentionally unsolvable ablation as ordinary benchmark failure.
+## 6. Official resources and benchmark reuse
 
-This is a planned protocol addition, not an implemented capability. Prototype it with software controls before any memory-labelled task is called executable. The public system/environment instructions may describe available storage and reset behavior, but must not tell the model which answer facts to retain. Human source facts stay in official resources; private solution maps stay private.
+Use official service catalogs to discover procedures, but require the actual relevant resources before selection. Capture original bytes/hashes, authority, jurisdiction, national/local scope, source language, capture time, stated version/effective dates, complete readable content, required forms/attachments and extraction uncertainty. Capture time does not establish legal effect. Versioned/historical tasks are legitimate when explicitly scoped; current-service claims require currentness review.
 
-## 4. Sourcing and reuse before writing prompts
+Give the model generic discovery/read access to complete retained documents, with a broader authentic authority/service corpus where appropriate. Do not expose only gold passages, task-specific answer indexes or a handpicked citation menu. A private evidence map supports evaluation; the model chooses evidence. Authentic irrelevant documents can increase retrieval demands only with a recorded selection rule and fixed corpus/budget. Never invent distractor regulations or silently remove contradictory text.
 
-Use the [existing reuse inventory](reuse_inventory.json), [pinned upstream examples](upstream_examples.json) and [Arabic audit](upstream_arabic_examples.json) as the starting evidence. The earlier scan did not verify a directly importable local-government agent corpus. That finding is limited to inspected material, not proof that none exists.
+The [research audit](expansion_research/README.md) establishes these reuse decisions:
 
-For every candidate, record one route:
+- **WorkArena:** reuse the distinction between form operations, composed tasks and checking actual persisted fields/protected state. Do not import generated identities, ServiceNow records, oracle scripts or gold per-step feedback as government content.
+- **WebArena:** reuse outcome/page-state verification and independent interface conditions. A final answer or navigation URL alone does not prove work completion; fuzzy text matching alone is inadequate administrative grading.
+- **tau2 / earlier ToolSandbox work:** reuse explicit task/environment boundaries, legitimate interaction, state criteria and alternative paths. Require complete evaluators; the inspected tau2 missing-criteria default is not an acceptable government admission rule.
+- **Arabic tool benchmarks and earlier administrative datasets:** reuse inspected alignment/provenance/evaluation ideas. Actual task import still requires record-level jurisdiction, resource, license and evaluation checks. Prior audits do not establish a directly importable Qatar/Kuwait complex-government corpus.
 
-| Route | Required evidence and implementation |
+For every candidate record direct reuse, adaptation or new source-grounded authoring, with pinned upstream IDs/version and an explicit reason. An upstream code license does not cover every document or case. No predetermined percentage of reused tasks is defensible before an eligible inventory is inspected.
+
+## 7. Evaluation quality comes before model scoring
+
+A task package contains a natural Arabic request, public protocol, complete resources, legitimate case/input provenance, tool contracts, private reference/evidence map, valid alternatives, deterministic checks, semantic rubric and review statuses. References are sufficient examples rather than one mandatory wording or citation list. Full sources may support additional valid conclusions; reviewers must accept them when correctly scoped.
+
+| Evaluation layer | Required check |
 |---|---|
-| Direct reuse | Actual upstream record, version/task ID, applicable jurisdiction, legitimate resources, usable evaluation and relevant permissions. Preserve upstream attribution and split lineage. |
-| Adaptation | Pin the actual source task/method and explain each change. Replace jurisdiction-specific rules only with real local official evidence; preserve provenance and grouping. Translation alone is not a new base task. |
-| New source-grounded task | Write an Arabic request against captured official resources and legitimate task-level choices. Reuse sound evaluator/environment patterns where useful; record that the request/reference are authored rather than official. |
+| Environment and trace integrity | Correct task/condition snapshot, isolated/reset state, delivered turns, available tools and recorded limits; incomplete/corrupt runs are distinguishable. |
+| Actual outcome | Inspect the saved form, attachment contents, structured values, local versions or numerical result. Never rely on the model saying it succeeded. |
+| Administrative correctness | Correct source scope, requirements, dependencies, field values, omissions, interpretation and uncertainty; every material assertion supported. |
+| Evidence/citations | Mechanical locator checks plus semantic support/applicability/completeness. Preserve model-selected ranges and allow valid alternatives. |
+| Arabic quality | Accurate administrative terminology, clear Arabic, appropriate numbers/dates and readable rendered forms. Normalize only where meaning is preserved; never erase identifier differences. |
+| Capability-specific result | Check the actual correction, clarification, dependency, persisted state or recovery behavior; labels and call counts are not proof. |
 
-Do not set a percentage for direct reuse before inspecting eligible records. Reusing a task method is different from reusing factual task content, and a software license does not establish permission for every source document.
+Strict success requires all task-critical criteria. Also report criterion-level completion and the existing Quality rubric so a minor formatting issue and a wrong administrative route remain distinguishable. Never soften a critical error through a weighted average, and never turn a pending human judgment into zero or pass. Safety, robustness and efficiency need defined evidence/conditions; ordinary success does not prove them.
 
-For each candidate, capture authority, jurisdiction/service scope, URL, capture date, version/effective-date evidence where stated, original bytes/hash, complete readable content, original language, forms and necessary linked documents. Capture time is not a legal effective date. Record OCR/transcription gaps and redistribution constraints. A homepage or incomplete portal description cannot establish an end-to-end procedure. A blocked website yields a blocked candidate or another verifiable official source—not synthesized replacement text.
+Before admission, run a complete valid reference path, valid alternate paths where applicable, and targeted invalid controls that fail for the right reason. Check omissions and prohibited edits, not just expected fields. Keep evaluator/oracle functions and private grade feedback inaccessible to the agent. Public form-validation messages may report actual documented constraints, but cannot reveal private expected answers. Set budgets from document volume and a feasible complete reference outcome before freezing; do not increase them until a model happens to pass. Resolve the known Task5 budget-feasibility issue prospectively without erasing historical runs.
 
-The selection record must identify: procedure/outcome ID; primary service/archetype; source and upstream lineage; input origins; necessary decision/operation dependencies; candidate public request; expected artifact/answer; private evidence map and alternatives; capability events and failure controls; unresolved gaps; split group; and separate source/Arabic/runtime/review statuses. All current full-document and [selection gates](task_selection_protocol.md) continue to apply.
+Use independent source/domain review and Arabic/task/equivalence review for every admitted item; the author cannot substitute their own LLM review for independent human approval. Double-grade an initial calibration set covering every deliverable and all major failure categories. Resolve material disagreements before admission and report criterion agreement/disagreements. Source review and grading a particular model answer remain separate. LLM assistance is explicitly labelled and calibrated against human judgments, never silently converted into them.
 
-## 5. The next ten research slots
+Formal human grading may remain deferred during development, as requested earlier, but the released benchmark must distinguish executable drafts from admitted tasks and scored runs. Review capacity across eight countries is a real dependency, not an assumed fact.
 
-These identifiers name **research priorities**, not Tasks 11–20 and not ten claims of verified official procedures. Assign executable task numbers only after selection. Two slots link existing reserves; the other eight still need actual candidate services and sources. A reserve is not pre-approved, and a capability hypothesis must survive the dependency test.
+## 8. Splits, Arabic conditions and credible comparisons
+
+Target **60 development / 20 validation / 20 evaluation** base tasks. This refines the earlier 80/20 split by reserving part of development for selecting harness configurations. Group connected procedures, source/answer-revealing documents, templates, dialects and linked variants **before** allocation and before model-driven tuning. All ten seeds remain development. Do not break a leaking group just to hit an exact split count; disclose deviations and independent group counts.
+
+Freeze evaluation tasks, rubrics and budgets before testing candidate harnesses. The repository is public: a public evaluation split is reserved from our tuning, not a hidden or contamination-free test. Public documents may be in pretraining. A genuinely private future test would require separate controlled storage. With only 20 nominal evaluation tasks, country/deliverable subgroups may be tiny; report uncertainty and avoid broad ranking claims. Expand a group-disjoint evaluation pool when more precision is needed instead of treating repeated runs as new tasks.
+
+MSA requests/answers are the common baseline. Arabic/English tool-documentation conditions keep names, schemas, task inputs, source texts, interface behavior, budgets and grading fixed. Record actual source languages separately. Add locally reviewed dialect variants only as matched conditions after meaning equivalence is checked. A country is not a dialect. Do not simultaneously change dialect, tool language, source translation and interface and attribute the result to Arabic capability.
+
+Retain exact API requests/responses, tool results, artifacts, cost, tokens, latency, limit stops and model/configuration identifiers. Tool boundaries are enforced by the runtime: only declared operations/resources are available, with no extra browser/shell/builtin tool silently enabled. File tools must be confined to declared public resources and the task workspace; the repository's private references, grading code and other runs must not be readable through a generic path argument. A model's prior knowledge cannot be switched off; require evidence-supported task outputs rather than claim it has no other knowledge. Memory and broader-document variants get declared reset/corpus conditions.
+
+Use task-paired comparisons with common inputs and repetitions decided before comparison; report model stochasticity rather than selecting the best attempt. Respect dependent lineage groups when estimating uncertainty. Model failures remain data unless a separately evidenced task/environment defect invalidates the run; preserve both the original and any corrected experiment.
+
+## 9. How evaluation will guide the Arabic harness
+
+The benchmark package, executor and evaluator are necessary to measure anything; they are not the optimized harness we are trying to discover. Start with the existing minimal tool-call loop and neutral execution instructions. Keep prompt, corpus and evaluation frozen during a comparison.
+
+```mermaid
+flowchart LR
+    A[Qualified task and real resources] --> B[Minimal executor and baseline models]
+    B --> C[Reviewed outcomes and failure categories]
+    C --> D[Harness hypotheses on development tasks]
+    D --> E[Paired ablations and cost comparison]
+    E --> F[Select configuration on validation]
+    F --> G[One locked evaluation on reserved tasks]
+```
+
+Diagnose errors before adding components. Retrieval failures may motivate search/reranking; wrong document fields may motivate extraction/rendering support; missed prerequisites may motivate dependency tracking; stale updates may motivate workspace memory; uncertain commits may motivate explicit recovery handling. Do not assume every failure needs a planner, vector database or larger prompt. Source defects, missing inputs and unfair budgets require benchmark fixes, not a harness that guesses the intended answer.
+
+Annotate observed failures as evidence selection, wrong jurisdiction/scope, field mapping, omission, dependency, stale state, unsupported assertion, Arabic rendering, execution limit, or source/runtime/evaluator defect. Multiple labels are allowed. These are diagnostic hypotheses: the trace alone does not prove a causal explanation.
+
+Test one justified change at a time against the same baseline tasks and sources, with fixed model/settings and declared resource budgets. Report improvement alongside token/cost/latency and failure regressions; use a cost-matched comparison where feasible. A harness may use generic tools and model-created memory, never private references, gold citations, task-ID-specific solutions or facts learned from held-out answers. Baseline/ablation conditions are additional runs on the same tasks, not extra benchmark items.
+
+After development, select configuration on validation and evaluate the locked system on the reserved groups. Report strict success, criterion failures, language condition, deliverable/capability coverage, missing human grades and confidence limits. This makes the harness a response to observed Arabic-agent weaknesses instead of a design baked into the task prompts.
+
+## 10. Construction sequence, repository and next research wave
+
+Continue on **`government-domain`**. Keep the ten task packages and archived runs unchanged. Research/selection stays under `docs/government/`; each new qualified procedure gets one package under `domains/government/scenarios/`. Reuse `domains/government/shared/`, existing runners and snapshot grading. Add reusable form/workspace/clarification support only when a selected task requires it; do not copy ten new runtimes or merge a colleague's incompatible branch. Team integration is a later schema-mapping step.
+
+Future intake records need country, service area, primary deliverable, procedure/source lineage, input provenance and capability-contract references alongside the existing registry fields. Extend validation/public projection explicitly; no private field should reach model input. Regenerate the task catalog after registration. Preserve source snapshots, authored controls, every model attempt and blank/completed review provenance. Registration, executable status, human admission and model success remain separate.
+
+<!-- stages:start -->
+| Stage | Work | Exit evidence |
+| --- | --- | --- |
+| A | Qualify sources, cases and reviewers | Evidence-backed selection records for next wave, country access status, real form/dossier input feasibility, exclusions and review capacity. No model calls required. |
+| B | Prove missing output/capability interfaces | Actual form and review prototypes plus clarification/workspace contracts pass source fidelity, solvability, isolation and negative controls. No official submission. |
+| C | Construct and review the next10 | Ten distinct qualified packages; original ten review backlog visible. New tasks can remain development with explicitly pending reviews; no automatic admission. |
+| D | Scale in20-task waves with10-task review cohorts | Source/case/capability viability checkpoint after each cohort; stop filling unsupported cells and revise targets visibly. |
+| E | Freeze benchmark and baseline protocol | Release-qualified resources, private evaluators, splits, Arabic equivalence, budgets and review agreement; baseline models run only under declared conditions. |
+| F | Develop harness from diagnosed failures | Controlled paired improvements on development, configuration selection on validation, then one locked evaluation pass; report costs and uncertainty. |
+<!-- stages:end -->
+
+The next wave is **ten research slots**, not ten selected services or executable task IDs:
 
 <!-- slots:start -->
-| Research slot | Country / family | Service area | Existing reserve | Evidence/design needed |
-| --- | --- | --- | --- | --- |
-| GOV-EXP-001 | AE / GOV-F04 | identity and civil registration | CAND-AE-NEWBORN-DOCUMENT-PREPARATION | Establish a real health-authority to civil-document dependency; the retained portal and ICP material alone do not establish the missing upstream service. |
-| GOV-EXP-002 | EG / GOV-F04 | business and professional administration | None selected | Find a distinct business-administration procedure with two captured authorities and a documented prerequisite; do not repack Task 2 attestation. |
-| GOV-EXP-003 | MA / GOV-F03 | municipal and local services | None selected | Find actual municipal forms and instructions whose selection changes the local packet; distinguish this procedure from Task 8. |
-| GOV-EXP-004 | JO / GOV-F02 | municipal and local services | None selected | Find an administrative guide whose legitimate requested scope can be clarified and later corrected, affecting a saved outcome; no invented applicant. |
-| GOV-EXP-005 | LB / GOV-F04 | municipal and local services | None selected | Find a municipality/other-authority preparation dependency and a real two-session artifact handoff; inaccessible sites remain blockers. |
-| GOV-EXP-006 | SA / GOV-F05 | public fees and revenue | None selected | Find a different official rule with legitimate numerical or date inputs; identify whether it supports rule application or only a worked-example audit. |
-| GOV-EXP-007 | EG / GOV-F03 | business and professional administration | None selected | Find a second distinct business procedure with an actual blank form/attachment dependency; group source overlap with the Egyptian F04 slot. |
-| GOV-EXP-008 | JO / GOV-F06 | municipal and local services | None selected | Find a new municipal preparation procedure; a declared local interruption must affect actual saved state, with an inspectable recovery route. |
-| GOV-EXP-009 | MA / GOV-F02 | municipal and local services | None selected | Find a distinct municipal service with consequential legitimate guide-scope choices; do not recreate the Task 8 answer as dialogue. |
-| GOV-EXP-010 | AE / GOV-F06 | residency and consular services | CAND-AE-FAMILY-RESIDENCE-PREPARATION | Check whether the residence reserve supports real local preparation, a session handoff and recovery. Missing personal evidence must not become assumed eligibility. |
+| Research slot | Country / output | Resources needed | Selection gate |
+| --- | --- | --- | --- |
+| R01 | QA / O2 | Actual form, directions and legitimate fillable case inputs | Cloud access, actual service/form and case-data audit; do not select a service from memory. |
+| R02 | KW / O3 | Official checklist and legitimate dossier/review inputs | Cloud access, actual service and case-data audit; no fabricated applicant dossier. |
+| R03 | QA / O4 | Two documented authority responsibilities with a real prerequisite | Cloud access plus both sides of the dependency; naming agencies is insufficient. |
+| R04 | KW / O2 | A second distinct official-form procedure with legitimate inputs | Cloud access, original form and input provenance; distinct from R02. |
+| R05 | EG / O2 | Actual official structured workbook/form and legitimate data | Audit the payroll-guide lead; actual workbook and data are missing. No generated salaries. |
+| R06 | MA / O3 | Distinct service with a real document-review outcome | Locate legitimate documents and rules; do not repackage Task8 or manufacture a citizen case. |
+| R07 | JO / O4 | A distinct local preparation procedure with observable dependencies | Find original resources and a meaningful artifact dependency; prototype declared recovery where natural. |
+| R08 | LB / O3 | Distinct application/document verification procedure | Source actual review inputs; DGCS blank forms alone are not an applicant dossier. |
+| R09 | AE / O4 | Newborn cross-authority preparation reserve | Retained ICP/portal sources are insufficient for missing upstream health/foreign-affairs procedures. |
+| R10 | SA / O5 | Distinct actual rule and legitimate numerical/calendar inputs | Prefer rule application; distinguish published-answer auditing and do not create a synthetic taxpayer. |
 <!-- slots:end -->
 
-Start with **GOV-EXP-001: UAE cross-authority preparation** because the existing newborn reserve gives a concrete audit starting point and exposes exactly what is missing: captured health-authority/other upstream service instructions. The prior birth portal and ICP documents do not close that gap. Limit the first research outcome to a source-backed candidate decision; if the needed dependency cannot be verified, keep it blocked and continue to another slot. Do not claim that naming two agencies is enough.
+Inspect at least two candidate procedures per slot where practical and record exclusions; difficulty, accessibility or a familiar ministry name alone cannot decide selection. Prioritize Qatar/Kuwait source access and the form/dossier **input feasibility gate** before committing to bulk authoring. In parallel, the retained Egyptian structured-form lead and actual Lebanon/Jordan forms can inform interface prototypes without counting another task from the same source family.
 
-For the next wave, inspect at least two candidate procedures per slot where available, recording exclusions and reuse decisions. This provides alternatives without promising that twenty suitable procedures exist. The Egyptian slots must be genuinely different from each other and Task 2; shared source bundles still require split grouping. The UAE slots need source-overlap review with Task 3 and each other. An existing reserve that only supports a simple inquiry must not be upgraded by adding a save tool.
+After qualification, construct the next ten in reviewable increments. Check source/case feasibility and new interfaces after reaching 20 development packages; then expand in waves of 20 with review cohorts of ten. Choose future evaluation groups before tuning, not as the last twenty leftover tasks. Stop an unsupported slot and preserve its blocker. If 100 authentic, distinct, solvable, reviewable tasks cannot be sourced under these rules, release/report the smaller qualified set and the gaps rather than inflate the count.
 
-## 6. Code, evaluation and review workflow
-
-Continue on **`government-domain`**. The current packages, shared helpers and archived runs already live there, and the inspected colleague branches have different contracts. Do not move this work into Mohamad's branch or merge runtimes merely to match directory names. A later team integration can use a dedicated integration branch after schema mapping; isolated feature branches are useful only if concurrent work makes them necessary.
-
-| Work product | Location / implementation |
-|---|---|
-| Allocation and research decisions | This document plus `expansion_plan.json`; actual candidate decisions in `candidate_shortlist.json`, preserving previous decisions. The older first-batch JSON remains evidence of that batch. |
-| New task package | `domains/government/scenarios/<procedure>/`: request/protocol, actual full sources/provenance, tools in Arabic/English, reference, checks and evaluation protocol. Reuse [shared helpers](../../domains/government/shared/README.md). |
-| New capability support | Add only reusable behavior actually needed in `runtime/` and generic local workspace operations. A government-specific handler belongs with its package. Separate capability implementation from official procedure content. |
-| Registration and discovery | Register an executable package in `domains/government/scenarios/manifest.json` and `runtime/catalog.py`; regenerate `docs/government/tasks.md` with the existing audit command. Registering does not confer human approval. |
-| Evaluation | Task-owned evidence/acceptance rules plus shared strict snapshot and review handling. See [evaluation guide](evaluation.md). Check actual artifacts, source support, all required turns and valid alternatives. |
-| Validation and experiments | Focused software tests/controls first, then frozen development pilots through existing runners. Preserve every attempt under `runs/`, including failures, exact inputs and reviewer forms. No live API call is part of this planning change. |
-
-For each selected task:
-
-1. Verify resources and legitimate inputs, draw the actual dependency structure, and eliminate easy shortcuts that would invalidate a capability claim. An efficient valid solution remains valid.
-2. Write a natural MSA request and minimal public execution contract. Tool descriptions explain operations, not the solution. Keep reference answers, scoring maps and unrevealed later replies out of model input.
-3. Define success before running a model: structural/artifact checks, semantic criteria, citation support, scope boundaries, required stages, alternatives and meaningful incorrect examples. A single exact reference wording is insufficient.
-4. Establish a complete reference outcome inside the declared budgets. Measure document volume, necessary outputs and runtime costs before freezing limits; do not keep increasing them until a model passes. In particular, resolve Task 5's existing length-feasibility question prospectively during review while preserving old attempts.
-5. Verify the environment, reset/isolation, two tool-language contracts, correct controls and targeted failure controls. New memory/clarification protocols require their own interface and control evidence before task registration as executable.
-6. Run frozen development pilots in matched Arabic/English tool-documentation conditions. A failed model is not proof of a defective task. Distinguish source/task defects, runtime defects and model mistakes; corrections create new recorded revisions without erasing the old evidence.
-7. Review in cohorts of about ten. Source/Arabic/equivalence/solvability review and per-run human grading are separate records. LLM-assisted review remains labelled assistance; no inferred human approval. Record disagreements and resolutions against the exact packet/run hashes.
-
-The schedule assumes access to source/Arabic reviewers familiar with the six jurisdictions, capacity for equivalence review, and a sufficiently diverse official-source pool. Those capacities have not been verified by this allocation. Track reviewer assignments and workload after the next source audit; unresolved capacity leaves review pending rather than implying approval.
-
-Construction waves are **10 existing + 10 next + four waves of 20 = 100**. Split each later wave into reviewable cohorts of ten. Before scaling beyond the first 20, resolve the new capability prototypes, audit source viability and revisit the quotas. Progress may continue as development work with explicit pending reviews; evaluation-ready admission still requires the applicable independent reviews. Do not produce all 90 unreviewed packages and only then discover an invalid measurement protocol.
-
-## 7. Language, splits and reporting
-
-MSA requests/answers remain the common baseline. Arabic versus English tool documentation is a matched condition: the tools, names/keys, source corpus, task facts, budgets and scoring remain identical. Preserve actual Arabic/French/English source language and report it separately. Later reviewed dialect renderings are variants of a base task, not extra tasks or new country coverage. Two conditions for 100 tasks would mean 200 run slots per model/repetition, **not 200 tasks and not a commitment to make those API calls now**.
-
-Use an **80 development / 20 evaluation-reserved** target as a practical tuning separation, not a statistical guarantee. All ten publicly inspected seeds stay development. Assign splits by connected procedure/source/answer-template lineage **when selecting procedures and before model-driven tuning**; do not simply declare the final twenty authored tasks held out. Freeze candidate evaluation groups, source snapshots and rubrics before model experiments. Cover countries/families where group integrity permits; publish any imbalances instead of splitting a leaking group to meet a quota.
-
-This branch is public. Publishing an evaluation task here makes it **public evaluation material**, even if our own development models were not used to tune it. There is no hidden test set promised by this plan, and public official documents may already be in model training. A genuinely private evaluation requires separate controlled storage and access; do not label GitHub files hidden. Software controls may validate reserved tasks; do not tune task prompts against target-model outcomes on that partition.
-
-At release, report planned, sourced, executable, content-reviewed, admitted and model-scored counts separately. Report the baseline separately from complex-core performance, with per-country/family/capability and source-language strata, numbers of independent lineage groups, and uncertainty appropriate to those group counts. Country quotas do not isolate a country effect. Pending human checks are pending, never zeros or passes. Safety, efficiency and robustness need their own defined evidence/conditions; do not infer them from an ordinary successful source inquiry.
-
-The next action after this allocation is **source/reuse auditing for the next ten research slots**, beginning with the UAE cross-authority reserve. Only evidence-qualified candidates become executable tasks.
+The immediate external dependency is publication of the saved Qatar/Kuwait network additions and a successful source retry. All other construction/evaluation rules above are defined; specific national service selections and fully filled-form availability must still be established by evidence.

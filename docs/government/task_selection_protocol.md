@@ -6,7 +6,7 @@ Formal human run scoring is deferred at the user's request. Source research, can
 
 ## Selection unit and scope
 
-Select a **jurisdiction-specific service/procedure family** with an observable user outcome. A country × family cell is a research slot, not a task or a promise that a suitable service exists. Closely related source packages, translations, paraphrases and tool-language variants belong to the same family for sampling and split decisions.
+Select a **jurisdiction-specific service/procedure family** with an observable user outcome. The [revised construction plan](expansion_plan.md) separately records country, service, primary deliverable and elicited capabilities; the existing F01–F06 challenge patterns do not establish form/dossier or output diversity. A country × family cell is a research slot, not a task or a promise that a suitable service exists. Closely related source packages, translations, paraphrases and tool-language variants belong to the same family for sampling and split decisions.
 
 Select actual services through source inspection. Do not assume that a procedure, form or authority in one country has an equivalent in another. Record national and subnational scope where the real documents require that distinction. Changing a question's language does not change its jurisdiction.
 

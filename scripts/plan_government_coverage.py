@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Validate/render government construction targets; no task execution or grading."""
+"""Check source-gated government planning counts and render progress; never grade agents."""
 import argparse
 from collections import Counter
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -10,7 +11,6 @@ ROOT = Path(__file__).resolve().parents[1]
 PLAN = ROOT / 'docs/government/expansion_plan.json'
 DOCUMENT = ROOT / 'docs/government/expansion_plan.md'
 MANIFEST = ROOT / 'domains/government/scenarios/manifest.json'
-LABELS = ['Inquiry', 'Correction', 'Packet', 'Cross-authority', 'Calculation', 'Recovery']
 
 
 def read(path):
@@ -22,99 +22,111 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def local_file(path):
+    candidate = (ROOT / path).resolve()
+    require(not Path(path).is_absolute() and candidate.is_relative_to(ROOT) and candidate.is_file(),
+            'Missing or invalid repository reference: ' + path)
+    return candidate
+
+
 def table(headers, rows):
     return '\n'.join(['| ' + ' | '.join(headers) + ' |',
                      '| ' + ' | '.join(['---'] * len(headers)) + ' |',
                      *['| ' + ' | '.join(map(str, row)) + ' |' for row in rows]])
 
 
-def render(plan, manifest, shortlist):
-    """Reject inconsistent counts/slots before generating any documentation."""
+def unique(items, key, label):
+    indexed = {row[key]: row for row in items}
+    require(len(indexed) == len(items), 'Duplicate ' + label)
+    return indexed
+
+
+def integer(n, minimum=0):
+    return type(n) is int and n >= minimum
+
+
+def render(plan, manifest, audit):
     total = plan['target_base_tasks']
-    families = plan['archetype_order']
-    allocations = plan['country_allocations']
-    countries = {r['country_id']: r for r in allocations}
-    require(type(total) is int and total > 0, 'Invalid total')
-    require(len(countries) == len(allocations), 'Duplicate country')
-    require(len(families) == 6 and len(set(families)) == 6, 'Expected six unique archetypes')
-    require(set(families) == set(plan['archetype_targets']), 'Archetype target mismatch')
-    column_totals = Counter()
-    targets = {}
-    for row in allocations:
-        require(set(row['by_archetype']) == set(families), 'Country/archetype mismatch')
-        require(all(type(n) is int and n >= 0 for n in row['by_archetype'].values()), 'Invalid cell count')
-        require(sum(row['by_archetype'].values()) == row['target'], 'Country total mismatch')
-        column_totals.update(row['by_archetype'])
-        targets.update({(row['country_id'], f): n for f, n in row['by_archetype'].items()})
-    require(dict(column_totals) == plan['archetype_targets'], 'Family column totals mismatch')
-    require(sum(column_totals.values()) == total, 'Allocation does not sum to target')
-    for field in ('service_area_targets', 'split_targets'):
-        require(all(type(n) is int and n >= 0 for n in plan[field].values()), 'Invalid ' + field)
-        require(sum(plan[field].values()) == total, field + ' does not sum to target')
-    require(sum(w['base_tasks'] for w in plan['construction_waves']) == total, 'Wave total mismatch')
-    require(plan['complex_core_target'] + len(plan['baseline_task_ids']) == total, 'Baseline/core mismatch')
-    require(plan['sufficient_source_outcome_minimum'] + plan['primary_insufficiency_or_conflict_outcome_maximum'] == total,
-            'Outcome coverage bounds mismatch')
-    capabilities = plan['capability_targets']
-    require(len({c['id'] for c in capabilities}) == len(capabilities), 'Duplicate capability target')
-    require(all(type(c['minimum_tasks']) is int and 0 <= c['minimum_tasks'] <= total for c in capabilities),
-            'Invalid capability target')
-    require(plan['capability_counts_overlap'] is True, 'Capability counts must be explicitly overlapping')
-    entries = manifest['tasks']
-    task_ids = {e['task_id'] for e in entries}
-    require(len(task_ids) == len(entries), 'Duplicate registered task')
+    require(integer(total, 1), 'Invalid base-task target')
+    countries = unique(plan['countries'], 'country_id', 'country')
+    outputs = unique(plan['deliverables'], 'id', 'deliverable')
+    entries = unique(manifest['tasks'], 'task_id', 'registered task')
+    classifications = unique(audit['seed_deliverables'], 'task_id', 'seed classification')
     seeds = plan['seed_task_ids']
-    require(len(set(seeds)) == len(seeds) and set(seeds) <= task_ids, 'Missing/duplicate seed task')
-    require(set(plan['baseline_task_ids']) <= set(seeds), 'Baseline absent from seeds')
-    require(plan['construction_waves'][0]['base_tasks'] == len(seeds), 'Seed wave mismatch')
-    current = Counter()
-    for e in entries:
-        country = e['task_id'].split('-')[2]
-        key = (country, e['family_id'])
-        require(key in targets, 'Task outside planned country/family: ' + e['task_id'])
-        current[key] += 1
-    require(all(current[k] <= targets[k] for k in current), 'Registered count exceeds a target; revise plan explicitly')
-    require(len(entries) <= total, 'Registered task count exceeds total')
-    for path in plan['reference_paths']:
-        require((ROOT / path).is_file(), 'Missing plan reference: ' + path)
-    candidates = {c['candidate_id']: c for c in shortlist['candidates']}
-    slots = plan['next_batch_slots']
-    require(len(slots) == plan['construction_waves'][1]['base_tasks'], 'Next wave/slot count mismatch')
-    require(len({s['slot_id'] for s in slots}) == len(slots), 'Duplicate research slot')
-    slot_counts = Counter()
-    seed_counts = Counter((e['task_id'].split('-')[2], e['family_id']) for e in entries if e['task_id'] in seeds)
-    for slot in slots:
-        key = (slot['country_id'], slot['archetype_id'])
-        require(key in targets, 'Unknown slot country/archetype')
-        slot_counts[key] += 1
-        require(slot['service_area'] in plan['service_area_targets'], 'Unknown service area')
-        require(set(slot['additional_capabilities']) <= {c['id'] for c in capabilities}, 'Unknown capability')
-        candidate_id = slot['candidate_id']
-        if candidate_id:
-            require(candidate_id in candidates, 'Missing reserve candidate: ' + candidate_id)
-            require(candidates[candidate_id]['country_id'] == slot['country_id'], 'Reserve country mismatch')
-        require(slot['status'] == 'research_target_not_selected_task', 'Research slots must not claim task admission')
-    require(all(seed_counts[k] + n <= targets[k] for k, n in slot_counts.items()), 'Research wave exceeds allocation')
-    country_current = Counter()
-    family_current = Counter()
-    for (country, family), count in current.items():
-        country_current[country] += count
-        family_current[family] += count
-    rows = [[r['name'], *[r['by_archetype'][f] for f in families], r['target'], country_current[r['country_id']],
-             r['target'] - country_current[r['country_id']]] for r in allocations]
-    rows.append(['**Total**', *[column_totals[f] for f in families], total, len(entries), total - len(entries)])
-    allocation = table(['Country', *LABELS, 'Target', 'Registered', 'Remaining'], rows)
-    allocation += '\n\nRegistered means executable development packages, **not admitted or human-approved tasks**. Remaining counts assume each registered task survives distinctness/content review.\n\n'
-    allocation += table(['Archetype', 'Target', 'Registered', 'Remaining'],
-                        [[f, column_totals[f], family_current[f], column_totals[f] - family_current[f]] for f in families])
+    require(len(set(seeds)) == len(seeds) and set(seeds) <= entries.keys(), 'Missing/duplicate seed task')
+    require(set(classifications) == set(seeds), 'Seed audit does not match the plan')
+    require(set(plan['baseline_task_ids']) <= set(seeds), 'Baseline missing from seeds')
+    require(plan['complex_core_target'] + len(set(plan['baseline_task_ids'])) == total, 'Baseline/core mismatch')
+    require(all(integer(o[k]) for o in outputs.values() for k in ('preferred_count', 'lower_target', 'upper_target')),
+            'Invalid deliverable count')
+    require(all(o['lower_target'] <= o['preferred_count'] <= o['upper_target'] for o in outputs.values()),
+            'Preferred deliverable count outside band')
+    require(sum(o['preferred_count'] for o in outputs.values()) == total, 'Preferred outputs do not sum to target')
+    require(sum(o['lower_target'] for o in outputs.values()) <= total <= sum(o['upper_target'] for o in outputs.values()),
+            'Output bands cannot accommodate target')
+    cp = plan['country_policy']
+    floor, ceiling = cp['qualified_target_floor_per_country'], cp['concentration_ceiling_per_country']
+    require(integer(floor) and integer(ceiling) and floor <= ceiling, 'Invalid country envelope')
+    require(len(countries) * floor + cp['flexible_slots'] == total, 'Country floor/flexible total mismatch')
+    require(len(countries) * ceiling >= total and integer(cp['flexible_slots']), 'Infeasible country envelope')
+    require(cp['floor_is_conditional_on_eligibility'] is True, 'Country floor must remain source conditional')
+    require(all(integer(v) for v in plan['split_targets'].values()) and sum(plan['split_targets'].values()) == total,
+            'Split totals mismatch')
+    require(len(seeds) <= plan['split_targets']['development'], 'Seeds exceed development allocation')
+    policy = plan['source_outcome_policy']
+    require(policy['sufficient_substantive_outcome_minimum'] + policy['primary_insufficiency_or_conflict_outcome_maximum'] == total,
+            'Source outcome coverage bounds mismatch')
+    caps = unique(plan['capability_targets'], 'id', 'capability')
+    require(plan['capability_counts_overlap'] is True, 'Capabilities must be explicitly overlapping')
+    for c in caps.values():
+        require(integer(c['minimum_tasks']) and c['minimum_tasks'] <= total, 'Invalid capability task target')
+        require(integer(c['minimum_countries']) and c['minimum_countries'] <= min(len(countries), c['minimum_tasks']),
+                'Invalid capability country target')
+    for path in [plan['audit_ref'], *plan['reference_paths']]:
+        local_file(path)
+    country_counts, output_counts = Counter(), Counter()
+    for task_id, entry in entries.items():
+        country = entry.get('country_id', task_id.split('-')[2])
+        output = entry.get('primary_deliverable', classifications.get(task_id, {}).get('primary_deliverable'))
+        require(country in countries, 'Registered task outside sourcing slate: ' + task_id)
+        require(output in outputs, 'Registered task needs a valid deliverable classification: ' + task_id)
+        country_counts[country] += 1
+        output_counts[output] += 1
+        if task_id in classifications:
+            observed = classifications[task_id]
+            require(observed['country_id'] == country and observed['number'] == entry['number'], 'Seed audit identity mismatch')
+            require(observed['legacy_archetype'] == entry['family_id'], 'Seed audit family mismatch')
+            require(observed['primary_deliverable'] == output, 'Seed deliverable reclassification needs an explicit audit update')
+            for evidence in observed['evidence']:
+                actual = hashlib.sha256(local_file(evidence['path']).read_bytes()).hexdigest()
+                require(actual == evidence['sha256'], 'Seed evidence changed; update classification audit: ' + evidence['path'])
+    seed_counts = dict(Counter(row['primary_deliverable'] for row in classifications.values()))
+    require(all(audit['seed_counts'].get(k, 0) == seed_counts.get(k, 0) for k in set(audit['seed_counts']) | set(seed_counts)),
+            'Seed deliverable totals mismatch')
+    require(len(entries) <= total and all(n <= ceiling for n in country_counts.values()), 'Registered coverage exceeds plan')
+    require(all(output_counts[k] <= o['upper_target'] for k, o in outputs.items()), 'Registered output coverage exceeds band')
+    slots = unique(plan['next_research_slots'], 'id', 'research slot')
+    require(len(slots) == 10, 'Next research wave must contain ten slots')
+    for s in slots.values():
+        require(s['country_id'] in countries and s['primary_deliverable'] in outputs, 'Unknown research country/deliverable')
+        require(s['selection_status'] == 'research_priority_not_an_executable_task', 'Research slot cannot claim admission')
+    source_labels = {
+        'new_official_access_blocked_by_cloud_policy': 'Access blocked; procedure audit pending',
+        'retained_official_sources_existing_development_tasks_review_pending': 'Retained sources; new selection and human review pending',
+    }
+    require(all(c['source_status'] in source_labels for c in countries.values()), 'Unknown source-readiness status')
+    country_rows = [[c['name'], country_counts[c['country_id']], floor, ceiling,
+                     source_labels[c['source_status']]] for c in countries.values()]
+    output_rows = [[o['id'] + ': ' + o['name'], o['preferred_count'], f"{o['lower_target']}–{o['upper_target']}", output_counts[o['id']]] for o in outputs.values()]
+    output_rows.append(['**Total preferred / registered**', total, 'Bands are selection goals', len(entries)])
     return {
-        'allocation': allocation,
-        'services': table(['Primary service area', 'Target'], [[k.replace('_', ' '), v] for k, v in plan['service_area_targets'].items()]),
-        'capabilities': table(['Capability', 'Minimum target', 'Counting rule'],
-                              [[c['id'], c['minimum_tasks'], c['scope']] for c in capabilities]),
-        'slots': table(['Research slot', 'Country / family', 'Service area', 'Existing reserve', 'Evidence/design needed'],
-                       [[s['slot_id'], s['country_id'] + ' / ' + s['archetype_id'], s['service_area'].replace('_', ' '),
-                         s['candidate_id'] or 'None selected', s['evidence_needed']] for s in slots])
+        'countries': table(['Country', 'Registered packages', 'Conditional floor', 'Concentration ceiling', 'Source status'], country_rows),
+        'outputs': table(['Primary deliverable', 'Preferred count', 'Selection band', 'Registered'], output_rows),
+        'capabilities': table(['Capability', 'Minimum task goal', 'Minimum country goal', 'Required evidence'],
+                              [[c['id'], c['minimum_tasks'], c['minimum_countries'], c['meaning']] for c in caps.values()]),
+        'slots': table(['Research slot', 'Country / output', 'Resources needed', 'Selection gate'],
+                       [[s['id'], s['country_id'] + ' / ' + s['primary_deliverable'], s['needed'], s['gate']] for s in slots.values()]),
+        'stages': table(['Stage', 'Work', 'Exit evidence'], [[s['id'], s['name'], s['exit']] for s in plan['stages']])
     }
 
 
@@ -126,7 +138,7 @@ def main():
     args = parser.parse_args()
     try:
         plan = read(PLAN)
-        blocks = render(plan, read(MANIFEST), read(ROOT / 'docs/government/candidate_shortlist.json'))
+        blocks = render(plan, read(MANIFEST), read(local_file(plan['audit_ref'])))
         original = DOCUMENT.read_text(encoding='utf-8')
         updated = original
         for name, content in blocks.items():
@@ -138,8 +150,8 @@ def main():
             DOCUMENT.write_text(updated, encoding='utf-8')
         else:
             require(updated == original, 'Stale tables: run python scripts/plan_government_coverage.py --write')
-        print(f"PASS: {plan['target_base_tasks']} planned base tasks; allocation, research slots and generated tables consistent. No source approval or model evaluation.")
-    except (KeyError, ValueError, IndexError, TypeError) as exc:
+        print(f"PASS: {plan['target_base_tasks']} task target, {len(plan['countries'])}-country selection policy, deliverables, source-bound seed audit and generated tables. No source approval or model evaluation.")
+    except (OSError, KeyError, ValueError, IndexError, TypeError) as exc:
         parser.exit(1, f'FAIL: {exc}\n')
 
 

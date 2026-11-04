@@ -2,7 +2,7 @@
 
 Status: proposed construction blueprint, expanded at the user’s request from a Lebanon pilot to a multi-country Arabic government benchmark. The initial reuse audit was performed on 25 October 2026. Formal human scoring is deferred while coverage and source selection are planned. The planning update imports no tasks, creates no official procedures, and makes no model calls.
 
-The current numerical allocation and implementation sequence are in the [100-task construction plan](expansion_plan.md). This document retains the reuse methodology and initial audit findings; its historical sourcing observations are not new source verification.
+The current eight-country sourcing policy, deliverable bands and implementation sequence are in the [100-task construction plan](expansion_plan.md). Its [research audit](expansion_research/README.md) adds form/outcome evaluator inspection and explicit Qatar/Kuwait access limitations. This document retains the reuse methodology and initial audit findings; its historical sourcing observations are not new source verification.
 
 ## Goal and scope
 

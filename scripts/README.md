@@ -8,7 +8,8 @@ packages, matched interfaces and generated navigation without model calls.
 Validate the government expansion allocation with
 `python scripts/plan_government_coverage.py --check`; use `--write` after an intentional
 allocation/registry edit to refresh its generated tables. This checks construction
-targets and navigation, not government facts or model performance.
+targets, deliverable bands, hash-bound seed classifications and navigation, not
+government facts or model performance.
 
 Run these from the repository root; only Python's standard library is needed.
 
