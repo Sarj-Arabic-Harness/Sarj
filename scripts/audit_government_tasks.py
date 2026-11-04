@@ -35,7 +35,7 @@ def audit():
         for key in ("evaluation_protocol_ref", "grader_ref", "control_runner_ref"):
             if not safe_path(ROOT, entry[key]).is_file():
                 raise ValueError("Missing review component: " + entry[key])
-        for name in ("task.json", "policy.md", "tools.json", "tools.ar.json", "conditions.json",
+        for name in ("task.json", "policy.md", "conditions.json",
                      "db.json", "full_sources.json", "source_notes.json", "reference.json",
                      "reference_answer.md", "tools.py", "checks.py"):
             if not (package / name).is_file():
@@ -101,7 +101,8 @@ def render_index(result):
                       if row.get("pilot_report_ref") else "No selected API pilot. Task construction and software validation do not require a model call.")
         lines += [f"### {row['number']}. {row['title']}", "", f"`{row['task_id']}` · `{row['track']}` · source lines: {row['lines']}", "",
                   "**Arabic request:** " + row["user_request"], "",
-                  f"[Task definition]({p}/task.json) · [Full source text]({p}/full_sources.json) · [Provenance/originals]({p}/source_notes.json) · [Arabic tools]({p}/tools.ar.json) · [English tools]({p}/tools.json)", "",
+                  f"[Task definition]({p}/task.json) · [Full source text]({p}/full_sources.json) · [Provenance/originals]({p}/source_notes.json) · " +
+                  ("[Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)" if row.get('runtime_profile') == 'document_workspace' else f"[Arabic tools]({p}/tools.ar.json) · [English tools]({p}/tools.json)"), "",
                   f"[Evaluation protocol](../../{row['evaluation_protocol_ref']}) · [Private criteria]({p}/reference.json) · [Reference example]({p}/reference_answer.md) · [Automatic checks]({p}/checks.py) · [Grader](../../{row['grader_ref']}) · [Authored controls](../../{row['control_runner_ref']})", "",
                   "Automatic checks: " + ", ".join("`"+c+"`" for c in row["deterministic_checks"]) + ".", "",
                   "Reviewed checks: " + ", ".join("`"+c+"`" for c in row["reviewed_checks"]) + ". Shared Quality ratings are additional.", "",

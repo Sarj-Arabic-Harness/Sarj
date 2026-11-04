@@ -1,12 +1,13 @@
 # Arabic government benchmark
 
-**Ten executable development tasks across six countries.** The working branch is
+**Twenty executable development tasks across six countries.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All ten Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All twenty Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
 | **[Evaluation guide](evaluation.md)** | Automatic checks, human criteria, strict success, Quality and frozen-run grading. |
 | **[Review of the ten tasks](review_10_tasks.md)** | Task-specific strengths, limitations, cleanup findings and the boundary before expanding to 100. |
 | [Human review workflow](human_review_guide.md) | Exact frozen materials, answer locations, blank forms and how to submit judgments. |
@@ -35,7 +36,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 and `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The ten tasks are the current development set. The [100-task allocation](expansion_plan.md)
-sets quality-gated construction targets including Qatar and Kuwait; the next step is
-source/reuse and legitimate case-input auditing for its ten research slots. These are not 90 approved paraphrases or an already completed benchmark. Historical design packets and experiments remain
-available for provenance; the catalog identifies each active package.
+The twenty registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

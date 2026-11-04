@@ -70,9 +70,12 @@ def render(plan, manifest, audit):
     require(len(countries) * floor + cp['flexible_slots'] == total, 'Country floor/flexible total mismatch')
     require(len(countries) * ceiling >= total and integer(cp['flexible_slots']), 'Infeasible country envelope')
     require(cp['floor_is_conditional_on_eligibility'] is True, 'Country floor must remain source conditional')
-    require(all(integer(v) for v in plan['split_targets'].values()) and sum(plan['split_targets'].values()) == total,
-            'Split totals mismatch')
-    require(len(seeds) <= plan['split_targets']['development'], 'Seeds exceed development allocation')
+    if plan.get('split_status') == 'deferred_by_user':
+        require(plan['split_targets'] is None, 'Deferred allocation must not retain active split targets')
+    else:
+        require(all(integer(v) for v in plan['split_targets'].values()) and sum(plan['split_targets'].values()) == total,
+                'Split totals mismatch')
+        require(len(seeds) <= plan['split_targets']['development'], 'Seeds exceed development allocation')
     policy = plan['source_outcome_policy']
     require(policy['sufficient_substantive_outcome_minimum'] + policy['primary_insufficiency_or_conflict_outcome_maximum'] == total,
             'Source outcome coverage bounds mismatch')

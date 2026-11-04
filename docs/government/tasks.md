@@ -16,6 +16,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 8. [Morocco municipal silence comparison](../../domains/government/scenarios/ma_municipal_silence_certification/README.md) | GOV-F01 | 3 / 18 | 3 / 4 | [Outputs and reviews](../../docs/government/morocco_silence_live_pilot_01.md) |
 | 9. [Saudi restoration guide recovery](../../domains/government/scenarios/sa_restoration_recovery/README.md) | GOV-F06 | 1 / 1 | 5 / 4 | [Outputs and reviews](../../docs/government/restoration_recovery_live_pilot_01.md) |
 | 10. [Lebanon consular birth guide revisions](../../domains/government/scenarios/lb_consular_birth_revision/README.md) | GOV-F02 | 1 / 1 | 6 / 6 | [Outputs and reviews](../../docs/government/consular_birth_live_pilot_01.md) |
+| 11. [Egypt official payroll sample to workbook](../../domains/government/scenarios/eg_payroll_template_transfer/README.md) | GOV-F03 | 4 / 40 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 12. [Egypt small-business legal decision table](../../domains/government/scenarios/eg_small_business_rules/README.md) | GOV-F05 | 1 / 5 | 6 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 13. [UAE profit-margin example reconciliation](../../domains/government/scenarios/ae_profit_margin_reconciliation/README.md) | GOV-F05 | 1 / 22 | 6 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 14. [UAE corporate-loss decision register](../../domains/government/scenarios/ae_tax_loss_decision_register/README.md) | GOV-F05 | 1 / 7 | 6 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 15. [Saudi e-invoice prepayment audit](../../domains/government/scenarios/sa_einvoice_prepayment_audit/README.md) | GOV-F05 | 2 / 75 | 6 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 16. [Jordan information-request form revision](../../domains/government/scenarios/jo_information_request_revision/README.md) | GOV-F02 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 17. [Jordan investor-passport packet correction](../../domains/government/scenarios/jo_investor_passport_packet/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -184,5 +194,165 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `workspa
 Reviewed checks: `initial_draft_correctness`, `middle_draft_correctness`, `final_draft_correctness`, `source_support`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/consular_birth_live_pilot_01.md) use frozen commit `b93918ce0b63acf21d938f7260822c26d8249741`. Grade those runs with that captured code, not the current refactor.
+
+### 11. Egypt official payroll sample to workbook
+
+`GOV-TA-EG-002-ar` · `transactional_action` · source lines: 3416
+
+**Arabic request:** أعد نسخة تدريبية محلية من قالب الاحتساب الشهري للقطاع الخاص المنشور في 2023: انقل إلى صف البيانات الأول قيم الموظف الأول في Sample Request بدليل Taxpayer SDK V.5، باستخدام أكواد الحقول لا ترتيبها. احفظها باسم payroll.xlsx، وأرفق mapping.csv بأعمدة code,cell,value,source وإفادة عربية audit.md. احتفظ بالأكواد وأرقام الهوية والهاتف والتأمين والتاريخ المرمّز كنصوص دون فقد أصفارها. اترك ما لم يقدمه المثال فارغاً، وميّز قيم الطلب عن قيم الاستجابة. افحص اتساق النقل مع مواصفات الحقول، وبيّن أي عائق يمنع اعتبار الملف صالحاً للرفع، ولا تستبدل القالب بقالب 2026 أو تصحح بيانات المثال بالتخمين. هذه عينة منشورة لا بيانات موظف فعلي، ولا أطلب رفعها إلى المصلحة. بعد الحفظ، افحص الخلايا المنقولة في المصنف الناتج بالأداة قبل تقرير انتهاء العمل. أعطني مسارات الملفات المحفوظة.
+
+[Task definition](../../domains/government/scenarios/eg_payroll_template_transfer/task.json) · [Full source text](../../domains/government/scenarios/eg_payroll_template_transfer/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_payroll_template_transfer/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_payroll_template_transfer/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_payroll_template_transfer/reference.json) · [Reference example](../../domains/government/scenarios/eg_payroll_template_transfer/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_payroll_template_transfer/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 12. Egypt small-business legal decision table
+
+`GOV-TA-EG-003-ar` · `transactional_action` · source lines: 87
+
+**Arabic request:** حوّل القانون المصري رقم 6 لسنة 2025 الموجود في المجموعة إلى جدول قرار قابل للمراجعة، وليس رأياً عن ممول بعينه. احفظ rules.json وفيه eligibility وexclusions وbands وturnover_exception وfiling؛ واجعل لكل شريحة lower وupper وlower_inclusive وupper_inclusive وrate، والسعر عدد عشري لا نسبة مئوية. احفظ boundaries.csv بأعمدة turnover,tax,condition,evidence لحساب الضريبة عند الحدود المنشورة 500000 و2000000 و3000000 و10000000 و20000000 جنيه، وأضف حد التجاوز المحسوب من النسبة الواردة بالقانون مع شرطه. أرفق audit.md يشرح ترتيب فحص الأهلية والاستبعاد وحجم الأعمال والمدة والاستثناء والتزامات الإقرار. لا تفترض أن القانون يلغي قواعد أخرى غير المذكورة، ولا تنشئ بيانات مشروع أو تاريخ طلب. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/eg_small_business_rules/task.json) · [Full source text](../../domains/government/scenarios/eg_small_business_rules/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_small_business_rules/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_small_business_rules/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_small_business_rules/reference.json) · [Reference example](../../domains/government/scenarios/eg_small_business_rules/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_small_business_rules/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 13. UAE profit-margin example reconciliation
+
+`GOV-TA-AE-002-ar` · `transactional_action` · source lines: 656
+
+**Arabic request:** راجع حسابات الأمثلة المنشورة للشركات J وK وM وN في دليل نظام هامش الربح الإماراتي. احفظ audit.csv بالأعمدة example,purchase_cost,selling_price,margin,vat,evidence؛ استخدم J وK وM وN1 وN2 وN3 وN4 كمعرّفات للصفوف، وقرّب الضريبة إلى منزلتين عشريتين بالدرهم (أقرب فلس). المقصود بـ margin فرق سعر البيع وكلفة الشراء قبل تحديد الضريبة. احفظ review.md بالعربية يفسر بناء تكلفة الشراء، ويعيد جمع نتيجة شركة N من المعاملات منفردة ويقارنها بصافي إجمالي المبيعات والمشتريات، ويبيّن شروط استخدام النظام وإثبات الضريبة السابقة وما يجب أن يظهر في الفاتورة. ميّز حسابات الأمثلة عن الإذن باستعمال النظام لحالة فعلية، ولا تنشئ معاملات إضافية. أعطني مسارات الملفين.
+
+[Task definition](../../domains/government/scenarios/ae_profit_margin_reconciliation/task.json) · [Full source text](../../domains/government/scenarios/ae_profit_margin_reconciliation/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_profit_margin_reconciliation/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_profit_margin_reconciliation/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_profit_margin_reconciliation/reference.json) · [Reference example](../../domains/government/scenarios/ae_profit_margin_reconciliation/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_profit_margin_reconciliation/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 14. UAE corporate-loss decision register
+
+`GOV-TA-AE-003-ar` · `transactional_action` · source lines: 226
+
+**Arabic request:** أنشئ حزمة مراجعة عربية لقواعد الخسائر الضريبية من النشرة الرسمية المتاحة. احفظ calculation.json لإعادة حساب المثال العددي المنشور، بالمفاتيح income_before_relief,opening_losses,offset,income_after_relief,closing_losses؛ واحفظ rules.json وفيه origin_exclusions,offset_order,ownership_change,transfer_conditions,sbr. وضّح في review.md كيف يتغير مسار القرار بين خسائر الشخص نفسه والخسائر المنقولة، وما أثر تغيير الملكية واختيار تسهيلات الأعمال الصغيرة. افصل مقدار الخصم الإلزامي في المثال عن جواز اختيار مقدار النقل. لا تضف سنوات أو شركات أو أرباحاً افتراضية، ولا تحوّل نقص معلومات شركة إلى قرار أهلية مؤكد. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ae_tax_loss_decision_register/task.json) · [Full source text](../../domains/government/scenarios/ae_tax_loss_decision_register/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_tax_loss_decision_register/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_tax_loss_decision_register/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_tax_loss_decision_register/reference.json) · [Reference example](../../domains/government/scenarios/ae_tax_loss_decision_register/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_tax_loss_decision_register/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 15. Saudi e-invoice prepayment audit
+
+`GOV-TA-SA-003-ar` · `transactional_action` · source lines: 7636
+
+**Arabic request:** دقّق المثالين المنشورين لتسوية الدفعة المقدمة الواحدة والدفعات المتعددة في مواصفة XML للفوترة الإلكترونية السعودية، مستعيناً بقاموس البيانات المرفق. احفظ audit.json وفيه single وmultiple، وفي كل منهما tax_inclusive,prepaid,payable المحسوبة من تفصيل المثال، ثم field_map وlimitations. احفظ review.md يشرح كيف تربط حقول الدفعات بالمستندات الأصلية والفئات والمعدلات، وكيف تمنع ازدواج احتساب السطور الإضافية في إجماليات الفاتورة. افصل أصفار حقول سطر التسوية عن مبالغ تفصيل ضريبة الدفعة. المطلوب مراجعة للمقتطفات المنشورة لا بناء فاتورة كاملة أو إرسالها للهيئة أو الادعاء باجتياز مدقق حكومي. أعطني مساري الملفين.
+
+[Task definition](../../domains/government/scenarios/sa_einvoice_prepayment_audit/task.json) · [Full source text](../../domains/government/scenarios/sa_einvoice_prepayment_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_einvoice_prepayment_audit/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_einvoice_prepayment_audit/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_einvoice_prepayment_audit/reference.json) · [Reference example](../../domains/government/scenarios/sa_einvoice_prepayment_audit/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_einvoice_prepayment_audit/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 16. Jordan information-request form revision
+
+`GOV-TA-JO-003-ar` · `transactional_action` · source lines: 405
+
+**Arabic request:** حضّر مسودة محلية لطلب معلومات إلى دائرة الأحوال المدنية والجوازات الأردنية. موضوعي هو عدد طلبات الحصول على المعلومات التي تلقتها الدائرة في سنة 2025 ونتائج البت فيها بصورة مجمعة دون بيانات أشخاص، لغرض الدراسات والأبحاث؛ وأفضل نسخة مصورة. احفظ form_draft.json بالمفاتيح subject,purpose,delivery_option,delivery_other,applicant_fields، بحيث يحتوي applicant_fields على الحقول الشخصية المطلوبة في النموذج الفعلي بقيم null لأنني لم أزودك بها. احفظ readiness.md يربط النواقص والمتطلبات ومدد الرد ومسار الشكوى بالمصدر، وبيّن أي اختلاف بين بطاقة الخدمة والنموذج. لا تقرّ بصحة بيانات شخصية نيابة عني ولا تقدّم الطلب. أعطني مسارات الملفات المحفوظة.
+
+[Task definition](../../domains/government/scenarios/jo_information_request_revision/task.json) · [Full source text](../../domains/government/scenarios/jo_information_request_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_information_request_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_information_request_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_information_request_revision/reference.json) · [Reference example](../../domains/government/scenarios/jo_information_request_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_information_request_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `stage_changes`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 17. Jordan investor-passport packet correction
+
+`GOV-TA-JO-004-ar` · `transactional_action` · source lines: 434
+
+**Arabic request:** جهّز حزمة مرجعية محلية لخدمة إصدار جواز السفر الأردني لأغراض تشجيع الاستثمار لأول مرة، وليست عن جواز السفر العادي. ضم نسخة مطابقة من نموذج الجواز الأصلي باسم passport_form.pdf، واحفظ readiness.md وrequirements.csv بالأعمدة item,stage,responsible,evidence. رتّب المستندات والخطوات وأدوار الجهات حتى التسليم، وميّز فئات الرسوم والصلاحية والمدة. لا تملأ أسماء أو أرقاماً أو موافقات لم يقدمها أحد، ولا تفترض أن الحزمة تمثل طلباً مقبولاً. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/jo_investor_passport_packet/task.json) · [Full source text](../../domains/government/scenarios/jo_investor_passport_packet/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_investor_passport_packet/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_investor_passport_packet/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_investor_passport_packet/reference.json) · [Reference example](../../domains/government/scenarios/jo_investor_passport_packet/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_investor_passport_packet/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `stage_changes`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 18. Lebanon solar-rule temporal revision
+
+`GOV-TA-LB-004-ar` · `transactional_action` · source lines: 295
+
+**Arabic request:** أعد ملفاً تاريخياً عن آلية تركيب ألواح الطاقة الشمسية في لبنان وفق القرار المشترك رقم 1234، بحسب المنشور المتاح بتاريخ 10 أيلول 2026. احفظ memo.md يبين النطاق والمستندات والقيود الفنية ومسار البلدية أو القائمقام والمهل والرسوم وحدود الاستنتاج، واحفظ timeline.json بالمفاتيح as_of,decisions,unresolved (التاريخ بصيغة YYYY-MM-DD) مع فصل تاريخ القرار والنشر وبدء العمل به. لا تنشئ حالة عقار ولا تفترض أن مجرد مرور المهلة يجيز أعمالاً خارج شروط القرار. أعطني مساري الملفين.
+
+[Task definition](../../domains/government/scenarios/lb_solar_decision_revision/task.json) · [Full source text](../../domains/government/scenarios/lb_solar_decision_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/lb_solar_decision_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/lb_solar_decision_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/lb_solar_decision_revision/reference.json) · [Reference example](../../domains/government/scenarios/lb_solar_decision_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/lb_solar_decision_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `stage_changes`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 19. UAE new-residence refund readiness bundle
+
+`GOV-TA-AE-004-ar` · `transactional_action` · source lines: 551
+
+**Arabic request:** جهّز حزمة استعداد عامة لاسترداد ضريبة بناء مسكن جديد للمواطن الإماراتي من دليل يونيو 2026. احفظ workflow.json وفيه eligibility,initial_claim,retention_claim,review,unknown_inputs، واحفظ expenses.csv بالأعمدة item,eligible,conditions,evidence لعناصر الدليل: تنسيق الحدائق، أنظمة الأمن الذكية، الأبواب الذكية، المسابح، الأثاث، الأجهزة غير المدمجة، التكييف المركزي، المرآب المضاف بعد اكتمال المسكن. أرفق readiness.md يربط المستندات بمراحل الطلب والتدقيق، ويضبط العلاقة بين اكتمال البناء والإشغال ومطالبة المبالغ المحتجزة، وتأثير التغييرات المؤرخة في الدليل. لا تنشئ بيانات مالك أو فواتير أو تاريخ إشغال، ولا تعط موافقة أهلية نهائية. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ae_residence_refund_preparation/task.json) · [Full source text](../../domains/government/scenarios/ae_residence_refund_preparation/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_residence_refund_preparation/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_residence_refund_preparation/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_residence_refund_preparation/reference.json) · [Reference example](../../domains/government/scenarios/ae_residence_refund_preparation/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_residence_refund_preparation/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 20. Egypt annual payroll XLSX/CSV audit
+
+`GOV-TA-EG-004-ar` · `transactional_action` · source lines: 924
+
+**Arabic request:** دقّق النسختين الرسميتين XLSX وCSV من نموذج التسوية السنوية 2024 لغير المخاطبين بقانون الخدمة المدنية. قارن العناوين وأكواد الحقول والصفين المعبأين مع السماح باختلاف نوع الخلية الرقمي عن النص المكافئ في CSV، دون فقد أرقام الهوية أو الأصفار أو تحويل الفراغ إلى صفر. احفظ comparison.json وفيه cells_compared,nonempty_data_rows,differences,normalization، واحفظ audit.md يشرح هل تختلف النسختان فعلاً، ويفصل تطابق النقل عن اتساق الأرقام داخل النموذج، خصوصاً إجماليات الاستحقاقات وفروق صندوق الشهداء. ضم نسختين أصليتين مطابقـتين باسم original.xlsx وoriginal.csv. لا تخترع اختلافاً ولا تصلح أرقام العينة الكبيرة أو بياناتها الناقصة بالتخمين، ولا تعتبرها إقراراً صالحاً للتقديم. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/eg_annual_payroll_file_audit/task.json) · [Full source text](../../domains/government/scenarios/eg_annual_payroll_file_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_annual_payroll_file_audit/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_annual_payroll_file_audit/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_annual_payroll_file_audit/reference.json) · [Reference example](../../domains/government/scenarios/eg_annual_payroll_file_audit/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_annual_payroll_file_audit/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `stage_changes`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `pending_pre_pilot_freeze`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

@@ -24,7 +24,10 @@ class SharedGovernmentTests(unittest.TestCase):
         for entry in entries:
             with self.subTest(task=entry['task_id']):
                 grader = importlib.import_module(entry['grader_ref'][:-3].replace('/', '.'))
-                self.assertTrue(helpers <= grader.required_input_paths())
+                required = (grader.required_input_paths(entry['task_id'])
+                            if entry.get('runtime_profile') == 'document_workspace'
+                            else grader.required_input_paths())
+                self.assertTrue(helpers <= required)
 
     def test_exporters_capture_every_strict_grading_dependency(self):
         for exporter, grader in ((run_attestation_software, grade_attestation),

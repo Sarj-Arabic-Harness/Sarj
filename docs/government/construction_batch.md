@@ -1,6 +1,6 @@
 # Government construction batch
 
-Ten executable development tasks are registered on `government-domain`: the original baseline plus nine source-backed priorities. **[Inspect the task packages and evaluation](tasks.md)**; exact model evidence stays linked from each selected pilot. Human source/Arabic review, semantic grading and admission remain pending.
+Twenty executable development drafts are registered on `government-domain`. [Tasks 11–20 and their source-backed selection](batch02.md) extend the original batch below. Split allocation is deferred. **[Inspect the task packages and evaluation](tasks.md)**; exact model evidence stays linked from each selected pilot. Human source/Arabic review, semantic grading and admission remain pending.
 
 | Task | Selection rationale | Capability boundary |
 |---|---|---|

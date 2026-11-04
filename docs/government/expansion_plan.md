@@ -25,11 +25,11 @@ The sourcing slate is **Lebanon, Jordan, Egypt, Saudi Arabia, UAE, Morocco, Qata
 <!-- countries:start -->
 | Country | Registered packages | Conditional floor | Concentration ceiling | Source status |
 | --- | --- | --- | --- | --- |
-| Lebanon | 3 | 8 | 16 | Retained sources; new selection and human review pending |
-| Jordan | 2 | 8 | 16 | Retained sources; new selection and human review pending |
-| Egypt | 1 | 8 | 16 | Retained sources; new selection and human review pending |
-| Saudi Arabia | 2 | 8 | 16 | Retained sources; new selection and human review pending |
-| UAE | 1 | 8 | 16 | Retained sources; new selection and human review pending |
+| Lebanon | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| Jordan | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| Egypt | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| Saudi Arabia | 3 | 8 | 16 | Retained sources; new selection and human review pending |
+| UAE | 4 | 8 | 16 | Retained sources; new selection and human review pending |
 | Morocco | 1 | 8 | 16 | Retained sources; new selection and human review pending |
 | Qatar | 0 | 8 | 16 | Access blocked; procedure audit pending |
 | Kuwait | 0 | 8 | 16 | Access blocked; procedure audit pending |
@@ -48,10 +48,10 @@ Assign one primary deliverable per task. The preferred counts sum to 100; bands 
 | --- | --- | --- | --- |
 | O1: Supported advice or guide | 18 | 15–20 | 7 |
 | O2: Completed official-form draft | 18 | 15–20 | 0 |
-| O3: Application or dossier review/correction | 18 | 15–20 | 0 |
-| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 2 |
-| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 1 |
-| **Total preferred / registered** | 100 | Bands are selection goals | 10 |
+| O3: Application or dossier review/correction | 18 | 15–20 | 3 |
+| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 6 |
+| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 4 |
+| **Total preferred / registered** | 100 | Bands are selection goals | 20 |
 <!-- outputs:end -->
 
 Advice remains useful but is capped so the benchmark cannot again become mostly guide writing. Forms and dossier review receive explicit space because they add document extraction, conditional field handling and verification. Preparation bundles receive the largest share because they can combine real forms, attachments and dependencies without official submission. Numerical work remains a separate, substantial stratum; distinguish rule application from source-answer-visible auditing and seek at least eight legitimate rule-application cases.
@@ -146,9 +146,9 @@ Formal human grading may remain deferred during development, as requested earlie
 
 ## 8. Splits, Arabic conditions and credible comparisons
 
-Target **60 development / 20 validation / 20 evaluation** base tasks. This refines the earlier 80/20 split by reserving part of development for selecting harness configurations. Group connected procedures, source/answer-revealing documents, templates, dialects and linked variants **before** allocation and before model-driven tuning. All ten seeds remain development. Do not break a leaking group just to hit an exact split count; disclose deviations and independent group counts.
+Split allocation is **deferred at the user's request**. The immediate objective is task quality, complexity, capability diversity and coverage. Tasks 11–20 are unassigned; existing seed metadata is retained without imposing a new allocation. Source/procedure lineage remains recorded so correlated tasks are not mistaken for independent evidence.
 
-Freeze evaluation tasks, rubrics and budgets before testing candidate harnesses. The repository is public: a public evaluation split is reserved from our tuning, not a hidden or contamination-free test. Public documents may be in pretraining. A genuinely private future test would require separate controlled storage. With only 20 nominal evaluation tasks, country/deliverable subgroups may be tiny; report uncertainty and avoid broad ranking claims. Expand a group-disjoint evaluation pool when more precision is needed instead of treating repeated runs as new tasks.
+Before using the eventual collection to compare optimized harnesses, freeze its tasks, rubrics and budgets and define that comparison protocol. Public sources may already be in model training data; additional API attempts are observations of the same task, not new independent tasks.
 
 MSA requests/answers are the common baseline. Arabic/English tool-documentation conditions keep names, schemas, task inputs, source texts, interface behavior, budgets and grading fixed. Record actual source languages separately. Add locally reviewed dialect variants only as matched conditions after meaning equivalence is checked. A country is not a dialect. Do not simultaneously change dialect, tool language, source translation and interface and attribute the result to Arabic capability.
 
@@ -195,7 +195,7 @@ Future intake records need country, service area, primary deliverable, procedure
 | F | Develop harness from diagnosed failures | Controlled paired improvements on development, configuration selection on validation, then one locked evaluation pass; report costs and uncertainty. |
 <!-- stages:end -->
 
-The next wave is **ten research slots**, not ten selected services or executable task IDs:
+The following **earlier sourcing priorities remain a reserve**. [Tasks 11–20](batch02.md) now record the executed selection, actual sources and blocked-country substitutions; this table is not their task list:
 
 <!-- slots:start -->
 | Research slot | Country / output | Resources needed | Selection gate |
@@ -214,6 +214,6 @@ The next wave is **ten research slots**, not ten selected services or executable
 
 Inspect at least two candidate procedures per slot where practical and record exclusions; difficulty, accessibility or a familiar ministry name alone cannot decide selection. Prioritize Qatar/Kuwait source access and the form/dossier **input feasibility gate** before committing to bulk authoring. In parallel, the retained Egyptian structured-form lead and actual Lebanon/Jordan forms can inform interface prototypes without counting another task from the same source family.
 
-After qualification, construct the next ten in reviewable increments. Check source/case feasibility and new interfaces after reaching 20 development packages; then expand in waves of 20 with review cohorts of ten. Choose future evaluation groups before tuning, not as the last twenty leftover tasks. Stop an unsupported slot and preserve its blocker. If 100 authentic, distinct, solvable, reviewable tasks cannot be sourced under these rules, release/report the smaller qualified set and the gaps rather than inflate the count.
+The [second batch](batch02.md) reaches 20 registered development drafts. Review its source/case feasibility and new interfaces before further expansion; then expand in waves of 20 with review cohorts of ten. Choose future evaluation groups before tuning, not as the last twenty leftover tasks. Stop an unsupported slot and preserve its blocker. If 100 authentic, distinct, solvable, reviewable tasks cannot be sourced under these rules, release/report the smaller qualified set and the gaps rather than inflate the count.
 
 The immediate external dependency is publication of the saved Qatar/Kuwait network additions and a successful source retry. All other construction/evaluation rules above are defined; specific national service selections and fully filled-form availability must still be established by evidence.

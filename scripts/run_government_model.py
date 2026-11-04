@@ -37,7 +37,7 @@ from domains.government.scenarios.sa_restoration_recovery import conditions as r
 from domains.government.scenarios.lb_consular_birth_revision import conditions as consular_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v14"
+ADAPTER_VERSION = "government-responses-v15"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
@@ -56,6 +56,22 @@ TASK_BINDINGS = {
     "GOV-TA-JO-002-ar": (amman_conditions,
                          ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
 }
+# Only trusted registry entries opt into the shared document workspace. The
+# model/record cannot supply an executable module or additional capability.
+def _register_workspaces():
+    import importlib
+    manifest = json.loads((ROOT / 'domains/government/scenarios/manifest.json').read_text())
+    from runtime.catalog import get_profile
+    from domains.government.shared.workspace import TOOL_NAMES
+    for entry in manifest['tasks']:
+        if entry.get('runtime_profile') != 'document_workspace':
+            continue
+        profile = get_profile(entry['task_id'])
+        module = profile['package'].replace('/', '.') + '.conditions'
+        TASK_BINDINGS[entry['task_id']] = (importlib.import_module(module), TOOL_NAMES)
+
+
+_register_workspaces()
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
 
 
@@ -208,7 +224,7 @@ def _export_artifacts(trial, destination):
     Export failures are infrastructure failures. In particular, never repair a
     claimed missing attachment from the retained original after execution.
     """
-    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar", "GOV-TA-SA-002-ar", "GOV-TA-LB-003-ar"}:
+    if not hasattr(trial.handler, 'export_artifacts'):
         return None
     try:
         return trial.handler.export_artifacts(destination / "artifacts")
@@ -229,6 +245,10 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
+    if record['task'].get('construction', {}).get('batch') == 'government-02':
+        from domains.government.shared.workspace_checks import artifact_context
+        with artifact_context(destination):
+            return evaluate_run(record)
     if record["task"]["task_id"] == "GOV-TA-LB-003-ar":
         from domains.government.scenarios.lb_consular_birth_revision.checks import artifact_context
         with artifact_context(destination):
@@ -376,7 +396,12 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S.%fZ")
     destination = Path(output) if output is not None else ROOT / "runs" / ("government-model-" + stamp)
     destination.mkdir(parents=True, exist_ok=False)
-    hashes = snapshot_inputs(destination)
+    from runtime.catalog import get_profile
+    if get_profile(task_id)['task'].get('construction', {}).get('batch') == 'government-02':
+        from domains.government.shared.workspace_snapshot import snapshot_inputs as workspace_snapshot
+        hashes = workspace_snapshot(destination, task_id)
+    else:
+        hashes = snapshot_inputs(destination)
     trial = bindings.load_condition_trial(tool_language) if trial is None else trial
     if trial.task["task_id"] != task_id or trial.steps or trial.termination is not None:
         raise ValueError("Runner requires a fresh trial for the selected government task")
