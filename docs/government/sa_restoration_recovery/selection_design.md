@@ -49,9 +49,11 @@ pending. No personal or property records have been supplied.
   consultation or execution of the government process described in the guide.
 - **Reuse:** use the repository's existing preserved-postcommit-response-loss
   event mechanism and inspectable local file pattern. This imports no fictional
-  commercial facts. Inspected upstream method patterns PL-ADMIN-006 and
-  PL-ADMIN-004 inform state/receipt distinctions only; no foreign administrative
-  rule or upstream task text becomes Saudi evidence.
+  commercial facts. Inspected upstream PL-ADMIN-006 informs prerequisite
+  ordering; PL-ADMIN-004 informs the distinction between a receipt and a
+  substantive decision. Neither supplies a recovery implementation. No foreign
+  administrative rule or upstream task text becomes Saudi evidence, and no
+  direct content reuse is claimed where licensing remains unverified.
 - **Matched conditions:** identical Arabic question, sources, event and budgets;
   Arabic/English tool documentation and ordinary rejection messages differ.
   The uncertain status is a neutral machine value described in both contracts.
