@@ -1,0 +1,13 @@
+# Task 5: Jordan birth-document comparison
+
+`GOV-GI-JO-001-ar` is an executable development draft using two actual retained CSPD resources: a full service HTML page and one blank birth-notification PDF. The natural Arabic question compares domestic notifications, foreign notifications and foreign certificates; it also asks for the actual form and its fields/note. No applicant data or official transaction is supplied.
+
+The complete text has 207 HTML lines and 34 PDF transcription lines. Generic `list_documents`, `search_documents` and `read_document` tools expose the entire collection with model-selected `[DOCUMENT_ID#pPAGE:LSTART-LEND]` citations. [English](tools.json) and [Arabic](tools.ar.json) contracts have identical executable schemas; [conditions](conditions.json) vary documentation/errors only. There is no curated source-passage menu, answer-specific ranking or fixed read sequence.
+
+[Task](task.json), [short Arabic instruction](policy.md), [complete corpus](full_sources.json), [original evidence](evidence/README.md), [provenance](source_notes.json), [private criteria](reference.json), [example reference](reference_answer.md) and [evaluation protocol](evaluation_protocol.md) define the package. The reference is authored, not an API answer, and private criteria/evidence maps are excluded from model input.
+
+`tools.py` and `checks.py` bind shared complete-document execution/replay to this source package. Task 1 retains its own data and outputs. `full_corpus.py` verifies original/transcript/image/extraction bindings, reusing a hash-pinned generic HTML function without loading Task 1 source data. Rebuild with `python3 -m domains.government.scenarios.jo_birth_document_scope.build_full_corpus --check`. All runtime dependencies are within captured runtime/evaluation/domain files, not mutable live sites, docs or archived experiments.
+
+Automatic checks validate authentic observations, prior-observed citation ranges and unchanged sources. Correctness, completeness, entailment, inquiry boundaries and Quality remain semantic review. Sources differ at exact day 30 and in elapsed-time wording; preserve those uncertainties and category-specific distinctions instead of inventing a legal resolution. Independent source/PDF transcription/Arabic/tool-equivalence review and benchmark admission remain pending.
+
+Only tool selection/arguments and retrieval grounding are claimed. No persistent memory, multi-turn dialogue, planning, recovery or live government submission is claimed. The stable task ID has no task-version suffix; exact snapshots and commits identify experiments. The task belongs to `dev` with leakage group `JO-CSPD-BIRTH-REGISTRATION`.

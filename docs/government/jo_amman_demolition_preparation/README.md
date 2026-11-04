@@ -1,6 +1,8 @@
-# Amman demolition permit — source audit and conditional Task 7 design
+# Amman demolition permit — source audit and implementation status
 
-**Amman remains a research candidate. No seventh executable task has been registered or API-tested.** The source audit supports a bounded reference guide, but does not yet justify the stronger preparation workflow proposed for Task 7. The benchmark still has six executable government tasks; their runs and review status are unchanged.
+**Current status, 4 November 2026: Task 7 is executable and its Arabic/English API pair is retained.** The user directed finishing Amman before moving on. The implemented task creates a generic preparation guide and actual local reference packet with both official PDFs. It preserves unknown document stages; it does not execute municipal approvals. See the [task package](../../../domains/government/scenarios/jo_amman_demolition_preparation/README.md), [validation](../amman_preparation_validation.md) and [actual saved model outputs](../amman_preparation_live_pilot_01.md). Both episodes finished, with a known citation-format checker failure recorded; human review remains pending.
+
+**The remainder of this page records the historical 3 November source audit and initial selection hold.** That hold was a coverage-selection judgment, not a technical inability to implement this bounded task. Its source findings and original evidence remain unchanged. Reusing Task 4’s import-to-packet dependency adds a distinct municipal procedure, not a new independent memory or workflow-execution capability.
 
 ## What was checked
 
@@ -24,7 +26,7 @@ The card's PDF metadata is dated July 2024 and the manual's November 2021. These
 
 The [private evidence map](../../../runs/government-amman-source-audit-20261103T213044.496642Z/ai_source_inspection.json) preserves all fourteen rows and page-specific findings. It also flags literal wording such as the contractor row's `عملية الحفر`; the audit does not silently rewrite it. The [ten full-page renders](../../../runs/government-amman-source-audit-20261103T213044.496642Z/page_images/) and two detail crops are deterministic views of the original PDFs. Selected AI transcriptions require human verification and are **not** a complete model-facing corpus or a citation menu for an evaluated model.
 
-## Why the stronger task is held
+## Historical rationale for holding the stronger task
 
 A truthful guide can leave the missing stage assignments explicit. That is a solvable, bounded inquiry. The gap becomes a task defect only if the reference demands unsupported assignments.
 
@@ -32,7 +34,7 @@ For the proposed workflow, saving a prose stage map does not demonstrate executi
 
 The decision is therefore to retain the source-backed candidate and conditional design, while holding executable F03 selection. It follows the [necessary-complexity and solvability criteria](../task_selection_protocol.md), together with the user's preference for carefully selected complex tasks and authentic resources. It is not a claim that the service is invalid or that every Amman-based task would be unsuitable.
 
-## Reviewable design and next gate
+## Historical conditional design and proposed gate
 
 The [conditional design](conditional_design.md) contains an example Arabic request, proposed tools and saved outputs, private checks, meaningful controls, prospective budgets and reuse attribution. It is an authored design sketch, not an official application or an implemented task. It retains full-document/model-selected citations as a requirement for any later implementation.
 
