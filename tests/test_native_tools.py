@@ -34,6 +34,18 @@ def view():
 
 
 class NativeWireTests(unittest.TestCase):
+    def test_native_prompt_does_not_expose_internal_action_envelopes(self):
+        v=view();v['protocol']['allowed_actions']=['ask_user','final']
+        v['protocol']['action_schemas']={'ask_user':{'type':'object','properties':{'type':{'const':'ask_user'},'question':{'type':'string'}},'required':['type','question'],'additionalProperties':False}}
+        agent=NativeToolAgent(ControlTransport(lambda v,t:None))
+        payload=json.loads(agent._messages(v)[1].content)
+        self.assertNotIn('action_schemas',payload['protocol'])
+        offered,_,schemas=functions(v)
+        schema=next(t.parameters.model_dump(exclude_none=True) for t in offered if t.name=='sarj_ask_user')
+        self.assertEqual(schema['required'],['question'])
+        self.assertNotIn('type',schema['properties'])
+        self.assertIn('action_schemas',v['protocol'])
+
     def test_provider_wire_keeps_conditional_schema_and_injective_names(self):
         tools,mapping,_=functions(view())
         schema=tools[0].model_dump(exclude_none=True)['parameters']['properties']['arguments']

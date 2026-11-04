@@ -18,7 +18,7 @@ from runtime.adapters import InspectTransport, reported_usage
 from runtime.experiments import registry_for, resolve_config, run_experiment
 from runtime.hosted_budget import HostedBudget, HostedBudgetExceeded, MODEL
 from runtime.native_tools import NativeToolAgent
-from runtime.paths import benchmark_config, read_config
+from runtime.paths import benchmark_config, current_benchmark, read_config
 from verification.reporting import failure_kind
 
 
@@ -43,16 +43,37 @@ class BudgetTransport(InspectTransport):
             raise
 
 
+class BudgetInterpreterTransport(InspectTransport):
+    """Separate user-role requests reserve against the same spend ceiling."""
+    def __init__(self, ledger, *args, **kwargs):
+        self.ledger=ledger
+        super().__init__(*args, **kwargs)
+
+    def generate(self, messages, timeout):
+        encoded=json.dumps([m.model_dump(exclude_none=True) for m in messages],ensure_ascii=False).encode()
+        ticket=self.ledger.reserve(role='simulator',model=self.model_id,request_bytes=len(encoded),max_output_tokens=self.generation['max_tokens'])
+        try:
+            output=super().generate(messages,timeout)
+            usage=reported_usage(output.usage)
+            self.ledger.settle(ticket,usage['input_tokens'],usage['output_tokens'])
+            return output
+        except BaseException:
+            self.ledger.uncertain(ticket)
+            raise
+
+
 def configurations(cohort="expanded100"):
     result = []
     if cohort == "expanded100":
-        for language in ("en", "ar"):
+        for language in current_benchmark()['configs']:
             config = read_config(benchmark_config(language))
             config["execution_purpose"] = "model_evaluation"
             config["agent"]["model"] = "openai/" + MODEL
             config["agent"]["base_url"] = "https://api.openai.com/v1"
             config["infrastructure_retries"] = 0
-            result.append(("paired-" + language, config))
+            if config.get('user_simulator',{}).get('mode')=='hybrid':
+                config['user_simulator'].update(model='openai/'+MODEL,base_url='https://api.openai.com/v1')
+            result.append(("arabic-" + language, config))
         return result
     for language in ("en", "ar"):
         config = json.loads((ROOT / f"configs/archive/baseline150/run.organized.{language}.json").read_text())
@@ -81,7 +102,7 @@ def smoke_selection(config, name, *, new_cases_only=False):
     if new_cases_only:
         baseline = {r["underlying_case_id"] for r in json.loads((ROOT / "curated/index.json").read_text())}
         tasks = [t for t in tasks if t.get("benchmark_metadata", {}).get("underlying_case_id") not in baseline]
-    if name.startswith("paired"):
+    if name.startswith(("paired", "arabic")):
         seen = set()
         selected = []
         for task in tasks:
@@ -97,7 +118,7 @@ def smoke_selection(config, name, *, new_cases_only=False):
 
 def report(output, ledger):
     rows, groups = [], {}
-    for name in ("paired-en", "paired-ar", "team-hybrid", "government"):
+    for name in ("arabic-ar", "paired-en", "paired-ar", "team-hybrid", "government"):
         folder = output / name
         if not folder.exists():
             continue
@@ -166,7 +187,15 @@ def main():
                 if record["termination"] == "infrastructure_error" or grade["termination"] == "evaluator_error":
                     return "Stop after an infrastructure/grader issue; preserve the actual trial without filling the remaining population."
                 return None
-            summary = run_experiment(config, output / name, agent_factory=factory, trial_observer=observer)
+            registry=registry_for(resolve_config(config))
+            for pack_id in config['packs']:
+                pack=registry.get(pack_id)
+                if config.get('user_simulator',{}).get('mode')=='hybrid' and hasattr(pack,'bind_user_transport'):
+                    settings=config['user_simulator']
+                    pack.bind_user_transport(lambda settings=settings: BudgetInterpreterTransport(ledger,settings['model'],
+                        base_url=settings.get('base_url'),generation={'max_tokens':settings.get('max_output_tokens',512),'temperature':0},
+                        model_args={'responses_api':False,'responses_store':False,'streaming':False}))
+            summary = run_experiment(config, output / name, registry=registry, agent_factory=factory, trial_observer=observer)
             report(output, ledger)
             if summary.get("stop_reason"):
                 stopped = summary["stop_reason"]

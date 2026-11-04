@@ -10,6 +10,9 @@ The entry point is [the benchmark guide](../docs/BENCHMARK.md), backed by
 | `verify_system.py` | Current plan, offline execution and receipt reporting |
 | `build_expanded100.py verify` | Current data, source hashes and EN/AR integrity |
 | `audit_expanded100.py` | Private/public boundaries, denied actions and state resets |
+| `build_interactive500.py` | Reproduce/verify source-derived interactive contracts without changing original tasks |
+| `audit_interactive500.py` | Check privacy, denied access and fresh controllers across all 500 active cases |
+| `inspect_arabic_benchmark.py` | Active Arabic-only sample inspection; uses actual public sessions |
 | `inspect_final_translations.py` | Final current English–Arabic inspection, without superseded drafts |
 | `inspect_expanded100.py` | Original expansion authoring inspection; preserve owner notes |
 | `run_hosted_benchmark.py` | Bounded API-only execution; defaults to the current cohort |

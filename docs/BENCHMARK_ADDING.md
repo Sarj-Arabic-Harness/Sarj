@@ -72,7 +72,9 @@ A registration cannot silently replace another ID. Use a new revision ID for cha
 
 | Intake | Underlying cases | Versions | State |
 | --- | ---: | ---: | --- |
-| `paired-500` | 500 | 1,000 EN/AR | Current development cohort, human approval pending |
+| `arabic-interactive-500` | 500 | 500 Arabic | Current interactive adaptation, human approval pending |
+| `arabic-500` | Same 500 | 500 Arabic | Preserved pre-interaction source-task reference |
+| `paired-500` | Same 500 | 1,000 EN/AR | Preserved paired reference; not additional active cases |
 | `native-team` | 10 | 10 Arabic | Existing active native workflows |
 | `native-government` | 5 | 5 Arabic | Existing active native workflows |
 

@@ -2,13 +2,11 @@
 
 **[benchmark.current.json](../benchmark.current.json) is the authoritative entry.**
 It links the 500-case catalog, data manifest, language/control configs, inspection
-and verification suite. Root commands default to this benchmark in Arabic.
+and verification suite. Root commands default to the Arabic interactive adaptation. [Interactive task contracts and execution](INTERACTIVE_BENCHMARK.md) describe the current implementation.
 
 ## Population
 
-500 underlying cases, 100 each for ES2, ET6, HC1, HC2 and HC3. Their matched English
-and Arabic versions produce 1,000 executions per full model trial, not 1,000
-independent cases. All 150 original baseline cases remain included; their original files are preserved.
+500 underlying cases, 100 each for ES2, ET6, HC1, HC2 and HC3. The active evaluation contains 500 Arabic interactive versions: 500 executions per full model trial. ES2/ET6 elicit source evidence through conversation; HC1–HC3 require user clarification and stateful tools, including pre-write confirmation for HC3. English is preserved as source and translation-review reference material outside the active benchmark. All 150 original baseline cases remain included; their original files are preserved.
 The active Arabic uses the versioned editorial revision linked by the registry.
 
 ES2/ET6 use released MathDial/TeachArena evidence with documented Sarj wrappers.
@@ -23,15 +21,14 @@ Arabic equivalence and pedagogical/clinical validity remain pending human review
 uv sync --locked
 uv run python scripts/benchmark_inventory.py
 uv run python scripts/sarj.py tasks
-uv run python scripts/sarj.py tasks --language en
+uv run python scripts/sarj.py tasks --config configs/benchmark/en.json  # optional source reference
 ```
 
 These require prepared data. The private EHR cache, compiled tasks and authoring
 inspection are ignored. A fresh clone must follow [data preparation](guides/cloning.md);
 missing source files are preparation blockers, never model failures.
 
-[Every actual bilingual sample](../runs/translation-final-500-20261102/INDEX.html)
-contains text inline, policies, tools, current paired grading prose.
+[Every active Arabic sample](../runs/arabic-500-20261104/INDEX.html) contains the actual request/context inline, with public policies/tools and separately labelled private grading rules. [The preserved bilingual view](../runs/translation-final-500-20261102/INDEX.html) remains available for translation review.
 Keep that authoring document out of evaluated-model inputs. Owner review notes
 are described in [reviewing](guides/reviewing.md).
 
@@ -41,26 +38,21 @@ are described in [reviewing](guides/reviewing.md).
 uv run python scripts/sarj.py check --control positive
 uv run python scripts/sarj.py run --control positive --output runs/my-ar-positive
 uv run python scripts/sarj.py run --control negative --output runs/my-ar-negative
-uv run python scripts/sarj.py run --language en --control positive --output runs/my-en-positive
-uv run python scripts/sarj.py run --language en --control negative --output runs/my-en-negative
 ```
 
-Each command runs 500 versions in one language. Clinical positives verify numeric
-outcomes or actual writes. Education positives remain pending semantic review.
+Each command runs 500 versions in one language. Clinical positives verify numeric outcomes or actual writes. All new dialogue semantics remain pending human review, alongside education semantics; controls never approve a simulator or learner model.
 Negative controls test rejection/failure behavior. None are model-performance
 results. `--control` cannot be combined with `--model` or `--config`.
 
 ## Hosted model execution
 
-Configure the provider credential outside files and set an explicit Inspect
-provider/model ID in `SARJ_MODEL`. There is no implicit local-model launch.
+Configure provider credentials outside files. Set explicit Inspect provider/model IDs in `SARJ_MODEL` and the separate hybrid-interpreter role `SARJ_USER_MODEL`. There is no implicit local-model launch.
 
 ```sh
 uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar
-uv run python scripts/sarj.py run --language en --model "$SARJ_MODEL" --output runs/my-model-en
 ```
 
-The matched configs use native function actions, temperature 0, 4,000 output tokens,
+The Arabic model config uses native function actions, temperature 0, 4,000 output tokens,
 one trial and zero infrastructure retries. Agent/simulator roles remain separate.
 For the existing explicitly priced, cost-capped API runner use
 [hosted execution](HOSTED_BENCHMARK.md). Generic `sarj.py run` retains task budgets
@@ -75,13 +67,13 @@ use `--config PATH`. Archived paths resolve explicitly through
 
 ```sh
 uv run python scripts/build_expanded100.py verify
-uv run python scripts/audit_expanded100.py
+uv run python scripts/audit_expanded100.py  # preserved source-task boundaries
+uv run python scripts/audit_interactive500.py --output runs/my-interaction-audit.json
 uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The offline suite runs the software suite and 2,077 controls: 2,000 over all current
-language versions, 60 legacy regressions, two learner fixtures and 15 current
+The offline suite runs the software suite and 2,077 controls: 1,000 over active Arabic versions and 1,000 preserved English source-reference controls, 60 legacy regressions, two learner fixtures and 15 current
 native controls. Native/source data and human notes are not rewritten. Each
 experiment writes fresh records, grades, configs, hashes and pending review forms.
 Previous output directories are never overwritten. `verify_system.py report`
@@ -89,7 +81,8 @@ reads existing receipts; it does not execute models.
 
 ## Scope and other material
 
-- `configs/benchmark/`: current 500-case models, controls and family views.
+- `configs/benchmark/interactive/`: active Arabic model, controls and family views.
+- Original files in `configs/benchmark/` preserve pre-interaction Arabic/English source-task diagnostics outside the active cohort.
 - `configs/native/`: current team/government integrations, outside paired counts.
 - `configs/fixtures/`: authored learner controls/calibration, zero benchmark cases.
 - `configs/archive/`: original baselines, staging and framework regressions.
@@ -103,6 +96,10 @@ Karnib's native state, permission and grading contracts remain behind the pinned
 worker. [Reports](../reports/README.md) distinguish actual model trials, controls,
 translation preparation and human approvals. Public development data is not a
 private held-out benchmark; clinical snapshots are not a full FHIR implementation.
+
+## English source references
+
+English tasks and configurations are preserved without alteration for provenance, translation review and explicit diagnostics. They are not counted in the active Arabic benchmark. Use `--config configs/benchmark/en.json` for an explicitly requested English model diagnostic, or `--config configs/benchmark/controls/en.positive.json` for its engineering controls. The old paired registry/suite are preserved in `configs/archive/paired500/`. The bounded hosted runner defaults to 500 Arabic versions, or five Arabic versions with `--smoke`.
 
 ## Current Arabic editorial revision
 

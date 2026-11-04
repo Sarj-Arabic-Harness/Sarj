@@ -16,3 +16,5 @@ Start with [the current benchmark guide](../docs/BENCHMARK.md).
 Historical reports retain their own population, versions and dates. Engineering
 controls, source preparation, model runs and human approvals are separate evidence.
 Private traces remain under ignored `runs/`; pending human reviews remain pending.
+
+- [4 November: interactive Arabic rework, 422 tests, controls and hosted smoke](interaction/2026-11-04/REPORT.md).

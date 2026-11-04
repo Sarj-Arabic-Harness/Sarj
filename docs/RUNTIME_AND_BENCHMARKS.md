@@ -1,7 +1,6 @@
 # Implemented architecture
 
-The [current benchmark](BENCHMARK.md) has 500 underlying cases and 1,000 EN/AR
-versions. [benchmark.current.json](../benchmark.current.json) selects it; framework
+The [current benchmark](BENCHMARK.md) has 500 underlying cases and 500 active Arabic versions. English is preserved outside the active benchmark as source/translation reference material. [benchmark.current.json](../benchmark.current.json) selects it; framework
 fixtures, native team/government scenarios and legacy corpora are separate populations.
 
 ```mermaid
@@ -24,7 +23,8 @@ flowchart TD
 | `runtime/adapters.py`, `native_tools.py` | Hosted/provider and external command agents; native action decoding |
 | `runtime/runner.py:LocalTrial` | Local schema validation, state reset, dispatch and budgets |
 | `runtime/packs.py` | Trusted pack interfaces and canonical execution identities |
-| `integrations/expanded100/` | Current 500-case view reusing curated state and grading |
+| `integrations/interactive500/` | Current 500-case hybrid user controller and guarded FHIR sessions |
+| `integrations/expanded100/` | Preserved source-task views and grading |
 | `integrations/curated/` | Scoped source-backed FHIR snapshots and existing checks |
 | `integrations/team_engine/` | Session adapter to the pinned native worker |
 | `integrations/native_engine/source/` | Preserved team/government implementation and frozen packages |
@@ -45,15 +45,9 @@ and exact source hashes protect that boundary.
 
 ## Packs and modes
 
-Current paired pack IDs are `sarj-expanded100-ar` and `sarj-expanded100-en`.
-Their five family views contain 100 cases per family/language. Aggregate and
-family views share canonical execution keys, so aliases cannot double-count a
-version. Selecting both languages produces 1,000 versions of 500 underlying cases.
+The active pack is `sarj-interactive500-ar`: five family views, 100 Arabic cases per family. The previous `sarj-expanded100-ar` tasks remain preserved source references. `sarj-expanded100-en` remains an explicit source-reference pack. Aggregate and family views share canonical execution keys, so aliases cannot double-count a version. English diagnostics are reported separately from the 500 active Arabic cases.
 
-The framework supports QA, conversation and agent workflows. The selected ES2/ET6
-cases are supplied-evidence QA; HC1–HC3 are narrow EHR workflows. Conversation
-support is demonstrated by engineering fixtures; those are not validated learner
-benchmark samples. Patient appointment coverage remains outside this cohort.
+The framework supports QA, conversation and agent workflows. The selected ES2/ET6 cases are source-evidence conversations. HC1–HC3 require user clarification, patient verification and EHR workflows; HC3 adds a scoped write confirmation. These are explicitly labelled Sarj interaction adaptations; simulator validity and dialogue semantics are pending human review. Separate learner engineering fixtures do not count as benchmark samples. Patient appointment coverage remains outside this cohort.
 
 Optional scripted/hybrid users use explicit separate interpreter configuration.
 In the controlled hybrid pattern, the model classifies visible dialogue while

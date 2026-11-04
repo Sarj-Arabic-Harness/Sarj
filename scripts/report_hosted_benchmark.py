@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.render_curated_review import CSS, pair_table, public_pairs, rich, text
 
-GROUPS = ("paired-en", "paired-ar", "team-hybrid", "government")
+GROUPS = ("arabic-ar", "paired-en", "paired-ar", "team-hybrid", "government")
 
 
 def sha256(path):
@@ -92,14 +92,14 @@ def grading(row):
 
 
 def render(rows, output):
-    pairs, native = {}, []
+    pairs, singles = {}, []
     for row in rows:
         record = row["record"]
         case_id = record["task_snapshot"].get("benchmark_metadata", {}).get("underlying_case_id")
-        if case_id:
+        if case_id and row['group'].startswith('paired-'):
             pairs.setdefault(case_id, {})[record["task_snapshot"]["language"]["output"]] = row
         else:
-            native.append(row)
+            singles.append(row)
     intro = ("Actual hosted requests and model outputs appear inline. Versioned native regrades "
              "are labelled; original records and evaluations are preserved. Translation and "
              "semantic reviews remain pending. No owner notes or approvals are changed.")
@@ -110,7 +110,7 @@ def render(rows, output):
             '<p>' + escape(intro) + '</p><details class="toc"><summary>Choose a case</summary><nav>']
     html.extend('<a href="#' + escape(cid) + '">' + escape(cid) + '</a>' for cid in sorted(pairs))
     html.extend('<a href="#' + escape(row["record"]["task_id"]) + '">' + escape(row["record"]["task_id"]) + '</a>'
-                for row in native)
+                for row in singles)
     html.append('</nav></details></header><main>')
     for case_id, pair in sorted(pairs.items()):
         if set(pair) != {"en", "ar"}:
@@ -128,7 +128,7 @@ def render(rows, output):
         html.extend(['<h3>Actual model responses</h3>', pair_table([("model_response", response(en), response(ar))]),
                      '<details><summary>Actual grading</summary>', pair_table([("grading_schema", grading(en), grading(ar))]),
                      '</details></article>'])
-    for row in native:
+    for row in singles:
         record = row["record"]
         request = record["task_snapshot"]["agent_input"]["user_request"]
         context = text(record["task_snapshot"]["agent_input"].get("context", ""))
@@ -138,6 +138,17 @@ def render(rows, output):
                      '<div dir="rtl">' + rich(request, True) + '</div><h3>Public context</h3><pre>' + escape(context),
                      '</pre><h3>Actual response or rejected attempt</h3><div dir="rtl">' + rich(response(row), True),
                      '</div><details><summary>Actual grading</summary><pre>' + escape(grading(row)), '</pre></details></article>'])
+        dialogue=[]
+        for event in record.get('trace',[]):
+            if event.get('type')=='ask_user' and event.get('delivered'):
+                dialogue.append({'assistant':event['question'],'user':event['reply']})
+            elif event.get('type')=='tool_call':
+                dialogue.append({'tool':event.get('name'),'arguments':event.get('arguments'),
+                                 'ok':event.get('observation',{}).get('ok'),'committed':event.get('committed')})
+        if dialogue:
+            body=json.dumps(dialogue,ensure_ascii=False,indent=2)
+            md.extend(['### Actual delivered dialogue and tools','','```json',body,'```',''])
+            html[-1]=html[-1].removesuffix('</article>')+'<h3>Actual delivered dialogue and tools</h3><pre>'+escape(body)+'</pre></article>'
     html.append('</main></body></html>')
     output.mkdir(parents=True, exist_ok=False)
     (output / "REVIEW.md").write_text("\n".join(md) + "\n")

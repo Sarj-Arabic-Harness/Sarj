@@ -5,10 +5,43 @@ from pathlib import Path
 import tempfile
 import unittest
 
-from scripts.report_hosted_benchmark import aggregate, collect, sha256
+from scripts.report_hosted_benchmark import aggregate, collect, sha256, render
 
 
 class HostedReportingTests(unittest.TestCase):
+    def mono_row(self,root,group):
+        folder=self.fixture(root);folder.parent.rename(root/group)
+        folder=root/group/folder.name
+        r=json.loads((folder/'record.json').read_text())
+        r.update(termination='final',final_response='استجابة فعلية',trace=[{'type':'ask_user','question':'ما المعلومة؟','reply':'هذه المعلومة.','delivered':True}],
+                 task_snapshot={'agent_input':{'user_request':'طلب فعلي','context':''},'benchmark_metadata':{'underlying_case_id':'CASE-1'},'language':{'output':'ar'},'domain_context':{'pilot_family':'ES2'}})
+        (folder/'record.json').write_text(json.dumps(r))
+        (folder/'evaluation.json').write_text(json.dumps({'task_id':'fixture','task_success':None,'termination':'final','status':'pending_review','checks':{}}))
+        return collect(root)
+
+    def test_arabic_only_report_renders_real_interaction_without_inventing_a_pair(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);rows=self.mono_row(root,'arabic-ar')
+            result=render(rows,root/'inspection')
+            self.assertEqual(result['completed_versions'],1)
+            page=(root/'inspection/REVIEW.html').read_text()
+            for text in ['طلب فعلي','استجابة فعلية','ما المعلومة؟','هذه المعلومة.']:self.assertIn(text,page)
+            self.assertEqual(result['outcomes'],{'pending':1})
+
+    def test_paired_reference_report_still_rejects_an_incomplete_pair(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory);rows=self.mono_row(root,'paired-ar')
+            with self.assertRaisesRegex(ValueError,'matched pair is incomplete'):render(rows,root/'inspection')
+
+    def test_current_arabic_run_is_reported(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root=Path(directory)
+            folder=self.fixture(root)
+            folder.parent.rename(root/'arabic-ar')
+            rows=collect(root)
+            self.assertEqual(len(rows),1)
+            self.assertEqual(rows[0]['group'],'arabic-ar')
+
     def fixture(self, root):
         folder = root / "team-hybrid" / "trial-1"
         folder.mkdir(parents=True)

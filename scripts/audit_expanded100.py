@@ -12,7 +12,7 @@ import sys
 
 ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT))
 from runtime.experiments import registry_for,resolve_config
-from runtime.paths import benchmark_config,read_config
+from runtime.paths import current_benchmark,read_config
 from scripts.build_expanded100 import CACHE,load,sha,verify,write
 from examples.curated_control import action
 from integrations.curated.fhir import GET_PATIENT,GET_OBSERVATION,POST_OBSERVATION
@@ -28,8 +28,11 @@ def audit(output=None):
     for ref,expected in files.items():
         if sha((ROOT/ref).read_bytes())!=expected:raise ValueError('Protected original changed: '+ref)
     counts['original_files_unchanged']=len(files)
-    for language in ('en','ar'):
-        config=resolve_config(read_config(benchmark_config(language,'positive')))
+    entry=current_benchmark()
+    controls={**entry.get('source_baseline',{}).get('controls',{}),
+              **entry.get('source_task_references',{}).get('controls',entry['controls'])}
+    for language,roles in controls.items():
+        config=resolve_config(read_config(roles['positive']))
         pack=registry_for(config).get('sarj-expanded100-'+language)
         for task in pack.tasks():
             session=pack.open_session(task)

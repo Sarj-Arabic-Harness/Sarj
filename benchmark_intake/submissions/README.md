@@ -1,3 +1,3 @@
-# Existing selected benchmark intakes
+# Benchmark intake dossiers
 
-These dossiers capture the current 500 paired cases and the 10 + 5 active native workflows. The 190 team candidates remain outside every selection. Each registration requires fresh common verification; human approvals remain pending. Source-specific evidence is retained in the hash-bound source manifests and original payloads.
+`arabic-interactive-500` is the current 500-case Arabic interaction adaptation. `arabic-500` preserves the same underlying cases before interaction was added; `paired-500` preserves original Arabic/English source counterparts. These overlap and must not be summed as independent samples. `native-team` and `native-government` preserve the native 10 + 5 workflows. All registrations remain pending-human and opt-in; the active selection is controlled by benchmark.current.json. No teammate implementation or source review was overwritten.

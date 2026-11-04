@@ -1,13 +1,12 @@
 # Sarj
 
-**Start here: [the 500-case benchmark guide](docs/BENCHMARK.md).**
+**Start here: [the interactive 500-case benchmark](docs/INTERACTIVE_BENCHMARK.md).**
+The [main guide](docs/BENCHMARK.md) links current and preserved source material.
 To add a benchmark, follow [the unified intake workflow](docs/BENCHMARK_ADDING.md).
 [benchmark.current.json](benchmark.current.json) is the authoritative entry point
 for the selected data, run configurations, inspection document and verification suite.
 
-Sarj evaluates Arabic with matched English counterparts: **500 underlying cases,
-100 per family, producing 1,000 language versions**. Arabic has a versioned AI editorial revision; human pair and semantic
-reviews remain pending. This is a runnable public development draft.
+The active benchmark evaluates **500 interactive Arabic cases, 100 per family**. ES2/ET6 use source-evidence conversations; HC1–HC3 combine user clarification with EHR tools, and HC3 requires scoped confirmation before a write. English versions are preserved as source and translation-review references outside the active evaluation. Arabic has a versioned AI editorial revision; human semantic/domain review remains pending. This is a runnable public development draft.
 
 | Family | Capability | Underlying cases |
 | --- | --- | ---: |
@@ -21,10 +20,11 @@ reviews remain pending. This is a runnable public development draft.
 
 ```sh
 uv sync --locked
+uv run python scripts/build_interactive500.py build
 uv run python scripts/sarj.py tasks
 uv run python scripts/sarj.py check --control positive
 uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
-uv run python scripts/sarj.py run --language en --control negative --output runs/my-negative-en
+uv run python scripts/sarj.py run --control negative --output runs/my-negative-ar
 ```
 
 These commands require the prepared local data; a fresh clone must follow the
@@ -32,16 +32,20 @@ These commands require the prepared local data; a fresh clone must follow the
 not model performance. The CLI defaults to the current Arabic benchmark. For hosted
 model execution, configure provider credentials outside files and use
 `uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar`.
-Use `--language en` for its matched English counterpart. No local model is required.
+Explicit source-reference diagnostics can use `--config configs/benchmark/en.json`; English is outside the active benchmark. No local model is required.
 
 ## Inspect and verify
 
-- [All 500 actual English–Arabic sample pairs](runs/translation-final-500-20261102/INDEX.html)
+- [All 500 active Arabic samples and engineering dialogues](runs/interactive-500-20261104/inspection/INDEX.html)
+- [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)
+- [Compact comparison with Karnib’s cohort](docs/COHORT_COMPARISON.md)
 - [Exact Arabic before/after and original translation methods](runs/translation-review-20261101/REVIEW.html)
 - [Translation revision history](translations/review-20261101/README.md)
 - [Source selection, adaptations and preparation](expansion/100/README.md)
 - [Review samples and executed responses](docs/guides/reviewing.md)
 - [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
+- [Interactive rework: execution results and remaining review](reports/interaction/2026-11-04/REPORT.md)
+- [Five real hosted API dialogues and outputs](runs/interactive-model-smoke-20261104-v2/inspection/REVIEW.html)
 - [Execution and verification reports](reports/README.md)
 
 ```sh
@@ -50,7 +54,7 @@ uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The offline suite runs software tests and 2,077 trials: 2,000 benchmark controls,
+The offline suite runs software tests and 2,077 trials: 1,000 Arabic benchmark controls, 1,000 English source-reference controls,
 60 legacy regressions, two learner fixtures and 15 native team/government controls.
 These populations are reported separately. No model inference occurs in this phase.
 

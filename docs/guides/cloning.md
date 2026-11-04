@@ -1,10 +1,10 @@
 # Fresh checkout and private data
 
-The current benchmark has 500 underlying cases and 1,000 EN/AR versions.
+The current benchmark has 500 underlying cases and 500 active Arabic versions. English is preserved separately for source/translation review and explicit reference diagnostics.
 [benchmark.current.json](../../benchmark.current.json) points to it. The repository
 retains code, source imports, selection/translation manifests and pack/config
 contracts. Full compiled clinical tasks, EHR source caches and private inspection
-files are deliberately ignored. A fresh clone alone is not 1,000 runnable trials.
+files are deliberately ignored. A fresh clone alone does not supply the private source cache needed for 500 runnable Arabic trials.
 
 ```sh
 uv sync --locked
@@ -24,6 +24,9 @@ After the required sources are available:
 uv run python scripts/build_curated.py verify
 uv run python scripts/build_expanded100.py verify
 uv run python scripts/build_arabic_review.py
+uv run python scripts/build_interactive500.py build
+uv run python scripts/inspect_arabic_benchmark.py
+# Optional preserved source/translation review:
 uv run python scripts/inspect_final_translations.py
 uv run python scripts/benchmark.py freeze
 uv run python scripts/sarj.py check --control positive

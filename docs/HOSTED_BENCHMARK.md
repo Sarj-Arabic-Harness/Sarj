@@ -1,7 +1,6 @@
 # Bounded hosted execution of the current benchmark
 
-The default cohort is the [500-case benchmark](BENCHMARK.md): 500 Arabic and 500
-matched English versions. `scripts/run_hosted_benchmark.py` uses the existing
+The default cohort is the [500-case benchmark](BENCHMARK.md): **500 Arabic versions only**. English remains preserved source/reference material. `scripts/run_hosted_benchmark.py` uses the existing
 `run_experiment` path, native function calls and a shared monetary guard. It starts
 no local model or inference server. Provider credentials stay outside files.
 
@@ -9,7 +8,7 @@ The existing priced profile pins `gpt-4.1-mini-2025-04-14`, temperature 0, 4,000
 agent output tokens and no infrastructure retries. Its accounting constants and
 pricing-source URL are recorded in `runtime/hosted_budget.py`; this is an explicit
 profile, not a claim that it is the latest model or pricing. Revalidate pricing
-before changing the profile. No human judgments are generated.
+before changing the profile. No human judgments are generated. The active cohort uses a separate hybrid question interpreter. Its calls and evaluated-agent calls reserve against the same ledger under different roles; it receives visible dialogue only and cannot choose private facts or permissions.
 
 ```sh
 uv run python scripts/run_hosted_benchmark.py --smoke --api-key-stdin \
@@ -18,8 +17,7 @@ uv run python scripts/run_hosted_benchmark.py --api-key-stdin \
   --budget-db runs/my-hosted-smoke/budget.sqlite --output runs/my-hosted-full
 ```
 
-The smoke selects one new underlying case per family in both languages: **5 pairs,
-10 versions**. Full execution selects all **1,000 versions**. Reusing the ledger
+The smoke selects one new underlying case per family in Arabic: **5 versions**. Full execution selects all **500 Arabic versions**. Reusing the ledger
 shares the spending ceiling; it does not resume or merge trials. The cap can stop
 an incomplete run, and incomplete populations must be reported as such.
 

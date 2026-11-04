@@ -1,8 +1,6 @@
 # Human review
 
-The [current sample inspection](../../runs/translation-final-500-20261102/INDEX.html)
-contains all 500 English–Arabic pairs inline, including policies/tools and private
-grading prose. Structural checks and successful execution approve no meaning.
+The [active sample inspection](../../runs/interactive-500-20261104/inspection/INDEX.html) contains all 500 Arabic cases inline, with policies/tools, source-bound private user facts, separately labelled grading criteria and saved engineering dialogues. New interaction-wrapper/simulator review is pending; earlier source-pair review does not approve the new workflow. The [preserved bilingual review view](../../runs/translation-final-500-20261102/INDEX.html) remains available for translation checks against English; English is outside active evaluation. Structural checks and successful execution approve no meaning.
 
 - The original 150 forms remain in `curated/reviews/`, untouched.
 - The 350 added forms are in `runs/expansion-100-20261031/inspection/reviews/`.

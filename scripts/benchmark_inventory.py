@@ -20,21 +20,23 @@ def current_inventory(root=ROOT):
     from collections import Counter
     from copy import deepcopy
     from runtime.experiments import registry_for,resolve_config,select_tasks
-    root=Path(root);entry=current_benchmark(root);paired={}
-    for language in ('en','ar'):
+    root=Path(root);entry=current_benchmark(root);versions={}
+    for language in entry['configs']:
         config=read_config(benchmark_config(language,root=root),root)
         config['agent']={'type':'reference'}
+        config['user_simulator']={'mode':'scripted'}
         rows=select_tasks(config,registry_for(resolve_config(config,root),root))
-        paired[language]={t['benchmark_metadata']['underlying_case_id']:t for _,t in rows}
-        if len(paired[language])!=entry['underlying_cases'] or Counter(t['domain_context']['pilot_family'] for _,t in rows)!=Counter(entry['families']):
+        versions[language]={t['benchmark_metadata']['underlying_case_id']:t for _,t in rows}
+        if len(versions[language])!=entry['underlying_cases'] or Counter(t['domain_context']['pilot_family'] for _,t in rows)!=Counter(entry['families']):
             raise ValueError('Current registry differs from actual task membership')
-    if paired['en'].keys()!=paired['ar'].keys():raise ValueError('Current language pairing differs')
+    first=next(iter(versions.values()))
+    if any(tasks.keys()!=first.keys() for tasks in versions.values()):raise ValueError('Current language pairing differs')
     result=deepcopy(json.loads((root/entry['catalog']).read_text()))
     for family,value in result['families'].items():
-        value['configs']={lang:str(Path(entry['family_configs'])/(family.lower()+'.'+lang+'.json')) for lang in paired}
+        value['configs']={lang:str(Path(entry['family_configs'])/(family.lower()+'.'+lang+'.json')) for lang in versions}
     result.update(population_id=entry['benchmark_id'],registry='benchmark.current.json',
         aggregate_configs=entry['configs'],selection_manifest=entry['data_manifest'],
-        underlying_cases=len(paired['en']),language_versions=sum(map(len,paired.values())),
+        underlying_cases=len(first),language_versions=sum(map(len,versions.values())),
         human_validation='pending')
     if entry.get('translation_revision'):
         result.update(translation_revision=entry['translation_revision'],inspection=entry['inspection'],translation_review=entry['translation_review'])
@@ -188,8 +190,12 @@ if __name__ == "__main__":
                 from scripts.build_arabic_review import build
                 with redirect_stdout(sys.stderr):
                     build()
-                    import runpy
-                    runpy.run_module("scripts.inspect_final_translations", run_name="__main__")
+                    if set(current_benchmark()['configs']) == {'ar'}:
+                        from scripts.inspect_arabic_benchmark import render
+                        render()
+                    else:
+                        import runpy
+                        runpy.run_module("scripts.inspect_final_translations", run_name="__main__")
             else:
                 from scripts.inspect_expanded100 import main as render_current
                 with redirect_stdout(sys.stderr):render_current()

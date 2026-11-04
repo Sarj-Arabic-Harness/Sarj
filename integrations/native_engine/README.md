@@ -22,7 +22,7 @@ uv run python scripts/sarj.py run --config configs/native/government.json --outp
 ```
 
 These are ten team and five government development scenarios, separate from
-500 paired education/healthcare cases. Do not combine `team-current` with the
+500 active Arabic education/healthcare cases (English is preserved separately as a source reference). Do not combine `team-current` with the
 older `team-reviewed` as independent samples. The latter remains pinned to its
 original revision so historical runs and overlay contracts remain reproducible.
 The merged engine is explicitly versioned; old pilot outputs are not regraded

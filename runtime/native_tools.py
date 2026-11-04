@@ -158,6 +158,10 @@ class NativeToolAgent(ModelAgent):
         # Native functions carry the schemas; native history carries each
         # actual result once. Do not duplicate either inside a JSON snapshot.
         header={k:deepcopy(v) for k,v in view.items() if k not in {"conversation","tools"}}
+        # Communication functions already carry their API schemas. Internal
+        # action envelopes include `type`; exposing both taught models to add
+        # that forbidden field to otherwise-correct native function arguments.
+        header.get('protocol',{}).pop('action_schemas',None)
         return [ChatMessageSystem(content=self.system_prompt),ChatMessageUser(content=json.dumps(header,ensure_ascii=False,allow_nan=False)),*self.history]
 
     def _generate(self, view, timeout):
@@ -212,7 +216,7 @@ class NativeToolAgent(ModelAgent):
 
     def metadata(self):
         value = super().metadata()
-        value.update(adapter="inspect-native-functions-v5", controller="sarj-native-functions-v5", tool_interface=TOOL_INTERFACE_VERSION, native_tool_calling=True, business_argument_encoding="sarj-arguments-wrapper-v1",
+        value.update(adapter="inspect-native-functions-v6", controller="sarj-native-functions-v6", tool_interface=TOOL_INTERFACE_VERSION, native_tool_calling=True, business_argument_encoding="sarj-arguments-wrapper-v1",
                      final_delivery="Direct schema-valid native answer or sarj_final; no Markdown stripping, coercion or invalid-JSON repair.",
                      history_delivery="One normalized result per native tool message; original provider call IDs; subsequent user events are separate messages, with original public messages retained as metadata.",
                      wire_alias_to_canonical=dict(sorted(self.aliases.items())), correlation_ids="Host turn IDs; original provider IDs retained per inference call.")

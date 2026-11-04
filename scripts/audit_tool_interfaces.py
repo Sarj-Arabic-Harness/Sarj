@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Audit all current paired/native public tools without model calls or mutations."""
+"""Audit active Arabic, preserved English reference and native public tools."""
 import argparse
 from copy import deepcopy
 import hashlib
@@ -13,10 +13,12 @@ from inspect_ai.model._openai import openai_chat_tools
 from runtime.experiments import registry_for
 from runtime.native_tools import functions
 from runtime.tool_contracts import VERSION
-from runtime.paths import benchmark_config, read_config
+from runtime.paths import current_benchmark, read_config
 
 def audit(root=ROOT):
-    configs = [read_config(benchmark_config(lang, root=root), root) for lang in ('en', 'ar')]
+    entry = current_benchmark(root)
+    refs = list(entry['configs'].values()) + list(entry.get('source_baseline', {}).get('configs', {}).values())
+    configs = [read_config(ref, root) for ref in refs]
     packs = list(dict.fromkeys([p for config in configs for p in config['packs']] + ['team-current', 'government-development']))
     plugins = list(dict.fromkeys([p for config in configs for p in config['plugins']] + ['integrations.native_engine.bridge:register']))
     registry = registry_for({"packs": packs, "plugins": plugins}, root)
