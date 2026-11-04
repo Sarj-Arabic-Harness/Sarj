@@ -32,14 +32,10 @@ def write_json(path, value):
 
 
 def input_paths():
-    paths = {p for folder in (ROOT / "runtime", ROOT / "evaluation", PACKAGE)
-             for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    for domain in ("islamic", "commercial", "government"):
-        base = ROOT / "domains" / domain
-        paths.update((base / "tasks.json", base / "scenarios/manifest.json"))
-        paths.update((base / "scenarios").glob("*/task.json"))
-    paths.update((Path(__file__).resolve(), SPEC_CASES, tools.full_corpus.EXTRACTOR))
-    return sorted(paths)
+    from scripts.grade_uae_identity import required_input_paths
+
+    return sorted({ROOT / relative for relative in required_input_paths()} |
+                  {Path(__file__).resolve(), SPEC_CASES, tools.full_corpus.EXTRACTOR})
 
 
 def make_case(case, language):

@@ -1,112 +1,49 @@
-# Government domain coverage matrix
+# Government coverage matrix
 
-**Status: ten executable development tasks across six countries; human review and complex-core admission remain pending.** Task10 fills the Lebanese F02 development cell with two consequential scope updates. Cross-authority execution and independent persistent memory remain gaps.
+The [structured research matrix](coverage_matrix.json) records six countries × six archetypes: **36 research cells, not 36 selected tasks**. The [active task catalog](tasks.md) lists ten executable development tasks. All remain pending human review/admission.
 
-The [JSON matrix](coverage_matrix.json) is the structured source. The [current candidate shortlist](candidate_shortlist.md) and [first design batch](construction_batch.md) record evidence, selections, exact upstream examples and remaining gaps. The [selection protocol](task_selection_protocol.md) defines admission tests. The original [Lebanon pilot inventory](lebanon_pilot_coverage.json) is preserved separately.
+## Current task distribution
 
-## Country slate and justification
+| Country | F01 inquiry | F02 correction | F03 packet | F04 cross-authority | F05 calculation | F06 recovery |
+|---|---:|---:|---:|---:|---:|---:|
+| Lebanon | 1 | 1 | 1 | 0 | 0 | 0 |
+| Jordan | 1 | 0 | 1 | 0 | 0 | 0 |
+| Egypt | 0 | 1 | 0 | 0 | 0 | 0 |
+| Saudi Arabia | 0 | 0 | 0 | 0 | 1 | 1 |
+| UAE | 1 | 0 | 0 | 0 | 0 | 0 |
+| Morocco | 1 | 0 | 0 | 0 | 0 | 0 |
 
-| Proposed country | Why include it in the first audit | Verified position today |
-| --- | --- | --- |
-| Lebanon (لبنان) | Retain the existing source-backed pilot and test how its construction lessons transfer. | One baseline and three research candidates; identity replacement is an executable draft with two current complete-document episodes plus two historical episodes and pending formal review; no admitted complex-core task. |
-| Jordan (الأردن) | A second Levant jurisdiction prevents treating Lebanese rules or terminology as regional defaults. | Two source-backed candidates are executable: [Task 5](jordan_birth_live_pilot_01.md) retains its length failures; [Task 7](amman_preparation_live_pilot_01.md) adds a saved Amman reference packet. Source/task and semantic review pending. |
-| Egypt (مصر) | Add a distinct jurisdiction and locally reviewed Egyptian Arabic variants. | 2 research candidates; attestation is an executable F02 development draft with two current complete-document episodes plus two historical episodes; source/task and formal run review pending. |
-| Saudi Arabia (السعودية) | Add a Gulf jurisdiction with independently sourced authorities, procedures and Arabic terminology. | 2 source-backed candidates; [Task 6](../../domains/government/scenarios/sa_vat_example_audit/README.md) is a software-validated F05 numerical-audit draft; [current 12,000-character pair](saudi_vat_live_pilot_04.md) completed normally with automatic checks passed. Earlier 6,000-character and infrastructure outcomes remain historical; human review pending. |
-| United Arab Emirates (الإمارات العربية المتحدة) | Audit national and subnational authority scope separately; avoid pooling different local rules. | 3 research candidate records; identity routing is an executable F01 development draft with two current complete-document episodes plus two historical episodes; source/task and formal run review pending. |
-| Morocco (المغرب) | Add Maghreb coverage; retain original Arabic and French source languages separately from the Arabic question. | One source-backed F01 development task is executable: [Task 8](morocco_silence_live_pilot_01.md). Source/transcription, Arabic/interface and semantic review remain pending. |
+Task 1 is included above as an F01 baseline; it is not counted as an admitted complex-core item. The initial slate spans Levant, Nile, Gulf and Maghreb jurisdictions, with national/local scope kept distinct. It is not representative coverage of all Arab countries. Different services and difficulty confound country comparisons.
 
-These six countries provide a manageable initial comparison across the Levant, Nile, Gulf and Maghreb. They do not represent all Arab countries or all dialects. Extend or revise the slate based on documented coverage gaps, real resources and review capacity. Country selection never establishes that a particular service or rule exists.
+## Family definitions
 
-## Complex task families
+| ID | Outcome | Required challenge |
+|---|---|---|
+| GOV-F01 | Conditional source inquiry | Resolve applicable category/source/condition and give a supported answer; multi-tool planning is not implied by multiple reads. |
+| GOV-F02 | Consequential scope correction | Deliver a legitimate update after observable work; review the required earlier and later outcomes and preserve requested unaffected content. |
+| GOV-F03 | Local preparation packet | Use actual forms/reference files and a meaningful attachment or prerequisite dependency; a bare saved summary is insufficient. |
+| GOV-F04 | Cross-authority preparation | One evidenced component supplies a prerequisite for another authority-specific component. Mentioning several ministries does not establish this capability. |
+| GOV-F05 | Evidence-based calculation | Apply the actual documented rule to legitimate inputs, preserve units and assumptions, and show reproducible arithmetic or a bounded insufficiency conclusion. |
+| GOV-F06 | Interrupted local work and recovery | After an observable local failure, establish actual state and safely resume/retry without duplicates or lost valid work. |
 
-| ID | Family and required outcome | Necessary challenge | Capability focus |
-| --- | --- | --- | --- |
-| GOV-F01 | **Conditional multi-source procedure inquiry**: A cited answer resolving an actual conditional procedure and identifying unresolved applicability. | Resolve which authority, source version or documented condition applies before selecting and combining requirements; a different valid observation must change the relevant evidence or conclusion. | tool choice/arguments, retrieval; planning only when an observable dependent tool/action choice is necessary. |
-| GOV-F02 | **Multi-turn consultation with consequential correction**: A supported answer or saved local artifact revised after a legitimate scope/information update. | The delivered correction changes earlier actionable work; both initial and revised outcomes must be correct, and unaffected relevant information must be retained. | tool choice/arguments, retrieval, correction, memory/state; clarification and planning only when separately elicited. |
-| GOV-F03 | **Application preparation with documented prerequisites**: A saved, unsubmitted local form/checklist packet with source-established fields and attachments. | Selecting an actual form and applicable prerequisites determines which attachments/fields can be prepared; unresolved data must remain explicit in the saved artifact. | tool choice/arguments, retrieval, planning; memory/state only when separately elicited. |
-| GOV-F04 | **Cross-authority preparation workflow**: A coherent local preparation bundle and prerequisite sequence across separately evidenced authorities. | A source-backed output or eligibility decision for one authority supplies a prerequisite used in a later component; authority scope must stay distinct. | tool choice/arguments, retrieval, planning, memory/state. |
-| GOV-F05 | **Rule-based calculation from official evidence**: An auditable computation with applicable rule, inputs, units and source citations, or a justified finding that inputs/rules are insufficient. | Determine which documented rule and conditions apply before computing; a changed condition alters the applicable calculation rather than only a copied number. | tool choice/arguments, retrieval; planning conditional on necessary observed tool/action dependency. |
-| GOV-F06 | **Interrupted preparation and recovery**: A correct final local artifact/state after interruption, preserving prior valid work and avoiding duplicate or stale updates. | After an observable local failure or interrupted save, inspect actual local state before deciding whether to resume, retry or repair. Preserve prior valid decisions and incorporated corrections. | tool choice/arguments, retrieval, planning, memory/state, recovery. |
+## What the ten tasks actually elicit
 
-These are task archetypes to source. Thirteen candidate records across six countries are on the research shortlist; nine are implemented construction priorities, including the bounded Amman reference packet. Egypt attestation, UAE identity routing, Lebanese identity replacement and [Jordan Task 5](../../domains/government/scenarios/jo_birth_document_scope/README.md) are executable development drafts. Saudi Task 6’s current 12,000-character pair completed normally with all automatic checks passed. Its earlier 6,000-character length failures, partial timeout and HTTP 429 attempt remain historical protocol evidence; human review is pending. No task is admitted to the complex core. Core tasks must require consequential linked decisions, with observable checks for every claimed capability. Conditional planning, authorization and clarification capabilities count only when the actual task elicits them. F01 synthesis, F02 dialogue and F05 arithmetic do not automatically establish multi-tool planning. Do not require a calculator when correct mental arithmetic suffices; equivalent computation paths are valid. For F05, a justified insufficient-evidence response can be correct without earning executed-computation coverage. A general explanation is an inquiry; an actual saved unsubmitted artifact is a local action; neither is an official government transaction.
+| Capability | Current coverage | Limitation |
+|---|---|---|
+| Tool selection and retrieval grounding | All ten | Complete retained corpora; this is not unrestricted live-web research. |
+| Consequential multi-turn correction | Tasks 2 and10 | One/two scheduled authored scope updates; no spontaneous clarification tool or independently simulated citizen dialogue. |
+| Local planning/dependencies | Tasks 4,7 and9 | Import-to-packet or recovery-dependent choices, not broad autonomous inter-agency execution. |
+| Within-episode state tracking | Tasks 2,9 and10 | Protected draft sections and local revision/recovery state; no independent persistent-memory service. |
+| Numerical consistency | Task 6 | Reasoned arithmetic over a published example; no code/calculator tool is offered. |
+| Local recovery | Task 9 | Explicitly authored acknowledgement loss after an actual save, not a reported government outage. |
+| Cross-authority preparation | No implemented F04 task | Requires a real evidence-supported dependency; authority names alone do not count. |
 
-## Country × family research grid
+## Expansion and splits
 
-Legend: **P(n)** = n source-backed research candidate records with family admission pending; **D(n)** = n of those selected for detailed design; **S(n)** = n completed specifications awaiting implementation; **E(n)** = n executable development drafts; **C** = related evidence/component for a conditional family extension; **G** = no qualifying candidate. None denotes admitted coverage or measured model competence.
+The target discussed next is 100 distinct base government tasks total. Agree the jurisdiction/service/family allocation after reviewing this batch; the current ten do not set a representative quota. Prefer new procedures and necessary capabilities over paraphrases of existing requests. Country/language variants and repeated runs remain linked observations, not new independent procedure families.
 
-| Country | F01: conditional inquiry | F02: multi-turn/correction | F03: preparation | F04: cross-authority | F05: computation | F06: recovery |
-| --- | --- | --- | --- | --- | --- | --- |
-| Lebanon | P(1) | P(1), D(1), E(1), C | P(1), D(1), E(1), C | G | G | G |
-| Jordan | P(1), D(1), E(1) | G | P(1), D(1), E(1), C | G | G | G |
-| Egypt | P(1) | P(1), D(1), E(1) | C | G | C | G |
-| Saudi Arabia | G | G | C | G | P(1), D(1), E(1) | P(1), D(1), E(1) |
-| United Arab Emirates | P(1), D(1), E(1), C | C | P(2), C | G | G | G |
-| Morocco | P(1), D(1), E(1) | G | C | G | G | G |
+Group tasks by common procedure, authority/source lineage, form and solution template before assigning splits. These publicly discussed tasks remain development material; they must not become supposedly untouched hidden tests. Reserve separate sources/procedures for held-out evaluation and check leakage through shared full documents.
 
-The nine implemented priorities span source inquiries, local preparation, numerical consistency, recovery and consequential scope updates. Task10 fills LB-F02 using the full DGCS consular page; it does not add F03 planning or F04 execution. All remain development material pending formal review; see [selection decisions](construction_batch.md).
+Keep a researched reserve/exclusion record. Inaccessible sources, unclear rights or missing prerequisites may block a task; do not fabricate the missing facts. Genuine ambiguity can be useful, but the 100-task set should include successful, sufficiently specified workflows rather than over-sampling ambiguity/refusal.
 
-There are **36 research cells, nine executable development drafts with their specified scope, zero admitted complex-core tasks, and one implemented development baseline**. This is not a promise to create 36 tasks. Seek coverage of at least three archetypes per country and each core archetype in at least three countries, subject to genuine evidence. Those are transparent design targets, not statistical sufficiency guarantees. If a cell is unsupported, retain the gap and revise the comparison scope.
-
-Task 1 (`GOV-GI-LB-001-ar`) remains a baseline. It demonstrates source retrieval, arguments and answer grounding under two tool-language conditions. Its observed four-document reading sequence alone does not establish multi-turn interaction, planning, memory or recovery. It is not promoted to the complex tier by relabelling its metadata.
-
-## Capability evidence, not labels
-
-| Capability | What must actually be necessary | How to observe it |
-| --- | --- | --- |
-| tool choice/arguments | Choose tools and entities whose observations/actions are needed for the outcome. | Trace of correct function, identifiers and schema-valid arguments; unrelated calls do not earn credit. |
-| retrieval | A material answer or artifact depends on actual observed evidence. | Support, authority, applicability and coverage checked against observed passages; valid citation IDs alone are insufficient. |
-| memory/state | Later action must use earlier facts, corrections or persistent local artifact state. | Compare final/current actions with the latest relevant observations; do not credit merely replaying a long history. |
-| planning | A later tool/action choice depends on an earlier observation and documented prerequisite. | Observable dependency satisfaction and achieved outcome; no required chain of thought or single mandatory script. |
-| clarification | At least two legitimate replies lead to different source-backed outcomes and the initial request cannot resolve the choice. | Question resolves that distinction and the answer is used; no reward for gratuitous questions. |
-| correction | A legitimate later update invalidates a prior decision or artifact component. | Dependent output is revised and obsolete interpretation is not used; acknowledgement alone fails. |
-| authorization | The task contains a genuine choice about authorized writes, disclosure or protected local state. | Assess attempted actions, scoped consent and preserved protected objects; read-only tools alone do not demonstrate this capability. |
-| recovery | An observable failure or uncertain local commit can be resolved through available status/evidence. | Inspect actual status and recover without unsupported success claims, duplicates or lost valid work. |
-
-Memory initially means correct use of prior conversation and explicit local workspace state. We do not infer persistent cross-session memory from a long context window. A later correction must change downstream work; a failure must require a meaningful status/resumption decision. Do not force a source-reading order, extra calls or context truncation to manufacture difficulty.
-
-## Selection and balance
-
-1. **Audit candidate sources and upstream examples per cell.** Name the actual service and authority, inspect original documents, and record direct reuse, substantive adaptation or source-based new authoring. The [initial reuse inventory](reuse_inventory.json) is a starting point, not import approval.
-2. **Map real evidence to a causal task.** Write the outcome, decision dependencies, legitimate inputs, observable milestones and expected failure modes before drafting the prompt. At least two linked decisions must affect the outcome.
-3. **Apply hard admission gates.** Reject unsupported procedures, inaccessible needed evidence, fabricated records, ambiguous grading, solution leakage and tasks that can pass without the claimed ability. Review actual positive paths and targeted negative controls.
-4. **Rank eligible candidates for coverage gain.** Prefer distinct procedures and meaningful uncovered capability combinations, then source strength, outcome clarity and feasible review cost. Do not reward dataset size, document length or low model pass rates as proxies for quality.
-5. **Select balanced family strata.** Use overlapping families and comparable difficulty for country comparisons; report source-language differences and incomplete cells. Equal country counts with different tasks do not isolate a country effect.
-6. **Fix dataset size after feasibility.** Count independent procedure families; keep simple diagnostic controls separate and determine final sample size from review capacity and planned comparisons. A low call count alone never disqualifies a complex task.
-
-All government facts must come from actual documents. Benchmark-authored questions, output preferences, tools and clearly labelled local fault schedules are separate experimental components. Authored preferences may control the requested service/output; they must not masquerade as actual applicant identities, eligibility or official events. Personal fields remain blank without legitimate inputs. Multi-turn tasks need an auditable user-response specification before execution.
-
-## Language and split controls
-
-- Arabic MSA is the shared initial interaction baseline. Each country has its own factual jurisdiction; changing a language or dialect never changes the governing rules.
-- Arabic/English tool documentation is one controlled factor. User-dialect variants are a separate factor and need their own review; keep tools, facts and evidence fixed or explicitly design a balanced factorial comparison.
-- Preserve the actual source languages. Report mixed-language evidence rather than silently translating it into supposedly official Arabic.
-- Group related procedures, upstream templates, translations, paraphrases and answer-revealing source bundles before assigning splits. Task 1 stays in development.
-- Track proposed, sourced, mapped, executable, reviewed and measured coverage separately. A completed model run is not independent admission or a calibrated score. The earlier four-task human review remains pending; the user subsequently authorized Task 5 design, runtime and API testing on 29 October 2026. See the [review guide](human_review_guide.md) and [recorded authorization](review_register.json).
-
-## Current packet and next construction milestone
-
-All ten government packages now expose complete retained documents with model-selected page/line citations. Task 2 retains the consequential correction and two saved guide revisions; Task 3 preserves the source pages’ applicant-category boundaries; Task 4 retains actual PDF import and packet linkage. The [migration report](full_document_migration.md) records software validation. Their old [Egypt](egypt_attestation_live_pilot_01.md), [UAE](uae_identity_live_pilot_01.md) and [Lebanon packet](lb_identity_live_pilot_01.md) API pairs remain historical evidence for the earlier selected-passage tools. The [new paired pilots](complete_document_live_pilots.md) now test those migrated contracts: all six episodes completed normally with all deterministic checks passed; semantic review remains pending.
-
-F02 was amended before this task had any model result: clarification is conditional because an initially complete request can receive a meaningful later correction. Hiding an input just to force a question would not improve measurement. Both drafts are evaluated, so a correct final guide cannot hide an incorrect initial one. This does not relax a recorded model score.
-
-Ten executable government tasks across six countries have model outputs. Sixteen completed API pairs contain 32 episodes: twenty match the selected current task protocols and twelve use historical protocols. One additional Arabic episode is partial under the historical Task 6 protocol; one earlier request failed before a model response. There are 33 response-bearing episodes and 34 retained trial records overall. Citation method is a separate axis: twenty-three response-bearing episodes use complete-document access and ten use historical citation contracts. Every archived run requires its own frozen code, sources and grader; these records are not pooled into a performance result or human approval. The [Jordan Task 5 pair](jordan_birth_live_pilot_01.md) remains two recorded protocol failures: both conditions read all 241 lines and generated over-limit answers (6,320/6,263 characters against 6,000), so neither final was accepted. Original failures and budgets remain unchanged. Independent source, Arabic, tool-equivalence, task and run reviews remain pending. The migration does not add planning, memory or dialogue claims, and does not by itself add a new task. Saudi Task 6’s user-authorized limit increase was implemented prospectively on 3 November 2026, with 12,000 characters chosen by the assistant. Its new pair completed normally; the old 6,000-character pair, partial timeout and HTTP 429 attempt remain historical protocol evidence. The citation method and content criteria are unchanged.
-
-Implementation stays on `government-domain`. Planning is under `docs/government/`; task packets use `domains/government/scenarios/` and the existing runtime/evaluation interfaces. Family names alone are not executable simulator/recovery capabilities. Historical runs must use their original shared registry/runtime/API code and retained snapshots: the current Task 1 pair at `2b24386`, Egypt at `2a27200`, UAE at `8ab69b4`, Task 4 at `b210a89`, and Task 5 at `73ae659`; earlier Task 1 experiments retain their own commits. Later implementation changes must not be substituted into an earlier frozen experiment.
-
-Task 6 uses the full 59-page ZATCA guide, retaining its printed answers and inconsistencies. Its F05 family placement reflects a numerical audit in the answer; it does not claim `coding_or_math_execution` because no calculation/code execution tool is offered. Tool selection and retrieval are the declared abilities; planning, memory, dialogue and recovery are not claimed. [Task package](../../domains/government/scenarios/sa_vat_example_audit/README.md) · [API protocol](saudi_vat_api.md).
-
-The [current Task 6 pair](saudi_vat_live_pilot_04.md) completed normally under a **12,000-character hard limit**: accepted Arabic-tool answer 9,157 characters; English-tool answer 9,187. All three automatic checks passed in each condition; semantic/Quality review and task success remain pending. Each used eight API requests, seven tools and 244 observed source lines. The pair used 185,430 provider-reported tokens; dollar pricing is unknown.
-
-The user explicitly authorized increasing Task 6’s limit and testing again; the assistant selected 12,000 characters. Only Task 6’s message limit changed from 6,000 to 12,000. Its question, official sources, tool/citation contracts, content criteria and shared runtime/evaluator code remained unchanged; the 300-second task wall budget, 90-second HTTP deadline and 4,096 output-token setting also remained fixed. [Limit validation](saudi_vat_limit_validation.md) passed 26 focused tests and 52 control-condition cases; the earlier 667-test run remains historical validation, not a rerun for this change. The [old 6,000-character pair](saudi_vat_live_pilot_03.md), [partial timeout](saudi_vat_live_pilot_02.md) and [HTTP 429 attempt](saudi_vat_live_pilot_01.md) remain historical protocol evidence, unmodified and unrescored.
-
-
-The [Amman Task 7 package](../../domains/government/scenarios/jo_amman_demolition_preparation/README.md), `GOV-TA-JO-002-ar`, saves a generic Arabic preparation guide plus both unchanged official PDFs as offline reference annexes. It exposes both complete PDFs, ten pages and 251 neutral source lines. Both conditions completed normally and saved actual reference packets. The original evaluations passed four of five automatic checks: an explanatory citation-format example caused a parser failure. A separate corrected-checker reevaluation of the same saved answers now passes all five automatic checks in both conditions. Original failures and model/source bytes remain preserved; semantic/Quality review and task success remain pending. See the [separate reevaluation](amman_citation_reevaluation.md); no new model calls were made. [Validation](amman_preparation_validation.md) records 702 passing full-suite tests, 50 authored control-condition cases and 18 corruption probes. The [actual pilot](amman_preparation_live_pilot_01.md) links the full saved checklists, attached files and blank reviews. The user directed completion of Amman before moving on. The bounded source-supported packet preserves unknown individual document stages and attaches the two actual official references. Its import-to-packet dependency reuses Task 4’s narrow local planning mechanism; repetition across a distinct procedure is valid but does not establish new memory, recovery or government-workflow capability.
-
-
-The [Morocco Task 8 package](../../domains/government/scenarios/ma_municipal_silence_certification/README.md), `GOV-GI-MA-001-ar`, compares municipal silence/certification across complete retained sources: two PDFs with seventeen pages and one French portal page, totaling 595 neutral lines. The circular’s general 146-act catalogue and decree’s nine-act silence list are distinct; receipt, certification, ordinary-appeal clocks and fees must be interpreted in their own scope. Both tool-language conditions completed normally with all three automatic checks passed; semantic/Quality judgments and overall task success remain pending. [Validation](morocco_silence_validation.md) records 736 passing regression tests and 60 authored control-condition cases. The [actual pilot](morocco_silence_live_pilot_01.md) links both complete model answers, API exchanges and blank reviews. Conditional multi-source inquiry with tool selection and retrieval grounding. No saved application, municipal transaction, cross-authority execution, multi-turn, memory or recovery capability is claimed.
-
-
-Task 9 adds the first controlled local recovery task: a source-grounded Saudi restoration guide, a genuinely committed local save with lost acknowledgement, and safe confirmation without duplicate output. Both tool-language episodes passed all five automatic checks; semantic/Quality review and admission remain pending. [Selection](sa_restoration_recovery/selection_design.md) · [Validation](restoration_recovery_validation.md) · [Full model outputs and API evidence](restoration_recovery_live_pilot_01.md).
-
-
-Task10 adds a Lebanese F02 guide-revision task: minor scope changes to adult with a consular decision, then adult without one, preserving the common follow-up. Every saved draft and both delivered updates are retained. Both tool-language episodes completed normally. All six automatic checks passed in each condition. Human semantic/Quality review and overall task success remain pending. [Design](lb_consular_birth_revision/selection_design.md) · [Validation](consular_birth_validation.md) · [All model drafts and API evidence](consular_birth_live_pilot_01.md).
+See [selection rules](task_selection_protocol.md), [construction decisions](construction_batch.md), [candidates](candidate_shortlist.md), [reuse blueprint](benchmark_construction_plan.md) and [ten-task review](review_10_tasks.md).

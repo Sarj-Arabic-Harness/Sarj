@@ -8,7 +8,7 @@ The same task format and runtime contract serve all five domains.
 | [healthcare](healthcare/README.md) | Arrange a fictional routine appointment with explicit consent. | Transactional action |
 | [islamic](islamic/README.md) | Clarify elapsed time and retrieve Bayynat's administrative inquiry-follow-up guidance. | Grounded inquiry |
 | [commercial](commercial/README.md) | Follow changed return intent and recover from a write timeout without a duplicate. | Transactional action |
-| [government](government/README.md) | Actual-source Lebanon civil-extract development inquiry, plus a separate unregistered fictional authoring example. | Grounded inquiry |
+| [government](government/README.md) | Ten actual-source tasks across six countries, with a separate unregistered fictional format example. | Both |
 
 These are authoring examples, not a five-task evaluation release. Each domain should eventually include both tracks and a reviewed spread of task types and abilities.
 
@@ -35,4 +35,4 @@ shared runner and validated by offline software tests. See the
 [first-batch inventory](../docs/batch_01.json) and
 [package file guide](../docs/batch_01.md).
 
-Islamic/commercial tasks and the new [government inquiry](government/scenarios/lb_civil_extract_inquiry/README.md) use `0.5-draft` and are executable development material with all five axis definitions. Human run-level semantic/Quality review is pending, and dialect Robustness is unmeasured. The government package additionally awaits independent administrative/Arabic source review. Education, healthcare and the older fictional government domain-level example remain `0.4-draft` specifications.
+Islamic/commercial tasks and the ten [government packages](../docs/government/tasks.md) use `0.5-draft` and are executable development material with all five axis definitions. Human run-level semantic/Quality review is pending, and dialect Robustness is unmeasured. Government tasks also await independent administrative/Arabic source review. Their full resources and per-task file layout are explained in the [government package guide](../docs/government/package_layout.md). Education, healthcare and the older unregistered fictional government domain-level example remain `0.4-draft` specifications here.

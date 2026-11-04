@@ -1,6 +1,6 @@
 # Evaluation
 
-The original ten-task development batch and the government inquiry share this executable evaluator. It evaluates trusted run records from the local runtime, with scripted/live-interpreted user replies or no simulator as the task requires; it does not call a model or automatically judge Arabic meaning. Benchmark-wide aggregation and the remaining specification-only domain examples are unimplemented. The government [evaluation protocol](../domains/government/scenarios/lb_civil_extract_inquiry/evaluation_protocol.md) defines its evidence checks and pending human judgments.
+The ten Islamic/commercial scenarios and ten government tasks share this evaluator. It evaluates trusted local records, without calling a model or automatically judging Arabic meaning. Required semantic and Quality judgments remain human-reviewed. Benchmark-wide aggregation and specification-only domain examples are not implemented here. The [government evaluation guide](../docs/government/evaluation.md) explains source/citation guards, actual artifacts, multi-stage review and exact frozen-input grading.
 
 | File | Purpose |
 | --- | --- |

@@ -35,16 +35,9 @@ def write_json(path, value):
 
 
 def input_paths():
-    paths = {p for folder in [ROOT / "runtime", ROOT / "evaluation", PACKAGE]
-             for p in folder.rglob("*") if p.is_file() and "__pycache__" not in p.parts}
-    # The standard registry reads all task definitions even when executing one package.
-    for domain in ("islamic", "commercial", "government"):
-        base = ROOT / "domains" / domain
-        paths.update([base / "tasks.json", base / "scenarios/manifest.json"])
-        paths.update((base / "scenarios").glob("*/task.json"))
-    paths.add(ROOT / "domains/government/scenarios/lb_civil_extract_inquiry/full_corpus.py")
-    paths.add(Path(__file__))
-    return sorted(paths)
+    from scripts.grade_attestation import required_input_paths
+
+    return sorted({ROOT / relative for relative in required_input_paths()} | {Path(__file__)})
 
 
 def make_case(name, language):

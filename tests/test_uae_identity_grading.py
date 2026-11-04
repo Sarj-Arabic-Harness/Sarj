@@ -16,6 +16,7 @@ from unittest.mock import patch
 from domains.government.scenarios.ae_identity_service_routing.conditions import condition_metadata
 from evaluation.evaluate import digest_record, evaluate_run
 from scripts import grade_uae_identity as grading
+from domains.government.shared import grading as shared_grading
 from domains.government.scenarios.ae_identity_service_routing.fixtures import make_record
 
 
@@ -203,7 +204,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
 
     def test_cli_missing_manifest_stops_before_evaluation_or_output(self):
         self.manifest_path.unlink()
-        with patch.object(grading, "evaluate_run") as evaluate:
+        with patch.object(shared_grading, "evaluate_run") as evaluate:
             with self.assertRaises(SystemExit) as caught:
                 self.call_cli(fixture_review(self.record))
         self.assertEqual(caught.exception.code, 2)
@@ -215,7 +216,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 review = fixture_review(self.record)
                 review["review_kind"] = kind
-                with patch.object(grading, "evaluate_run") as evaluate:
+                with patch.object(shared_grading, "evaluate_run") as evaluate:
                     with self.assertRaises(SystemExit) as caught:
                         self.call_cli(review)
                 self.assertEqual(caught.exception.code, 2)
@@ -284,7 +285,7 @@ class UaeIdentityGradingTests(unittest.TestCase):
             with self.subTest(task=task):
                 record = deepcopy(self.record)
                 record["task"] = task
-                with patch.object(grading, "evaluate_run") as evaluate:
+                with patch.object(shared_grading, "evaluate_run") as evaluate:
                     with self.assertRaises(SystemExit) as caught:
                         self.call_cli({}, record)
                 self.assertEqual(caught.exception.code, 2)

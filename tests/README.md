@@ -1,5 +1,10 @@
 # Software tests
 
+Government tasks also have [shared-helper integration checks](test_government_shared.py)
+for required grading dependencies, exporter completeness, changed-input rejection
+and task-index consistency. Their construction review is documented
+[here](../docs/government/review_10_tasks.md); tests do not provide human ratings.
+
 Run `python3 -m unittest discover -s tests -v` from the repository root.
 Only the Python standard library is required. Tests make no model, network,
 payment, inquiry or other production calls.

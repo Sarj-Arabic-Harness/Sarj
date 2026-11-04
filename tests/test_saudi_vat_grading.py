@@ -10,6 +10,7 @@ from unittest.mock import patch
 from domains.government.scenarios.sa_vat_example_audit import conditions
 from evaluation.evaluate import digest_record, evaluate_run
 from scripts import grade_saudi_vat as grading
+from domains.government.shared import grading as shared_grading
 from tests.test_saudi_vat_runtime import make_record
 from tests.test_jordan_birth_grading import review_shape
 
@@ -78,7 +79,7 @@ class SaudiVatGradingTests(unittest.TestCase):
         for kind in ('llm_judge', 'software_fixture', None):
             review = review_shape(self.record)
             review['review_kind'] = kind
-            with patch.object(grading, 'evaluate_run') as evaluate:
+            with patch.object(shared_grading, 'evaluate_run') as evaluate:
                 with self.assertRaisesRegex(ValueError, 'actual completed human'):
                     grading.apply_human_review(self.record, review)
             evaluate.assert_not_called()

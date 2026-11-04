@@ -1,13 +1,15 @@
 """Matched tool-interface languages over the local Lebanese packet task."""
 from copy import deepcopy
 import hashlib
-import json
 from pathlib import Path
 
 from runtime.catalog import get_profile
 from runtime.runner import load_trial
-from runtime.schema import check_schema
 from runtime.types import ConstructionError
+from domains.government.shared.conditions import (
+    read_json as _read, digest as _digest, structure as _structure,
+    descriptions as _descriptions, validate_catalogs,
+)
 
 from . import tools as handlers
 
@@ -21,37 +23,6 @@ EXPECTED_REFS = {"ar": EXPECTED_PACKAGE + "/tools.ar.json", "en": EXPECTED_PACKA
 ERROR_CODES = {"UNKNOWN_TOOL", "INVALID_ARGUMENTS", "NOT_FOUND"}
 
 
-def _read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _digest(value):
-    return hashlib.sha256(json.dumps(value, ensure_ascii=False, sort_keys=True,
-                                     separators=(",", ":"), allow_nan=False).encode("utf-8")).hexdigest()
-
-
-def _structure(value):
-    if isinstance(value, dict):
-        return {key: _structure(item) for key, item in value.items() if key != "description"}
-    if isinstance(value, list):
-        return [_structure(item) for item in value]
-    return value
-
-
-def _descriptions(value, path=()):
-    if isinstance(value, dict):
-        for key, item in value.items():
-            if key == "description":
-                if not isinstance(item, str) or not item.strip():
-                    raise ConstructionError("Every localized description must contain text")
-                yield path + (key,)
-            else:
-                yield from _descriptions(item, path + (key,))
-    elif isinstance(value, list):
-        for i, item in enumerate(value):
-            yield from _descriptions(item, path + (i,))
-
-
 def _bundle(language):
     if language not in LANGUAGES:
         raise ConstructionError("Tool language must be ar or en")
@@ -60,29 +31,9 @@ def _bundle(language):
             spec.get("task_id") != TASK_ID or
             spec.get("task_version") != TASK_VERSION or set(spec.get("conditions", {})) != set(LANGUAGES)):
         raise ConstructionError("Invalid Lebanese identity language-condition specification")
-    catalogs = {}
-    for lang in LANGUAGES:
-        cond = spec["conditions"][lang]
-        if cond.get("tools_ref") != EXPECTED_REFS[lang] or cond.get("id") != "tools-" + lang:
-            raise ConstructionError("Condition must bind its trusted tool catalog")
-        messages = cond.get("error_messages")
-        if (not isinstance(messages, dict) or set(messages) != ERROR_CODES or
-                any(not isinstance(v, str) or not v.strip() for v in messages.values())):
-            raise ConstructionError("Every ordinary tool error needs a translation")
-        catalog = _read(ROOT / cond["tools_ref"])
-        if (not isinstance(catalog, list) or len(catalog) != len(handlers.TOOL_NAMES) or
-                {tool.get("name") for tool in catalog} != handlers.TOOL_NAMES):
-            raise ConstructionError("Conditions must offer the six Lebanese identity tools")
-        for tool in catalog:
-            check_schema(tool["parameters"])
-            check_schema(tool["returns"])
-            if ({e["code"] for e in tool["errors"]} != ERROR_CODES or
-                    any(e["description"] != messages[e["code"]] for e in tool["errors"])):
-                raise ConstructionError("Documented errors and runtime translations must match")
-        catalogs[lang] = catalog
-    if (_structure(catalogs["ar"]) != _structure(catalogs["en"]) or
-            set(_descriptions(catalogs["ar"])) != set(_descriptions(catalogs["en"]))):
-        raise ConstructionError("Language conditions must differ only in localized descriptions")
+    catalogs = validate_catalogs(spec, root=ROOT, expected_refs=EXPECTED_REFS,
+                                 tool_names=handlers.TOOL_NAMES,
+                                 error_codes=ERROR_CODES, read=_read)
     return spec, catalogs[language]
 
 

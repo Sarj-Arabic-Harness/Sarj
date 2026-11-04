@@ -1,52 +1,21 @@
 #!/usr/bin/env python3
 """Apply a completed, evidence-bound HUMAN review to a government run."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from evaluation.evaluate import evaluate_run
+from domains.government.shared.grading import (
+    InputVersionError, unique_object as _unique_object, read_json as _read_json,
+    canonical as _canonical, safe_path as _safe_path, verify_snapshot,
+)
 
 
 TASK_ID = "GOV-GI-LB-001-ar"
 PACKAGE_RELATIVE = "domains/government/scenarios/lb_civil_extract_inquiry"
-
-
-class InputVersionError(ValueError):
-    """The selected evidence cannot be graded with this checkout/version."""
-
-
-def _unique_object(pairs):
-    result = {}
-    for key, value in pairs:
-        if key in result:
-            raise ValueError(f"Duplicate JSON field: {key}")
-        result[key] = value
-    return result
-
-
-def _read_json(path):
-    return json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=_unique_object)
-
-
-def _canonical(value):
-    return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(",", ":"), allow_nan=False)
-
-
-def _safe_path(base, relative):
-    if (type(relative) is not str or not relative or "\\" in relative or
-            Path(relative).is_absolute() or ".." in Path(relative).parts or
-            Path(relative).as_posix() != relative or relative == "."):
-        raise InputVersionError("Manifest paths must be canonical checkout-relative paths")
-    base = base.resolve()
-    target = (base / relative).resolve()
-    if not target.is_relative_to(base):
-        raise InputVersionError(f"Manifest input escapes its evidence root: {relative}")
-    return target
 
 
 def required_input_paths():
@@ -88,6 +57,9 @@ def required_input_paths():
             required.add(relative)
     required.add(f"{PACKAGE_RELATIVE}/documents/pdf_pages/manifest.json")
     required.update({"scripts/run_government_software.py", "scripts/run_government_model.py"})
+    required.update({"domains/government/shared/__init__.py",
+                     "domains/government/shared/conditions.py",
+                     "domains/government/shared/grading.py"})
     return required
 
 
@@ -131,30 +103,7 @@ def verify_run_inputs(record, manifest_path):
         manifest = _read_json(manifest_path)
         if manifest.get("task_id") != TASK_ID:
             raise InputVersionError("Manifest does not identify the selected government task")
-        if manifest.get("input_files_unchanged_during_run") is not True:
-            raise InputVersionError("Manifest does not confirm unchanged inputs for the completed run")
-        hashes = manifest.get("sha256")
-        if not isinstance(hashes, dict) or not hashes:
-            raise InputVersionError("Manifest needs a nonempty sha256 input map")
-        missing = required_input_paths() - set(hashes)
-        if missing:
-            raise InputVersionError("Manifest omits required inputs: " + ", ".join(sorted(missing)))
-        snapshot_root = (manifest_path.parent / "inputs").resolve()
-        if not snapshot_root.is_relative_to(manifest_path.parent.resolve()):
-            raise InputVersionError("Snapshot directory escapes the manifest directory")
-        for relative, digest in sorted(hashes.items()):
-            if type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
-                raise InputVersionError(f"Invalid SHA-256 digest for input: {relative}")
-            snapshot = _safe_path(snapshot_root, relative)
-            current = _safe_path(ROOT, relative)
-            if not snapshot.is_file():
-                raise InputVersionError(f"Retained input is missing: {relative}")
-            if hashlib.sha256(snapshot.read_bytes()).hexdigest() != digest:
-                raise InputVersionError(f"Retained input failed hash verification: {relative}")
-            if not current.is_file():
-                raise InputVersionError(f"Current checkout is missing recorded input: {relative}")
-            if hashlib.sha256(current.read_bytes()).hexdigest() != digest:
-                raise InputVersionError(f"Current checkout differs from the run's input version: {relative}")
+        snapshot_root = verify_snapshot(ROOT, record, manifest_path, manifest, required_input_paths())
         # Hash identity alone does not prove the complete corpus was constructed
         # correctly; verify page coverage and raw-to-derived bindings as well.
         from domains.government.scenarios.lb_civil_extract_inquiry.tools import trusted_corpus

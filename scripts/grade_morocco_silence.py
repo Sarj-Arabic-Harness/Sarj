@@ -5,18 +5,16 @@ Source/code identity is verified before evaluation. This command never invents
 ratings or promotes software/LLM annotations to human review. A reviewed model
 failure is a valid result, not a failed grading command.
 """
-import argparse
-import hashlib
-import json
 from pathlib import Path
-import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from evaluation.evaluate import digest_record, evaluate_run
-from scripts.grade_government import InputVersionError, _canonical, _read_json, _safe_path
+from domains.government.shared.grading import (
+    InputVersionError, canonical as _canonical, read_json as _read_json,
+    safe_path as _safe_path, verify_snapshot, apply_review, grade_main,
+)
 
 TASK_ID = "GOV-GI-MA-001-ar"
 PACKAGE_RELATIVE = "domains/government/scenarios/ma_municipal_silence_certification"
@@ -59,6 +57,9 @@ def required_input_paths():
         for relative in references:
             _safe_path(ROOT, relative)
             required.add(relative)
+    required.update({"domains/government/shared/__init__.py",
+                     "domains/government/shared/conditions.py",
+                     "domains/government/shared/grading.py"})
     return required
 
 
@@ -76,31 +77,7 @@ def verify_run_inputs(record, manifest_path):
         if ({"version", "task_version"} & manifest.keys()
                 or {"version", "task_version"} & record["task"].keys()):
             raise InputVersionError("Moroccan task identity has no task-version selector")
-        if manifest.get("input_files_unchanged_during_run") is not True:
-            raise InputVersionError("Manifest does not confirm unchanged inputs for the completed run")
-        if record.get("input_files_unchanged_during_run") is False:
-            raise InputVersionError("Recorded inputs changed during the episode")
-        hashes = manifest.get("sha256")
-        if not isinstance(hashes, dict) or not hashes:
-            raise InputVersionError("Manifest needs a nonempty sha256 input map")
-        missing = required_input_paths() - set(hashes)
-        if missing:
-            raise InputVersionError("Manifest omits required inputs: " + ", ".join(sorted(missing)))
-        snapshot_root = (manifest_path.parent / "inputs").resolve()
-        if not snapshot_root.is_relative_to(manifest_path.parent.resolve()):
-            raise InputVersionError("Snapshot directory escapes the manifest directory")
-        for relative, digest in sorted(hashes.items()):
-            if type(digest) is not str or re.fullmatch(r"[0-9a-f]{64}", digest) is None:
-                raise InputVersionError(f"Invalid SHA-256 digest for input: {relative}")
-            snapshot, current = _safe_path(snapshot_root, relative), _safe_path(ROOT, relative)
-            if not snapshot.is_file():
-                raise InputVersionError(f"Retained input is missing: {relative}")
-            if hashlib.sha256(snapshot.read_bytes()).hexdigest() != digest:
-                raise InputVersionError(f"Retained input failed hash verification: {relative}")
-            if not current.is_file():
-                raise InputVersionError(f"Current checkout is missing recorded input: {relative}")
-            if hashlib.sha256(current.read_bytes()).hexdigest() != digest:
-                raise InputVersionError(f"Current checkout differs from the run's input version: {relative}")
+        snapshot_root = verify_snapshot(ROOT, record, manifest_path, manifest, required_input_paths())
         # Import trusted task bindings only after their recorded hashes match.
         from domains.government.scenarios.ma_municipal_silence_certification.conditions import (
             condition_metadata, task_for_condition,
@@ -137,50 +114,15 @@ def verify_run_inputs(record, manifest_path):
 
 
 def apply_human_review(record, review):
-    """Accept a supplied complete human-review shape without inferring approval."""
-    if (not isinstance(record, dict) or not isinstance(record.get("task"), dict)
-            or record["task"].get("task_id") != TASK_ID):
-        raise ValueError("This review entry point accepts the Moroccan municipal silence-certification task only")
-    if not isinstance(review, dict) or review.get("review_kind") != "human":
-        raise ValueError("Provide an actual completed human review; fixture/LLM labels are not human ratings")
-    if review.get("run_digest") != digest_record(record):
-        raise ValueError("Review does not match this exact run digest")
-    if not isinstance(review.get("reviewer"), str) or not review["reviewer"].strip():
-        raise ValueError("An identified human reviewer is required")
-    quality = review.get("quality")
-    if (not isinstance(quality, dict) or quality.get("outcome_branch") not in
-            {"confirmed_success", "confirmed_failure", "unconfirmed"}):
-        raise ValueError("Human Quality review must select the observed-outcome checklist branch")
-    result = evaluate_run(record, review)
-    if result["evaluation_status"] != "complete":
-        raise ValueError("Human review did not produce a complete evaluation: " +
-                         result.get("error", result["evaluation_status"]))
-    result["condition"] = record["condition"]
-    return result
+    """Apply supplied human ratings using this task's evaluation bindings."""
+    return apply_review(record, review, task_id=TASK_ID,
+                        require_outcome_branch=True)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--record", type=Path, required=True)
-    parser.add_argument("--review", type=Path, required=True)
-    parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--manifest", type=Path,
-                        help="Episode manifest, or parent batch manifest for a software control")
-    args = parser.parse_args(argv)
-    try:
-        record, review = _read_json(args.record), _read_json(args.review)
-        verify_run_inputs(record, args.manifest or args.record.parent / "manifest.json")
-        result = apply_human_review(record, review)
-    except (OSError, ValueError) as exc:
-        parser.error(str(exc) + ". Use the exact captured checkout and original hashes for archived runs.")
-    try:
-        with args.output.open("x", encoding="utf-8") as stream:
-            stream.write(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False) + "\n")
-    except OSError as exc:
-        parser.error(f"Cannot create a new result file: {exc}")
-    print(f"Evaluation: {result['evaluation_status']}; task_success: {result['task_success']}")
-    print(f"Result: {args.output}")
-    return 0  # A properly evaluated model failure is a valid grading outcome.
+    return grade_main(argv, description=__doc__, task_id=TASK_ID,
+                      verify_inputs=verify_run_inputs, apply_human_review=apply_human_review,
+                      artifacts=False)
 
 
 if __name__ == "__main__":

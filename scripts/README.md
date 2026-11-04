@@ -1,5 +1,10 @@
 # Local validation and pilot
 
+For government task content and evaluation, start with the
+[task catalog](../docs/government/tasks.md). Run
+`python scripts/audit_government_tasks.py --check-index` to verify all ten source
+packages, matched interfaces and generated navigation without model calls.
+
 Run these from the repository root; only Python's standard library is needed.
 
 ```sh

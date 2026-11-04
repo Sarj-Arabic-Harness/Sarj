@@ -5,10 +5,13 @@ Sources, policy, budgets, evaluation and executable schemas stay identical.
 """
 from copy import deepcopy
 import hashlib
-import json
 from pathlib import Path
 
 from runtime.types import ConstructionError
+from domains.government.shared.conditions import (
+    read_json as _read, digest as _digest, structure as _structure,
+    descriptions as _descriptions, validate_catalogs,
+)
 
 
 PACKAGE = Path(__file__).resolve().parent
@@ -24,38 +27,6 @@ EXPECTED_REFS = {
 ERROR_CODES = {"INVALID_ARGUMENTS", "UNKNOWN_TOOL", "NOT_FOUND", "CONFLICT"}
 
 
-def _read(path):
-    return json.loads(path.read_text(encoding="utf-8"))
-
-
-def _digest(value):
-    encoded = json.dumps(value, ensure_ascii=False, sort_keys=True,
-                         separators=(",", ":"), allow_nan=False).encode("utf-8")
-    return hashlib.sha256(encoded).hexdigest()
-
-
-def _structure(value):
-    if isinstance(value, dict):
-        return {key: _structure(item) for key, item in value.items() if key != "description"}
-    if isinstance(value, list):
-        return [_structure(item) for item in value]
-    return value
-
-
-def _descriptions(value, path=()):
-    if isinstance(value, dict):
-        for key, item in value.items():
-            if key == "description":
-                if not isinstance(item, str) or not item.strip():
-                    raise ConstructionError("Every localized description must contain text")
-                yield path + (key,)
-            else:
-                yield from _descriptions(item, path + (key,))
-    elif isinstance(value, list):
-        for index, item in enumerate(value):
-            yield from _descriptions(item, path + (index,))
-
-
 def _bundle(language):
     if language not in LANGUAGES:
         raise ConstructionError("Tool language must be explicitly ar or en")
@@ -67,27 +38,9 @@ def _bundle(language):
         raise ConstructionError("Invalid government language-condition specification")
     if {"version", "task_version"} & specification.keys():
         raise ConstructionError("Task 9 conditions are unversioned; revision selectors are not supported")
-    catalogs = {}
-    for locale in LANGUAGES:
-        entry = specification["conditions"][locale]
-        if entry.get("id") != "tools-" + locale or entry.get("tools_ref") != EXPECTED_REFS[locale]:
-            raise ConstructionError("Condition must bind its trusted tool catalog")
-        messages = entry.get("error_messages")
-        if (not isinstance(messages, dict) or set(messages) != ERROR_CODES or
-                any(not isinstance(text, str) or not text.strip() for text in messages.values())):
-            raise ConstructionError("Condition requires all ordinary tool-error translations")
-        catalog = _read(ROOT / entry["tools_ref"])
-        if (not isinstance(catalog, list) or len(catalog) != 5 or
-                {tool.get("name") for tool in catalog} != {"list_documents", "search_documents", "read_document", "save_guide", "read_guide"}):
-            raise ConstructionError("Conditions must retain the five documented source/local-guide tools")
-        for tool in catalog:
-            if ({error["code"] for error in tool["errors"]} != ERROR_CODES or
-                    any(error["description"] != messages[error["code"]] for error in tool["errors"])):
-                raise ConstructionError("Documented errors and presented error messages must match")
-        catalogs[locale] = catalog
-    if (_structure(catalogs["ar"]) != _structure(catalogs["en"]) or
-            set(_descriptions(catalogs["ar"])) != set(_descriptions(catalogs["en"]))):
-        raise ConstructionError("Language conditions must differ only in equivalent descriptions")
+    catalogs = validate_catalogs(specification, root=ROOT, expected_refs=EXPECTED_REFS,
+                                 tool_names={'read_document', 'read_guide', 'list_documents', 'search_documents', 'save_guide'},
+                                 error_codes=ERROR_CODES, read=_read)
     return specification, catalogs[language]
 
 

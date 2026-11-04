@@ -1,6 +1,6 @@
 # Local runtime
 
-This implements ten registered Islamic/commercial development scenarios and one government inquiry using Python's standard library. Domain tools run locally; the hybrid user interpreter optionally calls an authenticated model service. The government inquiry has no simulator and uses captured actual DGCS documents; its independent content review is pending. The education/healthcare and older fictional government domain-level examples remain specifications.
+This implements ten registered Islamic/commercial scenarios and ten government development tasks using Python's standard library. Domain tools run locally; the hybrid interpreter is optional. Government tasks use actual retained sources, with local preparation, scheduled corrections or recovery as defined per task; none calls a government API. Independent review remains pending. See the [government task catalog](../docs/government/tasks.md). Education/healthcare and the older unregistered fictional government example remain specifications on this branch.
 
 | File | Purpose |
 | --- | --- |

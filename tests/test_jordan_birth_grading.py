@@ -12,6 +12,7 @@ from unittest.mock import patch
 from domains.government.scenarios.jo_birth_document_scope import conditions
 from evaluation.evaluate import digest_record, evaluate_run
 from scripts import grade_jordan_birth as grading
+from domains.government.shared import grading as shared_grading
 from tests.test_jordan_birth_model import make_record
 
 
@@ -150,7 +151,7 @@ class JordanBirthGradingTests(unittest.TestCase):
         for kind in ('software_fixture', 'llm_judge', 'ai_review', None):
             review = review_shape(self.record)
             review['review_kind'] = kind
-            with patch.object(grading, 'evaluate_run') as evaluate:
+            with patch.object(shared_grading, 'evaluate_run') as evaluate:
                 with self.assertRaisesRegex(ValueError, 'actual completed human'):
                     grading.apply_human_review(self.record, review)
             evaluate.assert_not_called()

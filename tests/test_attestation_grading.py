@@ -17,6 +17,7 @@ from domains.government.scenarios.eg_document_attestation.conditions import cond
 from domains.government.scenarios.eg_document_attestation.fixtures import fixture_review
 from evaluation.evaluate import evaluate_run
 from scripts import grade_attestation as grading
+from domains.government.shared import grading as shared_grading
 from tests.test_attestation_checks import make_record
 
 
@@ -180,7 +181,7 @@ class AttestationGradingTests(unittest.TestCase):
 
     def test_cli_missing_manifest_stops_before_evaluation_or_output(self):
         self.manifest_path.unlink()
-        with patch.object(grading, "evaluate_run") as evaluate:
+        with patch.object(shared_grading, "evaluate_run") as evaluate:
             with self.assertRaises(SystemExit) as caught:
                 self.call_cli(fixture_review(self.record))
         self.assertEqual(caught.exception.code, 2)
@@ -192,7 +193,7 @@ class AttestationGradingTests(unittest.TestCase):
             with self.subTest(kind=kind):
                 review = fixture_review(self.record)
                 review["review_kind"] = kind
-                with patch.object(grading, "evaluate_run") as evaluate:
+                with patch.object(shared_grading, "evaluate_run") as evaluate:
                     with self.assertRaises(SystemExit) as caught:
                         self.call_cli(review)
                 self.assertEqual(caught.exception.code, 2)

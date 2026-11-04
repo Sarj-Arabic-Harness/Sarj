@@ -12,6 +12,7 @@ from unittest.mock import patch
 from domains.government.scenarios.ma_municipal_silence_certification import conditions
 from evaluation.evaluate import digest_record, evaluate_run
 from scripts import grade_morocco_silence as grading
+from domains.government.shared import grading as shared_grading
 from scripts import run_morocco_silence_software as software
 
 
@@ -122,7 +123,7 @@ class MoroccoSilenceGradingTests(unittest.TestCase):
         for kind in ("llm_judge", "software_fixture", None):
             review = review_shape(self.record)
             review["review_kind"] = kind
-            with patch.object(grading, "evaluate_run") as evaluate:
+            with patch.object(shared_grading, "evaluate_run") as evaluate:
                 with self.assertRaisesRegex(ValueError, "actual completed human"):
                     grading.apply_human_review(self.record, review)
             evaluate.assert_not_called()
