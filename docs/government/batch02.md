@@ -17,7 +17,9 @@ This batch adds ten executable development drafts to the original ten. Split all
 
 ## What is real and what is authored
 
-The corpus contains **25 actual official originals**. Each task links its source URLs, retained bytes, SHA-256 hashes, capture dates and complete addressable text. No blocked response was turned into government content. All pages and all nonempty spreadsheet cells are available; CSV extraction also represents empty cells. Search has no answer-specific passages or private relevance map.
+The [source navigation table](batch02_source_index.md) links every original beside its complete text. The corpus contains **25 actual official originals**. Each task links its source URLs, retained bytes, SHA-256 hashes, capture dates and complete addressable text. No blocked response was turned into government content. All pages and all nonempty spreadsheet cells are available; CSV extraction also represents empty cells. Search has no answer-specific passages or private relevance map.
+
+All requests and requested explanations are Arabic. Some official technical guides are English, notably the ETA SDK, the Saudi XML standard and the three UAE tax guides. These tasks therefore include reading official English material and explaining it in Arabic; they must not be reported as an Arabic-source-only evaluation. The tool-language comparison keeps that source mixture fixed.
 
 Requests, file names and editorial updates are authored benchmark instructions. The response loss in Task 20 is a controlled local runtime event, not a claim that a government website failed. Published payroll/tax examples are identified as official demonstration data, not actual applicant records supplied by the user. No extra salaries, identities, approvals, dates or transactions were fabricated.
 
@@ -56,3 +58,7 @@ python scripts/validate.py
 ```
 
 Software controls are authored execution paths, not independent task review or model results. Negative regressions cover altered arithmetic, unread citations, deleted artifacts, source mutation, path escape, stale revisions, duplicate operations and workbook preservation. API pilots are construction diagnostics; their failures and pending human judgments remain visible in the [batch pilot report](batch02_live_pilot.md).
+
+## Validation and pilot findings
+
+The [validation record](../../runs/government-batch02-validation-20261104T232240.189368Z/validation_summary.json) distinguishes the initial 800-test run (one stale task-count expectation), its corrected focused reruns, 20 paired authored controls, and two supplemental Task 20 controls. All ten source corpora rebuilt from their retained originals/transcriptions. A live pilot exposed the [Task 20 counter convention defect](task20_counter_scope_correction.md), which is corrected transparently without rewriting model evidence. The [selected review navigation](batch02_live_pilot.md) contains 19 final answers and one output-token-limit episode; all semantic and independent source/interface reviews remain pending.

@@ -34,11 +34,8 @@ class BatchConstructionTests(unittest.TestCase):
         legacy_packages = {task["task_id"] for task, _ in collected
                            if task["domain"] in {"islamic", "commercial"}}
         self.assertEqual(legacy_packages, set(PACKAGES))
-        self.assertEqual(ids, set(PACKAGES) | {"GOV-GI-LB-001-ar", "GOV-TA-EG-001-ar",
-                                             "GOV-GI-AE-001-ar", "GOV-TA-LB-002-ar",
-                                             "GOV-GI-JO-001-ar", "GOV-GI-SA-001-ar",
-                                             "GOV-TA-JO-002-ar", "GOV-GI-MA-001-ar",
-                                             "GOV-TA-SA-002-ar", "GOV-TA-LB-003-ar"})
+        government = json.loads((ROOT / "domains/government/scenarios/manifest.json").read_text())["tasks"]
+        self.assertEqual(ids, set(PACKAGES) | {entry["task_id"] for entry in government})
         self.assertEqual({task["task_id"] for task, _ in collected}, ids)
         data = deepcopy(self.data)
         path = ROOT / PACKAGES["COM-GI-001-ar"] / "task.json"

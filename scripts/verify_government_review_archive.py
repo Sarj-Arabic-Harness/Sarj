@@ -144,7 +144,7 @@ def verify(root, *, git_index=False):
 
     episodes = 0
     for entry in directories:
-        if entry["kind"] != "actual_model_pair":
+        if entry["kind"] not in {"actual_model_pair", "actual_model_pair_collection"}:
             continue
         pair = safe_path(root, entry["path"])
         plan = read_json(pair / "plan.json")

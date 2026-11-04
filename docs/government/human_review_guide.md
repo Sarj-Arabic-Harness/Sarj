@@ -1,4 +1,4 @@
-# Human review of the ten tasks
+# Human review of government tasks
 
 Use the **[task catalog](tasks.md)** for current construction review and the table below for exact frozen experiments. Read the [evaluation guide](evaluation.md) first. A reference example is an authored proposal, not the model output or an unquestionable official answer.
 
@@ -12,6 +12,8 @@ Use the **[task catalog](tasks.md)** for current construction review and the tab
 Record task/source/interface review separately from model-answer grades. Software checks and this assistant-led cleanup do not replace those judgments.
 
 ## Review the actual model outputs
+
+For **Tasks 11–20**, use the [batch report](batch02_live_pilot.md): it links both conditions, full saved artifacts, API histories, automatic findings and blank reviews. Keep the 90-second pilot and separately labeled 180-second recovery pairs distinct. The [batch overview](batch02.md) explains the source mixture, capability limits and source-only construction. The table below preserves Tasks 1–10.
 
 Each pilot links complete deliverables, receipts, every API call, the record, pending evaluation and original blank review templates. The frozen-input link below is the Arabic episode; English uses the same task/resources with its matched tool condition.
 

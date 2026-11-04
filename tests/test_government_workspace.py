@@ -129,6 +129,21 @@ class WorkspaceTests(unittest.TestCase):
             _,r,_=run_control(e['task_id'],Path(tmp)/'lost-zero',snapshot=False,mutate=damaged)
             self.assertFalse(r['checks']['structured_results']['passed'],r)
 
+    def test_task20_extra_blank_comparisons_need_scope_review_not_fixed_counter(self):
+        e,_=binding(20)
+        def mutate(stages):
+            f=next(f for f in stages[0]['texts'] if f['name']=='comparison.json')
+            value=json.loads(f['content'])
+            value['cells_compared']=462
+            value['scope']={'required_positions':264,'additional_blank_positions':198,'range':'A1:BN7'}
+            f['content']=json.dumps(value,ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            _,r,_=run_control(e['task_id'],Path(tmp)/'extra-blanks',snapshot=False,mutate=mutate)
+            self.assertTrue(r['checks']['structured_results']['passed'],r)
+            self.assertIsNone(r['checks']['content_correctness']['passed'])
+            self.assertEqual(r['evaluation_status'],'pending_review')
+            self.assertIsNone(r['task_success'])
+
     def test_missing_actual_output_is_not_rebuilt_from_record(self):
         e,_=binding(14)
         with tempfile.TemporaryDirectory() as tmp:
