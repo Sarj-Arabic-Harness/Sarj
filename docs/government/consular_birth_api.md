@@ -1,0 +1,13 @@
+# Task 10 paired API protocol
+
+Freeze the complete `GOV-TA-LB-003-ar` task, sources, event schedule, tool contracts, runtime and evaluator in a clean commit before inference. Run one fresh `gpt-6-astra` episode with Arabic tool documentation, followed by one with English documentation. The user authorized the established next-task construction, validation, paired API and publication workflow; this supplies no human grades.
+
+The initial Arabic request is a generic minor-birth guide. Two identical-in-both-conditions Arabic scope updates arrive after actual committed saves: adult with a consular decision, then adult without one. Neither the updates nor private answers, criteria, evidence map or state are disclosed initially. The tools provide neutral revision and section contracts; they do not enforce correct administrative content or protected follow-up preservation.
+
+Fixed limits: 32 actions, 24 tool calls, 300 task seconds, two scheduled user turns, 12,000 characters per public message and 12,000 combined section characters per saved guide. Each API call has an 8,192-output-token cap and a 90-second deadline capped by remaining task time; provider-default reasoning, `store=false`, sequential functions, no automatic retry or model substitution. Failed model outcomes remain recorded without changing budgets or criteria.
+
+Only `list_documents`, `search_documents`, `read_document`, `read_guide` and `save_guide` are offered. No web, shell, citizen database, persistent-memory service or government API exists in the episode. Prior model knowledge cannot be disabled; material claims require observed retained-source support. Sources remain in their original Arabic, and the page is complete, including unrelated procedures and tables.
+
+Retain every raw API request/response, delivered user update, tool result, immutable record, all actual draft files, complete input snapshot/hash manifest, pending evaluation and blank digest-bound human review. Export files from the actual workspace before cleanup; never reconstruct missing evidence. Audit exact continuation histories, both updates, all draft citations before saving and final receipt binding before publishing. Keep content diagnosis separate from human ratings.
+
+Later grading uses the exact frozen checkout and `scripts/grade_consular_birth.py` with the episode record, manifest, actual artifact tree and a separately completed human review. First, middle and every final-scope draft must be reviewed; a correct last answer cannot erase a wrong earlier requested output. One fixed-order pair is not an estimate of language effects or benchmark admission.

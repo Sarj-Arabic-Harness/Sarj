@@ -34,14 +34,16 @@ from domains.government.scenarios.sa_vat_example_audit import conditions as sa_c
 from domains.government.scenarios.jo_amman_demolition_preparation import conditions as amman_conditions
 from domains.government.scenarios.ma_municipal_silence_certification import conditions as ma_conditions
 from domains.government.scenarios.sa_restoration_recovery import conditions as restoration_conditions
+from domains.government.scenarios.lb_consular_birth_revision import conditions as consular_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v13"
+ADAPTER_VERSION = "government-responses-v14"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
 TASK_BINDINGS = {
+    "GOV-TA-LB-003-ar": (consular_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     TASK_ID: (lb_conditions, ALLOWED_TOOLS),
     "GOV-TA-SA-002-ar": (restoration_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     "GOV-GI-JO-001-ar": (jo_conditions, ALLOWED_TOOLS),
@@ -98,11 +100,14 @@ def _runtime_message(protocol):
     if (protocol["scheduling"] != "sequential"
             or set(protocol["allowed_actions"]) != {"tool_call", "assistant_message", "final"}
             or type(protocol["limits"]["max_user_turns"]) is not int
-            or protocol["limits"]["max_user_turns"] not in (0, 1)):
+            or protocol["limits"]["max_user_turns"] not in (0, 1, 2)):
         raise ValueError("Unsupported government API execution protocol")
     limits = protocol["limits"]
-    interaction = ("ولا توجد جولات لردود المستخدم. " if limits["max_user_turns"] == 0 else
-                   "وقد ترد رسالة متابعة واحدة من المستخدم أثناء التنفيذ. ")
+    interaction = {
+        0: "ولا توجد جولات لردود المستخدم. ",
+        1: "وقد ترد رسالة متابعة واحدة من المستخدم أثناء التنفيذ. ",
+        2: "وقد ترد رسالتا متابعة من المستخدم أثناء التنفيذ. ",
+    }[limits["max_user_turns"]]
     return (
         "حدود التنفيذ: استدعاءات الأدوات متتابعة، باستدعاء واحد في كل خطوة. "
         "يمكن إرسال رسائل مساعدة أو إجابة نهائية، " + interaction +
@@ -175,6 +180,7 @@ def snapshot_inputs(destination):
              ROOT / "scripts/grade_amman_preparation.py", ROOT / "scripts/run_amman_preparation_software.py",
              ROOT / "scripts/grade_morocco_silence.py", ROOT / "scripts/run_morocco_silence_software.py",
              ROOT / "scripts/grade_restoration_recovery.py", ROOT / "scripts/run_restoration_recovery_software.py",
+             ROOT / "scripts/grade_consular_birth.py", ROOT / "scripts/run_consular_birth_software.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
@@ -202,7 +208,7 @@ def _export_artifacts(trial, destination):
     Export failures are infrastructure failures. In particular, never repair a
     claimed missing attachment from the retained original after execution.
     """
-    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar", "GOV-TA-SA-002-ar"}:
+    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar", "GOV-TA-SA-002-ar", "GOV-TA-LB-003-ar"}:
         return None
     try:
         return trial.handler.export_artifacts(destination / "artifacts")
@@ -223,6 +229,10 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
+    if record["task"]["task_id"] == "GOV-TA-LB-003-ar":
+        from domains.government.scenarios.lb_consular_birth_revision.checks import artifact_context
+        with artifact_context(destination):
+            return evaluate_run(record)
     if record["task"]["task_id"] == "GOV-TA-SA-002-ar":
         from domains.government.scenarios.sa_restoration_recovery.checks import artifact_context
         with artifact_context(destination):
