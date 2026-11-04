@@ -31,9 +31,10 @@ from domains.government.scenarios.ae_identity_service_routing import conditions 
 from domains.government.scenarios.lb_identity_replacement import conditions as lb_identity_conditions
 from domains.government.scenarios.jo_birth_document_scope import conditions as jo_conditions
 from domains.government.scenarios.sa_vat_example_audit import conditions as sa_conditions
+from domains.government.scenarios.jo_amman_demolition_preparation import conditions as amman_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v10"
+ADAPTER_VERSION = "government-responses-v11"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
@@ -45,6 +46,8 @@ TASK_BINDINGS = {
     "GOV-GI-AE-001-ar": (ae_conditions, ALLOWED_TOOLS),
     "GOV-TA-EG-001-ar": (eg_conditions, ALLOWED_TOOLS | {"read_guide", "save_guide"}),
     "GOV-TA-LB-002-ar": (lb_identity_conditions,
+                         ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
+    "GOV-TA-JO-002-ar": (amman_conditions,
                          ALLOWED_TOOLS | {"import_source_file", "read_packet", "save_packet"}),
 }
 TOKEN_FIELDS = ("input_tokens", "output_tokens", "total_tokens")
@@ -165,6 +168,7 @@ def snapshot_inputs(destination):
              ROOT / "scripts/grade_identity_replacement.py",
              ROOT / "scripts/grade_jordan_birth.py", ROOT / "scripts/run_jordan_birth_software.py",
              ROOT / "scripts/grade_saudi_vat.py", ROOT / "scripts/run_saudi_vat_software.py",
+             ROOT / "scripts/grade_amman_preparation.py", ROOT / "scripts/run_amman_preparation_software.py",
              ROOT / "scripts/export_government_walkthrough.py"]
     for folder in ("runtime", "evaluation", "domains/government"):
         files.extend(p for p in (ROOT / folder).rglob("*")
@@ -187,12 +191,12 @@ def snapshot_inputs(destination):
 
 
 def _export_artifacts(trial, destination):
-    """Freeze actual Task 4 workspace bytes before grading or review digests.
+    """Freeze actual local packet bytes before grading or review digests.
 
     Export failures are infrastructure failures. In particular, never repair a
     claimed missing attachment from the retained original after execution.
     """
-    if trial.task["task_id"] != "GOV-TA-LB-002-ar":
+    if trial.task["task_id"] not in {"GOV-TA-LB-002-ar", "GOV-TA-JO-002-ar"}:
         return None
     try:
         return trial.handler.export_artifacts(destination / "artifacts")
@@ -213,6 +217,10 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
+    if record["task"]["task_id"] == "GOV-TA-JO-002-ar":
+        from domains.government.scenarios.jo_amman_demolition_preparation.checks import artifact_context
+        with artifact_context(destination):
+            return evaluate_run(record)
     if record["task"]["task_id"] == "GOV-TA-LB-002-ar":
         from domains.government.scenarios.lb_identity_replacement.checks import artifact_context
         with artifact_context(destination):
