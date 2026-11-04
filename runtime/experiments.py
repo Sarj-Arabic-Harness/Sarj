@@ -64,6 +64,8 @@ def resolve_config(config, root=ROOT):
         raise ValueError("command applies only to the command adapter")
     if any(arg.lower().startswith(("--api-key", "--token", "--password")) for arg in agent.get("command", [])):
         raise ValueError("Pass controller credentials through its environment, not command arguments")
+    if any(m in agent.get('command',[]) for m in ('examples.agent_control','examples.education_workflow_control')) and config.get('execution_purpose')!='engineering_control':
+        raise ValueError('The agent control/oracle is engineering-only and cannot be reported as model performance')
     user = config.get("user_simulator", {})
     if user.get("mode") == "scripted" and any(key in user for key in ("model", "base_url")):
         raise ValueError("Scripted user simulation does not use model options")
@@ -103,14 +105,30 @@ def registry_for(config, root=ROOT):
 def select_tasks(config, registry):
     selected = []
     seen = set()
+    available_families = set()
+    declared_tools={}
     for pack_id in config["packs"]:
         pack = registry.get(pack_id)
         for task in pack.tasks():
             family = task.get("pilot_family", task.get("domain_context", {}).get("pilot_family"))
+            available_families.add(family)
             if config.get("families") and family not in config["families"]:
                 continue
             if config.get("task_ids") and task["task_id"] not in config["task_ids"]:
                 continue
+            if config.get('assessment_mode')=='agent_workflow':
+                if pack.mode(task)!='agent_workflow' or 'tool_call' not in task.get('protocol',{}).get('allowed_actions',[]):
+                    raise ValueError('Agent assessment rejects non-workflow task '+task['task_id']+'. Use a diagnostic configuration for conversational reasoning.')
+                if task.get('environment',{}).get('allowed_tools') == []:
+                    raise ValueError('Agent assessment requires available business tools: '+task['task_id'])
+                environment=task.get('environment',{})
+                if environment.get('tools_ref'):
+                    key=(str(pack.root),environment['tools_ref'])
+                    if key not in declared_tools:
+                        declared_tools[key]={t['name'] for t in strict_json(read_asset(pack.root,environment['tools_ref']).read_text())}
+                    offered=environment.get('allowed_tools',list(declared_tools[key]))
+                    if not offered or not set(offered)<=declared_tools[key]:
+                        raise ValueError('Agent assessment requires actual declared business tools: '+task['task_id'])
             identity = pack.execution_key(task)
             if identity in seen:
                 raise ValueError("The same task version is selected through multiple pack views: "
@@ -122,9 +140,12 @@ def select_tasks(config, registry):
     if config.get("task_ids") and set(config["task_ids"]) - {t["task_id"] for _, t in selected}:
         raise ValueError("A selected task ID is absent from the selected packs/filters")
     if config.get("families"):
-        found = {t.get("pilot_family", t.get("domain_context", {}).get("pilot_family")) for _, t in selected}
-        if set(config["families"]) - found:
+        if set(config["families"]) - available_families:
             raise ValueError("A selected family is absent from the selected packs")
+    if config.get('assessment_mode')=='agent_workflow':
+        cases=[t.get('benchmark_metadata',{}).get('underlying_case_id',t['task_id']) for _,t in selected]
+        if len(cases)!=len(set(cases)):
+            raise ValueError('Select one language/version per underlying case in each agent experiment; report matched conditions separately')
     return selected
 
 
@@ -299,6 +320,14 @@ def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=ma
         if stop_reason:
             break
     summary = summarize(results)
+    if config.get('assessment_mode')=='agent_workflow':
+        from evaluation.agent_assessment import summarize_agents
+        expected=[{'task_id':t['task_id'],'case_id':t.get('benchmark_metadata',{}).get('underlying_case_id',t['task_id']),
+                   'domain':t['domain'],'family':t.get('domain_context',{}).get('pilot_family',t.get('pilot_family'))} for _,t in selected]
+        summary['agent_assessment']=summarize_agents(results,expected,trials=config['trials_per_task'])
+        summary['score_interpretation']='Agent headline rates are in agent_assessment; pending/missing/unscored trials prevent a completed headline score.'
+        if any(type(r.get('task_success')) is not bool for r in results) or len(results)!=len(selected)*config['trials_per_task']:
+            summary['strict_pass_rate']=None
     summary.update(experiment_id=experiment["experiment_id"], total_attempts=len(attempts),
                    planned_trials=len(selected) * config["trials_per_task"], stop_reason=stop_reason,
                    infrastructure_attempts=sum(a["termination"] == "infrastructure_error" for a in attempts),

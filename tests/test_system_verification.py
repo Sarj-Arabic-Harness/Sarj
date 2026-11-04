@@ -29,7 +29,7 @@ class VerificationTests(unittest.TestCase):
 
     def test_whole_suite_separates_all_populations_without_sampling(self):
         plan = load_plan()
-        self.assertEqual(plan["expected_trials"], 2641)
+        self.assertEqual(plan["expected_trials"], 1515)
         active = [g for g in plan["groups"] if g["population"] == "active_benchmark"]
         self.assertEqual(len(active), 5)
         self.assertEqual(sum(g["expected_trials"] for g in active), 500)
@@ -38,7 +38,7 @@ class VerificationTests(unittest.TestCase):
             sum(
                 g["expected_trials"] for g in plan["groups"] if g["phase"] == "offline"
             ),
-            2077,
+            1015,
         )
         self.assertFalse(
             any(

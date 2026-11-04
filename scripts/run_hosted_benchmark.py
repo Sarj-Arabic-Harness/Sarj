@@ -15,7 +15,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from runtime.adapters import InspectTransport, reported_usage
-from runtime.experiments import registry_for, resolve_config, run_experiment
+from runtime.experiments import registry_for, resolve_config, run_experiment, select_tasks
 from runtime.hosted_budget import HostedBudget, HostedBudgetExceeded, MODEL
 from runtime.native_tools import NativeToolAgent
 from runtime.paths import benchmark_config, current_benchmark, read_config
@@ -98,7 +98,7 @@ def configurations(cohort="expanded100"):
 
 def smoke_selection(config, name, *, new_cases_only=False):
     registry = registry_for(resolve_config(config))
-    tasks = [task for pack in config["packs"] for task in registry.get(pack).tasks()]
+    tasks = [task for _,task in select_tasks(config,registry)]
     if new_cases_only:
         baseline = {r["underlying_case_id"] for r in json.loads((ROOT / "curated/index.json").read_text())}
         tasks = [t for t in tasks if t.get("benchmark_metadata", {}).get("underlying_case_id") not in baseline]
@@ -107,9 +107,11 @@ def smoke_selection(config, name, *, new_cases_only=False):
         selected = []
         for task in tasks:
             family = task["domain_context"]["pilot_family"]
-            if family not in seen:
+            profile=task.get('benchmark_metadata',{}).get('capability_profile',{}).get('kind')
+            coverage_key=(family,profile) if profile is not None else family
+            if coverage_key not in seen:
                 selected.append(task["task_id"])
-                seen.add(family)
+                seen.add(coverage_key)
         return selected
     if name == "team-hybrid":
         return [next(t["task_id"] for t in tasks if t["domain"] == domain) for domain in ("islamic", "commercial")]
@@ -150,6 +152,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--api-key-stdin", action="store_true")
     parser.add_argument("--smoke", action="store_true")
+    parser.add_argument('--task',action='append',help='Explicit bounded case rerun; repeat for multiple task IDs')
     parser.add_argument("--cohort", choices=("baseline", "expanded100"), default="expanded100")
     parser.add_argument("--max-usd", type=float, default=5)
     parser.add_argument("--budget-db", type=Path, help="Reuse a smoke run's ledger so the total cap spans both runs")
@@ -163,9 +166,9 @@ def main():
     ledger = HostedBudget(args.budget_db.resolve()) if args.budget_db else HostedBudget.create(output / "budget.sqlite", args.max_usd)
     os.environ["SARJ_HOSTED_BUDGET_DB"] = ledger.path
     (output / "run.json").write_text(json.dumps({"model": MODEL, "smoke": args.smoke,
-        "cohort": args.cohort, "smoke_selection": "new cases only" if args.smoke and args.cohort == "expanded100" else "full selection or baseline smoke",
+        "cohort": args.cohort, "requested_task_ids":args.task, "smoke_selection": "explicit tasks" if args.task else "new cases and all family/profile combinations" if args.smoke and args.cohort == "expanded100" else "full selection or baseline smoke",
         "api_endpoint": "https://api.openai.com/v1", "agent_max_output_tokens": 4000,
-        "simulator_max_output_tokens": 1024, "simulator_model": MODEL,
+        "simulator_max_output_tokens": 512 if args.cohort=='expanded100' else 1024, "simulator_model": MODEL,
         "max_retries": 0, "local_inference": False, "budget": ledger.summary()}, indent=2) + "\n")
     def factory(spec, pack, task, folder):
         transport = BudgetTransport(ledger, spec["model"], base_url=spec["base_url"],
@@ -175,7 +178,9 @@ def main():
     stopped = None
     try:
         for name, config in configurations(args.cohort):
-            if args.smoke:
+            if args.task:
+                config['task_ids']=args.task
+            elif args.smoke:
                 config["task_ids"] = smoke_selection(config, name, new_cases_only=args.cohort == "expanded100")
             count = 0
             def observer(record, grade):

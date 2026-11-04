@@ -1,14 +1,12 @@
-# Current cohort comparison
+# Current core and native team work
 
-The previous static-cohort comparison is [archived](archive/2026-11-04/COHORT_COMPARISON.before_interaction.md). The active registry now selects interactive Arabic adaptations; original source samples and Karnib’s implementation remain preserved.
+| Item | Current original-500 core | Karnib/native work |
+|---|---|---|
+| Cases | ES2/ET6/HC1/HC2/HC3, 100 each | 200 authored native tasks preserved; 10 integrated team cases plus 5 government cases have explicit compatibility configs |
+| Mode | All 500 are agent workflows; original conversation versions preserved | Native policies, environments, permissions, simulators and graders retained |
+| Education | 100 source attempt/feedback workspaces + 100 evidence/teaching-plan workspaces; 30 supplementary S2 LMS workflows | Existing native domain coverage remains as authored |
+| Tools/state | Sarj education workspace adaptations and existing source-backed clinical tools | Existing native schemas and state contracts behind the preserved session adapter |
+| Execution | Shared `runtime.lifecycle.run_session` | Same runner through the existing native session interface |
+| Grading | Deterministic state/process/permission checks; semantic source criteria require human review | Original native grading and review contracts |
 
-| Aspect | Ali’s active cohort | Karnib’s Islamic/commercial cohort |
-| --- | --- | --- |
-| Population | 500 Arabic source-backed interaction adaptations, 100 per family | 200 authored tasks: 100/domain; 10 runtime-integrated at the pinned revision |
-| Interaction | ES2/ET6: source evidence elicitation; HC1/HC2: patient/window clarification and verified reads; HC3: details, identity, scoped approval and one write | Broader service inquiries/transactions, with hybrid users, clarification, corrections, consent and recovery |
-| Source relationship | Existing MathDial/TeachArena/MedAgentBench material and record adaptations; new interaction wrappers are Sarj-authored and labelled | Authored scenarios grounded mostly in external service documents/API rules; references do not establish real user episodes |
-| Simulation | Hybrid meaning classifier sees public dialogue; controller returns only source-bound facts and owns scope | Existing native hybrid interpreter/controller and task-specific rules |
-| Grading | All original outcome/semantic checks retained, plus actual fact delivery, pre-write confirmation and pending dialogue review | Native outcome/state/process/safety checks with separate semantic/Quality review |
-| Execution | Same shared runner/lifecycle; interactive session bindings reuse LocalTrial/FHIR | Same shared outer lifecycle through the preserved native bridge |
-
-Ali’s pack remains focused on five families. Evidence-elicitation dialogue is implemented; realistic learning simulation, open-ended pedagogical follow-up, patient appointment coverage and calibrated simulator behavior are not established by these controls. Human review stays pending. See [the current contracts](../packs/interactive500/README.md), [inspection](../runs/interactive-500-20261104/inspection/INDEX.html), and [Karnib’s pinned inventory](../integrations/native_engine/source/docs/reports/dataset_200_2026-11-01/README.md).
+No native task or source file was overwritten. New education environments are explicitly Sarj adaptations, not claims of native MathDial/S1 tools or native team authorship. The previous reduction to 330 active cases is historical and superseded. See [current guide](AGENT_BENCHMARK.md) and [education contracts](EDUCATION_WORKFLOWS.md).

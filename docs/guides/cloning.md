@@ -1,10 +1,10 @@
 # Fresh checkout and private data
 
-The current benchmark has 500 underlying cases and 500 active Arabic versions. English is preserved separately for source/translation review and explicit reference diagnostics.
+The current benchmark has 500 underlying agent cases and 500 active Arabic versions. English is preserved separately for source/translation review and explicit reference diagnostics.
 [benchmark.current.json](../../benchmark.current.json) points to it. The repository
 retains code, source imports, selection/translation manifests and pack/config
 contracts. Full compiled clinical tasks, EHR source caches and private inspection
-files are deliberately ignored. A fresh clone alone does not supply the private source cache needed for 500 runnable Arabic trials.
+files are deliberately ignored. A fresh clone alone does not supply the private source cache needed for the clinical portion of 500 runnable agent trials.
 
 ```sh
 uv sync --locked
@@ -25,6 +25,10 @@ uv run python scripts/build_curated.py verify
 uv run python scripts/build_expanded100.py verify
 uv run python scripts/build_arabic_review.py
 uv run python scripts/build_interactive500.py build
+uv run python scripts/build_teaching_workflows.py build
+uv run python scripts/build_capabilities.py
+uv run python scripts/build_education_workflows.py
+uv run python scripts/prepare_agent_benchmark.py
 uv run python scripts/inspect_arabic_benchmark.py
 # Optional preserved source/translation review:
 uv run python scripts/inspect_final_translations.py
@@ -41,3 +45,5 @@ reviewed bridge additionally needs its pinned Git object, as documented in its g
 The legacy `benchmark.py freeze` records a fresh local software/corpus inventory;
 it does not validate semantics or certify prior receipts under changed code. The
 current data manifests and historical run fingerprints remain independent evidence.
+
+The 30 LMS cases use the retained released source, pinned runtime and Arabic draft bundle; their rebuild makes no model calls. See [the current capability guide](../CAPABILITY_WORKFLOWS.md).

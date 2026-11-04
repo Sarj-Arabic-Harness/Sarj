@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from inspect_ai.model._openai import openai_chat_tools
-from runtime.experiments import registry_for
+from runtime.experiments import registry_for,select_tasks
 from runtime.native_tools import functions
 from runtime.tool_contracts import VERSION
 from runtime.paths import current_benchmark, read_config
@@ -24,9 +24,12 @@ def audit(root=ROOT):
     registry = registry_for({"packs": packs, "plugins": plugins}, root)
     rows = []
     populations = {}
-    for pack_id in packs:
+    selected={}
+    for config in configs+[{'packs':['team-current','government-development']}]:
+        for pack,task in select_tasks(config,registry):selected.setdefault(pack.id,{})[task['task_id']]=task
+    for pack_id, membership in selected.items():
         pack = registry.get(pack_id)
-        tasks = pack.tasks()
+        tasks = list(membership.values())
         populations[pack_id] = len(tasks)
         for task in tasks:
             session = pack.open_session(task)
@@ -41,10 +44,9 @@ def audit(root=ROOT):
             for original in view["tools"]:
                 name = next(alias for alias, canonical in aliases.items() if canonical == original["name"])
                 expected = deepcopy(original["parameters"])
-                expected.setdefault("type", "object")
-                expected.setdefault("properties", {})
-                expected.setdefault("required", [])
-                expected.setdefault("additionalProperties", True)
+                # The nested arguments schema is preserved byte-for-byte as a
+                # JSON value. Optional-only schemas legitimately omit required.
+                # Adding defaults here falsely reported a provider mutation.
                 if wire[name]["parameters"] != {"type": "object", "properties": {"arguments": expected}, "required": ["arguments"], "additionalProperties": False}:
                     raise ValueError("Provider changed a source argument schema: " + task["task_id"] + "/" + original["name"])
                 for field in ("returns", "errors", "effect", "app"):

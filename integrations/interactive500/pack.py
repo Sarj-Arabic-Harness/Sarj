@@ -86,6 +86,10 @@ class InteractivePack(CuratedPack):
 
     def open_session(self, task):
         session = LocalTrial(task, self.root, bindings=self.bindings)
+        return self.prepare_session(session)
+
+    def prepare_session(self, session):
+        task = session.task
         session.context['source_user'] = session.custom_user
         session.custom_user.trace = session.trace
         if task['domain_context']['pilot_family'] == 'HC3':

@@ -1,6 +1,6 @@
 # Bounded hosted execution of the current benchmark
 
-The default cohort is the [500-case benchmark](BENCHMARK.md): **500 Arabic versions only**. English remains preserved source/reference material. `scripts/run_hosted_benchmark.py` uses the existing
+The default cohort is the [current benchmark](BENCHMARK.md): **500 Arabic agent workflows only**. English remains preserved source/reference material. `scripts/run_hosted_benchmark.py` uses the existing
 `run_experiment` path, native function calls and a shared monetary guard. It starts
 no local model or inference server. Provider credentials stay outside files.
 
@@ -17,7 +17,7 @@ uv run python scripts/run_hosted_benchmark.py --api-key-stdin \
   --budget-db runs/my-hosted-smoke/budget.sqlite --output runs/my-hosted-full
 ```
 
-The smoke selects one new underlying case per family in Arabic: **5 versions**. Full execution selects all **500 Arabic versions**. Reusing the ledger
+The smoke selects one new case per family/profile combination in Arabic: **11 versions** across five agent families. Full execution selects all **500 Arabic agent versions**. Use repeated `--task ID` options for an explicitly identified rerun. Reusing the ledger
 shares the spending ceiling; it does not resume or merge trials. The cap can stop
 an incomplete run, and incomplete populations must be reported as such.
 
@@ -42,3 +42,5 @@ See the [31 October 10-version smoke](../reports/expansion/2026-10-31/REPORT.md)
 and [28 October historical run](../reports/hosted/2026-10-28/REPORT.md).
 For saved output inspection use `scripts/report_hosted_benchmark.py --run RUN
 --output NEW_FOLDER`; it makes no inference calls and preserves original receipts.
+
+See the [4 November capability report](../reports/capabilities/2026-11-04/REPORT.md) for the current 12-case smoke and recovery rerun. These are not a full-population model run.

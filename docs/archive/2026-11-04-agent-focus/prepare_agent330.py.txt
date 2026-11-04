@@ -1,0 +1,106 @@
+"""Select genuine agent workflows without rewriting or deleting source samples."""
+from collections import Counter
+from copy import deepcopy
+import hashlib
+import json
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from scripts.build_capabilities import load,save,sha
+
+FAMILIES={'HC1','HC2','HC3','ETW'}
+INTAKE='benchmark_intake/submissions/arabic-agents'
+CONFIG='configs/benchmark/agents'
+RUN='runs/agent-focus-20261104'
+
+
+def prepare():
+    old=load('benchmark.current.json')
+    archive='configs/archive/capabilities530/benchmark.current.json'
+    if old['benchmark_id']=='sarj-arabic-capabilities-development' and not (ROOT/archive).exists():
+        snapshot=deepcopy(old);snapshot['verification_suite']='verification/archive/capabilities530.suite.json'
+        save(archive,snapshot)
+        suite=load('verification/benchmark.suite.json');suite['benchmark_registry']=archive
+        save('verification/archive/capabilities530.suite.json',suite)
+    if not (ROOT/archive).exists():raise ValueError('Preserve the existing mixed-cohort registry before selecting agents')
+    full=load('packs/capabilities/ar/tasks.json')
+    agents=[t for t in full if t['domain_context']['pilot_family'] in FAMILIES]
+    diagnostics=[t for t in full if t['domain_context']['pilot_family'] not in FAMILIES]
+    if len(agents)!=330 or len(diagnostics)!=200:raise ValueError('Source membership changed; audit it before rebuilding the selection')
+    for t in agents:
+        if 'tool_call' not in t['protocol']['allowed_actions'] or not t['environment']['allowed_tools']:
+            raise ValueError('An agent case must offer actual domain tools')
+        required={c['id'] for c in t['evaluation']['checks'] if c['required'] and c['method']=='deterministic'}
+        if not ({'C.process','C.outcome'}<=required or 'L.process' in required):
+            raise ValueError('An agent case needs verifiable process/outcome grading')
+    base=load('configs/benchmark/capabilities/ar.json')
+    active={**deepcopy(base),'assessment_mode':'agent_workflow','families':sorted(FAMILIES)}
+    save(CONFIG+'/ar.json',active)
+    for mode in ('positive','negative'):
+        ctrl=deepcopy(active);ctrl.update(execution_purpose='engineering_control',user_simulator={'mode':'scripted'},
+            agent={'type':'command','command':['.venv/bin/python','-m','examples.agent_control',mode]})
+        save(CONFIG+'/controls/ar.'+mode+'.json',ctrl)
+    for family in sorted(FAMILIES):save(CONFIG+'/families/'+family.lower()+'.ar.json',{**active,'families':[family]})
+    diag={**deepcopy(base),'families':['ES2','ET6']}
+    save('configs/diagnostics/conversation/ar.json',diag)
+    for mode in ('positive','negative'):
+        ctrl=load('configs/benchmark/capabilities/controls/ar.'+mode+'.json')
+        ctrl['families']=['ES2','ET6']
+        save('configs/diagnostics/conversation/ar.'+mode+'.json',ctrl)
+    prior=load('benchmark_intake/submissions/arabic-capabilities/intake.json')
+    identities={t['benchmark_metadata']['underlying_case_id'] for t in agents}
+    cases=[c for c in load(prior['cases_ref']) if c['case_id'] in identities]
+    save(INTAKE+'/cases.json',cases)
+    family_catalog=load('benchmark_intake/submissions/arabic-capabilities/catalog.json')
+    family_catalog['families']={f:v for f,v in family_catalog['families'].items() if f in FAMILIES}
+    for f,v in family_catalog['families'].items():v['configs']={'ar':CONFIG+'/families/'+f.lower()+'.ar.json'}
+    family_catalog.update(underlying_cases=330,language_versions=330)
+    save(INTAKE+'/catalog.json',family_catalog)
+    selection={'schema_version':'sarj-agent-selection-v1','underlying_cases':330,'language_versions':330,
+        'source_task_array':'packs/capabilities/ar/tasks.json','source_sha256':sha('packs/capabilities/ar/tasks.json'),
+        'families':dict(Counter(t['domain_context']['pilot_family'] for t in agents)),
+        'agent_cases':[{'task_id':t['task_id'],'underlying_case_id':t['benchmark_metadata']['underlying_case_id'],
+                        'source_group_id':t['benchmark_metadata']['source_group_id'],
+                        'tier':'read_only_workflow' if t['domain_context']['pilot_family'] in {'HC1','HC2'} else 'write_transaction' if t['domain_context']['pilot_family']=='HC3' else 'multi_step_lms_workflow'} for t in agents],
+        'preserved_conversation_diagnostics':[t['task_id'] for t in diagnostics],
+        'selection_reason':'Actual domain tools plus required verifiable process/state checks; dialogue alone does not qualify.',
+        'profiles':dict(Counter(t['benchmark_metadata']['capability_profile']['kind'] for t in agents)),
+        'scoring_policy':'Case means within family, family means within domain, equal domain mean. Missing or pending trials prevent a headline success score.',
+        'human_validation':'pending','human_reviews':[]}
+    save('benchmark/agents/manifest.json',selection)
+    spec=deepcopy(prior);spec.update(benchmark_id='arabic-agents',cases_ref=INTAKE+'/cases.json',
+        scope='330 Arabic agent workflows only: 300 clinical and 30 released LMS workflows. Conversational education cases are retained as separate diagnostics. Human validation pending.')
+    spec['sources'].append({'source_id':'agent-selection','source_url':'https://github.com/Sarj-Arabic-Harness/Sarj',
+        'revision':'sarj-agent-selection-v1','origin':'sarj_adaptation','artifact_ref':'benchmark/agents/manifest.json',
+        'artifact_sha256':sha('benchmark/agents/manifest.json'),'reuse_terms_ref':'docs/AGENT_BENCHMARK.md'})
+    for c in cases:c['source_ids']=list(dict.fromkeys(c['source_ids']+['agent-selection']))
+    save(INTAKE+'/cases.json',cases)
+    spec['variants']={'ar':{'language':'ar','run_config':CONFIG+'/ar.json',
+        'positive_config':CONFIG+'/controls/ar.positive.json','negative_config':CONFIG+'/controls/ar.negative.json',
+        'negative_checks':{'sarj-capabilities-ar/'+t['task_id']:['L.process' if t['domain_context']['pilot_family']=='ETW' else 'C.process'] for t in agents}}}
+    save(INTAKE+'/intake.json',spec)
+    entry=deepcopy(load(archive));entry.update(benchmark_id='sarj-arabic-agent-development',assessment_mode='agent_workflow',
+        underlying_cases=330,language_versions=330,families=selection['families'],catalog=INTAKE+'/catalog.json',
+        data_manifest='benchmark/agents/manifest.json',configs={'ar':CONFIG+'/ar.json'},
+        controls={'ar':{m:CONFIG+'/controls/ar.'+m+'.json' for m in ['positive','negative']}},family_configs=CONFIG+'/families',
+        intake=INTAKE+'/intake.json',inspection=RUN+'/inspection/INDEX.html',guide='docs/AGENT_BENCHMARK.md',
+        engineering_verification='runs/agent-final-20261104/current',verification_suite='verification/agent.suite.json',
+        preserved_mixed_registry=archive,
+        conversation_diagnostics={'cases':200,'config':'configs/diagnostics/conversation/ar.json',
+            'inspection':RUN+'/diagnostics/INDEX.html','engineering_verification':'runs/agent-final-20261104/mixed'},
+        scoring_policy=selection['scoring_policy'])
+    save('benchmark.current.json',entry)
+    groups=[{'id':'agent-ar-'+m,'phase':'offline','population':'agent_engineering_controls',
+             'config':CONFIG+'/controls/ar.'+m+'.json','expected_trials':330,
+             'expectation':'no_required_failure' if m=='positive' else 'required_failure'} for m in ['positive','negative']]
+    groups += [{'id':'native-'+name,'phase':'offline','population':'native_engineering_controls',
+                'config':'configs/native/'+name+'.json','expected_trials':count,'expectation':'no_required_failure'} for name,count in [('team',10),('government',5)]]
+    groups += [{'id':'agent-'+f.lower()+'-ar','phase':'model','population':'active_benchmark',
+                'config':CONFIG+'/families/'+f.lower()+'.ar.json','expected_trials':selection['families'][f]} for f in sorted(FAMILIES)]
+    save('verification/agent.suite.json',{'schema_version':'sarj-system-verification-v1','description':'Focused Arabic agent evaluation; conversation diagnostics are separate.',
+         'benchmark_registry':'benchmark.current.json','groups':groups})
+    return {'active_agent_cases':len(agents),'preserved_conversation_cases':len(diagnostics),'source_cases_edited':0,'human_validation':'pending'}
+
+
+if __name__=='__main__':print(json.dumps(prepare(),indent=2))

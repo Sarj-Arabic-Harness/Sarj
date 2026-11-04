@@ -1,6 +1,8 @@
-# Active interactive Arabic benchmark
+> Preserved original 500-case interaction revision. All 500 underlying identities now have active workflow versions, including 200 new education workspaces; see [the current guide](AGENT_BENCHMARK.md).
 
-[benchmark.current.json](../benchmark.current.json) selects **500 Arabic interactive cases**, 100 per family. ES2/ET6 use conversation mode; HC1–HC3 combine user interaction with persistent EHR tool state. The old one-response source tasks remain available through their explicit original configs; they are outside the active selection.
+# Preserved interactive Arabic revision
+
+[The archived interaction registry](../configs/archive/interactive500/benchmark.current.json) selects **500 Arabic interactive cases**, 100 per family. ES2/ET6 use conversation mode; HC1–HC3 combine user interaction with persistent EHR tool state. The old one-response source tasks remain available through their explicit original configs; they are outside the active selection.
 
 The agent must obtain missing information from the actual user dialogue and use it. Clinical tools enforce disclosure and patient verification before access; BP writing also requires a source-matching confirmation. User state and database state reset for every trial. Evaluation adds fact-delivery and authorization checks to all original outcome/grading criteria. There is no turn-count reward or forced wording in live hybrid mode; combined questions and different valid information-gathering orders are supported. The 100 HC3 positive controls exercise separate patient, measurement and consent exchanges.
 

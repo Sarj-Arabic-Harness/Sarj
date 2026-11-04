@@ -1,0 +1,56 @@
+# Human review
+
+The [active sample inspection](../../runs/agent-focus-20261104/inspection/INDEX.html) contains all 330 Arabic agent cases inline, with policies/tools, source-bound private user facts, separately labelled grading criteria/outcomes and saved engineering dialogues. New interaction-wrapper/simulator review is pending; earlier source-pair review does not approve the new workflow. The [preserved bilingual review view](../../runs/translation-final-500-20261102/INDEX.html) remains available for translation checks against English; English is outside active evaluation. Structural checks and successful execution approve no meaning.
+
+- The original 150 forms remain in `curated/reviews/`, untouched.
+- The 350 added forms are in `runs/expansion-100-20261031/inspection/reviews/`.
+- Excluded draft notes remain separately preserved under `reviews-excluded/`.
+- Executed responses use each run's `record.json`, `evaluation.json` and
+  `review_template.json`; response grading is separate from pair equivalence.
+
+Record terminology, mathematical/clinical meaning, factual values, instructions,
+permission boundaries and equivalent success criteria. Do not manufacture reviewer
+identities or approvals. Original notes remain authoritative; inspect before editing.
+[Current agent model evidence](../../reports/agents/2026-11-04/REPORT.md) covers ten distinct Arabic agent cases in ten actual API trials, not the full cohort. The earlier five-pair smoke and historical 150-pair model outputs remain preserved in older reports/runs. New LMS draft translations, source content and simulator semantics require human validation.
+
+Use `scripts/sarj.py grade --record PATH --reviews PATH --output NEW_PATH`.
+For English records pass `--config configs/benchmark/en.json`; for other backends
+select their exact config. Grading loads no evaluated agent. Follow the generated
+review contract: curated/local semantic criteria require independent human reviews;
+native packs retain their source contracts. Cite actual trace indices and preserve
+previous grades. Never replay an uncertain committed write to reconstruct evidence.
+
+Simulator facts/transitions and interpreter behavior require separate validation.
+The [reports](../../reports/README.md) distinguish measured model failures,
+engineering issues and pending human decisions. Public development tasks are not
+a private held-out benchmark, and fixtures establish no learning gains.
+
+## Arabic revision of 1 November 2026
+
+[Exact before/after text](../../runs/translation-review-20261101/REVIEW.html) records
+English source, previous Arabic, prior recorded method, AI corrections, receipt
+references, uncertainties and specific AI adjudications. All fixes are AI editorial
+work; zero completed human reviews are claimed. The automated auditor's original
+objections remain visible even when Codex rejects them as corrections to intentionally
+wrong student work.
+
+The original 500 owner forms above stay untouched. Revised text has **new blank
+hash-bound forms** in `runs/translation-review-20261101/human-review/`; these are
+for human pair review, not semantic scoring of model responses. Historical Arabic
+annotations inside preserved private gold evidence are not revised active prompts
+or new approvals. The active Arabic grading prose is shown separately.
+
+## 2 November: ES2 request correction
+
+The [dated correction](../../translations/corrections/2026-11-02-es2-request.json)
+replaces the awkward programming-object wording with «بنية بيانات» and removes
+the schema-reference clause introduced by the previous AI edit. All 100 ES2
+Arabic requests are updated. Previous wording stays in the history; schema keys,
+English, state and grading contracts are unchanged. Human review stays pending.
+
+The [2 November follow-up](../../reports/translation/2026-11-02/REPORT.md) records
+additional corrections and a secondary-audit limitation. Current human forms also
+bind policy/tool content hashes; current grading prose is paired directly in the
+inspection, while original private gold annotations stay labelled historical.
+
+The [200 conversation diagnostics](../../runs/agent-focus-20261104/diagnostics/INDEX.html) remain outside agent scores. Model benchmark scores require complete reviewed outcomes; known failures and pending cases are reported separately.
