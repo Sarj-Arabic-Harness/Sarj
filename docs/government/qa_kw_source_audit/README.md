@@ -4,6 +4,8 @@
 
 The [audit record](audit.json) contains all 49 request observations, exact URLs, UTC capture times, content classifications, byte counts and SHA256 hashes. Identical bodies are stored once: 45 originals in total, including diagnostic responses. The four Kuwaiti procedure downloads all resolve to the **same** two-page application PDF; they are not four distinct forms. This is assistant research, not independent approval or a model experiment.
 
+**Qualification follow-up:** the [Qatar school-premises investigation](../qa_school_qualification/README.md) identified the ministry's licensing portal but could not retrieve its instructions because of an upstream TLS error. The candidate is now on hold: unresolved wording, source completeness and complexity prevent admission. The original shortlist below records the initial research order; Kuwait transfer is the next lead, with its own gates still pending.
+
 ## What actually became accessible
 
 | Location | Observed result | What it establishes |
@@ -58,4 +60,4 @@ The complete captures preserve uncertainty and conflicting text. These research 
 
 ## Next construction step
 
-Qualify the **Qatar school-premises** candidate against the underlying Education authority resources first, with the inconsistencies above recorded as open questions. Continue **Kuwait transfer/currentness and form-field verification** as the second lead. If either lacks sufficient evidence or complexity, keep it as a reserve and investigate the next candidate; do not create a task to satisfy a country quota. The remaining 20-task human-review backlog stays visible in the [review guide](../human_review_guide.md).
+The **Qatar school-premises qualification is complete for the currently accessible evidence**; its [hold decision and reopening requirements](../qa_school_qualification/README.md) preserve the unresolved gaps. Continue **Kuwait transfer/currentness and form-field verification** as the next lead. If it also lacks sufficient evidence or complexity, keep it as a reserve and investigate the next candidate; do not create a task to satisfy a country quota. The remaining 20-task human-review backlog stays visible in the [review guide](../human_review_guide.md).
