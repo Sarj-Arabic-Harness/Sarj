@@ -1,6 +1,6 @@
 # Qatar school-premises candidate: qualification result
 
-**Active focus: resolve Task 21 before moving to any other candidate.** The user reserved number 21 for Qatar private-school expansion and annexation preparation. It is not yet registered. The [current resolution work](resolution_attempt_01.md) adds an actual Commerce procedures manual and a prepared legal-portal network addition; Education source and design questions remain open.
+**Active focus: resolve Task 21 before moving to any other candidate.** The user reserved number 21 for Qatar private-school expansion and annexation preparation. It is not yet registered. The [latest access check](post_publication_access.md) confirms that the environment update is applied, but cloud requests still receive website security blocks/TLS errors. Both portals open in the user's browser; actual public document links/originals are the next input. The [retained Commerce manual](resolution_attempt_01.md) adds evidence but does not resolve the Education questions.
 
 The initial qualification below found insufficient evidence to register the candidate. Its original observations remain preserved; the earlier recommendation to move to Kuwait is superseded by the user's instruction to stay on Task 21.
 
@@ -56,4 +56,4 @@ To reopen this candidate:
 - [Complete static text and extracted links](documents/README.md).
 - [Diagnostic response bodies](responses/README.md), excluded from procedure evidence.
 
-Each original and derived artifact is SHA256-bound. Capture timestamps are explicitly UTC. Extraction is research material and remains subject to review; access and hashes alone do not establish source-use rights, correctness or current applicability. The initial investigation made no network change; the [resolution follow-up](resolution_attempt_01.md) saved a limited draft that still needs user review/save/publication.
+Each original and derived artifact is SHA256-bound. Capture timestamps are explicitly UTC. Extraction is research material and remains subject to review; access and hashes alone do not establish source-use rights, correctness or current applicability. The initial investigation made no network change; the resolution follow-up saved a limited draft, and the [post-publication check](post_publication_access.md) confirms its application with the remaining website-access limitations.

@@ -1,5 +1,7 @@
 # Task 21: active source-resolution work
 
+**Later update:** the saved network additions have been published and are enforced. The [post-publication check](post_publication_access.md) records continuing website security/TLS failures and the next source-collection step. The draft status below is the historical result from this resolution attempt, not a request to publish the same settings again.
+
 **Task 21 remains the active candidate: Qatar private-school expansion and annexation preparation.** The user instructed us to resolve it before moving to Kuwait or any later task. Number 21 is reserved; there are still 20 registered executable development packages. Task 21 is not yet registered, implemented or admission-reviewed.
 
 This follow-up makes substantive sourcing progress: the [Commerce Ministry's complete 56-page procedures manual](evidence/commerce_procedures_manual.pdf) is retained, with [native text for every page](documents/commerce_procedures_manual.txt). It does not yet resolve the Education procedure. The [capture record](resolution_attempt_01.json) preserves all nine requests, originals, derivatives, limitations and the saved network-draft result.
