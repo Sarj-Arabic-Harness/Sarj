@@ -15,7 +15,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | **[100-task construction plan](expansion_plan.md)** | Eight-country sourcing policy, varied deliverables, evidence/review gates and evaluation-driven harness development. |
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
 | **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. No new registered tasks. |
-| [Qatar school-premises qualification](qa_school_qualification/README.md) | Ministry licensing entrance identified; candidate held because instructions remain unavailable and source/complexity questions are unresolved. |
+| **[Active Task 21 source resolution](qa_school_qualification/resolution_attempt_01.md)** | Qatar school-premises candidate; actual Commerce manual added, remaining source/design questions and legal-portal access action. Resolve before advancing. |
 | [Coverage matrix](coverage_matrix.md) | Current countries, task families, elicited capabilities and gaps. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |

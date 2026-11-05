@@ -1,8 +1,10 @@
 # Qatar school-premises candidate: qualification result
 
-**Decision: hold this candidate; do not register Task 21 from the available evidence.** The follow-up identified the ministry's actual private-school licensing entrance, but its instructions and attachments could not be retrieved. The conflicting service-card wording remains unresolved, and a sufficiently complex, solvable operational task is not yet established.
+**Active focus: resolve Task 21 before moving to any other candidate.** The user reserved number 21 for Qatar private-school expansion and annexation preparation. It is not yet registered. The [current resolution work](resolution_attempt_01.md) adds an actual Commerce procedures manual and a prepared legal-portal network addition; Education source and design questions remain open.
 
-This completes the source-qualification investigation requested after the [Qatar/Kuwait shortlist](../qa_kw_source_audit/README.md). It is assistant research, not human approval. The benchmark still has **20 registered development packages**. No task/runtime/rubric was changed, no model API call was made, and no official application was submitted.
+The initial qualification below found insufficient evidence to register the candidate. Its original observations remain preserved; the earlier recommendation to move to Kuwait is superseded by the user's instruction to stay on Task 21.
+
+This records the initial source-qualification investigation after the [Qatar/Kuwait shortlist](../qa_kw_source_audit/README.md), now followed by active resolution work. It is assistant research, not human approval. The benchmark still has **20 registered development packages**. No task/runtime/rubric was changed, no model API call was made, and no official application was submitted.
 
 ## What the follow-up established
 
@@ -44,7 +46,7 @@ To reopen this candidate:
 4. For form filling or dossier review, supply legitimate case inputs and preserve signatures/official-use sections. A blank template alone is insufficient.
 5. Record source/version scope and complete the required human source, Arabic and interface reviews before admission.
 
-The next research lead is **Kuwait sponsorship transfer**, subject to its own currentness, form, input-provenance and complexity checks. It does not automatically replace the Qatar candidate with an admitted task.
+**Sequencing constraint:** remain on Task 21 until its source and design issues are resolved. Kuwait sponsorship transfer and all later candidates remain deferred.
 
 ## Saved evidence and checks
 
@@ -54,4 +56,4 @@ The next research lead is **Kuwait sponsorship transfer**, subject to its own cu
 - [Complete static text and extracted links](documents/README.md).
 - [Diagnostic response bodies](responses/README.md), excluded from procedure evidence.
 
-Each original and derived artifact is SHA256-bound. Capture timestamps are explicitly UTC. Extraction is research material and remains subject to review; access and hashes alone do not establish source-use rights, correctness or current applicability. No network configuration was changed during this investigation.
+Each original and derived artifact is SHA256-bound. Capture timestamps are explicitly UTC. Extraction is research material and remains subject to review; access and hashes alone do not establish source-use rights, correctness or current applicability. The initial investigation made no network change; the [resolution follow-up](resolution_attempt_01.md) saved a limited draft that still needs user review/save/publication.

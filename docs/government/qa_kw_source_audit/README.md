@@ -4,7 +4,7 @@
 
 The [audit record](audit.json) contains all 49 request observations, exact URLs, UTC capture times, content classifications, byte counts and SHA256 hashes. Identical bodies are stored once: 45 originals in total, including diagnostic responses. The four Kuwaiti procedure downloads all resolve to the **same** two-page application PDF; they are not four distinct forms. This is assistant research, not independent approval or a model experiment.
 
-**Qualification follow-up:** the [Qatar school-premises investigation](../qa_school_qualification/README.md) identified the ministry's licensing portal but could not retrieve its instructions because of an upstream TLS error. The candidate is now on hold: unresolved wording, source completeness and complexity prevent admission. The original shortlist below records the initial research order; Kuwait transfer is the next lead, with its own gates still pending.
+**Active Task 21:** the [Qatar school-premises investigation](../qa_school_qualification/README.md) identified the ministry licensing portal, and [resolution work](../qa_school_qualification/resolution_attempt_01.md) now adds a complete Commerce procedures manual. Source and design questions still prevent registration. The user instructed us to resolve Task 21 before moving to Kuwait or another candidate. The shortlist below records the original research order, not permission to skip Task 21.
 
 ## What actually became accessible
 
@@ -60,4 +60,4 @@ The complete captures preserve uncertainty and conflicting text. These research 
 
 ## Next construction step
 
-The **Qatar school-premises qualification is complete for the currently accessible evidence**; its [hold decision and reopening requirements](../qa_school_qualification/README.md) preserve the unresolved gaps. Continue **Kuwait transfer/currentness and form-field verification** as the next lead. If it also lacks sufficient evidence or complexity, keep it as a reserve and investigate the next candidate; do not create a task to satisfy a country quota. The remaining 20-task human-review backlog stays visible in the [review guide](../human_review_guide.md).
+Continue **Task 21 source resolution**, following the [current findings and next action](../qa_school_qualification/resolution_attempt_01.md). Do not move to Kuwait or another task before resolving this candidate, and do not invent missing rules or case data to close it. The remaining 20-task human-review backlog stays visible in the [review guide](../human_review_guide.md).
