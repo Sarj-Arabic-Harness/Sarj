@@ -14,6 +14,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Package layout](package_layout.md) | Where task content, sources, code, evaluation and experiments belong. |
 | **[100-task construction plan](expansion_plan.md)** | Eight-country sourcing policy, varied deliverables, evidence/review gates and evaluation-driven harness development. |
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
+| **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. No new registered tasks. |
 | [Coverage matrix](coverage_matrix.md) | Current countries, task families, elicited capabilities and gaps. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |

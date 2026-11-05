@@ -115,6 +115,7 @@ def render(plan, manifest, audit):
         require(s['selection_status'] == 'research_priority_not_an_executable_task', 'Research slot cannot claim admission')
     source_labels = {
         'new_official_access_blocked_by_cloud_policy': 'Access blocked; procedure audit pending',
+        'official_sources_retrieved_candidate_review_pending': 'Official content retrieved; task qualification and review pending',
         'retained_official_sources_existing_development_tasks_review_pending': 'Retained sources; new selection and human review pending',
     }
     require(all(c['source_status'] in source_labels for c in countries.values()), 'Unknown source-readiness status')

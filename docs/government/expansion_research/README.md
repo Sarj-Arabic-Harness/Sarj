@@ -14,6 +14,8 @@ The exact retained evidence paths and interpretation boundaries are in `retained
 
 ## Qatar and Kuwait: actual access result
 
+**Update, 5 November:** the published network additions are enforced and the [source retry](../qa_kw_source_audit/README.md) retrieved actual Qatar/Kuwait procedure cards and PDFs. The observations below remain the historical 4 November record; they are no longer the current access status for successfully retrieved sources. Some endpoints still return errors or rejection/login pages. Source access is not task admission.
+
 Five read-only requests on 2026-11-04 failed at the cloud proxy with **CONNECT 403**, before website content was retrieved:
 
 - Qatar: [Hukoomi](https://hukoomi.gov.qa/), [Interior portal](https://portal.moi.gov.qa/), [Sharek](https://www.sharek.gov.qa/).
