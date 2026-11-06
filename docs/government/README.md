@@ -7,7 +7,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | Start here | Purpose |
 |---|---|
 | **[Task catalog](tasks.md)** | All 29 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
-| **[Tasks 22–30](batch03.md)** | New task packages, source selection, capability boundaries and validation; Task 21 explicitly deferred. |
+| **[Tasks 22–30](batch03.md)** | Nine new packages and 18 passing offline controls; [live pilot](batch03_live_pilot.md) partial because API credit is exhausted. Task 21 deferred. |
 | **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
 | **[Evaluation guide](evaluation.md)** | Automatic checks, human criteria, strict success, Quality and frozen-run grading. |
 | **[Review of the ten tasks](review_10_tasks.md)** | Task-specific strengths, limitations, cleanup findings and the boundary before expanding to 100. |
@@ -21,7 +21,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
 | [Construction blueprint](benchmark_construction_plan.md) / [selection protocol](task_selection_protocol.md) | Source-backed authoring, benchmark reuse, complexity and split methodology. |
-| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Preserved experiments, failed attempts, software controls and original source captures. |
+| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks22–30 checksums](batch03_archive.json), including partial/rejected API attempts. |
 | [Review register](review_register.json) | Explicit status and dated decisions; software evidence is separate from human approval. |
 
 The model gets a natural Arabic request, minimal Arabic evidence instruction,

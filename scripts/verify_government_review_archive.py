@@ -83,9 +83,9 @@ def verify_git_index(root, hashes):
     return len(staged)
 
 
-def verify(root, *, git_index=False):
+def verify(root, *, git_index=False, manifest_path=MANIFEST):
     root = Path(root).resolve()
-    manifest = read_json(root / MANIFEST)
+    manifest = read_json(safe_path(root, manifest_path))
     require(manifest.get("schema_version") == "1", "Unknown archive schema")
     hashes = manifest.get("sha256")
     require(isinstance(hashes, dict) and bool(hashes), "Missing archive checksums")
@@ -169,7 +169,10 @@ def verify(root, *, git_index=False):
                 require(episode_manifest["sha256"] == planned_hashes,
                         "Episode input hashes differ from the pre-inference plan")
             episodes += 1
-    require(episodes == counts["actual_model_episodes"], "Episode count differs")
+    # New batch archives count every retained API trial, including a request
+    # rejected before inference. Keep response-bearing model counts separate.
+    require(episodes == counts.get("api_trial_records", counts["actual_model_episodes"]),
+            "API trial/episode record count differs")
     staged_files = verify_git_index(root, hashes) if git_index else None
     return {"archive_files_verified": len(hashes), "archive_directories": len(directories),
             "archive_bytes": sum(byte_counts.values()), "original_input_manifests_verified": input_manifests,
@@ -182,10 +185,12 @@ def verify(root, *, git_index=False):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--manifest", default=MANIFEST,
+                        help="Repository-relative checksum manifest; defaults to the historical archive")
     parser.add_argument("--git-index", action="store_true", help="Also verify exact staged Git blobs")
     args = parser.parse_args(argv)
     try:
-        result = verify(args.root, git_index=args.git_index)
+        result = verify(args.root, git_index=args.git_index, manifest_path=args.manifest)
     except (OSError, ValueError, KeyError, TypeError, subprocess.SubprocessError) as exc:
         print("Archive verification failed: " + str(exc), file=sys.stderr)
         return 1

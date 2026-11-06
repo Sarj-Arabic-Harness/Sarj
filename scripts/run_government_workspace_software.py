@@ -99,7 +99,7 @@ def main(argv=None):
     entries=[e for e in entries if e.get('runtime_profile')=='document_workspace' and (args.task_id is None or e['task_id']==args.task_id)]
     if not entries:parser.error('No registered workspace task selected')
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
-    out=args.output or ROOT/'runs'/('government-batch02-software-'+stamp)
+    out=args.output or ROOT/'runs'/('government-workspace-software-'+stamp)
     summaries=[]
     for entry in entries:
         for language in (['ar','en'] if args.tool_language=='both' else [args.tool_language]):

@@ -40,7 +40,7 @@ Automatic checks cover reproducible observations, source/artifact integrity, see
 
 ## Validation and pilot status
 
-Construction/source integrity and matched-interface audit performed; software regressions and paired API pilots are in progress. This section will link retained results once completed. **No human review, benchmark admission or semantic success is claimed.**
+Construction/source integrity and matched-interface audits passed. All 18 paired authored controls passed. The full repository suite passed 806 tests; the subsequent archive-verifier extension passed three focused tests. The [live pilot](batch03_live_pilot.md) produced two normal finals with no deterministic failures; sixteen conditions were blocked by exhausted provider credit. Live validation is therefore partial. See the [validation record](batch03_validation.json) and [checksum archive](batch03_archive.json). **No human review, benchmark admission or semantic success is claimed.**
 
 The declared batch limits are 120 agent steps, 110 tool calls, 2400 seconds and 32,000 characters per agent action/message, identical between AR/EN conditions. The larger action allowance accommodates the full 87-widget CSV without imposing a hidden truncation. Provider output-token and timeout settings are recorded separately in pilot evidence. No existing task budget is silently changed.
 

@@ -26,15 +26,15 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
-| 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | Not run |
-| 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | Not run |
-| 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | Not run |
-| 25. [Kuwait family-residence form and widget audit](../../domains/government/scenarios/kw_family_form_audit/README.md) | GOV-F03 | 3 / 4 | 7 / 4 | Not run |
-| 26. [Jordan foreign-marriage registration route revision](../../domains/government/scenarios/jo_marriage_registration_revision/README.md) | GOV-F02 | 2 / 2 | 7 / 4 | Not run |
-| 27. [Saudi occupancy-certificate dependency plan and save recovery](../../domains/government/scenarios/sa_occupancy_dependency_plan/README.md) | GOV-F06 | 1 / 1 | 7 / 4 | Not run |
-| 28. [Lebanon foreign-marriage registration classification revision](../../domains/government/scenarios/lb_foreign_marriage_revision/README.md) | GOV-F02 | 1 / 1 | 6 / 4 | Not run |
-| 29. [UAE residence-category eligibility and threshold reconciliation](../../domains/government/scenarios/ae_residence_category_rules/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | Not run |
-| 30. [Morocco administrative-receipt template digitization audit](../../domains/government/scenarios/ma_receipt_digitization/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | Not run |
+| 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 25. [Kuwait family-residence form and widget audit](../../domains/government/scenarios/kw_family_form_audit/README.md) | GOV-F03 | 3 / 4 | 7 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 26. [Jordan foreign-marriage registration route revision](../../domains/government/scenarios/jo_marriage_registration_revision/README.md) | GOV-F02 | 2 / 2 | 7 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 27. [Saudi occupancy-certificate dependency plan and save recovery](../../domains/government/scenarios/sa_occupancy_dependency_plan/README.md) | GOV-F06 | 1 / 1 | 7 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 28. [Lebanon foreign-marriage registration classification revision](../../domains/government/scenarios/lb_foreign_marriage_revision/README.md) | GOV-F02 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 29. [UAE residence-category eligibility and threshold reconciliation](../../domains/government/scenarios/ae_residence_category_rules/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 30. [Morocco administrative-receipt template digitization audit](../../domains/government/scenarios/ma_receipt_digitization/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -378,7 +378,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 23. Qatar commercial-license construction-to-final plan
 
@@ -394,7 +394,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 24. Qatar pension-period purchase decision register
 
@@ -410,7 +410,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 25. Kuwait family-residence form and widget audit
 
@@ -426,7 +426,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 26. Jordan foreign-marriage registration route revision
 
@@ -442,7 +442,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 27. Saudi occupancy-certificate dependency plan and save recovery
 
@@ -458,7 +458,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 28. Lebanon foreign-marriage registration classification revision
 
@@ -474,7 +474,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 29. UAE residence-category eligibility and threshold reconciliation
 
@@ -490,7 +490,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 ### 30. Morocco administrative-receipt template digitization audit
 
@@ -506,6 +506,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

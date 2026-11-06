@@ -1,5 +1,7 @@
 # Government task review archive
 
+**Tasks 22–30 are retained separately:** [pilot and full answers](batch03_live_pilot.md) · [batch checksums](batch03_archive.json) · [validation](batch03_validation.json). This adds 18 API trial records (five with model responses, two with normal finals), 18 authored controls and the quota diagnostic. Task 21 remains deferred. The historical manifest and counts below cover Tasks 1–20 and are unchanged.
+
 This archive preserves the evidence needed to review twenty executable government development drafts. Selected run directories are retained under runs/ with their original records, sources, artifacts and blank reviews. The [archive manifest](review_archive.json) records every file checksum, and the [verifier](../../scripts/verify_government_review_archive.py) checks both archived and staged bytes. Earlier experiments remain intact.
 
 There are **68 episodes in 34 archived attempt pairs**, 69 response-bearing episodes including the earlier partial attempt, and 70 retained trial records including the earlier pre-response failure. Paired attempts do not imply completed answers or correct results. The selected review navigation covers forty episode slots across twenty tasks; timeout cohorts and historical task protocols remain separate. All source, semantic and Arabic-interface judgments remain pending. Start with the [human-review guide](human_review_guide.md).

@@ -1,5 +1,7 @@
 # Run outputs
 
+For **government Tasks 22–30**, start with the [pilot navigation](../docs/government/batch03_live_pilot.md) for full saved artifacts and exact calls. The [separate batch archive](../docs/government/batch03_archive.json) preserves 18 API trial records, 18 authored controls and validation. Two trials have normal finals; sixteen were blocked by exhausted API credit. The historical manifest below still covers Tasks 1–20.
+
 The software and model pilots write fresh directories here. Git tracks this README and an explicit allowlist of government review directories; new directories and unrelated batch runs remain ignored. The [government review archive](../docs/government/review_archive.md) links government task experiments, the historical Task 1 pilot, exact API exchanges, input snapshots, software controls and research-source captures. Its [manifest](../docs/government/review_archive.json) and [verifier](../scripts/verify_government_review_archive.py) check the archived files without changing their original bytes.
 
 Software outputs are distinct from live user-interpreter development outputs and actual evaluated-agent API episodes. The government archive contains source research, authored software controls, shared-runtime cross-domain regressions and actual agent API episodes, labelled by run type; preserving them does not create human grades or admit tasks to the benchmark. Failed software attempts remain alongside subsequent successful runs.
