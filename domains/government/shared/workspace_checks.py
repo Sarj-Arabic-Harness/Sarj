@@ -262,15 +262,26 @@ class Checks:
                     if not subset(actual,expected):bad.append(stage+name+': values differ')
             for name,spec in gold.get('csv_values',{}).items():
                 rows=list(csv.DictReader(StringIO(files[name].decode('utf-8-sig'))))
-                key_value=(lambda value:Decimal(value)) if spec.get('numeric_key') else (lambda value:value)
-                keyed={key_value(row[spec['key']]):row for row in rows}
-                if len(keyed)!=len(rows) or set(keyed)!={key_value(k) for k in spec['rows']}:bad.append(name+': row keys differ');continue
-                for key,values in spec['rows'].items():
+                if isinstance(spec['key'],list):
+                    # Public tables may identify a row by several columns.
+                    # Numeric key columns retain the same representation tolerance
+                    # as numeric values; no concatenated private ID is required.
+                    def row_key(row):
+                        return tuple(Decimal(str(row[k])) if k in spec.get('numeric_key_fields',[])
+                                     else row[k] for k in spec['key'])
+                    expected_rows={row_key(row):row for row in spec['rows']}
+                    keyed={row_key(row):row for row in rows}
+                else:
+                    key_value=(lambda value:Decimal(value)) if spec.get('numeric_key') else (lambda value:value)
+                    expected_rows={key_value(k):v for k,v in spec['rows'].items()}
+                    keyed={key_value(row[spec['key']]):row for row in rows}
+                if len(keyed)!=len(rows) or set(keyed)!=set(expected_rows):bad.append(name+': row keys differ');continue
+                for key,values in expected_rows.items():
                     for field,value in values.items():
-                        actual=keyed[key_value(key)][field]
+                        actual=keyed[key][field]
                         if type(value) in (int,float):
-                            if Decimal(actual)!=Decimal(str(value)):bad.append(name+': '+key+'/'+field)
-                        elif actual!=value:bad.append(name+': '+key+'/'+field)
+                            if Decimal(actual)!=Decimal(str(value)):bad.append(name+': '+str(key)+'/'+field)
+                        elif actual!=value:bad.append(name+': '+str(key)+'/'+field)
             if gold.get('workbook'):
                 from openpyxl import load_workbook
                 g=gold['workbook']

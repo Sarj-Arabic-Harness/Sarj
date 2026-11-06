@@ -122,6 +122,9 @@ def extract(spec):
             pages.append(p)
         book.close()
         notes.append('One addressable page per worksheet, including hidden sheets. Every nonempty cell/formula and comment is represented. Original workbook retains formatting and validation extensions; these are not executable government validation.')
+    elif method=='complete_utf8_text':
+        pages=[lines(raw.decode('utf-8-sig'))]
+        notes.append('Entire retained UTF-8 artifact, including errors and embedded instructions. A non-authoritative artifact is evidence of what its author wrote, not governmental authority.')
     elif method=='complete_csv_cells':
         rows=list(csv.reader(StringIO(raw.decode('utf-8-sig'))))
         p=[f'CSV: {len(rows)} physical rows; widths='+','.join(str(len(r)) for r in rows)]

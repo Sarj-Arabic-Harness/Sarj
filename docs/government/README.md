@@ -7,7 +7,8 @@ source/Arabic review, formal model grading and admission remain pending.
 | Start here | Purpose |
 |---|---|
 | **[Task catalog](tasks.md)** | All 29 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
-| **[Tasks 22–30](batch03.md)** | Nine new packages and 18 passing offline controls; [live pilot](batch03_live_pilot.md) partial because API credit is exhausted. Task 21 deferred. |
+| **[Tasks31–40](batch04.md)** | Ten new source-backed executable drafts; construction and pilot status in the batch guide. Task21 and Task30 Arabic API validation deferred. |
+| **[Tasks22–30](batch03.md)** | Nine packages; [latest Bedrock tests](bedrock_tasks23_30_live_pilot.md) preserve finals, protocol failures and the deferred Task30 Arabic infrastructure blocker. Older OpenAI attempts remain archived. |
 | **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
 | **[Evaluation guide](evaluation.md)** | Automatic checks, human criteria, strict success, Quality and frozen-run grading. |
 | **[Review of the ten tasks](review_10_tasks.md)** | Task-specific strengths, limitations, cleanup findings and the boundary before expanding to 100. |
@@ -39,4 +40,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 and `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The 29 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 39 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

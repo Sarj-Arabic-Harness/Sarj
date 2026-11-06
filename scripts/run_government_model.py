@@ -249,7 +249,7 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
-    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03'}:
+    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04'}:
         from domains.government.shared.workspace_checks import artifact_context
         with artifact_context(destination):
             return evaluate_run(record)
@@ -417,7 +417,7 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
     destination = Path(output) if output is not None else ROOT / "runs" / ("government-model-" + stamp)
     destination.mkdir(parents=True, exist_ok=False)
     from runtime.catalog import get_profile
-    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03'}:
+    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04'}:
         from domains.government.shared.workspace_snapshot import snapshot_inputs as workspace_snapshot
         hashes = workspace_snapshot(destination, task_id)
     else:

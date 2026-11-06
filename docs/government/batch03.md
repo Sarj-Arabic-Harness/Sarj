@@ -58,3 +58,5 @@ python -m unittest tests.test_government_workspace -v
 python scripts/audit_government_tasks.py --check-index
 python scripts/validate.py
 ```
+
+**User sequencing update:** Task30 Arabic API validation is explicitly deferred alongside Task21. Continue construction in [Tasks31–40](batch04.md); all Task30 sources, implementation and attempts are preserved.
