@@ -246,13 +246,20 @@ class Checks:
     def structured_results(self,record,check):
         r=self.replay(record);v,files=self.latest(r);gold=self.expected();bad=[]
         try:
-            for name,expected in gold.get('json_values',{}).items():
-                actual=strict_json(files[name].decode('utf-8'))
-                expected=deepcopy(expected)
-                for field,key in gold.get('list_sort_keys',{}).get(name,{}).items():
-                    actual[field]=sorted(actual[field],key=lambda item:Decimal(str(item[key])))
-                    expected[field]=sorted(expected[field],key=lambda item:Decimal(str(item[key])))
-                if not subset(actual,expected):bad.append(name+': values differ')
+            stages=[('',files,gold.get('json_values',{}))]
+            if gold.get('first_json_values'):
+                versions=r['state']['versions']
+                first_files=({Path(f['path']).name:r['files'].get(f['path']) for f in versions[0]['files']}
+                             if versions else {})
+                stages.append(('first stage ',first_files,gold['first_json_values']))
+            for stage,stage_files,expected_files in stages:
+                for name,expected in expected_files.items():
+                    actual=strict_json(stage_files[name].decode('utf-8'))
+                    expected=deepcopy(expected)
+                    for field,key in gold.get('list_sort_keys',{}).get(name,{}).items():
+                        actual[field]=sorted(actual[field],key=lambda item:Decimal(str(item[key])))
+                        expected[field]=sorted(expected[field],key=lambda item:Decimal(str(item[key])))
+                    if not subset(actual,expected):bad.append(stage+name+': values differ')
             for name,spec in gold.get('csv_values',{}).items():
                 rows=list(csv.DictReader(StringIO(files[name].decode('utf-8-sig'))))
                 key_value=(lambda value:Decimal(value)) if spec.get('numeric_key') else (lambda value:value)

@@ -28,10 +28,10 @@ working model; Sonnet 5 and 4.5 were not invoked. The runner does not silently
 prepend a prefix, change models, resolve a different profile after failure or
 fall back to OpenAI. Model selection is recorded before each cohort.
 
-The saved environment still contained the old Sonnet 5.5 catalog ID during this
-pilot. The explicit `--model` below overrides it. The configuration tool preserves
-existing saved variable values; changing the default requires editing that value
-in environment settings, saving and publishing. No key replacement is needed.
+The initial pilot overrode the old Sonnet 5.5 environment default explicitly.
+The published environment now selects `us.anthropic.claude-sonnet-4-6`; this value
+was verified before the Task 22 completion pilot. The explicit `--model` below
+also records the intended profile independently of environment defaults.
 The profile routes inference within its AWS-defined region set; the API
 destination remains in `us-east-1`.
 

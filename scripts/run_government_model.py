@@ -41,7 +41,7 @@ from domains.government.scenarios.lb_consular_birth_revision import conditions a
 
 TASK_ID = "GOV-GI-LB-001-ar"
 ADAPTER_VERSION = "government-responses-v15"
-PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v2"
+PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v3"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
 ALLOWED_TOOLS = {"list_documents", "search_documents", "read_document"}
@@ -128,7 +128,8 @@ def _runtime_message(protocol):
         2: "وقد ترد رسالتا متابعة من المستخدم أثناء التنفيذ. ",
     }[limits["max_user_turns"]]
     return (
-        "حدود التنفيذ: استدعاءات الأدوات متتابعة، باستدعاء واحد في كل خطوة. "
+        "حدود التنفيذ: استدعاءات الأدوات متتابعة. لا تطلب أكثر من استدعاء أداة واحد "
+        "في الاستجابة الواحدة، وانتظر نتيجته قبل الاستدعاء التالي. "
         "يمكن إرسال رسائل مساعدة أو إجابة نهائية، " + interaction +
         f"الحد الأقصى {limits['max_agent_steps']} إجراءً، "
         f"منها {limits['max_tool_calls']} استدعاءً للأدوات، "
