@@ -1,6 +1,6 @@
 # Task 22: Kuwait residence-transfer direction revision
 
-Executable development draft. Source/Arabic/interface review, semantic grading and benchmark admission remain **pending**. Split allocation is deferred.
+Engineering construction and the paired live pilot are complete; see the [completion and review report](../../../../docs/government/task22_completion.md). This remains a development draft: source/Arabic/interface review, semantic grading and benchmark admission are **pending**. Split allocation is deferred.
 
 ## Task and real resources
 

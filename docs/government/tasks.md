@@ -26,7 +26,7 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
-| 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
+| 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/task22_completion.md) |
 | 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
 | 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
 | 25. [Kuwait family-residence form and widget audit](../../domains/government/scenarios/kw_family_form_audit/README.md) | GOV-F03 | 3 / 4 | 7 / 4 | [Outputs and reviews](../../docs/government/batch03_live_pilot.md) |
@@ -378,7 +378,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch03_live_pilot.md) use frozen commit `82de342c283f39e2035c894d8528aba9b464ac28`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task22_completion.md) use frozen commit `cee5fa5d3cfb6e26532d30b1635d0962ee4e61e9`. Grade those runs with that captured code, not the current refactor.
 
 ### 23. Qatar commercial-license construction-to-final plan
 

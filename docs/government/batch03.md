@@ -28,7 +28,9 @@ Three authored, consequential changes are delivered only after the first committ
 
 ## Evidence and citation method
 
-A subsequent [Bedrock Sonnet 4.6 pilot of Task 22](bedrock_task22_live_pilot_01.md)
+Task 22 now has a [completed construction check and fresh paired Bedrock pilot](task22_completion.md), with both normal finals and all model failures retained. Independent review remains pending.
+
+An earlier [Bedrock Sonnet 4.6 pilot of Task 22](bedrock_task22_live_pilot_01.md)
 checks the provider integration in both tool-language conditions. It is a
 separate model cohort; its findings do not replace the earlier OpenAI runs or
 constitute a completed semantic review.

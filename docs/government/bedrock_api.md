@@ -8,7 +8,7 @@ Model outputs and automatic checks remain subject to independent human review.
 
 Working account/model combination: **Claude Sonnet 4.6**, invoked through
 `us.anthropic.claude-sonnet-4-6` in `us-east-1`. See the
-[Task 22 paired pilot](bedrock_task22_live_pilot_01.md) for actual native API
+[Task 22 completion pilot](task22_completion.md) for actual native API
 exchanges, artifacts and evaluation caveats. The earlier
 [Sonnet 5.5 access rejection](bedrock_setup.md) remains preserved separately.
 
