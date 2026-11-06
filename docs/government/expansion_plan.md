@@ -1,6 +1,6 @@
 # Government benchmark construction and evaluation plan
 
-**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The twenty current packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
+**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The 29 current packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
 
 This revision replaces the fixed six-country/archetype quotas from [the earlier allocation](https://github.com/Sarj-Arabic-Harness/Sarj/blob/c3f14ea/docs/government/expansion_plan.md). Their specificity exceeded the source evidence. It builds on the [initial ten-task research audit](expansion_research/README.md), [Tasks 11–20](batch02.md), existing reuse work, and pinned WorkArena, WebArena and tau2 evaluator code. **The 5 November [Qatar/Kuwait retry](qa_kw_source_audit/README.md) retrieved actual procedure cards and PDFs after the environment update. Candidate qualification and review remain pending; some endpoints still return errors.**
 
@@ -25,14 +25,14 @@ The sourcing slate is **Lebanon, Jordan, Egypt, Saudi Arabia, UAE, Morocco, Qata
 <!-- countries:start -->
 | Country | Registered packages | Conditional floor | Concentration ceiling | Source status |
 | --- | --- | --- | --- | --- |
-| Lebanon | 4 | 8 | 16 | Retained sources; new selection and human review pending |
-| Jordan | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| Lebanon | 5 | 8 | 16 | Retained sources; new selection and human review pending |
+| Jordan | 5 | 8 | 16 | Retained sources; new selection and human review pending |
 | Egypt | 4 | 8 | 16 | Retained sources; new selection and human review pending |
-| Saudi Arabia | 3 | 8 | 16 | Retained sources; new selection and human review pending |
-| UAE | 4 | 8 | 16 | Retained sources; new selection and human review pending |
-| Morocco | 1 | 8 | 16 | Retained sources; new selection and human review pending |
-| Qatar | 0 | 8 | 16 | Official content retrieved; task qualification and review pending |
-| Kuwait | 0 | 8 | 16 | Official content retrieved; task qualification and review pending |
+| Saudi Arabia | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| UAE | 5 | 8 | 16 | Retained sources; new selection and human review pending |
+| Morocco | 2 | 8 | 16 | Retained sources; new selection and human review pending |
+| Qatar | 2 | 8 | 16 | Retained sources; new selection and human review pending |
+| Kuwait | 2 | 8 | 16 | Retained sources; new selection and human review pending |
 <!-- countries:end -->
 
 Use a **conditional floor of eight qualified tasks per country**, then select the remaining 36 by evidence quality and uncovered needs, with a **concentration ceiling of 16 per country**. Eight is a practical coverage floor, not a power calculation; the ceiling prevents one easy-to-source jurisdiction from dominating. Seek at least three deliverable types and three distinct authority/procedure clusters per country. Neither rule forces every country/service/deliverable combination to exist.
@@ -48,10 +48,10 @@ Assign one primary deliverable per task. The preferred counts sum to 100; bands 
 | --- | --- | --- | --- |
 | O1: Supported advice or guide | 18 | 15–20 | 7 |
 | O2: Completed official-form draft | 18 | 15–20 | 0 |
-| O3: Application or dossier review/correction | 18 | 15–20 | 3 |
-| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 6 |
-| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 4 |
-| **Total preferred / registered** | 100 | Bands are selection goals | 20 |
+| O3: Application or dossier review/correction | 18 | 15–20 | 5 |
+| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 11 |
+| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 6 |
+| **Total preferred / registered** | 100 | Bands are selection goals | 29 |
 <!-- outputs:end -->
 
 Advice remains useful but is capped so the benchmark cannot again become mostly guide writing. Forms and dossier review receive explicit space because they add document extraction, conditional field handling and verification. Preparation bundles receive the largest share because they can combine real forms, attachments and dependencies without official submission. Numerical work remains a separate, substantial stratum; distinguish rule application from source-answer-visible auditing and seek at least eight legitimate rule-application cases.
@@ -62,7 +62,7 @@ Civil registration and municipal services remain initial priorities. Also source
 
 ## 4. Form filling and dossier review: the data and execution contract
 
-These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form task is established by the twenty registered packages. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
+These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form task is established by the 29 registered packages. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
 
 For each candidate distinguish four origins:
 
@@ -180,7 +180,7 @@ After development, select configuration on validation and evaluate the locked sy
 
 ## 10. Construction sequence, repository and next research wave
 
-Continue on **`government-domain`**. Preserve the twenty task packages and archived runs during source research. Research/selection stays under `docs/government/`; each new qualified procedure gets one package under `domains/government/scenarios/`. Reuse `domains/government/shared/`, existing runners and snapshot grading. Add reusable form/workspace/clarification support only when a selected task requires it; do not copy ten new runtimes or merge a colleague's incompatible branch. Team integration is a later schema-mapping step.
+Continue on **`government-domain`**. Preserve the 29 task packages and archived runs during source research. Research/selection stays under `docs/government/`; each new qualified procedure gets one package under `domains/government/scenarios/`. Reuse `domains/government/shared/`, existing runners and snapshot grading. Add reusable form/workspace/clarification support only when a selected task requires it; do not copy ten new runtimes or merge a colleague's incompatible branch. Team integration is a later schema-mapping step.
 
 Future intake records need country, service area, primary deliverable, procedure/source lineage, input provenance and capability-contract references alongside the existing registry fields. Extend validation/public projection explicitly; no private field should reach model input. Regenerate the task catalog after registration. Preserve source snapshots, authored controls, every model attempt and blank/completed review provenance. Registration, executable status, human admission and model success remain separate.
 
@@ -202,7 +202,7 @@ The following **earlier sourcing priorities remain a reserve**. [Tasks 11–20](
 | --- | --- | --- | --- |
 | R01 | QA / O2 | Actual form, directions and legitimate fillable case inputs | Qualify an actual official form and legitimate case inputs; accessible service cards alone do not establish a completed-form task. |
 | R02 | KW / O3 | Official checklist and legitimate dossier/review inputs | Actual procedure cards and a common form are retained; obtain legitimate dossier inputs, verify currentness and review scope. |
-| R03 | QA / O4 | Two documented authority responsibilities with a real prerequisite | Active Task 21: resolve Qatar school-premises source/design gaps before advancing. Commerce manual retained; Education linkage and disputed rules remain unresolved. |
+| R03 | QA / O4 | Two documented authority responsibilities with a real prerequisite | Task 21 deferred by user on 2026-11-06. School-premises Education sources remain unresolved; the independent Commerce licensing task in batch03 does not close that candidate. |
 | R04 | KW / O2 | A second distinct official-form procedure with legitimate inputs | A generic residency form is retained; find a distinct procedure and legitimate inputs, verify currentness, and distinguish it from R02. |
 | R05 | EG / O2 | Actual official structured workbook/form and legitimate data | Actual workbook retained in Batch 2; missing/invalid official sample inputs prevent a completed application. No generated salaries. |
 | R06 | MA / O3 | Distinct service with a real document-review outcome | Locate legitimate documents and rules; do not repackage Task8 or manufacture a citizen case. |
@@ -214,6 +214,6 @@ The following **earlier sourcing priorities remain a reserve**. [Tasks 11–20](
 
 Inspect at least two candidate procedures per slot where practical and record exclusions; difficulty, accessibility or a familiar ministry name alone cannot decide selection. Prioritize Qatar/Kuwait candidate qualification and the form/dossier **input feasibility gate** before committing to bulk authoring. In parallel, the retained Egyptian structured-form lead and actual Lebanon/Jordan forms can inform interface prototypes without counting another task from the same source family.
 
-The [second batch](batch02.md) reaches 20 registered development drafts. Review its source/case feasibility and new interfaces before further expansion; then expand in waves of 20 with review cohorts of ten. Choose future evaluation groups before tuning, not as the last twenty leftover tasks. Stop an unsupported slot and preserve its blocker. If 100 authentic, distinct, solvable, reviewable tasks cannot be sourced under these rules, release/report the smaller qualified set and the gaps rather than inflate the count.
+The [second batch](batch02.md) reached 20 drafts; [Tasks 22–30](batch03.md) now bring the registry to 29. Task 21 is reserved and deferred. Review its source/case feasibility and new interfaces before further expansion; then expand in waves of 20 with review cohorts of ten. Choose future evaluation groups before tuning, not as the last twenty leftover tasks. Stop an unsupported slot and preserve its blocker. If 100 authentic, distinct, solvable, reviewable tasks cannot be sourced under these rules, release/report the smaller qualified set and the gaps rather than inflate the count.
 
-**Task 21 is the active construction focus: Qatar private-school expansion and annexation preparation.** The user requires resolving this candidate before moving to Kuwait or any later task. The [current access report](qa_school_qualification/post_publication_access.md) confirms the published network update, continuing cloud website-access failures and user-reported browser access. Public document links/originals are needed next; the retained Commerce manual does not settle the Education questions. Number 21 is reserved, not registered; actual inputs, sufficient complexity and review remain open gates. Do not invent facts or mark the task complete to satisfy the sequencing constraint.
+**Current focus: Tasks 22–30.** On 2026-11-06 the user explicitly deferred Task 21 and its cloud/source-access issue. Its number remains reserved and unregistered. The [new batch](batch03.md) uses independently usable official sources, including Qatar Commerce and pensions, and does not claim to resolve the school-premises questions. The [Task 21 access evidence](qa_school_qualification/post_publication_access.md) remains available for later work.

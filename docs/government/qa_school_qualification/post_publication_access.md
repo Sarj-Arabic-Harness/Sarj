@@ -1,5 +1,7 @@
 # Task 21: access after environment publication
 
+**Current status (2026-11-06): Task 21 is deferred at the user’s request. Continue with [Tasks 22–30](../batch03.md); the access findings below remain historical evidence.**
+
 **The environment update is applied. Task 21 remains active, but no new legal text was obtained.** The running environment and executor policy both include `almeezan.qa` and `www.almeezan.qa`. The earlier request to publish those additions is satisfied; another publication of the same settings is not the missing step.
 
 The user reports that **both** the [private-school licensing portal](https://edulicenses.edu.gov.qa/home/PrivateSchools) and [Al Meezan](https://www.almeezan.qa/) open in their browser. That is a user-reported access observation, not a captured document or verification of any rule. The cloud requests still fail as follows:

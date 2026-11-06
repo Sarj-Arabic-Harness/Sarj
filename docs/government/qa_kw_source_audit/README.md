@@ -4,7 +4,7 @@
 
 The [audit record](audit.json) contains all 49 request observations, exact URLs, UTC capture times, content classifications, byte counts and SHA256 hashes. Identical bodies are stored once: 45 originals in total, including diagnostic responses. The four Kuwaiti procedure downloads all resolve to the **same** two-page application PDF; they are not four distinct forms. This is assistant research, not independent approval or a model experiment.
 
-**Active Task 21:** the [Qatar school-premises investigation](../qa_school_qualification/README.md) identified the ministry licensing portal, and [resolution work](../qa_school_qualification/resolution_attempt_01.md) now adds a complete Commerce procedures manual. Source and design questions still prevent registration. The user instructed us to resolve Task 21 before moving to Kuwait or another candidate. The shortlist below records the original research order, not permission to skip Task 21.
+**Current sequencing (2026-11-06):** Task 21 is deferred at the user’s request. [Tasks 22–30](../batch03.md) use qualified sources from this research without claiming that the Qatar school-premises candidate is resolved. The shortlist below is historical research order.
 
 ## What actually became accessible
 
@@ -60,4 +60,4 @@ The complete captures preserve uncertainty and conflicting text. These research 
 
 ## Next construction step
 
-Continue **Task 21 source resolution**, following the [current findings and next action](../qa_school_qualification/resolution_attempt_01.md). Do not move to Kuwait or another task before resolving this candidate, and do not invent missing rules or case data to close it. The remaining 20-task human-review backlog stays visible in the [review guide](../human_review_guide.md).
+Task 21 source resolution is deferred. Continue with the [22–30 construction batch](../batch03.md). The [retained findings](../qa_school_qualification/resolution_attempt_01.md) remain the starting point if the candidate is reopened. The human-review backlog stays visible in the [review guide](../human_review_guide.md).

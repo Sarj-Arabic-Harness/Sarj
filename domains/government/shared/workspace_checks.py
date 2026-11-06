@@ -314,6 +314,34 @@ class Checks:
             if len(r['faults'])!=1 or not confirmed or len(set(signatures))!=len(signatures):bad.append('Uncertain save not safely resolved or duplicated')
         return result(not bad and not r['bad'],'; '.join(bad) or 'Required local events/revisions/invariants satisfied; content remains reviewed.',r['updates']+r['faults'],['final_state.versions'])
 
+    def workflow_graph(self,record,check):
+        """Check graph validity, never infer legally correct ordering or actors."""
+        r=self.replay(record);version,files=self.latest(r);bad=[]
+        for name in self.expected().get('workflow_graphs',[]):
+            try:
+                nodes=strict_json(files[name].decode('utf-8'))['nodes']
+                if not isinstance(nodes,list) or not nodes:raise ValueError('Empty graph')
+                indexed={}
+                for node in nodes:
+                    if (not isinstance(node,dict) or not isinstance(node.get('id'),str) or not node['id'].strip()
+                            or node['id'] in indexed or node.get('status')!='planned'
+                            or any(not isinstance(node.get(k),str) or not node[k].strip() for k in ('actor','action'))
+                            or not isinstance(node.get('requires'),list)
+                            or any(not isinstance(k,str) for k in node['requires'])
+                            or len(set(node['requires']))!=len(node['requires'])):
+                        raise ValueError('Invalid node')
+                    indexed[node['id']]=node
+                if any(k not in indexed for node in nodes for k in node['requires']):raise ValueError('Dangling dependency')
+                # Iterative topological reduction avoids recursion-depth failures.
+                done=set()
+                while len(done)<len(indexed):
+                    ready={k for k,node in indexed.items() if k not in done and set(node['requires'])<=done}
+                    if not ready:raise ValueError('Dependency cycle')
+                    done.update(ready)
+            except (KeyError,ValueError,TypeError,UnicodeError):bad.append(name+': invalid planned dependency graph')
+        return result(version is not None and not bad and not r['bad'] and not r['actual_bad'],
+                      '; '.join(bad) or 'Graph structure is valid. Completeness, actors and source-backed ordering require semantic review.',paths=['final_state.versions'])
+
     def final_artifact_bound(self,record,check):
         r=self.replay(record);version,files=self.latest(r)
         text=record['final_answer'] or ''

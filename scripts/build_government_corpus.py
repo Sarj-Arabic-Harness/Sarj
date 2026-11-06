@@ -41,21 +41,69 @@ def extract(spec):
     method=spec['extraction']['method']
     notes=list(spec['extraction'].get('notes',[]))
     pages=[]
+    retained_pages={}
     if method=='complete_visual_transcription':
         for t in spec['extraction']['transcriptions']:
             b=(ROOT/t['path']).read_bytes()
             if sha(b)!=t['sha256']:raise ValueError('Visual transcription hash differs')
             pages.append(lines(b.decode('utf-8')))
-    elif method=='complete_native_pdf_nfkc':
+    elif method in {'complete_native_pdf_nfkc', 'complete_pdf_text_and_widgets'}:
         import fitz
         with fitz.open(stream=raw,filetype='pdf') as pdf:
             pages=[lines(unicodedata.normalize('NFKC',p.get_text(sort=False))) for p in pdf]
+            if method=='complete_pdf_text_and_widgets':
+                for index,page in enumerate(pdf):
+                    pages[index].append('All PDF widgets in stored page order; values are defaults, not applicant data. Widget keys are page:number, not field names (names may repeat).')
+                    for number,widget in enumerate(page.widgets() or [],1):
+                        item={'widget_key':f'{index+1}:{number}', 'field_name':widget.field_name,
+                              'field_type':widget.field_type_string, 'field_value':widget.field_value,
+                              'field_flags':widget.field_flags, 'rect':list(widget.rect),
+                              'choice_values':widget.choice_values, 'button_states':widget.button_states()}
+                        pages[index].extend(lines(json.dumps(item,ensure_ascii=False)))
         if any(not p for p in pages):
             raise ValueError('Empty native PDF page: use a complete visual transcription, not fabricated text')
-    elif method=='complete_html_body':
+        seen=set()
+        for transcription in spec['extraction'].get('full_page_transcriptions',[]):
+            number=transcription['page']
+            if type(number) is not int or number in seen or not 1<=number<=len(pages):
+                raise ValueError('Invalid/duplicate page transcription')
+            b=(ROOT/transcription['path']).read_bytes()
+            if sha(b)!=transcription['sha256']:raise ValueError('Page transcription hash differs')
+            pages[number-1]=lines(b.decode('utf-8'));seen.add(number)
+            retained_pages[number]={'coverage_notes':['Entire page visually transcribed to preserve reading order and numerals. Independent human review pending.']}
+    elif method=='complete_retained_transcription':
+        transcription=spec['extraction']['transcription']
+        b=(ROOT/transcription['path']).read_bytes()
+        if sha(b)!=transcription['sha256']:raise ValueError('Visual transcription hash differs')
+        matches=[d for d in json.loads(b)['documents'] if d['document_id']==spec['document_id']]
+        if len(matches)!=1:raise ValueError('Missing/duplicate complete transcription')
+        retained=matches[0]['pages']
+        import fitz
+        with fitz.open(stream=raw,filetype='pdf') as pdf:
+            if [p['page'] for p in retained]!=list(range(1,len(pdf)+1)):
+                raise ValueError('Transcription must cover every original page')
+        retained_pages={p['page']:p for p in retained}
+        pages=[lines('\n'.join(p['lines'])) for p in retained]
+        notes.append('Reuses the entire retained visual transcription, without selected excerpts. Independent human transcription review remains pending.')
+    elif method in {'complete_html_body','complete_html_body_and_categories'}:
         page,coverage=extract_html(raw.decode('utf-8-sig'),spec['source_final_url'])
         pages=[page]
         notes.append('All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented.')
+        if method=='complete_html_body_and_categories':
+            from lxml import html
+            document=html.fromstring(raw)
+            for node in document.xpath('//script|//style'):node.drop_tree()
+            page.append('Complete select-option/category associations from HTML attributes; no category is selected for the task.')
+            for select in document.xpath('//select'):
+                for option in select.xpath('.//option'):
+                    value=option.get('value','')
+                    page.extend(lines(json.dumps({'select':select.get('id'),'option_value':value,
+                                                  'label':' '.join(option.itertext()).strip()},ensure_ascii=False)))
+                    if not value:continue
+                    for panel in document.xpath('//*[@class]'):
+                        if value in panel.get('class','').split():
+                            page.extend(lines(json.dumps({'category':value,'panel_class':panel.get('class')},ensure_ascii=False)))
+                            page.extend(lines('\n'.join(panel.itertext())))
     elif method=='complete_workbook_cells':
         from openpyxl import load_workbook
         with warnings.catch_warnings():
@@ -82,7 +130,8 @@ def extract(spec):
         pages=[p]
     else:raise ValueError('Unsupported complete extraction method')
     return [{ 'page':i,'lines':p,'extraction_method':method,'human_review_pending':True,
-              'coverage_notes':notes,'untranscribed_regions':spec['extraction'].get('untranscribed_regions',[])}
+              'coverage_notes':notes+retained_pages.get(i,{}).get('coverage_notes',[]),
+              'untranscribed_regions':retained_pages.get(i,{}).get('untranscribed_regions',spec['extraction'].get('untranscribed_regions',[]))}
             for i,p in enumerate(pages,1)]
 
 

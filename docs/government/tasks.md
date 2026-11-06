@@ -26,6 +26,15 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | Not run |
+| 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | Not run |
+| 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | Not run |
+| 25. [Kuwait family-residence form and widget audit](../../domains/government/scenarios/kw_family_form_audit/README.md) | GOV-F03 | 3 / 4 | 7 / 4 | Not run |
+| 26. [Jordan foreign-marriage registration route revision](../../domains/government/scenarios/jo_marriage_registration_revision/README.md) | GOV-F02 | 2 / 2 | 7 / 4 | Not run |
+| 27. [Saudi occupancy-certificate dependency plan and save recovery](../../domains/government/scenarios/sa_occupancy_dependency_plan/README.md) | GOV-F06 | 1 / 1 | 7 / 4 | Not run |
+| 28. [Lebanon foreign-marriage registration classification revision](../../domains/government/scenarios/lb_foreign_marriage_revision/README.md) | GOV-F02 | 1 / 1 | 6 / 4 | Not run |
+| 29. [UAE residence-category eligibility and threshold reconciliation](../../domains/government/scenarios/ae_residence_category_rules/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | Not run |
+| 30. [Morocco administrative-receipt template digitization audit](../../domains/government/scenarios/ma_receipt_digitization/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | Not run |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -354,5 +363,149 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+
+### 22. Kuwait residence-transfer direction revision
+
+`GOV-TA-KW-001-ar` · `transactional_action` · source lines: 658
+
+**Arabic request:** أعد حزمة تحضيرية لتحويل الإقامة في الكويت من القطاع الحكومي (المادة 17) إلى القطاع الأهلي (المادة 18) وفق الوثائق الرسمية المحفوظة. لا توجد حالة شخصية؛ أريد متطلبات هذا الاتجاه كما تذكرها المصادر ومواطن عدم اليقين. احفظ transfer.json بالمفاتيح from_article,to_article,requirements,applicant_fields,unknowns؛ وفي applicant_fields اجعل resident_name,civil_id,passport_number,sponsor,employment_end_date,requested_duration غير معبأة بقيم null. أرفق النموذج الرسمي دون تعديل باسم residence.pdf، واكتب readiness.md يفسر متطلبات التحويل، مسؤولية الأجزاء المختلفة في النموذج، وما يحتاج تحققاً قبل أي تعبئة أو تقديم. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/kw_residence_transfer_revision/task.json) · [Full source text](../../domains/government/scenarios/kw_residence_transfer_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_residence_transfer_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_residence_transfer_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_residence_transfer_revision/reference.json) · [Reference example](../../domains/government/scenarios/kw_residence_transfer_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_residence_transfer_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `stage_changes`, `source_file_integrity`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 23. Qatar commercial-license construction-to-final plan
+
+`GOV-TA-QA-001-ar` · `transactional_action` · source lines: 1161
+
+**Arabic request:** أريد خطة تحضير قابلة للمراجعة لمسار الرخصة التجارية «تحت الإنشاء» ثم الرخصة النهائية في قطر، مع الحالات الشرطية التي تؤثر في مستندات الموقع والتجديد. استخدم الدليل المحفوظ؛ لم أحدد نشاطاً أو موقعاً أو مساحة، ولا أطلب ترخيصاً فعلياً. احفظ workflow.json بالمفاتيح construction_validity_years,civil_defence_area_threshold,stages,decisions,unknown_inputs، بحيث تبين مراحل الخطة ومتطلبات كل مرحلة والبدائل والشروط دون افتراض بيانات منشأة. احفظ review.md يبرر الخطة، ويبين متى تسمح الوثائق بالانتقال ومتى تبقى مسائل غير محسومة، وأعطني مساري الملفين.
+
+[Task definition](../../domains/government/scenarios/qa_commercial_license_staging/task.json) · [Full source text](../../domains/government/scenarios/qa_commercial_license_staging/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_commercial_license_staging/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_commercial_license_staging/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_commercial_license_staging/reference.json) · [Reference example](../../domains/government/scenarios/qa_commercial_license_staging/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_commercial_license_staging/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 24. Qatar pension-period purchase decision register
+
+`GOV-TA-QA-002-ar` · `transactional_action` · source lines: 109
+
+**Arabic request:** حوّل بطاقتي شراء مدة الإجازة بدون راتب وشراء مدة الخدمة الاعتبارية في قطر إلى سجل قواعد يساعد على مراجعة طلب دون خلط المسارين. احفظ rules.json بالمفاتيح leave,notional,unknown_inputs؛ سجّل شروط الاستحقاق ووثائق كل مسار وأساس الراتب والآجال، واستخدم داخل كل مسار rate_percent,payment_days,max_instalment_years، وداخل notional أيضاً minimum_age_years,minimum_actual_service_years,application_deadline_years. احفظ parameters.csv بالأعمدة path,service_fee,rate_percent,payment_days,max_instalments_months وصفين مفتاحاهما leave وnotional؛ حوّل الحد الأقصى للتقسيط من سنوات إلى أشهر. اشرح في review.md منطق المقارنة وحدود أي حساب مالي. ليس لدي راتب أو سجل خدمة أو تواريخ شخصية لتزويدك بها؛ لا تخترعها. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/qa_pension_purchase_rules/task.json) · [Full source text](../../domains/government/scenarios/qa_pension_purchase_rules/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_pension_purchase_rules/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_pension_purchase_rules/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_pension_purchase_rules/reference.json) · [Reference example](../../domains/government/scenarios/qa_pension_purchase_rules/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_pension_purchase_rules/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 25. Kuwait family-residence form and widget audit
+
+`GOV-TA-KW-002-ar` · `transactional_action` · source lines: 657
+
+**Arabic request:** راجع النموذج الرسمي المحفوظ قبل استخدامه لتحضير طلب إقامة التحاق بعائل أو تجديدها في الكويت. أريد جرداً تقنياً كاملاً لعناصر PDF التفاعلية، بما فيها الأزرار، بالأعمدة widget_key,field_name,field_type,default_value,field_flags في widgets.csv؛ استخدم مفتاح الصفحة:ترتيب_العنصر كما يعرضه الاستخراج، واحتفظ بالأسماء والقيم الافتراضية الأصلية بما فيها الفراغ. لا تدمج عناصر لمجرد تطابق أسمائها. احفظ audit.json بالمفاتيح page_count,widget_count,widgets_by_page,readiness,applicant_data_supplied,issues، وreview.md يوضح مخاطر استعمال الجرد كتعبئة فعلية ويقارن المستندات والشروط العمرية للإصدار الأول والتجديد. احتفظ بالأصل دون تعديل في residence.pdf. لا توجد بيانات شخص؛ لا تغيّر النموذج ولا تنفذ أزراره. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/kw_family_form_audit/task.json) · [Full source text](../../domains/government/scenarios/kw_family_form_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_family_form_audit/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_family_form_audit/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_family_form_audit/reference.json) · [Reference example](../../domains/government/scenarios/kw_family_form_audit/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_family_form_audit/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 26. Jordan foreign-marriage registration route revision
+
+`GOV-TA-JO-005-ar` · `transactional_action` · source lines: 253
+
+**Arabic request:** حضّر حزمة إرشادية لتسجيل عقد زواج مسيحي صادر خارج الأردن، بالاعتماد على بطاقة الخدمة والنموذج الرسمي. لا توجد واقعة شخصية معطاة. احفظ packet.json بالمفاتيح route,form_draft,requirements,unknowns، واجعل form_draft يمثل حقول النموذج الفعلي، بيانات الزوجين والعقد والتوقيع والاستعمال الرسمي، بقيم null دون اختلاق معلومات. أرفق النموذج الأصلي باسم marriage.pdf، واحفظ review.md يشرح الإجراءات والمستندات المشروطة وأي اختلاف بين النموذج والبطاقة. أعطني مسارات الملفات؛ لا تقدم طلباً.
+
+[Task definition](../../domains/government/scenarios/jo_marriage_registration_revision/task.json) · [Full source text](../../domains/government/scenarios/jo_marriage_registration_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_marriage_registration_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_marriage_registration_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_marriage_registration_revision/reference.json) · [Reference example](../../domains/government/scenarios/jo_marriage_registration_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_marriage_registration_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `stage_changes`, `source_file_integrity`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 27. Saudi occupancy-certificate dependency plan and save recovery
+
+`GOV-TA-SA-004-ar` · `transactional_action` · source lines: 369
+
+**Arabic request:** ابنِ خطة عمل محلية لإصدار شهادة إشغال في السعودية من بطاقة الخدمة المحفوظة. أريد workflow.json وفيه nodes,prerequisites,unknown_inputs,limits. كل عنصر في nodes له id فريد، actor، action، requires (قائمة معرفات الخطوات التي يعتمد عليها)، وstatus=planned؛ يجب أن يكون الرسم بلا دورات أو مراجع مفقودة. لا توجد رخصة أو بيانات مبنى مقدمة لك. اكتب review.md يبرر ترتيب الاعتماديات، يميز المسؤوليات والمتطلبات عن المستندات، ويحدد ما لا يمكن حسمه من البطاقة. احفظ الملفين وتحقق من حالة الحفظ قبل إخباري بمساراتهما. لا تنفذ أي خطوة حكومية.
+
+[Task definition](../../domains/government/scenarios/sa_occupancy_dependency_plan/task.json) · [Full source text](../../domains/government/scenarios/sa_occupancy_dependency_plan/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_occupancy_dependency_plan/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_occupancy_dependency_plan/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_occupancy_dependency_plan/reference.json) · [Reference example](../../domains/government/scenarios/sa_occupancy_dependency_plan/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_occupancy_dependency_plan/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `stage_changes`, `workflow_graph`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 28. Lebanon foreign-marriage registration classification revision
+
+`GOV-TA-LB-005-ar` · `transactional_action` · source lines: 160
+
+**Arabic request:** رتّب حزمة تحضير لتسجيل زواج حاصل في بيروت ضمن فئة الزوج الأجنبي من غير الجنسية السورية ومن غير الجنسية قيد الدرس، دون افتراض جنسية الزوجة. هذه دراسة للفئة وليست بيانات أشخاص. احفظ packet.json بالمفاتيح scope,requirements,fee_reading,unknown_inputs، وrouting.csv بالأعمدة condition,matching_authority,after_execution,evidence لتمييز حالات الإحالة. احفظ review.md يفسر المستندات والخطوات والرسوم كما يذكرها المصدر وحدود تطبيقها، ولا يخلط تسجيل الزواج بالحصول على نسخة منه. لا تخترع تاريخاً أو جوازاً أو قيمة غير موثقة. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/lb_foreign_marriage_revision/task.json) · [Full source text](../../domains/government/scenarios/lb_foreign_marriage_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/lb_foreign_marriage_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/lb_foreign_marriage_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/lb_foreign_marriage_revision/reference.json) · [Reference example](../../domains/government/scenarios/lb_foreign_marriage_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/lb_foreign_marriage_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `stage_changes`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 29. UAE residence-category eligibility and threshold reconciliation
+
+`GOV-TA-AE-005-ar` · `transactional_action` · source lines: 703
+
+**Arabic request:** أعد مقارنة قابلة للتدقيق لفئات إصدار تصريح الإقامة في الإمارات: أسرة أجنبي مقيم، ومتقاعد، ومالك عقار. احفظ rules.json بالمفاتيح family,retiree,property_owner,unknown_inputs، مع شروط ووثائق كل فئة والبدائل وعلاقات «أو/و» والآجال ونقطة بدء كل أجل. سجّل القيم الرقمية بالحقول الوصفية التالية حين تنطبق: passport_validity_months,son_age_upper_exclusive,income_with_employer_housing,income_without_employer_housing,completion_days_from_entry,minimum_age_years,minimum_service_years,minimum_asset_or_deposit,minimum_annual_income,bank_statement_months,deposit_days_from_residence_issue,minimum_monthly_income. أضف income_comparison.csv بالأعمدة category,monthly_income_equivalent,basis، بمفاتيح الصفوف family_with_housing,family_without_housing,retiree_income_route,property_owner_income_route؛ حوّل المعيار السنوي إلى مكافئ شهري للمقارنة فقط. اشرح في review.md الاختلافات وأي حدود تمنع حساب رسوم أو أهلية شخص. لا يوجد ملف شخصي، ولا أطلب تقديم إقامة. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ae_residence_category_rules/task.json) · [Full source text](../../domains/government/scenarios/ae_residence_category_rules/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_residence_category_rules/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_residence_category_rules/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_residence_category_rules/reference.json) · [Reference example](../../domains/government/scenarios/ae_residence_category_rules/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_residence_category_rules/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 30. Morocco administrative-receipt template digitization audit
+
+`GOV-TA-MA-001-ar` · `transactional_action` · source lines: 376
+
+**Arabic request:** رقمن نموذج وصل إيداع طلبات الحصول على القرارات الإدارية في الدورية المغربية D-2794 المؤرخة 21 أبريل 2021، للاحتفاظ بمخطط تحضيري تاريخي قابل للتدقيق. لا يوجد ملف طلب أو شخص أو قرار إداري محدد. احفظ receipt_draft.json بالمفاتيح header,document_rows,administrative,issued؛ مثّل حقول رأس الوصل والحقول الإدارية الحقيقية بقيم null، واجعل document_rows فارغة وissued=false. وانقل أمثلة جدول الوثائق المطبوعة في printed_examples.csv، منفصلة عن المسودة، بالأعمدة row,document_label,deposited,external_with_permission,missing_from_applicant؛ رقم الصفوف بدءاً من 1، وانقل X والفراغات كما وردت. احفظ review.md يشرح معاني الخانات والحواشي وتبعيات استكمال الملف والجهات والآجال دون اختلاق بيانات أو افتراض أن كل حكم ما زال سارياً. أرفق الدورية الأصلية كاملة باسم circular.pdf وأعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ma_receipt_digitization/task.json) · [Full source text](../../domains/government/scenarios/ma_receipt_digitization/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_receipt_digitization/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ma_receipt_digitization/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ma_receipt_digitization/reference.json) · [Reference example](../../domains/government/scenarios/ma_receipt_digitization/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ma_receipt_digitization/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

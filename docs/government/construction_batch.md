@@ -1,6 +1,6 @@
 # Government construction batch
 
-Twenty executable development drafts are registered on `government-domain`. [Tasks 11–20 and their source-backed selection](batch02.md) extend the original batch below. Split allocation is deferred. **[Inspect the task packages and evaluation](tasks.md)**; exact model evidence stays linked from each selected pilot. Human source/Arabic review, semantic grading and admission remain pending.
+Twenty-nine executable development drafts are registered on `government-domain`. [Tasks 11–20 and their source-backed selection](batch02.md) extend the original batch below. [Tasks 22–30](batch03.md) add nine more; Task 21 is explicitly deferred and unregistered. Split allocation is deferred. **[Inspect the task packages and evaluation](tasks.md)**; exact model evidence stays linked from each selected pilot. Human source/Arabic review, semantic grading and admission remain pending.
 
 | Task | Selection rationale | Capability boundary |
 |---|---|---|

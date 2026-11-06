@@ -113,4 +113,4 @@ Task9 [API protocol](../docs/government/restoration_recovery_api.md) and [live r
 
 Task10 [API protocol](../docs/government/consular_birth_api.md) and [live report](../docs/government/consular_birth_live_pilot_01.md) preserve all guide revisions and both delivered user updates. The API adapter retains prior zero/one-turn disclosure and supports two scheduled follow-ups; no government API is added.
 
-For Tasks 11–20: `run_government_workspace_software.py` executes authored controls without an API; `grade_government_workspace.py` consumes a completed human review against frozen inputs; `build_government_corpus.py` rebuilds complete retained text offline. See the [batch guide](../docs/government/batch02.md).
+For Tasks 11–20 and 22–30: `run_government_workspace_software.py` executes authored controls without an API; `grade_government_workspace.py` consumes a completed human review against frozen inputs; `build_government_corpus.py` rebuilds complete retained text offline. See the [batch guide](../docs/government/batch02.md).

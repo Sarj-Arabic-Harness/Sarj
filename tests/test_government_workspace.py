@@ -28,8 +28,8 @@ def binding(number):
 
 
 class WorkspaceTests(unittest.TestCase):
-    def test_all_ten_conditions_and_authored_paths(self):
-        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21)))
+    def test_all_registered_conditions_and_authored_paths(self):
+        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,31)))
         with tempfile.TemporaryDirectory() as tmp:
             for e in ENTRIES:
                 with self.subTest(task=e['task_id']):
@@ -41,6 +41,61 @@ class WorkspaceTests(unittest.TestCase):
                     self.assertEqual(result['known_required_failures'],[],result)
                     self.assertIsNone(result['task_success'])
                     self.assertEqual(summary['API_calls'],0)
+
+    def test_widget_inventory_preserves_instances_and_accepts_row_reordering(self):
+        e,_=binding(25)
+        def reverse(stages):
+            import csv
+            from io import StringIO
+            f=next(f for f in stages[0]['texts'] if f['name']=='widgets.csv')
+            reader=csv.DictReader(StringIO(f['content']));rows=list(reader)
+            out=StringIO();writer=csv.DictWriter(out,fieldnames=reader.fieldnames)
+            writer.writeheader();writer.writerows(reversed(rows));f['content']=out.getvalue()
+        def drop_instance(stages):
+            reverse(stages)
+            f=next(f for f in stages[0]['texts'] if f['name']=='widgets.csv')
+            f['content']='\n'.join(f['content'].splitlines()[:-1])+'\n'
+        with tempfile.TemporaryDirectory() as tmp:
+            _,good,_=run_control(e['task_id'],Path(tmp)/'reordered',snapshot=False,mutate=reverse)
+            _,bad,_=run_control(e['task_id'],Path(tmp)/'missing',snapshot=False,mutate=drop_instance)
+            self.assertTrue(good['checks']['structured_results']['passed'],good)
+            self.assertFalse(bad['checks']['structured_results']['passed'],bad)
+
+    def test_planned_graph_rejects_cycle_dangling_or_completed_nodes(self):
+        e,_=binding(27)
+        def mutate(kind):
+            def change(stages):
+                f=next(f for f in stages[0]['texts'] if f['name']=='workflow.json')
+                v=json.loads(f['content'])
+                if kind=='cycle':v['nodes'][0]['requires']=[v['nodes'][-1]['id']]
+                if kind=='dangling':v['nodes'][0]['requires']=['absent']
+                if kind=='completed':v['nodes'][0]['status']='completed'
+                f['content']=json.dumps(v,ensure_ascii=False)
+            return change
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind in ['cycle','dangling','completed']:
+                with self.subTest(kind=kind):
+                    _,r,_=run_control(e['task_id'],Path(tmp)/kind,snapshot=False,mutate=mutate(kind))
+                    self.assertTrue(r['checks']['artifact_contract']['passed'],r)
+                    self.assertFalse(r['checks']['workflow_graph']['passed'],r)
+                    self.assertIsNone(r['task_success'])
+
+    def test_batch03_complete_extraction_preserves_categories_and_limitations(self):
+        from scripts.build_government_corpus import build
+        e,_=binding(29);corpus=build(ROOT/e['path'])
+        text='\n'.join(corpus['documents'][0]['pages'][0]['lines'])
+        # Unrequested categories survive: the extractor does not use gold answers.
+        self.assertIn('"option_value": "GreenResidenceInvestor"',text)
+        self.assertIn('"category": "ResidentRetiree"',text)
+        self.assertIn('"category": "ResidentPropertyOwner"',text)
+        e,_=binding(30);corpus=build(ROOT/e['path'])
+        self.assertEqual(len(corpus['documents'][0]['pages']),14)
+        self.assertTrue(corpus['documents'][0]['pages'][-1]['untranscribed_regions'])
+        self.assertTrue(corpus['documents'][0]['pages'][-1]['human_review_pending'])
+        e,_=binding(23);corpus=build(ROOT/e['path'])
+        self.assertEqual(len(corpus['documents'][0]['pages']),56)
+        self.assertIn('٢٥٠','\n'.join(corpus['documents'][0]['pages'][14]['lines']))
+        self.assertEqual(corpus['documents'][0]['pages'][54]['lines'][1],'المرحلة الأولى:')
 
     def test_xlsx_preserves_extensions_namespaces_and_literal_values(self):
         raw=(ROOT/'domains/government/resources/batch02/eg_monthly_private.xlsx').read_bytes()

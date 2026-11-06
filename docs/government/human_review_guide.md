@@ -1,5 +1,7 @@
 # Human review of government tasks
 
+Tasks 22–30 have a separate [batch guide](batch03.md) and [source index](batch03_source_index.md). Task 21 is deferred. New source, Arabic, interface and semantic reviews remain pending; authored reference answers are not API outputs.
+
 Use the **[task catalog](tasks.md)** for current construction review and the table below for exact frozen experiments. Read the [evaluation guide](evaluation.md) first. A reference example is an authored proposal, not the model output or an unquestionable official answer.
 
 ## Review the task itself

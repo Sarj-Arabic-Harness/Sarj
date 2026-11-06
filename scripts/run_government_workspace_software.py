@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Authored controls for Tasks 11–20; no API calls or human/model scores.
+"""Authored controls for document-workspace tasks; no API calls or human/model scores.
 
 The private reference chooses control actions only. It is never a tool result
 or evaluated-model input. Passing these controls establishes executable paths
@@ -30,7 +30,7 @@ def save(path,value):
 
 def run_control(task_id,directory,language='ar',*,snapshot=True,mutate=None):
     profile=get_profile(task_id)
-    if profile['task'].get('construction',{}).get('batch')!='government-02':raise ValueError('Not a workspace task')
+    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03'}:raise ValueError('Not a workspace task')
     package=ROOT/profile['package'];module=profile['package'].replace('/','.')
     binding=importlib.import_module(module+'.conditions')
     reference=json.loads((package/'reference_bundle.json').read_text())

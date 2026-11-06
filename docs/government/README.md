@@ -1,12 +1,13 @@
 # Arabic government benchmark
 
-**Twenty executable development tasks across six countries.** The working branch is
+**Twenty-nine executable development tasks across eight countries.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All twenty Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All 29 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Tasks 22–30](batch03.md)** | New task packages, source selection, capability boundaries and validation; Task 21 explicitly deferred. |
 | **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
 | **[Evaluation guide](evaluation.md)** | Automatic checks, human criteria, strict success, Quality and frozen-run grading. |
 | **[Review of the ten tasks](review_10_tasks.md)** | Task-specific strengths, limitations, cleanup findings and the boundary before expanding to 100. |
@@ -14,8 +15,8 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Package layout](package_layout.md) | Where task content, sources, code, evaluation and experiments belong. |
 | **[100-task construction plan](expansion_plan.md)** | Eight-country sourcing policy, varied deliverables, evidence/review gates and evaluation-driven harness development. |
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
-| **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. No new registered tasks. |
-| **[Active Task 21 source resolution](qa_school_qualification/post_publication_access.md)** | Qatar school-premises candidate; network update applied, remaining website-access failures, actual sources retained and public document links/originals needed. Resolve before advancing. |
+| **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. Historical research; qualified sources are now reused by Tasks 22–30. |
+| **[Deferred Task 21 source resolution](qa_school_qualification/post_publication_access.md)** | Qatar school-premises candidate; network update applied, remaining website-access failures, actual sources retained and public document links/originals needed. Deferred by the user on 2026-11-06; not a registered task. |
 | [Coverage matrix](coverage_matrix.md) | Current countries, task families, elicited capabilities and gaps. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
@@ -38,4 +39,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 and `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The twenty registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 29 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

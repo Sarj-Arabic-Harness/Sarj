@@ -18,4 +18,4 @@ categories, table layouts and visual transcriptions cannot safely be flattened
 into one generic verification rule. The generic document tools and inquiry checks
 are already shared in the common runtime/evaluator.
 
-Tasks 11–20 use [workspace.py](workspace.py), [workspace_checks.py](workspace_checks.py), [workspace_conditions.py](workspace_conditions.py) and [workspace_snapshot.py](workspace_snapshot.py). The shared bilingual catalogs expose generic document reads, workbook inspection and actual immutable bundles. No tool reads private expected results. Dependencies: [pinned versions](../../../configs/government-workspace-requirements.txt).
+Tasks 11–20 and 22–30 use [workspace.py](workspace.py), [workspace_checks.py](workspace_checks.py), [workspace_conditions.py](workspace_conditions.py) and [workspace_snapshot.py](workspace_snapshot.py). The shared bilingual catalogs expose generic document reads, workbook inspection and actual immutable bundles. No tool reads private expected results. Dependencies: [pinned versions](../../../configs/government-workspace-requirements.txt).
