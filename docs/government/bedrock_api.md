@@ -6,29 +6,34 @@ Bedrock generates tool requests; only the local registered tools execute them.
 It does not create a Bedrock Agent, enable web search or send government filings.
 Model outputs and automatic checks remain subject to independent human review.
 
-Current setup result: [connection and access check](bedrock_setup.md). The
-adapter's offline tests passed, but AWS rejected Sonnet 5.5 invocation for this
-account. No Bedrock benchmark episode has completed.
+Working account/model combination: **Claude Sonnet 4.6**, invoked through
+`us.anthropic.claude-sonnet-4-6` in `us-east-1`. See the
+[Task 22 paired pilot](bedrock_task22_live_pilot_01.md) for actual native API
+exchanges, artifacts and evaluation caveats. The earlier
+[Sonnet 5.5 access rejection](bedrock_setup.md) remains preserved separately.
 
 ## Configuration and verified model selection
 
 Configure `SARJ_BEDROCK_API_KEY` securely, `SARJ_AWS_REGION=us-east-1`, and
-`SARJ_BEDROCK_MODEL_ID` as an exact model or inference-profile ID. Never put the
+`SARJ_BEDROCK_MODEL_ID=us.anthropic.claude-sonnet-4-6`. Never put the
 key in commands, the repository, request logs or chat. The transport uses a
 Bearer header over verified HTTPS, the inherited proxy, no redirects and no
 automatic retries. It does not read credentials unless live execution is selected.
 
-On 6 November 2026, authenticated non-inference AWS metadata requests confirmed
-that the supplied catalog ID `anthropic.claude-sonnet-5-5` is active but supports
-`INFERENCE_PROFILE` invocation. AWS listed these active system profiles for that
-same foundation model: `us.anthropic.claude-sonnet-5-5` and
-`global.anthropic.claude-sonnet-5-5`. Use the verified US profile explicitly for
-the selected US region. The runner does not silently prepend a prefix, change
-models, resolve a different profile after failure or fall back to OpenAI.
+On 6 November 2026, AWS rejected Sonnet 5.5 as unavailable for this account.
+After the user authorized testing alternatives, metadata discovery identified
+Sonnet 4.6 and its US inference profile. One capped connection request returned
+normally (23 input and 7 output tokens). Candidate testing stopped at that first
+working model; Sonnet 5 and 4.5 were not invoked. The runner does not silently
+prepend a prefix, change models, resolve a different profile after failure or
+fall back to OpenAI. Model selection is recorded before each cohort.
 
-The saved environment may still contain the catalog ID. The explicit `--model`
-below overrides that value for invocation. The profile routes inference within
-its AWS-defined region set; the API destination remains in `us-east-1`.
+The saved environment still contained the old Sonnet 5.5 catalog ID during this
+pilot. The explicit `--model` below overrides it. The configuration tool preserves
+existing saved variable values; changing the default requires editing that value
+in environment settings, saving and publishing. No key replacement is needed.
+The profile routes inference within its AWS-defined region set; the API
+destination remains in `us-east-1`.
 
 Required runtime host: `bedrock-runtime.us-east-1.amazonaws.com`. Read-only model
 and profile discovery uses `bedrock.us-east-1.amazonaws.com`. AWS documentation
@@ -48,19 +53,20 @@ coverage, run two fresh episodes with the same provider, profile and settings:
 
 ```sh
 python3 scripts/run_government_model.py --live --provider bedrock \
-  --model us.anthropic.claude-sonnet-5-5 --region us-east-1 \
+  --model us.anthropic.claude-sonnet-4-6 --region us-east-1 \
   --task-id GOV-TA-KW-001-ar --tool-language ar \
   --timeout 180 --max-output-tokens 16384 --prompt-cache 5m
 python3 scripts/run_government_model.py --live --provider bedrock \
-  --model us.anthropic.claude-sonnet-5-5 --region us-east-1 \
+  --model us.anthropic.claude-sonnet-4-6 --region us-east-1 \
   --task-id GOV-TA-KW-001-ar --tool-language en \
   --timeout 180 --max-output-tokens 16384 --prompt-cache 5m
 ```
 
-These commands are not evidence that these episodes have run. Do not combine one
-Bedrock condition with an earlier OpenAI condition as a matched pair. A matched
-pilot for Tasks 22–30 requires 18 fresh Bedrock episodes. Different providers may
-use different tokenizers, reasoning defaults, filtering and tool-use behavior.
+Use the linked pilot report for the exact retained results, rather than treating
+these example commands as execution evidence. Do not combine one Bedrock condition
+with an earlier OpenAI condition as a matched pair. A matched pilot for Tasks 22–30
+requires 18 Bedrock episodes using the same model/settings. Different providers
+may use different tokenizers, reasoning defaults, filtering and tool-use behavior.
 
 ## Protocol and evidence
 
@@ -116,8 +122,9 @@ effective tariff, credit eligibility or the invoice amount.
 
 The user's pricing screenshot listed Sonnet 5.5 rates of $2/M ordinary input,
 $10/M output, $2.50/M 5-minute cache writes, $4/M 1-hour cache writes and $0.10/M
-cache reads. These are a supplied planning reference, not proof of account,
-region/profile pricing or available promotional credit. AWS budgets notify;
+cache reads. These Sonnet 5.5 prices must not be reused as Sonnet 4.6 prices.
+They are a supplied planning reference, not proof of account, region/profile
+pricing or available promotional credit. AWS budgets notify;
 they do not guarantee that inference stops at credit exhaustion.
 
 Official protocol references checked during integration:

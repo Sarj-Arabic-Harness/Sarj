@@ -1,5 +1,9 @@
 # Bedrock integration and account-access check
 
+Historical Sonnet 5.5 check. The subsequent authorized alternative,
+[Sonnet 4.6, worked](bedrock_task22_live_pilot_01.md); the original denial below
+has not been overwritten or relabelled.
+
 Recorded 6 November 2026. Adapter source commit:
 `ab34739` (`government-domain`).
 

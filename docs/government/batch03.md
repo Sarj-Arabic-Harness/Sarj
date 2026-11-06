@@ -28,6 +28,11 @@ Three authored, consequential changes are delivered only after the first committ
 
 ## Evidence and citation method
 
+A subsequent [Bedrock Sonnet 4.6 pilot of Task 22](bedrock_task22_live_pilot_01.md)
+checks the provider integration in both tool-language conditions. It is a
+separate model cohort; its findings do not replace the earlier OpenAI runs or
+constitute a completed semantic review.
+
 Use the [source index](batch03_source_index.md) and [capture/selection record](batch03_sources.json). All originals are real official documents or responses with hashes. Blocked pages, thin error responses and damaged new Moroccan table extractions were excluded as task evidence. The Saudi task’s linked manual remains unavailable; the task is limited to the complete card. Qatar’s licensing manual has two entire-page transcriptions checked against original pixels, and still needs independent Arabic review.
 
 Every source page/body is exposed through generic list/search/read tools. The Kuwait inventory is extracted from every actual widget; repeated field names are retained. UAE category associations come from all select values and matching HTML classes, including categories outside the question. No answer-selected evidence list is given to the evaluated model. It chooses both its claims and supporting page/line ranges.
