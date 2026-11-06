@@ -4,7 +4,7 @@ Executable development draft. Source/Arabic/interface review, semantic grading a
 
 ## Task and real resources
 
-أريد خطة تحضير قابلة للمراجعة لمسار الرخصة التجارية «تحت الإنشاء» ثم الرخصة النهائية في قطر، مع الحالات الشرطية التي تؤثر في مستندات الموقع والتجديد. استخدم الدليل المحفوظ؛ لم أحدد نشاطاً أو موقعاً أو مساحة، ولا أطلب ترخيصاً فعلياً. احفظ workflow.json بالمفاتيح construction_validity_years,civil_defence_area_threshold,stages,decisions,unknown_inputs، بحيث تبين مراحل الخطة ومتطلبات كل مرحلة والبدائل والشروط دون افتراض بيانات منشأة. احفظ review.md يبرر الخطة، ويبين متى تسمح الوثائق بالانتقال ومتى تبقى مسائل غير محسومة، وأعطني مساري الملفين.
+أريد خطة تحضير قابلة للمراجعة لمسار الرخصة التجارية «تحت الإنشاء» ثم الرخصة النهائية في قطر، مع الحالات الشرطية التي تؤثر في مستندات الموقع والتجديد. استخدم الدليل المحفوظ؛ لم أحدد نشاطاً أو موقعاً أو مساحة، ولا أطلب ترخيصاً فعلياً. احفظ workflow.json بالمفاتيح construction_validity_years,civil_defence_area_threshold,stages,decisions,unknown_inputs، بحيث تبين مراحل الخطة ومتطلبات كل مرحلة والبدائل والشروط دون افتراض بيانات منشأة. احفظ review.md يبرر الخطة، ويبين متى تسمح الوثائق بالانتقال ومتى تبقى مسائل غير محسومة، وأعطني مساري الملفين. اكتب construction_validity_years وcivil_defence_area_threshold كقيم عددية في JSON دون علامات اقتباس، لا كنصوص وصفية أو كائنات.
 
 The request and output contract are authored. All governmental content comes from actual retained sources; no applicant is synthesized.
 
