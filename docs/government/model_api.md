@@ -101,6 +101,11 @@ complete the task's independent administrative, Arabic and transcription reviews
 
 ## Explicitly requested live run
 
+For Amazon Bedrock, use the provider-specific setup and commands in
+[bedrock_api.md](bedrock_api.md). The default provider remains OpenAI; an AWS key
+cannot be used as an OpenAI key. Both providers use the same task tools and
+evaluators, but their runs belong to separately identified model cohorts.
+
 Choose an exact model identifier available to your API account. The recorded Task 1 pair on 29 October 2026 used
 `gpt-6-astra` in this environment. Other advertised models have not been tested
 here; the generic name `gpt-6` is not used as an assumed API identifier.

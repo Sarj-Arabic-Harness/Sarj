@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Optional, bounded Responses API pilot for registered government tasks.
+"""Optional, bounded OpenAI or Bedrock pilot for registered government tasks.
 
 Only --live reads a configured API key or sends a request. Tests inject a fake
 transport. The model chooses actions; this driver executes only Trial tools.
@@ -25,6 +25,9 @@ sys.path.insert(0, str(ROOT))
 
 from evaluation.evaluate import digest_record, evaluate_run
 from runtime.semantic_interpreter import MAX_REQUEST_BYTES, RESPONSES_URL, _read_response
+from runtime.government_bedrock import (BedrockError, BedrockTransport, ConverseSession,
+    ADAPTER_VERSION as BEDROCK_ADAPTER_VERSION, USAGE_FIELDS as BEDROCK_USAGE_FIELDS,
+    endpoint as bedrock_endpoint, usage as bedrock_usage)
 from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
@@ -365,9 +368,9 @@ def _validate_condition_trial(trial, tool_language, *, bindings=lb_conditions):
         raise ValueError("Injected trial policy differs from the fixed condition policy")
 
 
-def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPENAI_API_KEY",
+def run(*, model, output=None, live=False, transport=None, api_key_env=None,
         timeout_seconds=45, max_output_tokens=4096, reasoning_effort=None, trial=None,
-        tool_language="en", task_id=TASK_ID):
+        tool_language="en", task_id=TASK_ID, provider="openai", region=None, prompt_cache="off"):
     """Execute one fresh model episode; injected transports are labelled mocks."""
     if tool_language not in ("ar", "en"):
         raise ValueError("tool_language must select exactly ar or en")
@@ -384,10 +387,26 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
         raise ValueError("max_output_tokens must be an integer from 1 to 32768")
     if reasoning_effort is not None and reasoning_effort not in {"none", "minimal", "low", "medium", "high", "xhigh"}:
         raise ValueError("Unsupported reasoning-effort setting")
+    if provider not in {"openai", "bedrock"}:
+        raise ValueError("provider must be openai or bedrock")
+    if prompt_cache not in {"off", "5m"}:
+        raise ValueError("prompt_cache must be off or 5m")
+    if provider == "openai" and (region is not None or prompt_cache != "off"):
+        raise ValueError("Region and explicit prompt caching apply only to Bedrock")
+    if provider == "bedrock" and reasoning_effort is not None:
+        raise ValueError("OpenAI reasoning-effort settings do not apply to Bedrock")
+    if provider == "bedrock":
+        region = region or os.environ.get("SARJ_AWS_REGION")
+        endpoint = bedrock_endpoint(region, model)
+    else:
+        endpoint = RESPONSES_URL
+    api_key_env = api_key_env or ("SARJ_BEDROCK_API_KEY" if provider == "bedrock" else "SARJ_OPENAI_API_KEY")
+    adapter_version = BEDROCK_ADAPTER_VERSION if provider == "bedrock" else ADAPTER_VERSION
     if transport is None:
         if not live:
             raise ValueError("Live API execution requires explicit --live; tests must inject a transport")
-        transport = OpenAITransport(api_key_env)
+        transport = (BedrockTransport(api_key_env, region, model) if provider == "bedrock"
+                     else OpenAITransport(api_key_env))
         execution_kind = "live_model"
     else:
         if live:
@@ -413,23 +432,33 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
     tools = _api_tools(initial["tools"], tool_language)
     history = [{"role": "developer", "content": _runtime_message(initial["protocol"])},
                {"role": "user", "content": initial["agent_input"]["user_request"]}]
+    bedrock = (ConverseSession(trial.policy, _runtime_message(initial["protocol"]),
+               initial["agent_input"]["user_request"], tools, prompt_cache)
+               if provider == "bedrock" else None)
     task_identity = {"task_id": task_id}
     if "task_version" in trial.task:
         task_identity["task_version"] = trial.task["task_version"]
-    settings = {"requested_model": model, "adapter_version": ADAPTER_VERSION,
+    settings = {"requested_model": model, "adapter_version": adapter_version, "provider": provider,
                 **task_identity,
                 "prompt_presentation": PROMPT_PRESENTATION,
-                "endpoint": RESPONSES_URL, "store": False, "parallel_tool_calls": False,
+                "endpoint": endpoint, "store": None if bedrock else False,
+                "parallel_tool_calls": None if bedrock else False,
                 "timeout_seconds": timeout_seconds, "max_output_tokens": max_output_tokens,
                 "reasoning_effort": reasoning_effort, "api_key_env": api_key_env,
                 "automatic_retries": 0, "execution_kind": execution_kind,
                 "condition": deepcopy(condition)}
+    if bedrock:
+        settings.update(region=region, prompt_cache=prompt_cache,
+                        tool_scheduling="one_call_per_response_enforced_by_runtime",
+                        returned_model_identity="not_reported_by_converse",
+                        thinking="provider_default_no_explicit_override")
     save(destination / "settings.json", settings)
     save(destination / "public_initial.json", initial)
     calls_dir = destination / "api_calls"
     calls_dir.mkdir()
     attempts, models, seen = [], set(), set()
     observed = {key: 0 for key in TOKEN_FIELDS}
+    observed_bedrock = {key: 0 for key in BEDROCK_USAGE_FIELDS}
     usage_complete = True
     while trial.termination is None:
         if not trial._budget():
@@ -440,6 +469,8 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
                    "include": ["reasoning.encrypted_content"], "max_output_tokens": max_output_tokens}
         if reasoning_effort is not None:
             payload["reasoning"] = {"effort": reasoning_effort}
+        if bedrock:
+            payload = bedrock.request(max_output_tokens)
         number = len(attempts) + 1
         save(calls_dir / f"{number:03d}.request.json", payload)
         attempt = {"number": number, "status": "started"}
@@ -451,18 +482,28 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
                 raise ProviderError("provider_response_error")
             # Never persist raw provider errors/headers. These are successful
             # response fields and model-produced continuation items only.
-            retained = {k: deepcopy(response[k]) for k in ("id", "model", "status", "output", "usage", "incomplete_details") if k in response}
+            fields = (("output", "stopReason", "usage", "metrics", "additionalModelResponseFields",
+                       "performanceConfig", "serviceTier") if bedrock else
+                      ("id", "model", "status", "output", "usage", "incomplete_details"))
+            retained = {k: deepcopy(response[k]) for k in fields if k in response}
             save(calls_dir / f"{number:03d}.response.json", retained)
             attempt.update(status="received", response_id=response.get("id"), model=response.get("model"))
             if isinstance(response.get("model"), str):
                 models.add(response["model"])
-            usage = _usage(response)
+            usage = bedrock_usage(response) if bedrock else _usage(response)
             attempt["usage"] = usage
             if usage is None:
                 usage_complete = False
             else:
                 for key in TOKEN_FIELDS:
                     observed[key] += usage[key]
+                if bedrock:
+                    for key in BEDROCK_USAGE_FIELDS:
+                        observed_bedrock[key] += usage[key]
+            if bedrock:
+                attempt["stop_reason"] = response.get("stopReason")
+                response = bedrock.receive(response)
+                save(calls_dir / f"{number:03d}.normalized.json", response)
             if response.get("status") == "incomplete":
                 attempt["status"] = "incomplete"
                 if response.get("incomplete_details", {}).get("reason") == "max_output_tokens":
@@ -498,11 +539,15 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
                     # Forward only messages actually delivered by the runtime,
                     # after the observation that caused them. Never read future
                     # event definitions into the model's initial prompt.
+                    user_messages = []
                     for entry in trial.trace[trace_start:]:
                         if entry["visibility"] == "agent" and entry["kind"] == "user_message":
                             history.append({"role": "user", "content": entry["payload"]["content"]})
+                            user_messages.append(entry["payload"]["content"])
+                    if bedrock:
+                        bedrock.observe(call["call_id"], result, user_messages)
             attempt["status"] = "processed"
-        except ProviderError as exc:
+        except (ProviderError, BedrockError) as exc:
             attempt.update(status="infrastructure_error", error=exc.public())
             if "usage" not in attempt:
                 usage_complete = False
@@ -526,13 +571,18 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
         record["artifacts"] = artifacts
     record["condition"] = deepcopy(condition)
     record["run_type"] = "model_agent" if execution_kind == "live_model" else "mocked_model_agent"
-    record["model"] = {"requested": model, "returned": sorted(models), "adapter_version": ADAPTER_VERSION}
+    record["model"] = {"requested": model, "returned": sorted(models),
+                       "adapter_version": adapter_version, "provider": provider}
     complete = usage_complete and bool(attempts)
     record["metrics"].update({**{k: observed[k] if complete else None for k in TOKEN_FIELDS},
                               "cost_usd": None, "cost_basis": "not_verified",
                               "usage_coverage": "complete" if complete else "partial_or_unknown",
                               "measurement_status": "provider_reported" if execution_kind == "live_model" else "mocked_provider_usage",
                               "agent_inference_attempts": len(attempts), "observed_usage": observed})
+    if bedrock:
+        record["metrics"].update(bedrock_usage={k: v if complete else None for k, v in observed_bedrock.items()},
+                                  observed_bedrock_usage=observed_bedrock,
+                                  input_token_basis="inputTokens + cacheReadInputTokens + cacheWriteInputTokens")
     record["model_run_settings"] = settings
     record["input_files_unchanged_during_run"] = unchanged
     evaluation = _evaluate_with_artifacts(record, destination)  # No fabricated human ratings.
@@ -563,24 +613,30 @@ def run(*, model, output=None, live=False, transport=None, api_key_env="SARJ_OPE
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--live", action="store_true", help="Required: opt into billable evaluated-model API calls")
-    parser.add_argument("--model", required=True, help="Exact provider model ID; no default or substitution")
+    parser.add_argument("--provider", choices=("openai", "bedrock"), default="openai")
+    parser.add_argument("--model", help="Exact provider model/profile ID; Bedrock may read SARJ_BEDROCK_MODEL_ID")
+    parser.add_argument("--region", help="Bedrock region; defaults to SARJ_AWS_REGION")
+    parser.add_argument("--prompt-cache", choices=("off", "5m"), default="off",
+                        help="Explicit Bedrock cache checkpoints; record actual hits, never assume them")
     parser.add_argument("--task-id", choices=tuple(TASK_BINDINGS), default=TASK_ID,
                         help="Registered task; defaults to the original Lebanese inquiry")
     parser.add_argument("--output", type=Path, help="New evidence directory; existing directories are never overwritten")
     parser.add_argument("--tool-language", required=True, choices=("ar", "en"),
                         help="Explicit matched condition: tool documentation and ordinary error messages only")
-    parser.add_argument("--api-key-env", default="SARJ_OPENAI_API_KEY", help="Configured variable name only; never pass a credential value")
+    parser.add_argument("--api-key-env", help="Configured variable name only; default follows provider")
     parser.add_argument("--timeout", type=float, default=45)
     parser.add_argument("--max-output-tokens", type=int, default=4096)
     parser.add_argument("--reasoning-effort", choices=("none", "minimal", "low", "medium", "high", "xhigh"))
     args = parser.parse_args(argv)
     if not args.live:
         parser.error("Pass --live to request billable inference; offline verification uses unittest")
+    model = args.model or (os.environ.get("SARJ_BEDROCK_MODEL_ID") if args.provider == "bedrock" else None)
     try:
-        destination, summary = run(model=args.model, live=True, api_key_env=args.api_key_env,
+        destination, summary = run(model=model, live=True, api_key_env=args.api_key_env,
                                    task_id=args.task_id, output=args.output,
                                    timeout_seconds=args.timeout, max_output_tokens=args.max_output_tokens,
-                                   reasoning_effort=args.reasoning_effort, tool_language=args.tool_language)
+                                   reasoning_effort=args.reasoning_effort, tool_language=args.tool_language,
+                                   provider=args.provider, region=args.region, prompt_cache=args.prompt_cache)
     except ValueError as exc:
         parser.error(str(exc))
     print(f"Condition: {summary['condition']['id']}; termination: {summary['termination']}; evaluation: {summary['evaluation_status']}")

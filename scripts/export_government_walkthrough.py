@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render retained Responses exchanges without inference or task reconstruction."""
+"""Render retained OpenAI/Bedrock exchanges without inference or reconstruction."""
 from __future__ import annotations
 
 import argparse
@@ -122,6 +122,8 @@ def export(run_dir, output=None):
     if (not isinstance(attempts, list) or not attempts or
             not isinstance(record, dict) or not isinstance(settings, dict)):
         raise EvidenceError("Expected completed attempt metadata, record and settings objects")
+    if settings.get("provider") == "bedrock":
+        return _export_bedrock(run_dir, destination, attempts, record, settings)
     request_files = sorted((run_dir / "api_calls").glob("*.request.json"))
     expected_names = [f"{n:03d}.request.json" for n in range(1, len(attempts) + 1)]
     if [p.name for p in request_files] != expected_names:
@@ -210,6 +212,76 @@ def export(run_dir, output=None):
     }), "The private run record may contain tool results generated after the last API request. "
           "They are not shown here as model-observed unless they appear in a retained request. "
           "Consult the run's pending evaluation and saved artifacts separately; this walkthrough assigns no grade.\n"]
+    lines += _artifact_links(run_dir, record)
+    destination.write_text("\n".join(lines), encoding="utf-8")
+    return destination
+
+
+def _without_cache(messages):
+    return [{**message, "content": [part for part in message["content"] if "cachePoint" not in part]}
+            for message in messages]
+
+
+def _export_bedrock(run_dir, destination, attempts, record, settings):
+    """Show actual Converse bodies, never label normalized actions as API input."""
+    requests = sorted((run_dir / "api_calls").glob("*.request.json"))
+    if [p.name for p in requests] != [f"{n:03d}.request.json" for n in range(1, len(attempts) + 1)]:
+        raise EvidenceError("Request logs must correspond to contiguous numbered attempts")
+    lines = [f"# Exact Bedrock Converse walkthrough — {record['task']['task_id']}\n",
+             "Generated only from retained native request/response JSON. Normalized action files are "
+             "an internal dispatcher representation, not the API payload. No inference was rerun.\n",
+             "## Recorded settings\n", _block(settings),
+             "Converse does not report a served model ID. The requested model/profile is recorded; "
+             "it is not presented as a returned identifier. Earlier messages are resubmitted on every call. "
+             "Cache markers affect storage, not task instructions. No human correctness grade is supplied.\n"]
+    previous = previous_response = None
+    for number, path in enumerate(requests, 1):
+        request, attempt = _read(path), attempts[number - 1]
+        if not isinstance(attempt, dict) or attempt.get("number") != number:
+            raise EvidenceError("Attempt numbers do not match request files")
+        messages = request.get("messages")
+        if (not isinstance(messages, list) or not messages or
+                any(not isinstance(m, dict) or not isinstance(m.get("content"), list) or
+                    m.get("role") not in {"user", "assistant"} or
+                    any(not isinstance(p, dict) for p in m["content"]) for m in messages) or
+                not isinstance(request.get("system"), list) or not isinstance(request.get("toolConfig"), dict)):
+            raise EvidenceError("Malformed native Converse request")
+        prefix = 0
+        if previous is not None:
+            prefix = len(previous["messages"])
+            if _without_cache(messages[:prefix]) != _without_cache(previous["messages"]):
+                raise EvidenceError("Later Bedrock request rewrites earlier conversation")
+            prior_message = (previous_response or {}).get("output", {}).get("message")
+            if not prior_message or messages[prefix:prefix + 1] != [prior_message]:
+                raise EvidenceError("Bedrock history does not retain preceding provider output")
+        response_path = path.with_name(f"{number:03d}.response.json")
+        response = _read(response_path) if response_path.is_file() else None
+        if response is None and attempt.get("status") not in {"started", "infrastructure_error"}:
+            raise EvidenceError("A received attempt is missing its native response")
+        lines += [f"## API call {number}\n", f"[Full submitted request](api_calls/{path.name})" +
+                  (f" · [Native provider response](api_calls/{response_path.name})\n" if response is not None
+                   else " · No provider response retained.\n"),
+                  "### Request configuration\n", _block({k: v for k, v in request.items()
+                       if k not in {"system", "toolConfig", "messages"}})]
+        for key, title in (("system", "Exact system instructions"), ("toolConfig", "Exact offered tools")):
+            if previous is None or request[key] != previous[key]:
+                lines += [f"### {title}\n", _block(request[key])]
+        lines += ["### New input messages\n",
+                  f"{prefix} earlier messages retained; only cache markers may move. "
+                  "The full request link includes every message and every cache marker.\n",
+                  _block(messages[prefix:]), "### Attempt outcome\n", _block(attempt)]
+        if response is not None:
+            lines += ["### Native model response and token usage\n", _block(response)]
+            message = response.get("output", {}).get("message", {})
+            texts = [b["text"] for b in message.get("content", []) if isinstance(b.get("text"), str)]
+            if texts:
+                lines += ["### Model text, verbatim\n", "\n\n".join(texts)]
+        previous, previous_response = request, response
+    lines += ["## Recorded episode outcome\n", _block({"termination": record.get("termination"),
+               "usage": record.get("metrics"), "input_files_unchanged_during_run":
+               record.get("input_files_unchanged_during_run")}),
+               "Tool results are model-observed only if present in a submitted request. "
+               "Automatic checks do not replace semantic human review.\n"]
     lines += _artifact_links(run_dir, record)
     destination.write_text("\n".join(lines), encoding="utf-8")
     return destination
