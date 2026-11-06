@@ -6,6 +6,10 @@ Bedrock generates tool requests; only the local registered tools execute them.
 It does not create a Bedrock Agent, enable web search or send government filings.
 Model outputs and automatic checks remain subject to independent human review.
 
+Current setup result: [connection and access check](bedrock_setup.md). The
+adapter's offline tests passed, but AWS rejected Sonnet 5.5 invocation for this
+account. No Bedrock benchmark episode has completed.
+
 ## Configuration and verified model selection
 
 Configure `SARJ_BEDROCK_API_KEY` securely, `SARJ_AWS_REGION=us-east-1`, and
