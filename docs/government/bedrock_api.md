@@ -12,6 +12,8 @@ Working account/model combination: **Claude Sonnet 4.6**, invoked through
 exchanges, artifacts and evaluation caveats. The earlier
 [Sonnet 5.5 access rejection](bedrock_setup.md) remains preserved separately.
 
+[Tasks 23–30 results and unresolved Task 30 AR infrastructure](bedrock_tasks23_30_live_pilot.md) preserve all native exchanges, retries selected for infrastructure only, actual files and blank reviews.
+
 ## Configuration and verified model selection
 
 Configure `SARJ_BEDROCK_API_KEY` securely, `SARJ_AWS_REGION=us-east-1`, and

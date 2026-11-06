@@ -1,5 +1,7 @@
 # Run outputs
 
+For **Tasks 23–30**, the [Bedrock pilot report](../docs/government/bedrock_tasks23_30_live_pilot.md) links all 16 selected conditions and every interrupted attempt. Task 30 AR remains infrastructure-blocked; full outputs and blank reviews are preserved for the other conditions.
+
 For the latest **Task 22** evidence, use the [completion and review report](../docs/government/task22_completion.md). It preserves the fresh matched Bedrock pair, both saved stages, automatic failures and blank human reviews separately from older cohorts.
 
 For **government Tasks 22–30**, start with the [pilot navigation](../docs/government/batch03_live_pilot.md) for full saved artifacts and exact calls. The [separate batch archive](../docs/government/batch03_archive.json) preserves 18 API trial records, 18 authored controls and validation. Two trials have normal finals; sixteen were blocked by exhausted API credit. The historical manifest below still covers Tasks 1–20.

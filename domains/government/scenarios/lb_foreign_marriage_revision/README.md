@@ -1,5 +1,7 @@
 # Task 28: Lebanon foreign-marriage registration classification revision
 
+[Latest Bedrock API outputs and review templates](../../../../docs/government/bedrock_tasks23_30_live_pilot.md). Human review remains pending.
+
 Executable development draft. Source/Arabic/interface review, semantic grading and benchmark admission remain **pending**. Split allocation is deferred.
 
 ## Task and real resources

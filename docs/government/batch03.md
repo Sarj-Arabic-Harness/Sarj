@@ -28,6 +28,8 @@ Three authored, consequential changes are delivered only after the first committ
 
 ## Evidence and citation method
 
+The [Tasks 23–30 Bedrock pilot](bedrock_tasks23_30_live_pilot.md) now retains 10 final responses, five protocol failures and one still-blocked Arabic condition (Task 30). All 16 conditions were attempted; this does not constitute human approval or full API completion for Task 30.
+
 Task 22 now has a [completed construction check and fresh paired Bedrock pilot](task22_completion.md), with both normal finals and all model failures retained. Independent review remains pending.
 
 An earlier [Bedrock Sonnet 4.6 pilot of Task 22](bedrock_task22_live_pilot_01.md)
