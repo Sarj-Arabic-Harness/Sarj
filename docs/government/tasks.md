@@ -65,16 +65,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 58. [Lebanon foreign death registration and archival-copy routing](../../domains/government/scenarios/lb_foreign_death_record_routes/README.md) | GOV-F03 | 2 / 2 | 7 / 4 | [Outputs and reviews](../../docs/government/batch06_live_pilot.md) |
 | 59. [Saudi entity-to-VAT-group registration and verification boundaries](../../domains/government/scenarios/sa_vat_group_scope_revision/README.md) | GOV-F03 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/task59_contract_followup.md) |
 | 60. [Egypt real-estate tax submission, payment and clearance plan](../../domains/government/scenarios/eg_property_portal_recovery_plan/README.md) | GOV-F03 | 1 / 31 | 8 / 4 | [Outputs and reviews](../../docs/government/batch06_live_pilot.md) |
-| 61. [Morocco social-support routes and dated benefit claims](../../domains/government/scenarios/ma_social_support_temporal_guidance/README.md) | GOV-F01 | 3 / 3 | 6 / 4 | Not run |
-| 62. [Jordan first family-book service and replacement-form audit](../../domains/government/scenarios/jo_family_book_form_audit/README.md) | GOV-F01 | 2 / 2 | 7 / 4 | Not run |
-| 63. [Egypt VAT-refund production equation and export-allocation audit](../../domains/government/scenarios/eg_vat_refund_production_audit/README.md) | GOV-F03 | 1 / 31 | 6 / 4 | Not run |
-| 64. [UAE education supplies, transport and funding VAT guidance](../../domains/government/scenarios/ae_education_vat_guidance/README.md) | GOV-F01 | 1 / 26 | 6 / 4 | Not run |
-| 65. [UAE VAT administrative-exception eligibility and scope routing](../../domains/government/scenarios/ae_vat_administrative_exception_routing/README.md) | GOV-F01 | 1 / 18 | 7 / 4 | Not run |
-| 66. [Kuwait civil-defence volunteer form and eligibility audit](../../domains/government/scenarios/kw_civil_defence_volunteer_form_audit/README.md) | GOV-F01 | 1 / 1 | 6 / 4 | Not run |
-| 67. [Lebanon divorced and widowed civil-record reinstatement source audit](../../domains/government/scenarios/lb_women_record_reinstatement_audit/README.md) | GOV-F01 | 1 / 1 | 6 / 4 | Not run |
-| 68. [Qatar Kawader registration, reactivation and nomination lifecycle](../../domains/government/scenarios/qa_kawader_lifecycle_revision/README.md) | GOV-F03 | 4 / 4 | 8 / 4 | Not run |
-| 69. [Saudi public-benefit donor VAT refund conditions and application sequence](../../domains/government/scenarios/sa_public_benefit_donor_refund_guidance/README.md) | GOV-F01 | 2 / 26 | 6 / 4 | Not run |
-| 70. [UAE private tax clarification eligibility, fees and reliance boundaries](../../domains/government/scenarios/ae_private_tax_clarification_guidance/README.md) | GOV-F01 | 1 / 27 | 7 / 4 | Not run |
+| 61. [Morocco social-support routes and dated benefit claims](../../domains/government/scenarios/ma_social_support_temporal_guidance/README.md) | GOV-F01 | 3 / 3 | 6 / 4 | [Outputs and reviews](../../docs/government/task61_contract_correction.md) |
+| 62. [Jordan first family-book service and replacement-form audit](../../domains/government/scenarios/jo_family_book_form_audit/README.md) | GOV-F01 | 2 / 2 | 7 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 63. [Egypt VAT-refund production equation and export-allocation audit](../../domains/government/scenarios/eg_vat_refund_production_audit/README.md) | GOV-F03 | 1 / 31 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 64. [UAE education supplies, transport and funding VAT guidance](../../domains/government/scenarios/ae_education_vat_guidance/README.md) | GOV-F01 | 1 / 26 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 65. [UAE VAT administrative-exception eligibility and scope routing](../../domains/government/scenarios/ae_vat_administrative_exception_routing/README.md) | GOV-F01 | 1 / 18 | 7 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 66. [Kuwait civil-defence volunteer form and eligibility audit](../../domains/government/scenarios/kw_civil_defence_volunteer_form_audit/README.md) | GOV-F01 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 67. [Lebanon divorced and widowed civil-record reinstatement source audit](../../domains/government/scenarios/lb_women_record_reinstatement_audit/README.md) | GOV-F01 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 68. [Qatar Kawader registration, reactivation and nomination lifecycle](../../domains/government/scenarios/qa_kawader_lifecycle_revision/README.md) | GOV-F03 | 4 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 69. [Saudi public-benefit donor VAT refund conditions and application sequence](../../domains/government/scenarios/sa_public_benefit_donor_refund_guidance/README.md) | GOV-F01 | 2 / 26 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
+| 70. [UAE private tax clarification eligibility, fees and reliance boundaries](../../domains/government/scenarios/ae_private_tax_clarification_guidance/README.md) | GOV-F01 | 1 / 27 | 7 / 4 | [Outputs and reviews](../../docs/government/task70_transport_followup.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1042,7 +1042,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/task61_contract_correction.md) use frozen commit `d821f636056e6058be4f74653ac20ad561a1b5ac`. Grade those runs with that captured code, not the current refactor.
 
 ### 62. Jordan first family-book service and replacement-form audit
 
@@ -1058,7 +1058,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 63. Egypt VAT-refund production equation and export-allocation audit
 
@@ -1074,7 +1074,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 64. UAE education supplies, transport and funding VAT guidance
 
@@ -1090,7 +1090,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 65. UAE VAT administrative-exception eligibility and scope routing
 
@@ -1106,7 +1106,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 66. Kuwait civil-defence volunteer form and eligibility audit
 
@@ -1122,7 +1122,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 67. Lebanon divorced and widowed civil-record reinstatement source audit
 
@@ -1138,7 +1138,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 68. Qatar Kawader registration, reactivation and nomination lifecycle
 
@@ -1154,7 +1154,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 69. Saudi public-benefit donor VAT refund conditions and application sequence
 
@@ -1170,7 +1170,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 ### 70. UAE private tax clarification eligibility, fees and reliance boundaries
 
@@ -1186,6 +1186,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/task70_transport_followup.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

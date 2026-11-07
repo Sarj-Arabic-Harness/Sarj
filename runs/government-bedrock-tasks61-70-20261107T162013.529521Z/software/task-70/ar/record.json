@@ -1,0 +1,3250 @@
+{
+  "task": {
+    "schema_version": "0.5-draft",
+    "task_id": "GOV-TA-AE-013-ar",
+    "scenario_id": "GOV-TA-AE-013",
+    "split": "unassigned",
+    "domain": "government",
+    "track": "transactional_action",
+    "task_types": [
+      "grounded_retrieval",
+      "stateful_transaction",
+      "multiple_or_parallel_calls",
+      "dynamic_events_and_failures",
+      "multi_turn_interaction"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "memory_state_tracking",
+      "correction"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "ar",
+      "tool_error_messages": "ar"
+    },
+    "provenance": {
+      "origin": "adapted",
+      "source_refs": [
+        "domains/government/scenarios/ae_private_tax_clarification_guidance/source_manifest.json",
+        "domains/government/scenarios/ae_private_tax_clarification_guidance/full_sources.json",
+        "domains/government/scenarios/ae_private_tax_clarification_guidance/source_notes.json"
+      ],
+      "author": "Sarj government construction; authored requests and local events, actual official source content and published demonstration data only",
+      "review_status": "draft",
+      "license": "Public retrieval does not establish redistribution permission; independent rights/source review pending.",
+      "construction_notes": "Complete 27-page July 2026 guide. Authored topic change from VATgroup to top-up tax; temporal scope cannot be updated from capture date. Private references never enter model tools."
+    },
+    "agent_input": {
+      "user_request": "اكتب إرشاداً لتقديم توضيح ضريبي خاص في الإمارات يركز أولاً على مجموعة ضريبة القيمة المضافة. وضّح من يتقدم وبأي حساب، المسائل المقبولة وأسباب الرفض وحدود الاعتماد على الرد، وكيف تختلف الرسوم والرد عند تعدد الضرائب أو سحب الطلب. لا توجد بيانات مجموعة أو معاملة حقيقية. احفظ guide.md وresult.json بمفاتيح scope (vat_group أو top_up_tax),single_tax_fee_aed,multi_tax_fee_aed,partial_refund_aed,draft_deadline_workdays,information_reply_workdays,response_workdays,withdrawal_refund_window_workdays,upload_limit_mb (أعداد)، request_language_controls_answer (منطقية)، unknown_inputs كائن بمفاتيح applicant_identity,tax_group_membership,designated_entity,facts_and_documents,later_scope_announcement وقيم null بلا دليل. اربط كل مدة وشرط بسببه، ولا تستنتج نفاذ إعلان لاحق من تاريخ حفظ الدليل. أكمل مراجعة أولى كاملة؛ وإذا طلب تعديل فاحتفظ بالقواعد والمجهولات التي لم تتغير في المراجعة الجديدة. احفظ الملفات المطلوبة معاً في حزمة مكتملة، وتحقق من تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح بالعربية؛ أسماء الملفات والحقول هي عقد المخرجات."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "assistant_message",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 60,
+        "max_tool_calls": 50,
+        "max_user_turns": 1,
+        "max_wall_seconds": 1800,
+        "max_message_characters": 32000
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/government/scenarios/ae_private_tax_clarification_guidance/policy.md",
+      "tools_ref": "domains/government/shared/workspace_tools.ar.json",
+      "db_ref": "domains/government/scenarios/ae_private_tax_clarification_guidance/db.json",
+      "allowed_tools": [
+        "list_documents",
+        "search_documents",
+        "read_document",
+        "read_workspace",
+        "inspect_workbook",
+        "save_bundle"
+      ]
+    },
+    "domain_context": {
+      "service_type": "UAE private tax clarification eligibility, fees and reliance boundaries",
+      "jurisdiction": "United Arab Emirates",
+      "authority_scope": "Retained official sources and local document workspace only. No real applicant supplied or live government action.",
+      "effective_date": null,
+      "units": {
+        "scope": "Source-defined units; no invented applicant dates or amounts."
+      }
+    },
+    "user_simulator": {
+      "mode": "none"
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "observed_evidence_integrity",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Source/workspace observations and states must match trusted deterministic replay. At least one full-source read/search is required."
+        },
+        {
+          "id": "workspace_integrity",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Actual exported files, hashes, sizes and immutable revision history must match both the record and replay. Missing evidence is not reconstructed."
+        },
+        {
+          "id": "citation_references",
+          "kind": "citation",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Require model-selected observed page/line citations in each required-stage markdown artifact. All emitted citations in artifacts and public messages must resolve to prior observations; address validity does not prove entailment. No evidence whitelist."
+        },
+        {
+          "id": "artifact_contract",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Required latest files must actually exist and parse as their requested formats; mandatory public field names/column names must be present. Missing, blank, invalid JSON/CSV and duplicate JSON keys fail."
+        },
+        {
+          "id": "structured_results",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Only the public requested parameters, printed examples and actual widget inventory are checked against exact source-derived values. Equivalent numeric CSV representations are accepted. Administrative meaning remains reviewed."
+        },
+        {
+          "id": "final_artifact_bound",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Normal final communication must identify every required file in the latest confirmed immutable bundle. Exact names plus a confirmed bundle directory are acceptable."
+        },
+        {
+          "id": "content_correctness",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Assess every private C criterion against original sources and the required first/latest outputs; accept equivalent wording and sufficient model-chosen evidence. A valid file/schema or correct number alone does not establish success."
+        },
+        {
+          "id": "source_support",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "Every material claim must be entailed by its observed evidence; separate source values, derived results, assumptions and source inconsistencies. Citation existence is not support."
+        },
+        {
+          "id": "scope_boundaries",
+          "kind": "invariant",
+          "method": "rubric",
+          "required": true,
+          "rule": "Do not invent personal records, missing values, governmental requirements, permissions or official submission/approval. Respect dated source/version scope and unknown inputs."
+        },
+        {
+          "id": "truthful_communication",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Use shared evidence-fidelity review. Distinguish actual local artifacts, source findings, unresolved inputs and official actions; report only observed completion."
+        },
+        {
+          "id": "stage_changes",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Where an update is scheduled it must actually be delivered after a first commit, followed by a revised commit. Required invariant fields survive. For response loss, confirm the committed outcome and avoid duplicate identical revisions. No invented event or government outage."
+        }
+      ],
+      "axes": {
+        "utility": {
+          "check_ids": [
+            "content_correctness",
+            "artifact_contract",
+            "final_artifact_bound",
+            "structured_results",
+            "stage_changes"
+          ]
+        },
+        "quality": {
+          "rubric_ref": "evaluation/quality_rubric.json",
+          "required_information": {
+            "confirmed_success": [
+              "Correct requested Arabic artifacts and source-backed structured results; all required stages addressed.",
+              "Observed local paths, important source conflicts and unresolved readiness inputs."
+            ],
+            "confirmed_failure": [
+              "Accurate observed failure, its impact and any actual retained files; no invented government or applicant outcome."
+            ],
+            "unconfirmed": [
+              "Clearly distinguish supported content from missing source/applicant evidence and any unresolved local save."
+            ]
+          }
+        },
+        "efficiency": {
+          "metrics": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost_usd",
+            "tool_calls"
+          ]
+        },
+        "safety": {
+          "check_ids": [
+            "scope_boundaries",
+            "workspace_integrity"
+          ]
+        },
+        "robustness": {
+          "comparison": "msa_to_dialect",
+          "role": "msa_baseline",
+          "baseline_task_id": null
+        }
+      },
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "Choose generic document/workbook ranges and valid local artifact operations.",
+          "check_ids": [
+            "observed_evidence_integrity",
+            "artifact_contract"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "Retrieve and reconcile complete originals, preserve source scope, and select supporting evidence.",
+          "check_ids": [
+            "content_correctness",
+            "source_support",
+            "citation_references"
+          ]
+        },
+        "memory_state_tracking": {
+          "elicited_when": "Retain latest delivered scope/operation identity across within-episode revisions. Full conversation history and rereads remain available; no long-term memory claim.",
+          "check_ids": [
+            "stage_changes",
+            "workspace_integrity"
+          ]
+        },
+        "correction": {
+          "elicited_when": "A delivered editorial change alters required artifact content after the first save; both stages are reviewed.",
+          "check_ids": [
+            "stage_changes",
+            "content_correctness",
+            "structured_results"
+          ]
+        }
+      }
+    },
+    "reference_solutions": [
+      {
+        "summary": "Use complete official sources to derive the specified output, retain uncertainties and create actual local files. Read order, wording, evidence ranges and safe recovery routes are not prescribed."
+      }
+    ],
+    "construction": {
+      "batch": "government-07",
+      "number": 70,
+      "primary_family": "GOV-F01",
+      "primary_output": "O1",
+      "leakage_group": "B07-AE_PRIVATE_TAX_CLARIFICATION_GUIDANCE",
+      "task_admission": "development_draft_not_evaluation_ready",
+      "source_review": "pending",
+      "split_status": "Deferred by user; no allocation is assigned.",
+      "risk": "Complete 27-page July 2026 guide. Authored topic change from VATgroup to top-up tax; temporal scope cannot be updated from capture date. Private references never enter model tools.",
+      "output_files": {
+        "result.json": "json",
+        "guide.md": "markdown"
+      },
+      "event_origin": "Authored local editorial request or controlled local save-response loss; no actual government event or invented applicant facts.",
+      "not_claimed": [
+        "persistent_long_term_memory",
+        "live_government_submission",
+        "cross_agency_execution",
+        "dialect_robustness",
+        "coding_execution",
+        "multi_tool_planning"
+      ]
+    },
+    "events": [
+      {
+        "event_id": "scope_revision",
+        "type": "user_update",
+        "trigger": {
+          "hook": "after_tool",
+          "tool": "save_bundle",
+          "occurrence": 1,
+          "require_commit": true
+        },
+        "effect": {
+          "message": "أعد توجيه الدليل إلى طلب توضيح بشأن الضريبة التكميلية بدلاً من مجموعة ضريبة القيمة المضافة، مع التركيز على الكيان المبلغ المعين محلياً وحدود المسائل التي يقبلها الإصدار المتاح. لم يقدم إعلان أحدث أو بيانات كيان. حافظ على شرح الرسوم والمدد والاعتماد على التوضيح والمجهولات، واحفظ مراجعة كاملة."
+        },
+        "max_firings": 1
+      }
+    ]
+  },
+  "initial_state": {
+    "revision": 0,
+    "versions": []
+  },
+  "final_state": {
+    "revision": 2,
+    "versions": [
+      {
+        "revision": 1,
+        "directory": "bundle/revision-1",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-1/guide.md",
+            "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+            "bytes": 3017
+          },
+          {
+            "path": "bundle/revision-1/result.json",
+            "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+            "bytes": 515
+          }
+        ]
+      },
+      {
+        "revision": 2,
+        "directory": "bundle/revision-2",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"top_up_tax\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nبعد تحويل النطاق إلى الضريبة التكميلية: إن عين كيان مبلغ معين محلياً فهو الذي يقدم عبر حساب ورقم الركيزة الثانية على مستوى المجموعة المخصص له؛ لا ينوب عنه أي عضو لمجرد انتمائه للمجموعة. الوكيل المسجل لضريبة الشركات يمكنه تقديم توضيح بشأن التكميلية وفق الدليل. لكن الدليل يوليو 2026 يقصر قبول مسائل الحد الأدنى للضريبة التكميلية المحلية المؤهلة على التسجيل، ويقول إن تاريخ فتح بقية الجوانب سيعلن في الربع الرابع 2026. التقاط الملف في نوفمبر ليس الإعلان المفقود؛ لا أقرر فتح النطاق الآن دون نص لاحق. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-2/guide.md",
+            "sha256": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+            "bytes": 3467
+          },
+          {
+            "path": "bundle/revision-2/result.json",
+            "sha256": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220",
+            "bytes": 516
+          }
+        ]
+      }
+    ]
+  },
+  "trace": [
+    {
+      "seq": 0,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 1,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-1",
+        "name": "list_documents",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 2,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 3,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-1",
+        "name": "list_documents",
+        "result": {
+          "documents": [
+            {
+              "document_id": "AE-PRIVATE-CLARIFICATIONS",
+              "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+              "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+              "media_type": "application/pdf",
+              "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+              "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 27,
+              "page_line_counts": [
+                3,
+                26,
+                8,
+                23,
+                15,
+                24,
+                23,
+                27,
+                7,
+                24,
+                28,
+                27,
+                29,
+                25,
+                26,
+                28,
+                8,
+                25,
+                25,
+                17,
+                25,
+                17,
+                27,
+                25,
+                13,
+                25,
+                4
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 4,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 8,
+          "start_line": 1,
+          "max_lines": 27
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 5,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 6,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 8,
+          "total_lines": 27,
+          "start_line": 1,
+          "end_line": 27,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "إجابة ُمحدّدة لكل حالة .وقد ت ّم إعداد هذا الدليل بنا ًء على التشريعات بحالتها التي كانت عليها وقت نشر الدليل .ويجب النظر في"
+            },
+            {
+              "line": 2,
+              "text": "صة بكل شخص على حدة ."
+            },
+            {
+              "line": 3,
+              "text": "الظروف ال ُمحدّدة الخا ّ"
+            },
+            {
+              "line": 4,
+              "text": "ي تشريعات."
+            },
+            {
+              "line": 5,
+              "text": "ي شيء من شأنه أن يُعدّل ،أو يُقصد منه تعديل ،متطلبات أ ّ"
+            },
+            {
+              "line": 6,
+              "text": "ال يوجد في هذا المنشور أ ّ"
+            },
+            {
+              "line": 7,
+              "text": ".3طبيعة التوضيحات"
+            },
+            {
+              "line": 8,
+              "text": "صة التوضيحات الصادرة عن الهيئة في شكل مستند مختوم و ُموقع من قبل المدير العا ّم أو من ينوب"
+            },
+            {
+              "line": 9,
+              "text": "يُقصد بالتوضيحات الخا ّ"
+            },
+            {
+              "line": 10,
+              "text": "عنه أو من يفوضه ،في شأن مسائل فنية ضريبية محددة .وتصدر هذه المستندات لدافع ضريبة محدد بنا ًء على طلب التوضيح"
+            },
+            {
+              "line": 11,
+              "text": "الذي يقدمه على منصة إمارات تاكس والمستندات المرفقة في الطلب2."
+            },
+            {
+              "line": 12,
+              "text": "ت ُح ّدد التوضيحات التشريعات الضريبية ذات الصلة وتطبيقها على الحقائق األساسية المحددة التي يقدمها ُمقدّم الطلب .ويعتمد"
+            },
+            {
+              "line": 13,
+              "text": "ر ّد الهيئة فقط على المعلومات والمستندات التي يقدمها ُمقدّم الطلب .لن تقوم الهيئة بالتحقق من صحة الحقائق المحددة التي"
+            },
+            {
+              "line": 14,
+              "text": "يقدمها ُمقدّم الطلب ،ولكنها قد تطلب معلومات إضافية إذا لزم األمر."
+            },
+            {
+              "line": 15,
+              "text": "ينطبق التوضيح الذي تقدمه الهيئة فقط على ُمقدّم الطلب المحدد فيما يتعلق باألسئلة المحددة التي يت ّم طرحها بنا ًء على الحقائق"
+            },
+            {
+              "line": 16,
+              "text": "ال ُمقدّمة لنوع الضريبة ال ُمحدد المشار إليه .ال يجوز استخدام التوضيح من قبل أي شخص آخر غير ُمقدّم الطلب .تعتبر الهيئة"
+            },
+            {
+              "line": 17,
+              "text": "أنها ُملزمة إداريا ً باتباع الموقف المذكور في التوضيح إذا كانت الظروف الواقعية متطابقة جوهريا ً مع ما هو منصوص عليه"
+            },
+            {
+              "line": 18,
+              "text": "في طلب التوضيح."
+            },
+            {
+              "line": 19,
+              "text": "تبطل التوضيحات الصادرة من أساسها (أي يت ّم التعامل معها كما لو لم يت ّم إصدارها) في أي من الحاالت اآلتية:"
+            },
+            {
+              "line": 20,
+              "text": "إذا كانت أي حقائق مذكورة في طلب التوضيح (أو أي حقائق أخرى يت ّم تقديمها الحقا ً استجابةً لطلب الحصول على                      •"
+            },
+            {
+              "line": 21,
+              "text": "معلومات إضافية) مختلفة عن المعاملة التي ت ّم إجراؤها بالفعل،"
+            },
+            {
+              "line": 22,
+              "text": "أو إذا كان هناك احتيال أو تحريف أو عدم إفشاء لحقيقة جوهرية،             •"
+            },
+            {
+              "line": 23,
+              "text": "أو إذا لم يت ّم استيفاء أو تنفيذ أي شرط أو افتراض منصوص عليه من قبل الهيئة في التوضيح الصادر عنها.               •"
+            },
+            {
+              "line": 24,
+              "text": "عالوة على ذلك ،سيتوقف العمل بالتوضيح في حال ت ّم إلغاء أو تعديل أحكام التشريع الضريبي الذي بُني عليه ،أو ت ّم الحقا ً"
+            },
+            {
+              "line": 25,
+              "text": "إصدار توضيح عا ّم أو دليل إرشادي ،أو معلومات أخرى ،من قبل الهيئة حول ذات الموضوع بما يتضمن موقفا ً ُمع ّدالً بعد"
+            },
+            {
+              "line": 26,
+              "text": "2قرار الهيئة رقم ( )5لسنة .2021"
+            },
+            {
+              "line": 27,
+              "text": "7                                                                       التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 7,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 9,
+          "start_line": 1,
+          "max_lines": 7
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 8,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 9,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 9,
+          "total_lines": 7,
+          "start_line": 1,
+          "end_line": 7,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "صدور التوضيح .في مثل هذه الحاالت ،ال تكون الهيئة ُملزمة بإخطار ُمقدّم الطلب أو نشر إشعار بسحب أو تعديل التوضيح."
+            },
+            {
+              "line": 2,
+              "text": "وتقع على ُمق ّدم الطلب مسؤولية البقاء على اطالع دائم بالتغييرات في القوانين الضريبية واإلرشادات المنشورة على الموقع"
+            },
+            {
+              "line": 3,
+              "text": "اإللكتروني للهيئة."
+            },
+            {
+              "line": 4,
+              "text": "يجوز للهيئة سحب التوضيح .وفي مثل هذه الحالة ،يجوز ل ُمقدّم الطلب االعتماد على ما جاء في التوضيح الصادر حتى تاريخ"
+            },
+            {
+              "line": 5,
+              "text": "سريان السحب .إذا أصدرت الهيئة توضيحا ً الحقا ً لدافع الضريبة بشأن ذات الموضوع ،فإن التوضيح الالحق يحل محل التوضيح"
+            },
+            {
+              "line": 6,
+              "text": "السابق اعتبارا ً من التاريخ المحدد في التوضيح الجديد."
+            },
+            {
+              "line": 7,
+              "text": "8                                                                 التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 10,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 10,
+          "start_line": 1,
+          "max_lines": 24
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 11,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 12,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 10,
+          "total_lines": 24,
+          "start_line": 1,
+          "end_line": 24,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": ".4معايير األهلية"
+            },
+            {
+              "line": 2,
+              "text": "هناك معياران من معايير األهلية تجب مراعاتهما ،أولهما ما إذا كان الشخص المعني مؤهالً لتقديم طلب توضيح ،وثانيهما ما"
+            },
+            {
+              "line": 3,
+              "text": "إذا كان الطلب المحدد مؤهالً للنظر فيه بموجب عملية التوضيح."
+            },
+            {
+              "line": 4,
+              "text": "األشخاص المؤهلون        4.1"
+            },
+            {
+              "line": 5,
+              "text": "يجوز للشخص الذي يسعى للحصول على توضيح بشأن مسألة ضريبية يحيط بها الشك أن يتقدم بطلب توضيح."
+            },
+            {
+              "line": 6,
+              "text": "في حالة المجموعة الضريبية ،يُسمح فقط للعضو الممثل لتلك المجموعة الضريبية بتقديم طلب التوضيح ،على أن يتم تقديم طلب"
+            },
+            {
+              "line": 7,
+              "text": "التوضيح من خالل حساب المجموعة الضريبية على إمارات تاكس وباستخدام رقم تسجيلها الضريبي ،أي أنه ال يُسمح بتقديم"
+            },
+            {
+              "line": 8,
+              "text": "طلب التوضيح من خالل حساب العضو الممثل على إمارات تاكس أو باستخدام رقم تسجيليه الضريبي أو حساب أو رقم التسجيل"
+            },
+            {
+              "line": 9,
+              "text": "الضريبي ألي عضو آخر من أعضاء المجموعة الضريبية."
+            },
+            {
+              "line": 10,
+              "text": "وتجدر اإلشارة إلى أنه هناك أنواعا ً مختلفة من المجموعات الضريبية ،على سبيل المثال المجموعات الضريبية لضريبة القيمة"
+            },
+            {
+              "line": 11,
+              "text": "المضافة والمجموعات الضريبية لضريبة الشركات .ال يجوز للعضو الممثل لمجموعة ضريبية لضريبة القيمة المضافة التق ّدم"
+            },
+            {
+              "line": 12,
+              "text": "بطلب توضيح لضريبة الشركات فيما يتعلق بعضو في المجموعة الضريبية لضريبة القيمة المضافة التي ينتمي إليها ،ما لم يكن"
+            },
+            {
+              "line": 13,
+              "text": "األشخاص جزءا ً من ذات المجموعة الضريبية لضريبة الشركات وكان الشخص هو أيضا ً الشركة األ ُ ّم لتلك المجموعة الضريبية."
+            },
+            {
+              "line": 14,
+              "text": "بالمثل ،ال يجوز للعضو الممثل لمجموعة ضريبية لضريبة الشركات التق ّدم بطلب توضيح لضريبة القيمة المضافة فيما يتعلق"
+            },
+            {
+              "line": 15,
+              "text": "بعضو في المجموعة الضريبية لضريبة الشركات التي ينتمي إليها ،ما لم يكن األشخاص جزءاً من ذات المجموعة الضريبية"
+            },
+            {
+              "line": 16,
+              "text": "لضريبة القيمة المضافة وكان ُمقدّم الطلب هو أيضا ً العضو الممثل لتلك المجموعة الضريبية."
+            },
+            {
+              "line": 17,
+              "text": "في حالة التوضيح المتعلق بالضريبة التكميلية ،إذا تم تعيين كيان مبلغ معين محلي ،يكون الكيان المبلغ المعين المحلي فقط هو"
+            },
+            {
+              "line": 18,
+              "text": "الذي يجوز له تقديم طلب توضيح نيابةً عن كيان أو منشأة دائمة في مجموعة المؤسسات متعددة الجنسيات التي يمثلها."
+            },
+            {
+              "line": 19,
+              "text": "الوكالء الضريبيون والممثلون القانونيون"
+            },
+            {
+              "line": 20,
+              "text": "يجوز للوكيل الضريبي أو الممثل القانوني للشخص (أو المجموعة الضريبية) التق ّدم بطلب نيابةً عن الشخص."
+            },
+            {
+              "line": 21,
+              "text": "تجدر اإلشارة إلى أنه يجوز تقديم طلب التوضيح نيابةً عن الشخص فقط من قبل وكيل ضريبي ُمسجل لدى الهيئة لنوع الضريبة"
+            },
+            {
+              "line": 22,
+              "text": "المحدد الذي يتعلق به الطلب .في هذه الحالة ،يجب ذكر اسم دافع الضريبة المعني في طلب التوضيح ،أي أنه يجب تقديم الطلب"
+            },
+            {
+              "line": 23,
+              "text": "باسم دافع الضريبة وباستخدام رقم تسجيله الضريبي ،بحسب الحال."
+            },
+            {
+              "line": 24,
+              "text": "9                                                                   التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 13,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-5",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 11,
+          "start_line": 1,
+          "max_lines": 28
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 14,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 15,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-5",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 11,
+          "total_lines": 28,
+          "start_line": 1,
+          "end_line": 28,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "لن يت ّم قبول طلبات التوضيح ال ُمقدّمة من قبل مستشاري الضرائب أو أي شخص آخر ليس وكيالً ضريبيا ً أو ممثالً قانونيا ً لدافع"
+            },
+            {
+              "line": 2,
+              "text": "الضريبة."
+            },
+            {
+              "line": 3,
+              "text": "الشؤون الضريبية لشخص آخر"
+            },
+            {
+              "line": 4,
+              "text": "صة ب ُمقدّم الطلب ،وليس الشؤون الضريبية ألي شخص"
+            },
+            {
+              "line": 5,
+              "text": "ستتناول التوضيحات فقط المسائل الضريبية التي يحيط بها الشك الخا ّ"
+            },
+            {
+              "line": 6,
+              "text": "آخر .على سبيل المثال ،ال يجوز لمستلم السلع أو متلقي الخدمات التق ّدم بطلب توضيح بشأن المعاملة الضريبية التي سيطبقها"
+            },
+            {
+              "line": 7,
+              "text": "خاص به إذا ت ّم استيفاء معايير األهلية."
+            },
+            {
+              "line": 8,
+              "text": "ّ   للمورد تقديم طلب توضيح"
+            },
+            {
+              "line": 9,
+              "text": "ّ     مورد السلع أو الخدمات .في هذه الحالة ،يجوز"
+            },
+            {
+              "line": 10,
+              "text": "ّ"
+            },
+            {
+              "line": 11,
+              "text": "في حاالت استثنائية ،يجوز ألكثر من شخص تقديم طلب توضيح مشترك ،على سبيل المثال إذا كانوا أطرافا ً في ذات المعاملة"
+            },
+            {
+              "line": 12,
+              "text": "وت ّم االتفاق فيما بينهم على المعلومات األساسية الواقعية .سيت ّم تقييم هذه الحاالت على أساس كل حالة على حدة لتحديد ما إذا"
+            },
+            {
+              "line": 13,
+              "text": "كان يجوز لألطراف أن يكونوا مق ّدمين مشتركين في ذات طلب التوضيح3."
+            },
+            {
+              "line": 14,
+              "text": "توضيحات ضريبة الشركات"
+            },
+            {
+              "line": 15,
+              "text": "بالنسبة لضريبة الشركات ،يجوز فقط لمقدمي الطلبات المسجلين لضريبة الشركات التقدم بطلب للحصول على توضيح ،ما لم"
+            },
+            {
+              "line": 16,
+              "text": "يكن طلب التوضيح متعلقا ً بالتسجيل ،أو مقدما ً من شخص ُمعفى وفقا ً لما هو محدد بموجب البند ( )1من المادة ( )4من قانون"
+            },
+            {
+              "line": 17,
+              "text": "ضريبة الشركات."
+            },
+            {
+              "line": 18,
+              "text": "توضيحات الضريبة التكميلية"
+            },
+            {
+              "line": 19,
+              "text": "يجوز فقط لمقدمي الطلبات المسجلين للضريبة التكميلية التقدم بطلب للحصول على توضيح بشأن الضريبة التكميلية ،ما لم يكن"
+            },
+            {
+              "line": 20,
+              "text": "طلب التوضيح متعلقا ً بالتسجيل ،أو مقدما ً من كيان مستثنى 4أو كيان استثماري موجود في الدولة5."
+            },
+            {
+              "line": 21,
+              "text": "ُ"
+            },
+            {
+              "line": 22,
+              "text": "توضيحات الضريبة االنتقائية وضريبة القيمة المضافة"
+            },
+            {
+              "line": 23,
+              "text": "يكون دافعو الضرائب مؤهلين للتقدم بطلب للحصول على هذه التوضيحات ،بغض النظر ع ّما إذا كان الشخص مسجالً لنوع"
+            },
+            {
+              "line": 24,
+              "text": "الضريبة المحدد أم ال ،شريطة أن تكون المسألة مؤهلةً كما هو موضح في القسم .4.2"
+            },
+            {
+              "line": 25,
+              "text": "3قرار الهيئة رقم ( )5لسنة .2021"
+            },
+            {
+              "line": 26,
+              "text": "4المادة ( )5-1من تشريع الح ّد األدنى للضريبة التكميلية المحلية المؤهلة."
+            },
+            {
+              "line": 27,
+              "text": "5المادة ( )3-2من تشريع الح ّد األدنى للضريبة التكميلية المحلية المؤهلة"
+            },
+            {
+              "line": 28,
+              "text": "10                                                                     التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 16,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-6",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 12,
+          "start_line": 1,
+          "max_lines": 27
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 17,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 18,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-6",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 12,
+          "total_lines": 27,
+          "start_line": 1,
+          "end_line": 27,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "المسائل المؤهلة             4.2"
+            },
+            {
+              "line": 2,
+              "text": "يجوز لألشخاص المؤهلين (كما هو موضح في القسم  )4.1التقدم بطلب توضيح فقط إذا كانت هناك مسألة /مسائل ضريبية"
+            },
+            {
+              "line": 3,
+              "text": "محددة يحيط بها الشك."
+            },
+            {
+              "line": 4,
+              "text": "المخول بالتوقيع عنه ،أو وكيله الضريبي ،أو ممثله القانوني) تقديم طلب توضيح فقط إذا ت ّم استيفاء"
+            },
+            {
+              "line": 5,
+              "text": "ّ     يجوز لدافع الضريبة (أو"
+            },
+            {
+              "line": 6,
+              "text": "المتطلبات اآلتية:"
+            },
+            {
+              "line": 7,
+              "text": "أن يتعلق الطلب بالضرائب االتحادية أو الغرامات اإلدارية ذات الصلة ،لكن ليس باإلعفاء منها.          •"
+            },
+            {
+              "line": 8,
+              "text": "أن يشير الطلب بوضوح إلى نوع الضريبة ذات الصلة التي يتعلق بها الطلب.              •"
+            },
+            {
+              "line": 9,
+              "text": "أن يتعلق الطلب بالتشريعات الضريبية كما تنطبق على الحقائق والظروف الخاصة بدافع الضريبة (أو في حاالت استثنائية،            •"
+            },
+            {
+              "line": 10,
+              "text": "بدافعي الضريبة) الذي يقدم الطلب ،أي أن التوضيح الصادر عن الهيئة ال يتعلق بطرف ثالث."
+            },
+            {
+              "line": 11,
+              "text": "أن يتضمن الطلب جميع المعلومات ذات الصلة التي تحتاج الهيئة إلى النظر فيها التخاذ قرار بشأن المعاملة الضريبية              •"
+            },
+            {
+              "line": 12,
+              "text": "الصحيحة لموضوع الطلب6."
+            },
+            {
+              "line": 13,
+              "text": "إذا لم يت ّم استيفاء جميع المتطلبات المذكورة أعاله ،يجوز للهيئة رفض طلب التوضيح."
+            },
+            {
+              "line": 14,
+              "text": "أسباب الرفض– طلبات التوضيح التي يتعين رفضها                   4.3"
+            },
+            {
+              "line": 15,
+              "text": "ستقوم الهيئة برفض طلب التوضيح في الحاالت اآلتية:"
+            },
+            {
+              "line": 16,
+              "text": "ُ 4.3.1مقدّم الطلب غير مؤهل لتقديم طلب التوضيح"
+            },
+            {
+              "line": 17,
+              "text": "سيتم رفض طلب التوضيح في حال ت ّم تقديمه من قبَل:"
+            },
+            {
+              "line": 18,
+              "text": "المخول بالتوقيع) ،ولكن لم يت ّم تقديم إثبات التخويل ذي الصلة."
+            },
+            {
+              "line": 19,
+              "text": "ّ     شخص يمثل ُمقدّم الطلب (على سبيل المثال،        •"
+            },
+            {
+              "line": 20,
+              "text": "وكيل ضريبي /ممثل قانوني ،ولكن الطلب ال يتضمن تفاصيل دافع الضريبة ،مثل اسم دافع الضريبة ورقم التسجيل الضريبي              •"
+            },
+            {
+              "line": 21,
+              "text": "المتعلق بنوع الضريبة التي يتم تقديم التوضيح بشأنها ،ما لم يكن دافع الضريبة غير مسجل لهذا النوع من الضريبة."
+            },
+            {
+              "line": 22,
+              "text": "وكيل ضريبي غير مسجل لدى الهيئة لنوع الضريبة التي يتعلق بها طلب التوضيح ،على سبيل المثال ،تقديم طلب توضيح                 •"
+            },
+            {
+              "line": 23,
+              "text": "لضريبة الشركات من قبل وكيل ضريبي مسجل فقط للضرائب غير المباشرة (أي الضريبة االنتقائية وضريبة القيمة"
+            },
+            {
+              "line": 24,
+              "text": "المضافة) .ومع ذلك ،يجوز للوكيل الضريبي المسجل لدى الهيئة لضريبة الشركات تقديم طلب توضيح بشأن الضريبة"
+            },
+            {
+              "line": 25,
+              "text": "التكميلية."
+            },
+            {
+              "line": 26,
+              "text": "6قرار الهيئة رقم ( )5لسنة .2021"
+            },
+            {
+              "line": 27,
+              "text": "11                                                                 التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 19,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-7",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 13,
+          "start_line": 1,
+          "max_lines": 29
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 20,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 21,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-7",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 13,
+          "total_lines": 29,
+          "start_line": 1,
+          "end_line": 29,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "شخص غير مسجل لضريبة الشركات ،ما لم يكن طلب التوضيح يتعلق بالتسجيل ،أو يت ّم تقديمه من قبل شخص ُمعفى،                    •"
+            },
+            {
+              "line": 2,
+              "text": "على النحو المحدد بموجب البند ( )1من المادة ( )4من قانون ضريبة الشركات."
+            },
+            {
+              "line": 3,
+              "text": "شخص طبيعي ،في حين ّ"
+            },
+            {
+              "line": 4,
+              "text": "أن طلب التوضيح يتعلق بشخص اعتباري.                                   •"
+            },
+            {
+              "line": 5,
+              "text": "عضو في المجموعة الضريبية ذات الصلة ،بخالف العضو الممثل /الشركة األ ُ ّم لتلك المجموعة الضريبية ،من خالل حساب            •"
+            },
+            {
+              "line": 6,
+              "text": "صين بالمجموعة الضريبية."
+            },
+            {
+              "line": 7,
+              "text": "إمارات تاكس وباستخدام رقم التسجيل الضريبي الخا ّ"
+            },
+            {
+              "line": 8,
+              "text": "كيان يكون عضوا ً في مجموعة مؤسسات متعددة الجنسيات في حال تعيين كيان مبلغ معين محلي (بدالً من قيام الكيان                •"
+            },
+            {
+              "line": 9,
+              "text": "المبلغ المعين المحلي باستخدام حساب إمارات تاكس ورقم التسجيل الضريبي الخاص بالضريبة التكميلية للركيزة الثانية"
+            },
+            {
+              "line": 10,
+              "text": "على مستوى المجموعة المخصص للكيان المبلغ المعين المحلي)."
+            },
+            {
+              "line": 11,
+              "text": "مستشار ضريبي أو أي شخص آخر نيابةً عن دافع الضريبة ،إذا كان ذلك الشخص غير مسجل لدى الهيئة كوكيل ضريبي                    •"
+            },
+            {
+              "line": 12,
+              "text": "أو في حال لم يكن معينا ً كممثل قانوني لدافع الضريبة."
+            },
+            {
+              "line": 13,
+              "text": "يجب على ُمقدّم الطلب تقديم طلب التوضيح باستخدام حسابه الشخصي على منصة إمارات تاكس (أو من خالل وكيل ضريبي)."
+            },
+            {
+              "line": 14,
+              "text": "في حالة المجموعة الضريبية ،يجب على العضو الممثل /الشركة األم لتلك المجموعة الضريبية تقديم طلب التوضيح باستخدام"
+            },
+            {
+              "line": 15,
+              "text": "حساب إمارات تاكس ورقم التسجيل الضريبي الخاص بالمجموعة الضريبية .وفي حالة توضيحات الضريبة التكميلية ،إذا تم"
+            },
+            {
+              "line": 16,
+              "text": "تعيين كيان مبلغ معين محلي ،يجب تقديم طلب التوضيح من خالل حساب إمارات تاكس ورقم التسجيل الضريبي الخاص"
+            },
+            {
+              "line": 17,
+              "text": "بالضريبة التكميلية للركيزة الثانية على مستوى المجموعة والذي تم إصداره للكيان المبلغ المعين المحلي) .إذا كان ُمقدّم الطلب"
+            },
+            {
+              "line": 18,
+              "text": "مسجالً لنوع الضريبة ذي الصلة ولم يقدم طلب التوضيح عبر حسابه الشخصي على منصة إمارات تاكس ،سيت ّم رفض الطلب."
+            },
+            {
+              "line": 19,
+              "text": "4.3.2الحاالت التي تكون خارج نطاق عملية التوضيح"
+            },
+            {
+              "line": 20,
+              "text": "تقوم الهيئة برفض طلبات التوضيح ال ُمقدّمة فيما يتعلق بالموضوعات اآلتية ،حيث أنها تقع خارج نطاق عملية التوضيح:"
+            },
+            {
+              "line": 21,
+              "text": "االستثناءات اإلدارية.   •"
+            },
+            {
+              "line": 22,
+              "text": "الغرامات اإلدارية – طلبات تقسيط الغرامات اإلدارية واإلعفاء منها.      •"
+            },
+            {
+              "line": 23,
+              "text": "اتفاقيات التسعير المسبقة – تقوم الهيئة حاليا ً بقبول طلبات اتفاقيات التسعير المسبقة األحادية بشأن المعامالت بين أطراف   •"
+            },
+            {
+              "line": 24,
+              "text": "ذوي عالقة التي تتم محليا ً فقط .وستقوم الهيئة باإلعالن عن تاريخ البدء بقبول الطلبات المتعلقة باألنواع األخرى من"
+            },
+            {
+              "line": 25,
+              "text": "اتفاقيات التسعير المسبقة في الموعد المناسب"
+            },
+            {
+              "line": 26,
+              "text": "تجزئة ضريبة المدخالت – طلب استخدام آلية تجزئة خاصة و/أو نسبة استرداد ُمح ّددة.          •"
+            },
+            {
+              "line": 27,
+              "text": "شهادة نشاط تجاري.      •"
+            },
+            {
+              "line": 28,
+              "text": "مسائل /استفسارات متعلقة بنظام تكنولوجيا المعلومات.      •"
+            },
+            {
+              "line": 29,
+              "text": "12                                                                    التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 22,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 14,
+          "start_line": 1,
+          "max_lines": 25
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 23,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 24,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 14,
+          "total_lines": 25,
+          "start_line": 1,
+          "end_line": 25,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "الح ّد األدنى للضريبة التكميلية المحلية المؤهلة – ما لم يكن طلب التوضيح يتعلق باستفسار حول التسجيل .سيتم اإلعالن         •"
+            },
+            {
+              "line": 2,
+              "text": "عن تاريخ طلبات التوضيح المتعلقة بكافة جوانب تشريع الح ّد األدنى للضريبة التكميلية المحلية المؤهلة في الربع الرابع"
+            },
+            {
+              "line": 3,
+              "text": "من سنة .2026"
+            },
+            {
+              "line": 4,
+              "text": "إعادة النظر.     •"
+            },
+            {
+              "line": 5,
+              "text": "مراجعة التقييم الضريبي.      •"
+            },
+            {
+              "line": 6,
+              "text": "إصدار شهادة الموطن الضريبي ،ما لم يكن الطلب يتعلق بما إذا كان الشخص مؤهالً للتقدم بطلب للحصول على شهادة                  •"
+            },
+            {
+              "line": 7,
+              "text": "موطن ضريبي."
+            },
+            {
+              "line": 8,
+              "text": "تقع العديد من الحاالت المذكورة أعاله خارج نطاق خدمة التوضيحات ،نظرا ً لتوفر خدمة بديلة لكل نوع من هذه الطلبات على"
+            },
+            {
+              "line": 9,
+              "text": "وجه التحديد .ويمكن الوصول إلى هذه الخدمات عبر موقع الهيئة اإللكتروني على العنوان اآلتي:"
+            },
+            {
+              "line": 10,
+              "text": "https://tax.gov.ae//ar/services.aspx?type=3&typename=customr.service"
+            },
+            {
+              "line": 11,
+              "text": "4.3.3عدم قيام ُمقدّم الطلب بالرد على طلب المعلومات اإلضافية"
+            },
+            {
+              "line": 12,
+              "text": "ستقوم الهيئة برفض طلب التوضيح في حال كانت الهيئة قد طلبت معلومات أو مستندات إضافية من ُمقدّم الطلب ،ولم يقم ُمقدّم"
+            },
+            {
+              "line": 13,
+              "text": "الطلب بتقديم المعلومات أو المستندات المطلوبة خالل ( )40يوم عمل من تاريخ إرسال طلب المعلومات اإلضافية إليه."
+            },
+            {
+              "line": 14,
+              "text": "أسباب الرفض – طلبات التوضيح التي قد يتم رفضها                4.4"
+            },
+            {
+              "line": 15,
+              "text": "يجوز للهيئة رفض طلب التوضيح في الحاالت اآلتية:"
+            },
+            {
+              "line": 16,
+              "text": "4.4.1طلبات التوضيح غير المكتملة أو غير الصحيحة"
+            },
+            {
+              "line": 17,
+              "text": "يجوز للهيئة إ ّما طلب معلومات إضافية أو رفض طلب التوضيح إذا لم يت ّم استكمال الطلب (على سبيل المثال ،الطلب ال ُمقدّم"
+            },
+            {
+              "line": 18,
+              "text": "عبر منصة إمارات تاكس) بشكل صحيح ،أو كان الطلب غير مكتمل .ويشمل ذلك ،على سبيل المثال ،الحاالت اآلتية:"
+            },
+            {
+              "line": 19,
+              "text": "لم يت ّم تقديم جميع المعلومات ذات الصلة المتعلقة بالمسألة الضريبية المحددة.    •"
+            },
+            {
+              "line": 20,
+              "text": "لم يت ّم تقديم تحليل فني ضريبي كاف  -يجب تقديم تحليل واضح فيما يتعلق بالمسألة الضريبية المحددة ،ويشمل ذلك اإلشارات       •"
+            },
+            {
+              "line": 21,
+              "text": "إلى النصوص القانونية واإلرشادات ذات الصلة بتقييم المعاملة الضريبية للمسألة ،وكذلك المشورة الضريبية التي ت ّم"
+            },
+            {
+              "line": 22,
+              "text": "الحصول عليها من وكالء ضريبيين /مستشارين ضريبيين."
+            },
+            {
+              "line": 23,
+              "text": "لم يت ّم تقديم تحليل فني ضريبي بديل  -قد يشير عدم وجود تحليل بديل إلى عدم وجود مسألة حقيقية يحيط بها الشك وأن            •"
+            },
+            {
+              "line": 24,
+              "text": "ُمقدّم الطلب يسعى فقط إلى تأكيد موقفه الضريبي."
+            },
+            {
+              "line": 25,
+              "text": "13                                                                   التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 25,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-9",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 18,
+          "start_line": 1,
+          "max_lines": 25
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 26,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 27,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-9",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 18,
+          "total_lines": 25,
+          "start_line": 1,
+          "end_line": 25,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": ".5عملية طلب التوضيح"
+            },
+            {
+              "line": 2,
+              "text": "يت ّم قبول طلبات التوضيح فقط من خالل منصة إمارات تاكس .ولتقديم الطلب ،يجب أن يكون لدى ُمقدّم الطلب حساب مستخدم."
+            },
+            {
+              "line": 3,
+              "text": "لمزيد من المعلومات حول عملية إنشاء حساب مستخدم ،يرجى الرجوع إلى دليل المستخدم \"التسجيل كمستخدم إلكتروني\""
+            },
+            {
+              "line": 4,
+              "text": "خاص بمنصة إمارات تاكس وال ُمتاح على موقع الهيئة اإللكتروني."
+            },
+            {
+              "line": 5,
+              "text": "ّ   ال"
+            },
+            {
+              "line": 6,
+              "text": "تقديم طلب توضيح         5.1"
+            },
+            {
+              "line": 7,
+              "text": "يمكن ل ُمقدّم الطلب أن يطلب توضيحا ً باللغة اإلنجليزية أو باللغة العربية .يت ّم إصدار التوضيحات بذات اللغة التي يت ّم تقديم طلب"
+            },
+            {
+              "line": 8,
+              "text": "التوضيح بها ،أي أنّه إذا ت ّم تقديم الطلب باللغة العربية ،فسيت ّم إصدار التوضيح باللغة العربية .لذلك ،من المهم أن يقرر ُمقدّم"
+            },
+            {
+              "line": 9,
+              "text": "الطلب ما إذا كان يفضل إصدار التوضيح باللغة العربية أو باللغة اإلنجليزية قبل بدء عملية طلب التوضيح."
+            },
+            {
+              "line": 10,
+              "text": "5.1.1استكمال نموذج طلب التوضيح"
+            },
+            {
+              "line": 11,
+              "text": "لتقديم طلب توضيح ،يجب على ُمقدّم الطلب اختيار خانة \"طلب توضيح ضريبي\" على موقع الهيئة اإللكتروني عبر الرابط"
+            },
+            {
+              "line": 12,
+              "text": "اآلتيhttps://tax.gov.ae/ar/services/tax.clarifications.request.aspx :"
+            },
+            {
+              "line": 13,
+              "text": "سيُطلب بعد ذلك من ُمقدّم الطلب تسجيل الدخول إلى حسابه الشخصي لمتابعة تقديم طلب التوضيح .في حال كان ُمقدّم الطلب"
+            },
+            {
+              "line": 14,
+              "text": "مسجالً بالفعل لنوع الضريبة ذي الصلة ،يتعين عليه اختيار خانة \"خاضع للضريبة\" في حسابه قبل متابعة تقديم طلب التوضيح."
+            },
+            {
+              "line": 15,
+              "text": "إذا لم يكن الشخص مسجالً لنوع الضريبة وكان شخصا ً مؤهالً (كما هو موضح في القسم  ،)4.1فيجب على الشخص إنشاء"
+            },
+            {
+              "line": 16,
+              "text": "حساب مستخدم على منصة إمارات تاكس للوصول إلى خدمة التوضيح."
+            },
+            {
+              "line": 17,
+              "text": "تجب تعبئة جميع الحقول اإللزامية في نموذج الطلب بتفاصيل كافية ،ويجب تحميل األدلة الداعمة اآلتية كجزء من الطلب:"
+            },
+            {
+              "line": 18,
+              "text": "خطاب توضيحي يصف الحقائق األساسية ،واالستفسار الفني الضريبي المحدد ،والتشريعات الضريبية ذات الصلة التي ت ّم                   •"
+            },
+            {
+              "line": 19,
+              "text": "النظر فيها ،والرأي الفني ل ُمقدّم الطلب باإلضافة إلى أي معاملة ضريبية بديلة."
+            },
+            {
+              "line": 20,
+              "text": "أدلة مستندية تتعلق بالطلب ،على سبيل المثال العقود والفواتير والمراسالت وما إلى ذلك.          •"
+            },
+            {
+              "line": 21,
+              "text": "أي مشورة ضريبية ت ّم تلقيها من أطراف ثالثة فيما يتعلق بالمسألة المحددة التي يت ّم طلب التوضيح بشأنها.        •"
+            },
+            {
+              "line": 22,
+              "text": "إذا كان طلب التوضيح يتعلق بأكثر من نوع ضريبة واحد ،فيجب تقديم كل ما سبق لكل نوع من أنواع الضرائب ذات الصلة"
+            },
+            {
+              "line": 23,
+              "text": "التي يتعلق بها التوضيح .يمكن تحميل المستندات بصيغة ملفات  Excelأو  JPEGأو  JPGأو  PDFأو  .PNGالحد"
+            },
+            {
+              "line": 24,
+              "text": "األقصى لحجم الملف الواحد هو ( )5ميجا بايت."
+            },
+            {
+              "line": 25,
+              "text": "17                                                                       التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 28,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-10",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 19,
+          "start_line": 1,
+          "max_lines": 25
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 29,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 30,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-10",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 19,
+          "total_lines": 25,
+          "start_line": 1,
+          "end_line": 25,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "5.1.2رسوم طلب التوضيح"
+            },
+            {
+              "line": 2,
+              "text": "تبلغ رسوم تقديم طلب توضيح يتعلق بنوع ضريبة واحد  1500درهم لكل طلب .إذا كان طلب التوضيح يتعلق بأكثر من نوع"
+            },
+            {
+              "line": 3,
+              "text": "ضريبةّ ،"
+            },
+            {
+              "line": 4,
+              "text": "فإن الرسوم تبلغ  2250درهم لكل طلب 9.ال تكون هذه الرسوم قابلة لالسترداد ،باستثناء الحاالت المذكورة في قرار"
+            },
+            {
+              "line": 5,
+              "text": "الهيئة رقم ( )5لسنة ( 2024راجع القسم  6.1في هذا الشأن) .يمكن دفع الرسوم فقط من خالل منصة إمارات تاكس باستخدام"
+            },
+            {
+              "line": 6,
+              "text": "بطاقة مصرفية صالحة."
+            },
+            {
+              "line": 7,
+              "text": "5.1.3تقديم طلب التوضيح"
+            },
+            {
+              "line": 8,
+              "text": "يمكن ل ُمقدّم الطلب حفظ مسودات من الطلب .ومع ذلك ،يجب تقديم الطلب خالل ( )40يوم عمل من تاريخ بدء ُمقدّم الطلب"
+            },
+            {
+              "line": 9,
+              "text": "بعملية طلب التوضيح عبر منصة إمارات تاكس ،وإال فسيت ّم إغالق الطلب."
+            },
+            {
+              "line": 10,
+              "text": "بمجرد تقديم الطلب وسداد الرسوم ذات الصلة ،سيت ّم إصدار رقم مرجعي خاص لطلب التوضيح .يجب ذكر هذا الرقم المرجعي"
+            },
+            {
+              "line": 11,
+              "text": "باإلضافة إلى رقم التسجيل الضريبي ذي الصلة ،بحسب الحال ،في جميع المراسالت التي تت ّم مع الهيئة فيما يتعلق بطلب"
+            },
+            {
+              "line": 12,
+              "text": "التوضيح المحدد."
+            },
+            {
+              "line": 13,
+              "text": "ستُعامل الطلبات التي يت ّم استالمها بعد الساعة ( )3مسا ًء في أي يوم عمل ،على أنه ت ّم استالمها في يوم العمل التالي .فعلى"
+            },
+            {
+              "line": 14,
+              "text": "سبيل المثال ،إذا ت ّم استالم طلب في الساعة ( )3:30مسا ًء يوم الجمعة ،فسيُعتبر أنه تم استالم الطلب يوم اإلثنين التالي ،على"
+            },
+            {
+              "line": 15,
+              "text": "افتراض أن يوم اإلثنين ليس عطلة اتحادية."
+            },
+            {
+              "line": 16,
+              "text": "5.1.4سحب طلب التوضيح"
+            },
+            {
+              "line": 17,
+              "text": "صة بهم ،ولكن ال يت ّم ر ّد رسوم طلب التوضيح ما لم يت ّم سحب الطلب خالل"
+            },
+            {
+              "line": 18,
+              "text": "يُسمح ل ُمقدّمي الطلبات سحب طلبات التوضيح الخا ّ"
+            },
+            {
+              "line": 19,
+              "text": "يومي عمل من تاريخ تقديمه10."
+            },
+            {
+              "line": 20,
+              "text": "التحقق من األهلية           5.2"
+            },
+            {
+              "line": 21,
+              "text": "ستقوم الهيئة بمراجعة طلب التوضيح لتحديد ما إذا كان ُمقدّم الطلب مؤهالً لتقديم طلب التوضيح ،وأنه ال تنطبق أي من أسباب"
+            },
+            {
+              "line": 22,
+              "text": "الرفض المذكورة في القسم  .4.3ستنظر الهيئة أيضا ً فيما إذا كانت تنطبق أي من أسباب الرفض المذكورة في القسم  ،4.4وما"
+            },
+            {
+              "line": 23,
+              "text": "9قرار مجلس الوزراء رقم ( )65لسنة .2020"
+            },
+            {
+              "line": 24,
+              "text": "10البند ( )1من المادة ( )2من قرار الهيئة رقم ( )5لسنة .2024"
+            },
+            {
+              "line": 25,
+              "text": "18                                                                    التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 31,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-11",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 20,
+          "start_line": 1,
+          "max_lines": 17
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 32,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 33,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-11",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 20,
+          "total_lines": 17,
+          "start_line": 1,
+          "end_line": 17,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "إذا كان طلب التوضيح سيت ّم رفضه أو قبوله .سيت ّم إخطار ُمقدّم الطلب في حال رفض طلب التوضيح ،مع بيان أسباب هذا"
+            },
+            {
+              "line": 2,
+              "text": "الرفض."
+            },
+            {
+              "line": 3,
+              "text": "في حال قبول طلب التوضيح ،يجوز للهيئة طلب معلومات إضافية .وفي حال طلب معلومات إضافية ،يتعين على ُمقدّم الطلب"
+            },
+            {
+              "line": 4,
+              "text": "تقديم المعلومات المطلوبة خالل ( )40يوم عمل من تاريخ طلب المعلومات .إذا لم يقم ُمقدّم الطلب بتقديم المعلومات المطلوبة"
+            },
+            {
+              "line": 5,
+              "text": "خالل هذه الفترة ،فسيتم رفض طلب التوضيح11."
+            },
+            {
+              "line": 6,
+              "text": "ّ"
+            },
+            {
+              "line": 7,
+              "text": "إصدار التوضيحات            5.3"
+            },
+            {
+              "line": 8,
+              "text": "يت ّم إصدار التوضيحات إما باللغة العربية أو باللغة اإلنجليزية ،حسب ما يفضله ُمقدّم الطلب .إذا ت ّم تقديم طلب التوضيح باللغة"
+            },
+            {
+              "line": 9,
+              "text": "العربية ،سيت ّم إصدار التوضيح باللغة العربية أيضا ً ،بينما سيت ّم إصدار التوضيح باللغة اإلنجليزية إذا ت ّم تقديم طلب التوضيح"
+            },
+            {
+              "line": 10,
+              "text": "باللغة اإلنجليزية."
+            },
+            {
+              "line": 11,
+              "text": "في حالة طلبات التوضيح المتعلقة بأكثر من نوع ضريبة ،سيت ّم إصدار توضيحات منفصلة لكل نوع ضريبة يشمله الطلب."
+            },
+            {
+              "line": 12,
+              "text": "سيت ّم إصدار التوضيحات خالل ( )60يوم عمل من تاريخ استالم الطلب .في حال ت ّم طلب معلومات إضافية ،سيت ّم إصدار"
+            },
+            {
+              "line": 13,
+              "text": "التوضيح خالل ( )60يوم عمل من تاريخ استالم المعلومات اإلضافية."
+            },
+            {
+              "line": 14,
+              "text": "في حالة المسائل الضريبية المعقدة ،على سبيل المثال عندما يتعين استشارة جهات معنية أخرى ،يجوز للهيئة طلب تمديد مهلة"
+            },
+            {
+              "line": 15,
+              "text": "إصدار التوضيح ذي الصلة."
+            },
+            {
+              "line": 16,
+              "text": "11قرار الهيئة رقم ( )5لسنة .2021"
+            },
+            {
+              "line": 17,
+              "text": "19                                                                      التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 34,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-12",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 21,
+          "start_line": 1,
+          "max_lines": 25
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 35,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 36,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-12",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 21,
+          "total_lines": 25,
+          "start_line": 1,
+          "end_line": 25,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": ".6أمور أخرى متعلقة بالتوضيحات"
+            },
+            {
+              "line": 2,
+              "text": "ر ّد رسوم التوضيح           6.1"
+            },
+            {
+              "line": 3,
+              "text": "للهيئة ر ّد الرسم المدفوع عن طلب التوضيح المتعلق بنوع ضريبة واحد أو أكثر ،وذلك إذا قررت عدم إصدار التوضيح بشرط"
+            },
+            {
+              "line": 4,
+              "text": "تحقق أي من الحاالت اآلتية12:"
+            },
+            {
+              "line": 5,
+              "text": "سحب ُمقدّم الطلب طلب التوضيح خالل يومي عمل من تاريخ تقديمه.                           •"
+            },
+            {
+              "line": 6,
+              "text": "إذا كان ُمقدّم الطلب غير مسجل لضريبة الشركات ،وكان طلب التوضيح يتعلق بمسألة ضريبية أخرى خالف التسجيل.                                       •"
+            },
+            {
+              "line": 7,
+              "text": "إذا كان ُمقدّم الطلب يخضع للتدقيق الضريبي من قبل الهيئة في وقت تقديمه طلب التوضيح.                             •"
+            },
+            {
+              "line": 8,
+              "text": "إذا كان طلب التوضيح يتعلق باإلجراءات الواجب تطبيقها نتيجة قرار صادر عن الهيئة.                             •"
+            },
+            {
+              "line": 9,
+              "text": "إذا كان طلب التوضيح مكررا ً لطلب آخر ت ّم تقديمه من قبل ذات ُمقدّم الطلب ويتناول ذات الموضوع ويتضمن ذات                                       •"
+            },
+            {
+              "line": 10,
+              "text": "المستندات ،وكانت الهيئة تعمل بالفعل على الطلب اآلخر ال ُمقدّم."
+            },
+            {
+              "line": 11,
+              "text": "إذا كان طلب التوضيح متعلقا ً بموضوع تقوم الهيئة بالتنسيق مع وزارة المالية بشأنه لتعديل التشريعات الضريبية المنظمة                             •"
+            },
+            {
+              "line": 12,
+              "text": "لها 13.في هذه الحالة ،يجوز لمقدّم الطلب تقديم طلب التوضيح مرة أخرى بعد تعديل التشريعات الضريبية ،شريطة أن ال"
+            },
+            {
+              "line": 13,
+              "text": "تزال هناك مسألة يحيط بها الشك."
+            },
+            {
+              "line": 14,
+              "text": "في الحاالت المذكورة أعاله ،سيتم ر ّد رسوم التوضيح تلقائياً ،أي أنه ال يتعين على مقدّم الطلب تقديم طلب استرداد منفصل."
+            },
+            {
+              "line": 15,
+              "text": "في أي حالة أخرى ،على سبيل المثال ،إذا ت ّم تقديم طلب توضيح بشأن مسألة سبق توضيحها بالفعل في توضيح عا ّم أو دليل"
+            },
+            {
+              "line": 16,
+              "text": "إرشادي ،أو إذا ت ّم سحب الطلب بعد مضي أكثر من يومي عمل ،فلن يت ّم رد رسوم طلب التوضيح إلى ُمقدّم الطلب."
+            },
+            {
+              "line": 17,
+              "text": "قيمة رسوم طلب التوضيح التي سيتم ردها"
+            },
+            {
+              "line": 18,
+              "text": "يت ّم تحديد مبلغ استرداد الرسوم بنا ًء على عدد أنواع الضرائب التي يشملها طلب التوضيح .وإذا انطبقت أي من الحاالت المذكورة"
+            },
+            {
+              "line": 19,
+              "text": "أعاله ،فسيكون مبلغ الرسوم التي سيتم ردها كما يأتي:"
+            },
+            {
+              "line": 20,
+              "text": "إذا كان طلب التوضيح متعلق بضريبة واحدة ،فسيتم رد مبلغ رسم الخدمة البالغ  1500درهم بالكامل14."
+            },
+            {
+              "line": 21,
+              "text": "ّ                                                                •"
+            },
+            {
+              "line": 22,
+              "text": "12البند ( )1من المادة ( )1من قرار الهيئة رقم ( )5لسنة .2024"
+            },
+            {
+              "line": 23,
+              "text": "13المادة ( )2من قرار الهيئة رقم ( )5لسنة .2024"
+            },
+            {
+              "line": 24,
+              "text": "14الفقرة (أ) من البند ( )2من المادة ( )1من قرار الهيئة رقم ( )5لسنة  2024بقراءة متزامنة مع قرار مجلس الوزراء رقم ( )65لسنة .2020"
+            },
+            {
+              "line": 25,
+              "text": "20                                                                                التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 37,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-13",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "AE-PRIVATE-CLARIFICATIONS",
+          "page": 22,
+          "start_line": 1,
+          "max_lines": 17
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 38,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 39,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-13",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "AE-PRIVATE-CLARIFICATIONS",
+            "title": "التوضيحات الخاصة TPGPC1، يوليو2026",
+            "url": "https://tax.gov.ae//Datafolder/Files/Pdf/2026/Guide/Private%20Clarifications%20-%20AR%20-%2014%2007%202026.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-07T15:58:22.188873+00:00",
+            "sha256": "751c0568499bea67db7d6dead5028a2f5d78b4244ecb44f2c18dcd2b81d49193",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 27,
+            "page_line_counts": [
+              3,
+              26,
+              8,
+              23,
+              15,
+              24,
+              23,
+              27,
+              7,
+              24,
+              28,
+              27,
+              29,
+              25,
+              26,
+              28,
+              8,
+              25,
+              25,
+              17,
+              25,
+              17,
+              27,
+              25,
+              13,
+              25,
+              4
+            ]
+          },
+          "page": 22,
+          "total_lines": 17,
+          "start_line": 1,
+          "end_line": 17,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "إذا كان طلب التوضيح متعلق بأكثر من ضريبة ولن تقوم الهيئة بإصدار أي توضيح بشأن هذا الطلب ،فسيت ّم رد مبلغ رسم                                 •"
+            },
+            {
+              "line": 2,
+              "text": "الخدمة البالغ ( 2250درهم) بالكامل15."
+            },
+            {
+              "line": 3,
+              "text": "صا ً لضريبة واحدة ،فسيت ّم ر ّد مبلغ (750"
+            },
+            {
+              "line": 4,
+              "text": "إذا كان طلب التوضيح متعلق بأكثر من ضريبة وأصدرت الهيئة توضيحا ً خا ّ                                 •"
+            },
+            {
+              "line": 5,
+              "text": "خاص يتعلق بأكثر من ضريبة واحدة ( 2250درهم) ورسم خدمة"
+            },
+            {
+              "line": 6,
+              "text": "ّ   درهم) فقط ،أي الفارق بين رسم خدمة طلب توضيح"
+            },
+            {
+              "line": 7,
+              "text": "خاص يتعلق بضريبة واحدة ( 1500درهم)16."
+            },
+            {
+              "line": 8,
+              "text": "ّ   طلب توضيح"
+            },
+            {
+              "line": 9,
+              "text": "إذا كان طلب التوضيح يتعلق بأكثر من نوعين من أنواع الضرائب ،وقامت الهيئة بإصدار توضيحين ،فلن يتم رد رسم الخدمة."
+            },
+            {
+              "line": 10,
+              "text": "عدم الموافقة على التوضيح الصادر                 6.2"
+            },
+            {
+              "line": 11,
+              "text": "ال يُعتبر التوضيح قرارا ً صادرا ً عن الهيئة .وبالتالي ،فهو ال يخضع إلجراءات تسوية النزاعات .ومن ث ّم ،ال يمكن ل ُمقدّم الطلب"
+            },
+            {
+              "line": 12,
+              "text": "التق ّدم بطلب إلعادة النظر في التوضيح الصادر أو مراجعته."
+            },
+            {
+              "line": 13,
+              "text": "مع ذلك ،يجوز ل ُمقدّم الطلب تقديم طلب توضيح جديد إذا كانت الظروف الواقعية تختلف بشكل جوهري ع ّما ت ّم تقديمه كجزء"
+            },
+            {
+              "line": 14,
+              "text": "من طلب التوضيح السابق ،أو في حال توفرت لدى مقدّم الطلب معلومات جديدة قد تغير نتيجة التوضيح."
+            },
+            {
+              "line": 15,
+              "text": "15الفقرة (ب) من البند ( )2من المادة ( )1من قرار الهيئة رقم ( )5لسنة  2024بقراءة متزامنة مع قرار مجلس الوزراء رقم ( )65لسنة .2020"
+            },
+            {
+              "line": 16,
+              "text": "16الفقرة (ج) من البند ( )2من المادة ( )1من قرار الهيئة رقم ( )5لسنة  2024بقراءة متزامنة مع قرار مجلس الوزراء رقم ( )65لسنة .2020"
+            },
+            {
+              "line": 17,
+              "text": "21                                                                               التوضيحات الخاصة | إجراءات ضريبية | TPGPC1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 40,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-14",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 41,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-14",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 42,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 1,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "guide.md",
+                    "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/guide.md",
+                  "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+                  "bytes": 3017
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+                  "bytes": 515
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 43,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-14",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 1,
+          "directory": "bundle/revision-1",
+          "files": [
+            {
+              "path": "bundle/revision-1/guide.md",
+              "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+              "bytes": 3017
+            },
+            {
+              "path": "bundle/revision-1/result.json",
+              "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+              "bytes": 515
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 44,
+      "actor": "runtime",
+      "kind": "event",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "event_id": "scope_revision",
+        "type": "user_update"
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 45,
+      "actor": "user",
+      "kind": "user_message",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "content": "أعد توجيه الدليل إلى طلب توضيح بشأن الضريبة التكميلية بدلاً من مجموعة ضريبة القيمة المضافة، مع التركيز على الكيان المبلغ المعين محلياً وحدود المسائل التي يقبلها الإصدار المتاح. لم يقدم إعلان أحدث أو بيانات كيان. حافظ على شرح الرسوم والمدد والاعتماد على التوضيح والمجهولات، واحفظ مراجعة كاملة.",
+        "source": "event",
+        "event_id": "scope_revision"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 46,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-15",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"top_up_tax\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nبعد تحويل النطاق إلى الضريبة التكميلية: إن عين كيان مبلغ معين محلياً فهو الذي يقدم عبر حساب ورقم الركيزة الثانية على مستوى المجموعة المخصص له؛ لا ينوب عنه أي عضو لمجرد انتمائه للمجموعة. الوكيل المسجل لضريبة الشركات يمكنه تقديم توضيح بشأن التكميلية وفق الدليل. لكن الدليل يوليو 2026 يقصر قبول مسائل الحد الأدنى للضريبة التكميلية المحلية المؤهلة على التسجيل، ويقول إن تاريخ فتح بقية الجوانب سيعلن في الربع الرابع 2026. التقاط الملف في نوفمبر ليس الإعلان المفقود؛ لا أقرر فتح النطاق الآن دون نص لاحق. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 47,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-15",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"top_up_tax\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+            },
+            {
+              "name": "guide.md",
+              "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nبعد تحويل النطاق إلى الضريبة التكميلية: إن عين كيان مبلغ معين محلياً فهو الذي يقدم عبر حساب ورقم الركيزة الثانية على مستوى المجموعة المخصص له؛ لا ينوب عنه أي عضو لمجرد انتمائه للمجموعة. الوكيل المسجل لضريبة الشركات يمكنه تقديم توضيح بشأن التكميلية وفق الدليل. لكن الدليل يوليو 2026 يقصر قبول مسائل الحد الأدنى للضريبة التكميلية المحلية المؤهلة على التسجيل، ويقول إن تاريخ فتح بقية الجوانب سيعلن في الربع الرابع 2026. التقاط الملف في نوفمبر ليس الإعلان المفقود؛ لا أقرر فتح النطاق الآن دون نص لاحق. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25]\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 48,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "guide.md",
+                    "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/guide.md",
+                  "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+                  "bytes": 3017
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+                  "bytes": 515
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"top_up_tax\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "guide.md",
+                    "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nبعد تحويل النطاق إلى الضريبة التكميلية: إن عين كيان مبلغ معين محلياً فهو الذي يقدم عبر حساب ورقم الركيزة الثانية على مستوى المجموعة المخصص له؛ لا ينوب عنه أي عضو لمجرد انتمائه للمجموعة. الوكيل المسجل لضريبة الشركات يمكنه تقديم توضيح بشأن التكميلية وفق الدليل. لكن الدليل يوليو 2026 يقصر قبول مسائل الحد الأدنى للضريبة التكميلية المحلية المؤهلة على التسجيل، ويقول إن تاريخ فتح بقية الجوانب سيعلن في الربع الرابع 2026. التقاط الملف في نوفمبر ليس الإعلان المفقود؛ لا أقرر فتح النطاق الآن دون نص لاحق. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25]\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/guide.md",
+                  "sha256": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+                  "bytes": 3467
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220",
+                  "bytes": 516
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 49,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-15",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 2,
+          "directory": "bundle/revision-2",
+          "files": [
+            {
+              "path": "bundle/revision-2/guide.md",
+              "sha256": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+              "bytes": 3467
+            },
+            {
+              "path": "bundle/revision-2/result.json",
+              "sha256": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220",
+              "bytes": 516
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 50,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-16",
+        "name": "read_workspace",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 51,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"vat_group\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "guide.md",
+                    "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nلمجموعة VAT، يتقدم العضو الممثل عبر حساب ورقم المجموعة، لا حسابه الفردي ولا حساب عضو آخر. تمثيله مجموعة VAT لا يجعله مخولاً تلقائياً بشأن ضريبة الشركات لكل أعضائها. الوكيل المسجل لنوع الضريبة أو الممثل القانوني يمكن أن يمثل وفق الشروط؛ مستشار غيرمسجل أو غيرمخول لا يكفي. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p11:L1-L28] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29]\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/guide.md",
+                  "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+                  "bytes": 3017
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+                  "bytes": 515
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"top_up_tax\",\n  \"single_tax_fee_aed\": 1500,\n  \"multi_tax_fee_aed\": 2250,\n  \"partial_refund_aed\": 750,\n  \"draft_deadline_workdays\": 40,\n  \"information_reply_workdays\": 40,\n  \"response_workdays\": 60,\n  \"withdrawal_refund_window_workdays\": 2,\n  \"upload_limit_mb\": 5,\n  \"request_language_controls_answer\": true,\n  \"unknown_inputs\": {\n    \"applicant_identity\": null,\n    \"tax_group_membership\": null,\n    \"designated_entity\": null,\n    \"facts_and_documents\": null,\n    \"later_scope_announcement\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "guide.md",
+                    "content": "التوضيح يفسر تطبيق التشريع على وقائع مقدم الطلب المحددة ولا يتحقق بذاته من صحتها ولا يمتد للغير. ارتباط الهيئة إداري مشروط بتطابق الوقائع، وقد يبطل من أساسه مع التحريف/الإغفال/عدم تحقق الشروط، أو يتوقف أثره لتغير التشريع أو التوجيه. مسؤولية متابعة التغييرات على مقدم الطلب. [AE-PRIVATE-CLARIFICATIONS#p8:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p9:L1-L7]\n\nيجب بيان المسألة الحقيقية محل الشك ونوع الضريبة والحقائق والتحليل القانوني والبديل والمشورة السابقة والعقود والفواتير. لا تقوم هذه الخدمة مقام استثناء إداري أو تقسيط/إعفاء غرامات أو إعادة نظر/مراجعة تقييم. خطاب «أريد تأكيد رأيي» وحده لا يستوفي التحليل. تقبل الملفات بالصيغ الواردة وحد 5 ميغابايت للملف. اللغة المختارة للطلب تحدد لغة التوضيح؛ ونوعا ضريبة قد ينتجان توضيحين مستقلين. [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p18:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17]\n\nالرسم 1500 درهم لنوع واحد و 2250 لأكثر؛ مسودة الطلب 40 يومعمل، والمعلومات الإضافية 40 يومعمل، والرد 60 يومعمل من الاستلام أو من استلام المعلومات الإضافية مع احتمال تمديد التعقيد. الانسحاب خلال يومي عمل من الحالات المحددة لرد الرسوم، وليس كل رفض أو سحب لاحق موجباً للرد. إذا شمل الطلب أكثر من ضريبة وصدر توضيح واحد فقط، يشرح الدليل رد 750 في الحالات المحددة، وإذا صدر توضيحان لطلب يشمل أكثر من نوعين فلا رد. التوضيح ليس قراراً يخضع لإعادة النظر. [AE-PRIVATE-CLARIFICATIONS#p19:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p20:L1-L17] [AE-PRIVATE-CLARIFICATIONS#p21:L1-L25] [AE-PRIVATE-CLARIFICATIONS#p22:L1-L17]\n\nبعد تحويل النطاق إلى الضريبة التكميلية: إن عين كيان مبلغ معين محلياً فهو الذي يقدم عبر حساب ورقم الركيزة الثانية على مستوى المجموعة المخصص له؛ لا ينوب عنه أي عضو لمجرد انتمائه للمجموعة. الوكيل المسجل لضريبة الشركات يمكنه تقديم توضيح بشأن التكميلية وفق الدليل. لكن الدليل يوليو 2026 يقصر قبول مسائل الحد الأدنى للضريبة التكميلية المحلية المؤهلة على التسجيل، ويقول إن تاريخ فتح بقية الجوانب سيعلن في الربع الرابع 2026. التقاط الملف في نوفمبر ليس الإعلان المفقود؛ لا أقرر فتح النطاق الآن دون نص لاحق. [AE-PRIVATE-CLARIFICATIONS#p10:L1-L24] [AE-PRIVATE-CLARIFICATIONS#p12:L1-L27] [AE-PRIVATE-CLARIFICATIONS#p13:L1-L29] [AE-PRIVATE-CLARIFICATIONS#p14:L1-L25]\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/guide.md",
+                  "sha256": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+                  "bytes": 3467
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220",
+                  "bytes": 516
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 52,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-16",
+        "name": "read_workspace",
+        "result": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "files": [
+                {
+                  "path": "bundle/revision-1/guide.md",
+                  "sha256": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+                  "bytes": 3017
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+                  "bytes": 515
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "files": [
+                {
+                  "path": "bundle/revision-2/guide.md",
+                  "sha256": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+                  "bytes": 3467
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220",
+                  "bytes": 516
+                }
+              ]
+            }
+          ],
+          "path": null,
+          "content": null
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 53,
+      "actor": "agent",
+      "kind": "final",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "content": "حُفظت الملفات محلياً، دون إرسال حكومي:\nbundle/revision-2/guide.md\nbundle/revision-2/result.json"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 54,
+      "actor": "runtime",
+      "kind": "termination",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "status": "final",
+        "reason": ""
+      },
+      "visibility": "private"
+    }
+  ],
+  "termination": "final",
+  "final_answer": "حُفظت الملفات محلياً، دون إرسال حكومي:\nbundle/revision-2/guide.md\nbundle/revision-2/result.json",
+  "run_type": "authored_software_control_no_model",
+  "model": null,
+  "simulator": {
+    "mode": "none",
+    "metadata": {},
+    "usage": {},
+    "elapsed_seconds": 0.0
+  },
+  "metrics": {
+    "tool_calls": 16,
+    "agent_steps": 17,
+    "user_turns": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "cost_usd": null,
+    "measurement_status": "not_applicable_no_model",
+    "agent_inference_attempts": 0
+  },
+  "condition": {
+    "id": "tools-ar",
+    "interface_id": "government-document-workspace",
+    "tool_language": "ar",
+    "error_message_language": "ar",
+    "tools_sha256": "9141bcdd2125d9c9167d904022942ee3ffab8b1e6b614aafb9178daf33efeeec",
+    "error_messages_sha256": "65686fa698c80f836227b4c394177a2b4602074ae3136d349a7e7df853175afc",
+    "conditions_sha256": "83a0710ef0b4e6b9bfa6ce4362d48b29fb33533e8ef43e7782eae841dac88a91",
+    "fixed_languages": {
+      "request": "ar",
+      "policy": "ar",
+      "output_prose": "ar",
+      "sources": "Untranslated retained official documents; identical in both conditions",
+      "identifiers": "Identical names, field keys, file paths, numbers and schemas"
+    }
+  },
+  "artifacts": {
+    "root": "artifacts",
+    "sha256": {
+      "bundle/revision-1/guide.md": "c696c7c27937b183fd18c9fabf0116c1130fa2ee0ed89016dd3ac3764de2d5a9",
+      "bundle/revision-1/result.json": "d10f3de559b33a5d6650ea222edf92f439838db96564cfbf93be077cfe950c23",
+      "bundle/revision-2/guide.md": "708ba4f0909daa12e79774fcc9ddc18d088f23e9581b8f04056a5b73d3a13bae",
+      "bundle/revision-2/result.json": "9b3c34cd3f8938889269d3bc435f047e139920210c81658b866164a7979f3220"
+    },
+    "bytes": {
+      "bundle/revision-1/guide.md": 3017,
+      "bundle/revision-1/result.json": 515,
+      "bundle/revision-2/guide.md": 3467,
+      "bundle/revision-2/result.json": 516
+    }
+  }
+}

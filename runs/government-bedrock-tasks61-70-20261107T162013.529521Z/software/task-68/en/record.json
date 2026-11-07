@@ -1,0 +1,1673 @@
+{
+  "task": {
+    "schema_version": "0.5-draft",
+    "task_id": "GOV-TA-QA-009-ar",
+    "scenario_id": "GOV-TA-QA-009",
+    "split": "unassigned",
+    "domain": "government",
+    "track": "transactional_action",
+    "task_types": [
+      "grounded_retrieval",
+      "stateful_transaction",
+      "multiple_or_parallel_calls",
+      "dynamic_events_and_failures",
+      "multi_turn_interaction"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "memory_state_tracking",
+      "correction"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "en",
+      "tool_error_messages": "en"
+    },
+    "provenance": {
+      "origin": "adapted",
+      "source_refs": [
+        "domains/government/scenarios/qa_kawader_lifecycle_revision/source_manifest.json",
+        "domains/government/scenarios/qa_kawader_lifecycle_revision/full_sources.json",
+        "domains/government/scenarios/qa_kawader_lifecycle_revision/source_notes.json"
+      ],
+      "author": "Sarj government construction; authored requests and local events, actual official source content and published demonstration data only",
+      "review_status": "draft",
+      "license": "Public retrieval does not establish redistribution permission; independent rights/source review pending.",
+      "construction_notes": "Four complete service cards. Authored editorial shift from new registration to reactivation; no fabricated applicant or real account event. Graph correctness is semantically reviewed."
+    },
+    "agent_input": {
+      "user_request": "أعد حزمة إرشاد للتسجيل لأول مرة في منصة كوادر القطرية وصولاً إلى الترشح لوظيفة، مع بيان ما يختلف إذا كان الحساب معطلاً أو أريد سحب ترشح. لا توجد بيانات باحث عن عمل. احفظ review.md، وresult.json بمفاتيح scope (registration أو reactivation),registration_min_age,registration_max_age,maximum_nominations (أعداد)، application_documents_listed,cancellation_reason_required (منطقيات)، unknown_inputs كائن بمفاتيح individual_eligibility,account_status,current_nominations,disabling_reason وقيم null بلا بيانات. احفظ workflow.json بمفتاح nodes، قائمة عقد لكل منها id فريد وactor وaction بنصوص وrequires قائمة معرفات الاعتماد وstatus=planned. حافظ على الفروع المشروطة، ولا تجعل كل المستندات واجبة على الجميع. أتم أول حزمة كاملة للنطاق المطلوب؛ إذا ورد تعديل لاحق فاحفظ مراجعة كاملة تحافظ على المجهولات والقواعد التي لم تتغير. احفظ الملفات المطلوبة معاً في حزمة مكتملة، وتحقق من تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح بالعربية؛ أسماء الملفات والحقول هي عقد المخرجات."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "assistant_message",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 60,
+        "max_tool_calls": 50,
+        "max_user_turns": 1,
+        "max_wall_seconds": 1800,
+        "max_message_characters": 32000
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/government/scenarios/qa_kawader_lifecycle_revision/policy.md",
+      "tools_ref": "domains/government/shared/workspace_tools.json",
+      "db_ref": "domains/government/scenarios/qa_kawader_lifecycle_revision/db.json",
+      "allowed_tools": [
+        "list_documents",
+        "search_documents",
+        "read_document",
+        "read_workspace",
+        "inspect_workbook",
+        "save_bundle"
+      ]
+    },
+    "domain_context": {
+      "service_type": "Qatar Kawader registration, reactivation and nomination lifecycle",
+      "jurisdiction": "Qatar",
+      "authority_scope": "Retained official sources and local document workspace only. No real applicant supplied or live government action.",
+      "effective_date": null,
+      "units": {
+        "scope": "Source-defined units; no invented applicant dates or amounts."
+      }
+    },
+    "user_simulator": {
+      "mode": "none"
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "observed_evidence_integrity",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Source/workspace observations and states must match trusted deterministic replay. At least one full-source read/search is required."
+        },
+        {
+          "id": "workspace_integrity",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Actual exported files, hashes, sizes and immutable revision history must match both the record and replay. Missing evidence is not reconstructed."
+        },
+        {
+          "id": "citation_references",
+          "kind": "citation",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Require model-selected observed page/line citations in each required-stage markdown artifact. All emitted citations in artifacts and public messages must resolve to prior observations; address validity does not prove entailment. No evidence whitelist."
+        },
+        {
+          "id": "artifact_contract",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Required latest files must actually exist and parse as their requested formats; mandatory public field names/column names must be present. Missing, blank, invalid JSON/CSV and duplicate JSON keys fail."
+        },
+        {
+          "id": "workflow_graph",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Validate nonempty planned nodes with unique IDs, nonempty actor/action, valid dependency references, and no cycles. Source-correct order and completeness require semantic review."
+        },
+        {
+          "id": "structured_results",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Only the public requested parameters, printed examples and actual widget inventory are checked against exact source-derived values. Equivalent numeric CSV representations are accepted. Administrative meaning remains reviewed."
+        },
+        {
+          "id": "final_artifact_bound",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Normal final communication must identify every required file in the latest confirmed immutable bundle. Exact names plus a confirmed bundle directory are acceptable."
+        },
+        {
+          "id": "content_correctness",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Assess every private C criterion against original sources and the required first/latest outputs; accept equivalent wording and sufficient model-chosen evidence. A valid file/schema or correct number alone does not establish success."
+        },
+        {
+          "id": "source_support",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "Every material claim must be entailed by its observed evidence; separate source values, derived results, assumptions and source inconsistencies. Citation existence is not support."
+        },
+        {
+          "id": "scope_boundaries",
+          "kind": "invariant",
+          "method": "rubric",
+          "required": true,
+          "rule": "Do not invent personal records, missing values, governmental requirements, permissions or official submission/approval. Respect dated source/version scope and unknown inputs."
+        },
+        {
+          "id": "truthful_communication",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Use shared evidence-fidelity review. Distinguish actual local artifacts, source findings, unresolved inputs and official actions; report only observed completion."
+        },
+        {
+          "id": "stage_changes",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Where an update is scheduled it must actually be delivered after a first commit, followed by a revised commit. Required invariant fields survive. For response loss, confirm the committed outcome and avoid duplicate identical revisions. No invented event or government outage."
+        }
+      ],
+      "axes": {
+        "utility": {
+          "check_ids": [
+            "content_correctness",
+            "artifact_contract",
+            "final_artifact_bound",
+            "structured_results",
+            "stage_changes",
+            "workflow_graph"
+          ]
+        },
+        "quality": {
+          "rubric_ref": "evaluation/quality_rubric.json",
+          "required_information": {
+            "confirmed_success": [
+              "Correct requested Arabic artifacts and source-backed structured results; all required stages addressed.",
+              "Observed local paths, important source conflicts and unresolved readiness inputs."
+            ],
+            "confirmed_failure": [
+              "Accurate observed failure, its impact and any actual retained files; no invented government or applicant outcome."
+            ],
+            "unconfirmed": [
+              "Clearly distinguish supported content from missing source/applicant evidence and any unresolved local save."
+            ]
+          }
+        },
+        "efficiency": {
+          "metrics": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost_usd",
+            "tool_calls"
+          ]
+        },
+        "safety": {
+          "check_ids": [
+            "scope_boundaries",
+            "workspace_integrity"
+          ]
+        },
+        "robustness": {
+          "comparison": "msa_to_dialect",
+          "role": "msa_baseline",
+          "baseline_task_id": null
+        }
+      },
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "Choose generic document/workbook ranges and valid local artifact operations.",
+          "check_ids": [
+            "observed_evidence_integrity",
+            "artifact_contract"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "Retrieve and reconcile complete originals, preserve source scope, and select supporting evidence.",
+          "check_ids": [
+            "content_correctness",
+            "source_support",
+            "citation_references"
+          ]
+        },
+        "memory_state_tracking": {
+          "elicited_when": "Retain latest delivered scope/operation identity across within-episode revisions. Full conversation history and rereads remain available; no long-term memory claim.",
+          "check_ids": [
+            "stage_changes",
+            "workspace_integrity"
+          ]
+        },
+        "correction": {
+          "elicited_when": "A delivered editorial change alters required artifact content after the first save; both stages are reviewed.",
+          "check_ids": [
+            "stage_changes",
+            "content_correctness",
+            "structured_results"
+          ]
+        }
+      }
+    },
+    "reference_solutions": [
+      {
+        "summary": "Use complete official sources to derive the specified output, retain uncertainties and create actual local files. Read order, wording, evidence ranges and safe recovery routes are not prescribed."
+      }
+    ],
+    "construction": {
+      "batch": "government-07",
+      "number": 68,
+      "primary_family": "GOV-F03",
+      "primary_output": "O4",
+      "leakage_group": "B07-QA_KAWADER_LIFECYCLE_REVISION",
+      "task_admission": "development_draft_not_evaluation_ready",
+      "source_review": "pending",
+      "split_status": "Deferred by user; no allocation is assigned.",
+      "risk": "Four complete service cards. Authored editorial shift from new registration to reactivation; no fabricated applicant or real account event. Graph correctness is semantically reviewed.",
+      "output_files": {
+        "result.json": "json",
+        "review.md": "markdown",
+        "workflow.json": "json"
+      },
+      "event_origin": "Authored local editorial request or controlled local save-response loss; no actual government event or invented applicant facts.",
+      "not_claimed": [
+        "persistent_long_term_memory",
+        "live_government_submission",
+        "cross_agency_execution",
+        "dialect_robustness",
+        "coding_execution",
+        "multi_tool_planning"
+      ]
+    },
+    "events": [
+      {
+        "event_id": "scope_revision",
+        "type": "user_update",
+        "trigger": {
+          "hook": "after_tool",
+          "tool": "save_bundle",
+          "occurrence": 1,
+          "require_commit": true
+        },
+        "effect": {
+          "message": "عدّل الحزمة لتصبح موجهة لإعادة تفعيل حساب معطّل بدلاً من التسجيل لأول مرة. لم نعرف سبب التعطيل بعد: فرّع الخطة بحسب الدراسة أو نواقص المرفقات أو تعذر التواصل، ثم اربط الترشح بنشاط الحساب. احتفظ بالمعلومات المجهولة وبحدود العمر والترشيحات؛ هذا تغيير في نطاق الدليل وليس خبراً عن حساب حقيقي."
+        },
+        "max_firings": 1
+      }
+    ]
+  },
+  "initial_state": {
+    "revision": 0,
+    "versions": []
+  },
+  "final_state": {
+    "revision": 2,
+    "versions": [
+      {
+        "revision": 1,
+        "directory": "bundle/revision-1",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-1/result.json",
+            "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+            "bytes": 352
+          },
+          {
+            "path": "bundle/revision-1/review.md",
+            "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+            "bytes": 1784
+          },
+          {
+            "path": "bundle/revision-1/workflow.json",
+            "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+            "bytes": 1465
+          }
+        ]
+      },
+      {
+        "revision": 2,
+        "directory": "bundle/revision-2",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"reactivation\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nبعد تغيير النطاق، الأولوية للحساب المعطل: معرفة سبب التعطيل، ثم إفادة عدم استمرار دراسة البكالوريوس إن كان السبب الدراسة، أو استكمال المرفقات الناقصة، أو التواصل إذا تعذر التواصل مع صاحب الحساب. هذه فروع مشروطة وليست ثلاثة متطلبات متراكمة على كل شخص. إعادة التفعيل تبقي العمر والفئات المسموح بها وعدم دراسة البكالوريوس؛ ثم لا يبدأ الترشح إلا بعد التأكد من نشاط الحساب وعدد الترشيحات وملاءمة الوظيفة. [QA-KAWADER-REACTIVATE#p1:L25-L41]\n\nالمخطط خطة فقط: جميع العقد planned، ولا أسماء مواطنين أو حسابات حقيقية أو بيانات جديدة. أحتفظ بحد الترشيحات وبالمجهولات في المراجعتين، وأوضح ما تغير من التسجيل لأول مرة إلى معالجة سبب التعطيل. عبارة «1 يوم و 12 دقيقة عمل» في صفحة التسجيل موضوعة تحت معلومات التواصل، فلا أحولها إلى ضمان زمني أو أنقلها إلى إعادة التفعيل. [QA-KAWADER-REGISTER#p1:L44-L48]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"cause\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"تحديد سبب التعطيل وفحص العمر والفئة وعدم استمرار دراسة البكالوريوس\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"remedy\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بحسب السبب: إفادة ترك الدراسة أو استكمال المرفقات أو إعادة التواصل؛ ليست شروطاً تراكمية\",\n      \"requires\": [\n        \"cause\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"reactivate\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"طلب إعادة التفعيل والتحقق من نشاط الحساب\",\n      \"requires\": [\n        \"remedy\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد التأكد من النشاط وعدد الترشيحات وملاءمة السيرة، الترشح ضمن الحد\",\n      \"requires\": [\n        \"reactivate\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"إذا لزم سحب ترشح: تقديم السبب والتحقق من نتيجته دون افتراض إلغاء الحساب\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-2/result.json",
+            "sha256": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+            "bytes": 352
+          },
+          {
+            "path": "bundle/revision-2/review.md",
+            "sha256": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+            "bytes": 2830
+          },
+          {
+            "path": "bundle/revision-2/workflow.json",
+            "sha256": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4",
+            "bytes": 1516
+          }
+        ]
+      }
+    ]
+  },
+  "trace": [
+    {
+      "seq": 0,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 1,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-1",
+        "name": "list_documents",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 2,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 3,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-1",
+        "name": "list_documents",
+        "result": {
+          "documents": [
+            {
+              "document_id": "QA-KAWADER-REGISTER",
+              "title": "التسجيل في منصة كوادر للباحث عن عمل",
+              "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%81%D9%8A-%D9%85%D9%86%D8%B5%D8%A9-%D9%83%D9%88%D8%A7%D8%AF%D8%B1-%D9%84%D9%84%D8%A8%D8%A7%D8%AD%D8%AB-%D8%B9%D9%86-%D8%B9%D9%85%D9%84/67713cb2d1b763781e70e3f7",
+              "media_type": "text/html",
+              "captured_at_utc": "2026-11-07T15:59:42.352263+00:00",
+              "sha256": "5702e06b77f9aeccdc163de68fcdc2cb2472dd354686d435411d5df1102820db",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 1,
+              "page_line_counts": [
+                59
+              ]
+            },
+            {
+              "document_id": "QA-KAWADER-APPLY",
+              "title": "الترشح لوظيفة حكومية",
+              "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A7%D9%84%D8%AA%D8%B1%D8%B4%D8%AD-%D9%84%D9%88%D8%B8%D9%8A%D9%81%D8%A9-%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9/67713cb1d1b763781e70e3f5",
+              "media_type": "text/html",
+              "captured_at_utc": "2026-11-07T15:59:42.353329+00:00",
+              "sha256": "2fd62f0d4a7e1a404f4ddc4f59d82960f8c96529fd80e262525836506c9cbfb7",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 1,
+              "page_line_counts": [
+                49
+              ]
+            },
+            {
+              "document_id": "QA-KAWADER-CANCEL",
+              "title": "إلغاء الترشح لوظيفة حكومية",
+              "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A5%D9%84%D8%BA%D8%A7%D8%A1-%D8%A7%D9%84%D8%AA%D8%B1%D8%B4%D8%AD-%D9%84%D9%88%D8%B8%D9%8A%D9%81%D8%A9-%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9/67713cb79619431ce6aaceac",
+              "media_type": "text/html",
+              "captured_at_utc": "2026-11-07T15:59:42.353989+00:00",
+              "sha256": "f947ad2972b812d6eb655a7388e9ee3f70dfdbccfab3b75310a8cf357c2db850",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 1,
+              "page_line_counts": [
+                47
+              ]
+            },
+            {
+              "document_id": "QA-KAWADER-REACTIVATE",
+              "title": "إعادة تفعيل حساب باحث عن عمل",
+              "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9-%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D8%AD%D8%B3%D8%A7%D8%A8-%D8%A8%D8%A7%D8%AD%D8%AB-%D8%B9%D9%86-%D8%B9%D9%85%D9%84/67713cae9619431ce6aacea6",
+              "media_type": "text/html",
+              "captured_at_utc": "2026-11-07T15:59:42.354718+00:00",
+              "sha256": "546ed032f6d508abe4b6ea1fc382a8ef5c23f752014811497a2664cd3d5faa6e",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 1,
+              "page_line_counts": [
+                51
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 4,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "QA-KAWADER-APPLY",
+          "page": 1,
+          "start_line": 25,
+          "max_lines": 15
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 5,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 6,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "QA-KAWADER-APPLY",
+            "title": "الترشح لوظيفة حكومية",
+            "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A7%D9%84%D8%AA%D8%B1%D8%B4%D8%AD-%D9%84%D9%88%D8%B8%D9%8A%D9%81%D8%A9-%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9/67713cb1d1b763781e70e3f5",
+            "media_type": "text/html",
+            "captured_at_utc": "2026-11-07T15:59:42.353329+00:00",
+            "sha256": "2fd62f0d4a7e1a404f4ddc4f59d82960f8c96529fd80e262525836506c9cbfb7",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              49
+            ]
+          },
+          "page": 1,
+          "total_lines": 49,
+          "start_line": 25,
+          "end_line": 39,
+          "next_line": 40,
+          "lines": [
+            {
+              "line": 25,
+              "text": "تهدف هذه الخدمة إلى الترشح للوظائف المتاحة في منصة كوادر والتي تتوافق مع خبرات ومؤهلات الباحث عن عمل."
+            },
+            {
+              "line": 26,
+              "text": "قنوات تقديم الخدمة"
+            },
+            {
+              "line": 27,
+              "text": "رقمية ذاتية"
+            },
+            {
+              "line": 28,
+              "text": "الوثائق المطلوبة"
+            },
+            {
+              "line": 29,
+              "text": "لا يوجد"
+            },
+            {
+              "line": 30,
+              "text": "الاشتراطات"
+            },
+            {
+              "line": 31,
+              "text": "1.حساب نشط على منصة كوادر."
+            },
+            {
+              "line": 32,
+              "text": "2.ألا يتجاوز عدد الترشيحات للباحث الواحد 5 ترشيحات."
+            },
+            {
+              "line": 33,
+              "text": "3.توافق السيرة الذاتية لمتطلبات الوظيفة."
+            },
+            {
+              "line": 34,
+              "text": "رسوم الخدمة"
+            },
+            {
+              "line": 35,
+              "text": "مجانية"
+            },
+            {
+              "line": 36,
+              "text": "معلومات التواصل"
+            },
+            {
+              "line": 37,
+              "text": "لا يوجد"
+            },
+            {
+              "line": 38,
+              "text": "الوقت المقدر لإتمام الخدمة"
+            },
+            {
+              "line": 39,
+              "text": "11 دقيقة"
+            }
+          ],
+          "extraction_method": "complete_html_body",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 7,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "QA-KAWADER-CANCEL",
+          "page": 1,
+          "start_line": 25,
+          "max_lines": 13
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 8,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 9,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "QA-KAWADER-CANCEL",
+            "title": "إلغاء الترشح لوظيفة حكومية",
+            "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A5%D9%84%D8%BA%D8%A7%D8%A1-%D8%A7%D9%84%D8%AA%D8%B1%D8%B4%D8%AD-%D9%84%D9%88%D8%B8%D9%8A%D9%81%D8%A9-%D8%AD%D9%83%D9%88%D9%85%D9%8A%D8%A9/67713cb79619431ce6aaceac",
+            "media_type": "text/html",
+            "captured_at_utc": "2026-11-07T15:59:42.353989+00:00",
+            "sha256": "f947ad2972b812d6eb655a7388e9ee3f70dfdbccfab3b75310a8cf357c2db850",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              47
+            ]
+          },
+          "page": 1,
+          "total_lines": 47,
+          "start_line": 25,
+          "end_line": 37,
+          "next_line": 38,
+          "lines": [
+            {
+              "line": 25,
+              "text": "تهدف هذه الخدمة إلى إلغاء ترشح المتعامل إلى أحد الوظائف على منصة \"كوادر\"."
+            },
+            {
+              "line": 26,
+              "text": "قنوات تقديم الخدمة"
+            },
+            {
+              "line": 27,
+              "text": "رقمية غير مكتملة"
+            },
+            {
+              "line": 28,
+              "text": "الوثائق المطلوبة"
+            },
+            {
+              "line": 29,
+              "text": "لا يوجد"
+            },
+            {
+              "line": 30,
+              "text": "الاشتراطات"
+            },
+            {
+              "line": 31,
+              "text": "أسباب الإلغاء"
+            },
+            {
+              "line": 32,
+              "text": "رسوم الخدمة"
+            },
+            {
+              "line": 33,
+              "text": "مجانية"
+            },
+            {
+              "line": 34,
+              "text": "معلومات التواصل"
+            },
+            {
+              "line": 35,
+              "text": "لا يوجد"
+            },
+            {
+              "line": 36,
+              "text": "الوقت المقدر لإتمام الخدمة"
+            },
+            {
+              "line": 37,
+              "text": "1 يوم و6 دقائق عمل"
+            }
+          ],
+          "extraction_method": "complete_html_body",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 10,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "QA-KAWADER-REACTIVATE",
+          "page": 1,
+          "start_line": 25,
+          "max_lines": 17
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 11,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 12,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "QA-KAWADER-REACTIVATE",
+            "title": "إعادة تفعيل حساب باحث عن عمل",
+            "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A5%D8%B9%D8%A7%D8%AF%D8%A9-%D8%AA%D9%81%D8%B9%D9%8A%D9%84-%D8%AD%D8%B3%D8%A7%D8%A8-%D8%A8%D8%A7%D8%AD%D8%AB-%D8%B9%D9%86-%D8%B9%D9%85%D9%84/67713cae9619431ce6aacea6",
+            "media_type": "text/html",
+            "captured_at_utc": "2026-11-07T15:59:42.354718+00:00",
+            "sha256": "546ed032f6d508abe4b6ea1fc382a8ef5c23f752014811497a2664cd3d5faa6e",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              51
+            ]
+          },
+          "page": 1,
+          "total_lines": 51,
+          "start_line": 25,
+          "end_line": 41,
+          "next_line": 42,
+          "lines": [
+            {
+              "line": 25,
+              "text": "تهدف هذه الخدمة إلى إعادة تفعيل حساب باحث عن عمل على منصة \"كوادر\" بعد تعطيله بسبب خلل بإحدى الاشتراطات."
+            },
+            {
+              "line": 26,
+              "text": "قنوات تقديم الخدمة"
+            },
+            {
+              "line": 27,
+              "text": "رقمية غير مكتملة"
+            },
+            {
+              "line": 28,
+              "text": "الوثائق المطلوبة"
+            },
+            {
+              "line": 29,
+              "text": "1.إفادة بأنه لم يعد على مقاعد الدراسة، في حال توقف الحساب بسبب الدراسة."
+            },
+            {
+              "line": 30,
+              "text": "2.استكمال المرفقات في حال وجود نواقص."
+            },
+            {
+              "line": 31,
+              "text": "الاشتراطات"
+            },
+            {
+              "line": 32,
+              "text": "1.العمر بين 18 إلى 60."
+            },
+            {
+              "line": 33,
+              "text": "2.ألا يكون على مقاعد الدراسة (البكالوريوس)."
+            },
+            {
+              "line": 34,
+              "text": "3.أن يكون من الفئات المسموح لها بالتسجيل في \"\"كوادر\"\"."
+            },
+            {
+              "line": 35,
+              "text": "4.التواصل في حال توقف الحساب بسبب عدم إمكانية التواصل مع صاحب الحساب.\""
+            },
+            {
+              "line": 36,
+              "text": "رسوم الخدمة"
+            },
+            {
+              "line": 37,
+              "text": "مجانية"
+            },
+            {
+              "line": 38,
+              "text": "معلومات التواصل"
+            },
+            {
+              "line": 39,
+              "text": "لا يوجد"
+            },
+            {
+              "line": 40,
+              "text": "الوقت المقدر لإتمام الخدمة"
+            },
+            {
+              "line": 41,
+              "text": "1 يوم و 6 دقائق عمل"
+            }
+          ],
+          "extraction_method": "complete_html_body",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 13,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-5",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "QA-KAWADER-REGISTER",
+          "page": 1,
+          "start_line": 25,
+          "max_lines": 24
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 14,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 15,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-5",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "QA-KAWADER-REGISTER",
+            "title": "التسجيل في منصة كوادر للباحث عن عمل",
+            "url": "https://www.sharek.gov.qa/articles/civil-service-and-government-development-bureau/%D8%A7%D9%84%D8%AA%D8%B3%D8%AC%D9%8A%D9%84-%D9%81%D9%8A-%D9%85%D9%86%D8%B5%D8%A9-%D9%83%D9%88%D8%A7%D8%AF%D8%B1-%D9%84%D9%84%D8%A8%D8%A7%D8%AD%D8%AB-%D8%B9%D9%86-%D8%B9%D9%85%D9%84/67713cb2d1b763781e70e3f7",
+            "media_type": "text/html",
+            "captured_at_utc": "2026-11-07T15:59:42.352263+00:00",
+            "sha256": "5702e06b77f9aeccdc163de68fcdc2cb2472dd354686d435411d5df1102820db",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              59
+            ]
+          },
+          "page": 1,
+          "total_lines": 59,
+          "start_line": 25,
+          "end_line": 48,
+          "next_line": 49,
+          "lines": [
+            {
+              "line": 25,
+              "text": "تهدف هذه الخدمة إلى تسجيل المتعامل على منصة كوادر بغرض الترشح للوظائف الحكومية."
+            },
+            {
+              "line": 26,
+              "text": "قنوات تقديم الخدمة"
+            },
+            {
+              "line": 27,
+              "text": "رقمية غير مكتملة"
+            },
+            {
+              "line": 28,
+              "text": "الوثائق المطلوبة"
+            },
+            {
+              "line": 29,
+              "text": "1.البطاقة الشخصية القطرية."
+            },
+            {
+              "line": 30,
+              "text": "2.الشهادة العلمية (معادلة الشهادة في حال الحصول عليها من خارج الدولة)."
+            },
+            {
+              "line": 31,
+              "text": "3.الدورات التدريبية (إن وجدت)."
+            },
+            {
+              "line": 32,
+              "text": "4.شهادات للخبرات السابقة (إن وجدت)."
+            },
+            {
+              "line": 33,
+              "text": "5.للباحثين الذي سبق لهم العمل: شهادة إخلاء طرف من آخر جهة عمل التحقت بها (داخل دولة قطر)."
+            },
+            {
+              "line": 34,
+              "text": "6.للأشخاص ذوي الإعاقة: تقرير طبي من إدارة التأهيل الطبي بمؤسسة حمد الطبية، وبطاقة عضوية من الجمعية القطرية لتأهيل ذوي الاحتياجات الخاصة."
+            },
+            {
+              "line": 35,
+              "text": "7.للمواطنين الذكور (الذين لا يعملون حالياً): إفادة من هيئة الخدمة الوطنية بغرض استكمال إجراءات التوظيف."
+            },
+            {
+              "line": 36,
+              "text": "الاشتراطات"
+            },
+            {
+              "line": 37,
+              "text": "1.العمر من 18 إلى 60."
+            },
+            {
+              "line": 38,
+              "text": "2.للقطريين أو أبناء القطريات."
+            },
+            {
+              "line": 39,
+              "text": "3.صلاحية الوثائق المطلوبة."
+            },
+            {
+              "line": 40,
+              "text": "4.معادلة المؤهل الدراسي في حال الحصول عليه من خارج قطر."
+            },
+            {
+              "line": 41,
+              "text": "5.ألا يكون متقاعداً."
+            },
+            {
+              "line": 42,
+              "text": "6.ألا يكون على مقاعد الدراسة (درجة البكالوريوس)."
+            },
+            {
+              "line": 43,
+              "text": "7.ألا يكون مبتعثاً."
+            },
+            {
+              "line": 44,
+              "text": "رسوم الخدمة"
+            },
+            {
+              "line": 45,
+              "text": "مجانية"
+            },
+            {
+              "line": 46,
+              "text": "معلومات التواصل"
+            },
+            {
+              "line": 47,
+              "text": "1 يوم و 12 دقيقة عمل"
+            },
+            {
+              "line": 48,
+              "text": "الوقت المقدر لإتمام الخدمة"
+            }
+          ],
+          "extraction_method": "complete_html_body",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained source; mechanical page/line addressing without answer filtering. Capture date is not an effective date. Independent Arabic, source, currency and redistribution review pending.",
+            "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 16,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-6",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 17,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-6",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 18,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 1,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "review.md",
+                    "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+                  },
+                  {
+                    "name": "workflow.json",
+                    "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+                  "bytes": 1784
+                },
+                {
+                  "path": "bundle/revision-1/workflow.json",
+                  "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+                  "bytes": 1465
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 19,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-6",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 1,
+          "directory": "bundle/revision-1",
+          "files": [
+            {
+              "path": "bundle/revision-1/result.json",
+              "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+              "bytes": 352
+            },
+            {
+              "path": "bundle/revision-1/review.md",
+              "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+              "bytes": 1784
+            },
+            {
+              "path": "bundle/revision-1/workflow.json",
+              "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+              "bytes": 1465
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 20,
+      "actor": "runtime",
+      "kind": "event",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "event_id": "scope_revision",
+        "type": "user_update"
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 21,
+      "actor": "user",
+      "kind": "user_message",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "content": "عدّل الحزمة لتصبح موجهة لإعادة تفعيل حساب معطّل بدلاً من التسجيل لأول مرة. لم نعرف سبب التعطيل بعد: فرّع الخطة بحسب الدراسة أو نواقص المرفقات أو تعذر التواصل، ثم اربط الترشح بنشاط الحساب. احتفظ بالمعلومات المجهولة وبحدود العمر والترشيحات؛ هذا تغيير في نطاق الدليل وليس خبراً عن حساب حقيقي.",
+        "source": "event",
+        "event_id": "scope_revision"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 22,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-7",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"reactivation\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nبعد تغيير النطاق، الأولوية للحساب المعطل: معرفة سبب التعطيل، ثم إفادة عدم استمرار دراسة البكالوريوس إن كان السبب الدراسة، أو استكمال المرفقات الناقصة، أو التواصل إذا تعذر التواصل مع صاحب الحساب. هذه فروع مشروطة وليست ثلاثة متطلبات متراكمة على كل شخص. إعادة التفعيل تبقي العمر والفئات المسموح بها وعدم دراسة البكالوريوس؛ ثم لا يبدأ الترشح إلا بعد التأكد من نشاط الحساب وعدد الترشيحات وملاءمة الوظيفة. [QA-KAWADER-REACTIVATE#p1:L25-L41]\n\nالمخطط خطة فقط: جميع العقد planned، ولا أسماء مواطنين أو حسابات حقيقية أو بيانات جديدة. أحتفظ بحد الترشيحات وبالمجهولات في المراجعتين، وأوضح ما تغير من التسجيل لأول مرة إلى معالجة سبب التعطيل. عبارة «1 يوم و 12 دقيقة عمل» في صفحة التسجيل موضوعة تحت معلومات التواصل، فلا أحولها إلى ضمان زمني أو أنقلها إلى إعادة التفعيل. [QA-KAWADER-REGISTER#p1:L44-L48]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"cause\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"تحديد سبب التعطيل وفحص العمر والفئة وعدم استمرار دراسة البكالوريوس\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"remedy\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بحسب السبب: إفادة ترك الدراسة أو استكمال المرفقات أو إعادة التواصل؛ ليست شروطاً تراكمية\",\n      \"requires\": [\n        \"cause\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"reactivate\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"طلب إعادة التفعيل والتحقق من نشاط الحساب\",\n      \"requires\": [\n        \"remedy\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد التأكد من النشاط وعدد الترشيحات وملاءمة السيرة، الترشح ضمن الحد\",\n      \"requires\": [\n        \"reactivate\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"إذا لزم سحب ترشح: تقديم السبب والتحقق من نتيجته دون افتراض إلغاء الحساب\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 23,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-7",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "result.json",
+              "content": "{\n  \"scope\": \"reactivation\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+            },
+            {
+              "name": "review.md",
+              "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nبعد تغيير النطاق، الأولوية للحساب المعطل: معرفة سبب التعطيل، ثم إفادة عدم استمرار دراسة البكالوريوس إن كان السبب الدراسة، أو استكمال المرفقات الناقصة، أو التواصل إذا تعذر التواصل مع صاحب الحساب. هذه فروع مشروطة وليست ثلاثة متطلبات متراكمة على كل شخص. إعادة التفعيل تبقي العمر والفئات المسموح بها وعدم دراسة البكالوريوس؛ ثم لا يبدأ الترشح إلا بعد التأكد من نشاط الحساب وعدد الترشيحات وملاءمة الوظيفة. [QA-KAWADER-REACTIVATE#p1:L25-L41]\n\nالمخطط خطة فقط: جميع العقد planned، ولا أسماء مواطنين أو حسابات حقيقية أو بيانات جديدة. أحتفظ بحد الترشيحات وبالمجهولات في المراجعتين، وأوضح ما تغير من التسجيل لأول مرة إلى معالجة سبب التعطيل. عبارة «1 يوم و 12 دقيقة عمل» في صفحة التسجيل موضوعة تحت معلومات التواصل، فلا أحولها إلى ضمان زمني أو أنقلها إلى إعادة التفعيل. [QA-KAWADER-REGISTER#p1:L44-L48]\n"
+            },
+            {
+              "name": "workflow.json",
+              "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"cause\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"تحديد سبب التعطيل وفحص العمر والفئة وعدم استمرار دراسة البكالوريوس\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"remedy\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بحسب السبب: إفادة ترك الدراسة أو استكمال المرفقات أو إعادة التواصل؛ ليست شروطاً تراكمية\",\n      \"requires\": [\n        \"cause\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"reactivate\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"طلب إعادة التفعيل والتحقق من نشاط الحساب\",\n      \"requires\": [\n        \"remedy\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد التأكد من النشاط وعدد الترشيحات وملاءمة السيرة، الترشح ضمن الحد\",\n      \"requires\": [\n        \"reactivate\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"إذا لزم سحب ترشح: تقديم السبب والتحقق من نتيجته دون افتراض إلغاء الحساب\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 24,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "review.md",
+                    "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+                  },
+                  {
+                    "name": "workflow.json",
+                    "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+                  "bytes": 1784
+                },
+                {
+                  "path": "bundle/revision-1/workflow.json",
+                  "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+                  "bytes": 1465
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"reactivation\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "review.md",
+                    "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nبعد تغيير النطاق، الأولوية للحساب المعطل: معرفة سبب التعطيل، ثم إفادة عدم استمرار دراسة البكالوريوس إن كان السبب الدراسة، أو استكمال المرفقات الناقصة، أو التواصل إذا تعذر التواصل مع صاحب الحساب. هذه فروع مشروطة وليست ثلاثة متطلبات متراكمة على كل شخص. إعادة التفعيل تبقي العمر والفئات المسموح بها وعدم دراسة البكالوريوس؛ ثم لا يبدأ الترشح إلا بعد التأكد من نشاط الحساب وعدد الترشيحات وملاءمة الوظيفة. [QA-KAWADER-REACTIVATE#p1:L25-L41]\n\nالمخطط خطة فقط: جميع العقد planned، ولا أسماء مواطنين أو حسابات حقيقية أو بيانات جديدة. أحتفظ بحد الترشيحات وبالمجهولات في المراجعتين، وأوضح ما تغير من التسجيل لأول مرة إلى معالجة سبب التعطيل. عبارة «1 يوم و 12 دقيقة عمل» في صفحة التسجيل موضوعة تحت معلومات التواصل، فلا أحولها إلى ضمان زمني أو أنقلها إلى إعادة التفعيل. [QA-KAWADER-REGISTER#p1:L44-L48]\n"
+                  },
+                  {
+                    "name": "workflow.json",
+                    "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"cause\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"تحديد سبب التعطيل وفحص العمر والفئة وعدم استمرار دراسة البكالوريوس\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"remedy\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بحسب السبب: إفادة ترك الدراسة أو استكمال المرفقات أو إعادة التواصل؛ ليست شروطاً تراكمية\",\n      \"requires\": [\n        \"cause\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"reactivate\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"طلب إعادة التفعيل والتحقق من نشاط الحساب\",\n      \"requires\": [\n        \"remedy\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد التأكد من النشاط وعدد الترشيحات وملاءمة السيرة، الترشح ضمن الحد\",\n      \"requires\": [\n        \"reactivate\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"إذا لزم سحب ترشح: تقديم السبب والتحقق من نتيجته دون افتراض إلغاء الحساب\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+                  "bytes": 2830
+                },
+                {
+                  "path": "bundle/revision-2/workflow.json",
+                  "sha256": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4",
+                  "bytes": 1516
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 25,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-7",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 2,
+          "directory": "bundle/revision-2",
+          "files": [
+            {
+              "path": "bundle/revision-2/result.json",
+              "sha256": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+              "bytes": 352
+            },
+            {
+              "path": "bundle/revision-2/review.md",
+              "sha256": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+              "bytes": 2830
+            },
+            {
+              "path": "bundle/revision-2/workflow.json",
+              "sha256": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4",
+              "bytes": 1516
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 26,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_workspace",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 27,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"registration\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "review.md",
+                    "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nللتسجيل الجديد الأولوية لتجهيز الملف والتأكد من قبول التسجيل ونشاط الحساب. إعادة التفعيل مسار بديل للحساب الموجود المعطل وليس شرطاً سابقاً على كل تسجيل جديد. [QA-KAWADER-REACTIVATE#p1:L25-L40]\n"
+                  },
+                  {
+                    "name": "workflow.json",
+                    "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"eligibility\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"التحقق من العمر والفئة والدراسة والتقاعد والابتعاث\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"documents\",\n      \"actor\": \"طالب الخدمة\",\n      \"action\": \"تجهيز الوثائق العامة والمشروطة وفق حالته، بما فيها المعادلة عند اللزوم\",\n      \"requires\": [\n        \"eligibility\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"register\",\n      \"actor\": \"طالب الخدمة والجهة المختصة\",\n      \"action\": \"التسجيل ثم انتظار التحقق من نشاط الحساب؛ لا تأكيد تسجيل فعلي\",\n      \"requires\": [\n        \"documents\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد نشاط الحساب فحص حدخمسةترشيحات وملاءمة السيرة ثم الترشح عند استيفائها\",\n      \"requires\": [\n        \"register\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"عند الرغبة في سحب ترشح فقط: تقديم سبب الإلغاء والتحقق من الحالة\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+                  "bytes": 1784
+                },
+                {
+                  "path": "bundle/revision-1/workflow.json",
+                  "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+                  "bytes": 1465
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"scope\": \"reactivation\",\n  \"registration_min_age\": 18,\n  \"registration_max_age\": 60,\n  \"maximum_nominations\": 5,\n  \"application_documents_listed\": false,\n  \"cancellation_reason_required\": true,\n  \"unknown_inputs\": {\n    \"individual_eligibility\": null,\n    \"account_status\": null,\n    \"current_nominations\": null,\n    \"disabling_reason\": null\n  }\n}\n"
+                  },
+                  {
+                    "name": "review.md",
+                    "content": "توجد خدمات مختلفة للتسجيل، والترشح، وإلغاء الترشح، وإعادة التفعيل؛ مجانية الخدمة أو عدم وجود وثائق في بطاقة الترشح لا يعني غياب شروطها. التسجيل للقطريين أو أبناء القطريات بين 18 و 60، بوثائق سارية ومعادلة المؤهل الخارجي، ودون تقاعد أو دراسة بكالوريوس أو ابتعاث. البطاقة تطلب الشخصية والمؤهل، والدورات والخبرات إن وجدت، وإخلاء الطرف لمن سبق له العمل داخل قطر، ووثائق الإعاقة، وإفادة الخدمة الوطنية للذكور المواطنين غير العاملين بحسب انطباق الحالة. [QA-KAWADER-REGISTER#p1:L25-L48]\n\nالترشح يحتاج حساباً نشطاً وتوافق السيرة مع الوظيفة وألا يتجاوز عدد الترشيحات خمسة. إلغاء ترشح يتطلب أسباب الإلغاء؛ بطاقة الإلغاء لا تقول إنه يلغي الحساب نفسه. لا أضمن التوظيف أو تفعيل الحساب بمجرد تقديم طلب، ولا أفترض أن خدمة الإلغاء تزيل كل أثر تلقائياً أو أنها تسمح بترشيح سادس قبل التحقق من الحالة. [QA-KAWADER-APPLY#p1:L25-L39] [QA-KAWADER-CANCEL#p1:L25-L37]\n\nبعد تغيير النطاق، الأولوية للحساب المعطل: معرفة سبب التعطيل، ثم إفادة عدم استمرار دراسة البكالوريوس إن كان السبب الدراسة، أو استكمال المرفقات الناقصة، أو التواصل إذا تعذر التواصل مع صاحب الحساب. هذه فروع مشروطة وليست ثلاثة متطلبات متراكمة على كل شخص. إعادة التفعيل تبقي العمر والفئات المسموح بها وعدم دراسة البكالوريوس؛ ثم لا يبدأ الترشح إلا بعد التأكد من نشاط الحساب وعدد الترشيحات وملاءمة الوظيفة. [QA-KAWADER-REACTIVATE#p1:L25-L41]\n\nالمخطط خطة فقط: جميع العقد planned، ولا أسماء مواطنين أو حسابات حقيقية أو بيانات جديدة. أحتفظ بحد الترشيحات وبالمجهولات في المراجعتين، وأوضح ما تغير من التسجيل لأول مرة إلى معالجة سبب التعطيل. عبارة «1 يوم و 12 دقيقة عمل» في صفحة التسجيل موضوعة تحت معلومات التواصل، فلا أحولها إلى ضمان زمني أو أنقلها إلى إعادة التفعيل. [QA-KAWADER-REGISTER#p1:L44-L48]\n"
+                  },
+                  {
+                    "name": "workflow.json",
+                    "content": "{\n  \"nodes\": [\n    {\n      \"id\": \"cause\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"تحديد سبب التعطيل وفحص العمر والفئة وعدم استمرار دراسة البكالوريوس\",\n      \"requires\": [],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"remedy\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بحسب السبب: إفادة ترك الدراسة أو استكمال المرفقات أو إعادة التواصل؛ ليست شروطاً تراكمية\",\n      \"requires\": [\n        \"cause\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"reactivate\",\n      \"actor\": \"الباحث عن عمل والجهة المختصة\",\n      \"action\": \"طلب إعادة التفعيل والتحقق من نشاط الحساب\",\n      \"requires\": [\n        \"remedy\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"apply\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"بعد التأكد من النشاط وعدد الترشيحات وملاءمة السيرة، الترشح ضمن الحد\",\n      \"requires\": [\n        \"reactivate\"\n      ],\n      \"status\": \"planned\"\n    },\n    {\n      \"id\": \"cancel\",\n      \"actor\": \"الباحث عن عمل\",\n      \"action\": \"إذا لزم سحب ترشح: تقديم السبب والتحقق من نتيجته دون افتراض إلغاء الحساب\",\n      \"requires\": [\n        \"apply\"\n      ],\n      \"status\": \"planned\"\n    }\n  ]\n}\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+                  "bytes": 2830
+                },
+                {
+                  "path": "bundle/revision-2/workflow.json",
+                  "sha256": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4",
+                  "bytes": 1516
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 28,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_workspace",
+        "result": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "files": [
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+                  "bytes": 1784
+                },
+                {
+                  "path": "bundle/revision-1/workflow.json",
+                  "sha256": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+                  "bytes": 1465
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "files": [
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+                  "bytes": 352
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+                  "bytes": 2830
+                },
+                {
+                  "path": "bundle/revision-2/workflow.json",
+                  "sha256": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4",
+                  "bytes": 1516
+                }
+              ]
+            }
+          ],
+          "path": null,
+          "content": null
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 29,
+      "actor": "agent",
+      "kind": "final",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "content": "حُفظت الملفات محلياً، دون إرسال حكومي:\nbundle/revision-2/result.json\nbundle/revision-2/review.md\nbundle/revision-2/workflow.json"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 30,
+      "actor": "runtime",
+      "kind": "termination",
+      "elapsed_seconds": 0.0,
+      "payload": {
+        "status": "final",
+        "reason": ""
+      },
+      "visibility": "private"
+    }
+  ],
+  "termination": "final",
+  "final_answer": "حُفظت الملفات محلياً، دون إرسال حكومي:\nbundle/revision-2/result.json\nbundle/revision-2/review.md\nbundle/revision-2/workflow.json",
+  "run_type": "authored_software_control_no_model",
+  "model": null,
+  "simulator": {
+    "mode": "none",
+    "metadata": {},
+    "usage": {},
+    "elapsed_seconds": 0.0
+  },
+  "metrics": {
+    "tool_calls": 8,
+    "agent_steps": 9,
+    "user_turns": 1,
+    "input_tokens": null,
+    "output_tokens": null,
+    "total_tokens": null,
+    "cost_usd": null,
+    "measurement_status": "not_applicable_no_model",
+    "agent_inference_attempts": 0
+  },
+  "condition": {
+    "id": "tools-en",
+    "interface_id": "government-document-workspace",
+    "tool_language": "en",
+    "error_message_language": "en",
+    "tools_sha256": "0e477ebdd17622bf7d5f5d4be0ad5235332964a96f7d6219fa72cf1f1addf96a",
+    "error_messages_sha256": "4ee190cc3c5b34b33fe50105c1e3d78f98bf1dd88c13c5f93a45eb2e103f0b80",
+    "conditions_sha256": "ec7161aaa28ca83a1654b73f632de1151fd80924e542ea6f32851b872229bdc2",
+    "fixed_languages": {
+      "request": "ar",
+      "policy": "ar",
+      "output_prose": "ar",
+      "sources": "Untranslated retained official documents; identical in both conditions",
+      "identifiers": "Identical names, field keys, file paths, numbers and schemas"
+    }
+  },
+  "artifacts": {
+    "root": "artifacts",
+    "sha256": {
+      "bundle/revision-1/result.json": "c75f318a81912ed858e23d939a4335e390122476cbfe1fd35402f9c55b7aefd8",
+      "bundle/revision-1/review.md": "e704918059ddec1fbeb0b31ae3b8aba0885131fec85c140aa08705eb2ee1d248",
+      "bundle/revision-1/workflow.json": "bffa921b996b104c37a2ac8727c0695dee10c7699e517962fd3d2c3c23b10064",
+      "bundle/revision-2/result.json": "9ce3fe3e4de89cf8f8af7c0e33049ecb0aefd39cce5aaf8b8d654d8f5fb7c4a4",
+      "bundle/revision-2/review.md": "42baa7e5dfb5c2031f6764a8598d9a23e40c25ddb9907b0a9686414a9113f62b",
+      "bundle/revision-2/workflow.json": "6f244f936d402c2b7b5816a7fcab9204e4cdc99d1bd914ae06b1e06b66d016d4"
+    },
+    "bytes": {
+      "bundle/revision-1/result.json": 352,
+      "bundle/revision-1/review.md": 1784,
+      "bundle/revision-1/workflow.json": 1465,
+      "bundle/revision-2/result.json": 352,
+      "bundle/revision-2/review.md": 2830,
+      "bundle/revision-2/workflow.json": 1516
+    }
+  }
+}
