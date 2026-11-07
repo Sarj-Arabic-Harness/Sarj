@@ -42,3 +42,9 @@ Human reviewers inspect originals, extraction, public request, both actual answe
 [All tasks](tasks.md) · [Coverage](expansion_plan.md) · [Review workflow](human_review_guide.md)
 
 [Live outputs and blank reviews](batch07_live_pilot.md) · [Validation evidence](batch07_validation.json) · [Archive hashes](batch07_archive.json)
+
+## Requested failed-condition reruns
+
+[All 14 current failed conditions were repeated once](batch07_failed_reruns.md) with identical initial API inputs and unchanged sources, tools, graders and budgets. 2/14 reruns have no automatic required-check failures; 12/14 retain findings or a nonfinal outcome. Original cohorts remain retained. These are failure-selected repetitions, not a new unbiased success rate. Human review remains pending.
+
+The [69-task capability audit](coverage_matrix.md) and [next-batch requirements](next_capability_batch.md) identify missing complete-form, website, clarification and cross-session-memory capabilities before further tasks are added.

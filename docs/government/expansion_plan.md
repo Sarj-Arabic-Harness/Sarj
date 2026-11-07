@@ -6,6 +6,12 @@ This revision replaces the fixed six-country/archetype quotas from [the earlier 
 
 The [structured plan](expansion_plan.json) owns numerical goals, research priorities and phases. Run `python scripts/plan_government_coverage.py --check` to validate it and the generated tables. Targets organize research; they never override evidence, solvability or review gates.
 
+## Current capability audit and revised next batch
+
+The [69-task capability audit](coverage_matrix.md) is now the source for implemented capability counts. It finds no complete application draft, browser interaction, agent-initiated clarification protocol or cross-session handoff in the reviewed contracts. Twenty tasks deliver scheduled corrections, thirteen check workflow graphs, and seven inject the same lost-acknowledgement mechanism. The eight registered O3 labels describe heterogeneous source/template/artifact reviews; they do not establish eight applicant-dossier tasks. The output tables below retain registered labels for historical consistency and must not be read as verified capability coverage.
+
+The [revised next-batch gates](next_capability_batch.md) reserve three complete-form tasks, two genuine case-review tasks, two browser tasks, two preparation/handoff tasks and one numerical rule-application task. These are source- and runtime-gated research slots. They supersede the older research-slot ordering for the next batch, without claiming the missing resources or capabilities exist. No Tasks 71–80 are created by this revision.
+
 ## 1. What we are trying to measure
 
 Measure whether an agent completes a legitimate Arabic government-service information or preparation request using authentic resources, appropriate tools and necessary interaction. Measure **correct outcomes and the observable capabilities needed to achieve them**. Fluent Arabic, many calls, a long answer, or a saved summary alone are insufficient.

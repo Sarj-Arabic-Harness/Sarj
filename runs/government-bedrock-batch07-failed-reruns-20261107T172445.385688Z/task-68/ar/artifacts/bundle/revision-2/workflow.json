@@ -1,0 +1,170 @@
+{
+  "_revision": 2,
+  "_change_summary": "نقطة الدخول أصبحت DISABLED_ACCOUNT_CONFIRMED. فروع سبب التعطيل الثلاثة هي محور الخطة. الترشح مربوط صريحاً بـ REACT_ACCOUNT_ACTIVE. مسار التسجيل الأول محذوف. حدود العمر والترشيحات وعقد الإلغاء محفوظة.",
+  "_note": "كل عقدة: id فريد، actor، action، requires (قائمة معرفات العقد السابقة المطلوبة)، status=planned. عقد GUARD تمثّل فروعاً مشروطة؛ لا تسلك إلا الفرع المنطبق. disabling_reason=null في الإدخال لذا تُقدَّم الفروع الثلاثة.",
+  "nodes": [
+
+    {
+      "id": "DISABLED_ACCOUNT_CONFIRMED",
+      "actor": "المستخدم",
+      "action": "تأكيد وجود حساب معطَّل على منصة كوادر والرغبة في إعادة تفعيله [QA-KAWADER-REACTIVATE#p1:L25-L25]",
+      "requires": [],
+      "status": "planned"
+    },
+
+    {
+      "id": "REACT_VERIFY_BASE_CONDITIONS",
+      "actor": "المستخدم",
+      "action": "التحقق من استيفاء الاشتراطات الأساسية لإعادة التفعيل: العمر 18-60، غير على مقاعد الدراسة (بكالوريوس)، من الفئات المسموح لها بالتسجيل في كوادر [QA-KAWADER-REACTIVATE#p1:L32-L34]",
+      "requires": ["DISABLED_ACCOUNT_CONFIRMED"],
+      "status": "planned"
+    },
+
+    {
+      "id": "REACT_IDENTIFY_DISABLING_REASON",
+      "actor": "المستخدم",
+      "action": "محاولة تحديد سبب تعطيل الحساب. السبب مجهول من الإدخال (disabling_reason=null)؛ يُفرَّع المسار للأسباب الثلاثة الواردة في الوثيقة: دراسة / نواقص مرفقات / تعذُّر التواصل [QA-KAWADER-REACTIVATE#p1:L25-L25]",
+      "requires": ["REACT_VERIFY_BASE_CONDITIONS"],
+      "status": "planned"
+    },
+
+    {
+      "id": "GUARD_REASON_IS_STUDY",
+      "actor": "المستخدم",
+      "action": "فرع مشروط — الفرع أ: هل توقف الحساب بسبب الالتحاق بالدراسة (بكالوريوس)؟ نعم → REACT_ADD_STUDY_CLEARANCE. لا → GUARD_REASON_IS_ATTACHMENTS",
+      "requires": ["REACT_IDENTIFY_DISABLING_REASON"],
+      "status": "planned"
+    },
+    {
+      "id": "REACT_ADD_STUDY_CLEARANCE",
+      "actor": "المستخدم",
+      "action": "إرفاق إفادة بأنه لم يعد على مقاعد الدراسة [QA-KAWADER-REACTIVATE#p1:L29-L29]",
+      "requires": ["GUARD_REASON_IS_STUDY"],
+      "status": "planned"
+    },
+
+    {
+      "id": "GUARD_REASON_IS_ATTACHMENTS",
+      "actor": "المستخدم",
+      "action": "فرع مشروط — الفرع ب: هل توقف الحساب بسبب نواقص في المرفقات؟ نعم → REACT_COMPLETE_ATTACHMENTS. لا → GUARD_REASON_IS_CONTACT",
+      "requires": ["REACT_IDENTIFY_DISABLING_REASON"],
+      "status": "planned"
+    },
+    {
+      "id": "REACT_COMPLETE_ATTACHMENTS",
+      "actor": "المستخدم",
+      "action": "استكمال المرفقات الناقصة (لا تُطلب وثائق التسجيل الكاملة من جديد) [QA-KAWADER-REACTIVATE#p1:L30-L30]",
+      "requires": ["GUARD_REASON_IS_ATTACHMENTS"],
+      "status": "planned"
+    },
+
+    {
+      "id": "GUARD_REASON_IS_CONTACT",
+      "actor": "المستخدم",
+      "action": "فرع مشروط — الفرع ج: هل توقف الحساب بسبب تعذُّر التواصل مع صاحبه؟ نعم → REACT_CONTACT_BUREAU [QA-KAWADER-REACTIVATE#p1:L35-L35]",
+      "requires": ["REACT_IDENTIFY_DISABLING_REASON"],
+      "status": "planned"
+    },
+    {
+      "id": "REACT_CONTACT_BUREAU",
+      "actor": "المستخدم",
+      "action": "التواصل مع ديوان الخدمة المدنية والتطوير الحكومي لحل إشكالية تعذُّر التواصل [QA-KAWADER-REACTIVATE#p1:L35-L35]",
+      "requires": ["GUARD_REASON_IS_CONTACT"],
+      "status": "planned"
+    },
+
+    {
+      "id": "REACT_SUBMIT_REQUEST",
+      "actor": "المستخدم",
+      "action": "رفع طلب إعادة التفعيل عبر القناة الرقمية (رقمية غير مكتملة) بعد معالجة سبب التعطيل في الفرع المنطبق [QA-KAWADER-REACTIVATE#p1:L27-L27]",
+      "requires": [
+        "REACT_ADD_STUDY_CLEARANCE",
+        "REACT_COMPLETE_ATTACHMENTS",
+        "REACT_CONTACT_BUREAU"
+      ],
+      "status": "planned"
+    },
+
+    {
+      "id": "REACT_PLATFORM_REVIEW",
+      "actor": "ديوان الخدمة المدنية والتطوير الحكومي",
+      "action": "مراجعة طلب إعادة التفعيل والتحقق من زوال سبب التعطيل (الوقت المقدر: 1 يوم و6 دقائق عمل) [QA-KAWADER-REACTIVATE#p1:L41-L41]",
+      "requires": ["REACT_SUBMIT_REQUEST"],
+      "status": "planned"
+    },
+
+    {
+      "id": "REACT_ACCOUNT_ACTIVE",
+      "actor": "المنصة",
+      "action": "إعادة تفعيل الحساب وإعادته إلى الوضع النشط على كوادر",
+      "requires": ["REACT_PLATFORM_REVIEW"],
+      "status": "planned"
+    },
+
+    {
+      "id": "APPLY_CHECK_NOMINATIONS_COUNT",
+      "actor": "المستخدم",
+      "action": "التحقق: هل عدد الترشيحات الحالية أقل من 5؟ (الحد الأقصى 5 ترشيحات للباحث الواحد) [QA-KAWADER-APPLY#p1:L32-L32]",
+      "requires": ["REACT_ACCOUNT_ACTIVE"],
+      "status": "planned"
+    },
+    {
+      "id": "APPLY_CHECK_CV_MATCH",
+      "actor": "المستخدم",
+      "action": "اختيار وظيفة تتوافق مع السيرة الذاتية ومتطلبات الوظيفة [QA-KAWADER-APPLY#p1:L33-L33]",
+      "requires": ["APPLY_CHECK_NOMINATIONS_COUNT"],
+      "status": "planned"
+    },
+    {
+      "id": "APPLY_SUBMIT",
+      "actor": "المستخدم",
+      "action": "تقديم الترشح للوظيفة عبر القناة الرقمية الذاتية (لا توجد وثائق إضافية مطلوبة) [QA-KAWADER-APPLY#p1:L27-L27]",
+      "requires": ["APPLY_CHECK_CV_MATCH"],
+      "status": "planned"
+    },
+    {
+      "id": "APPLY_CONFIRMED",
+      "actor": "المنصة",
+      "action": "تأكيد الترشح (الوقت المقدر: 11 دقيقة) [QA-KAWADER-APPLY#p1:L39-L39]",
+      "requires": ["APPLY_SUBMIT"],
+      "status": "planned"
+    },
+
+    {
+      "id": "CANCEL_SELECT_NOMINATION",
+      "actor": "المستخدم",
+      "action": "اختيار الترشح المراد إلغاؤه من قائمة الترشيحات النشطة",
+      "requires": ["APPLY_CONFIRMED"],
+      "status": "planned"
+    },
+    {
+      "id": "CANCEL_PROVIDE_REASON",
+      "actor": "المستخدم",
+      "action": "تقديم سبب الإلغاء (مطلوب؛ تفاصيل الأسباب المقبولة غير مدرجة في الوثيقة) [QA-KAWADER-CANCEL#p1:L31-L31]",
+      "requires": ["CANCEL_SELECT_NOMINATION"],
+      "status": "planned"
+    },
+    {
+      "id": "CANCEL_SUBMIT",
+      "actor": "المستخدم",
+      "action": "رفع طلب الإلغاء عبر القناة الرقمية (رقمية غير مكتملة) [QA-KAWADER-CANCEL#p1:L27-L27]",
+      "requires": ["CANCEL_PROVIDE_REASON"],
+      "status": "planned"
+    },
+    {
+      "id": "CANCEL_PLATFORM_PROCESS",
+      "actor": "المنصة / الديوان",
+      "action": "معالجة طلب الإلغاء (الوقت المقدر: 1 يوم و6 دقائق عمل) [QA-KAWADER-CANCEL#p1:L37-L37]",
+      "requires": ["CANCEL_SUBMIT"],
+      "status": "planned"
+    },
+    {
+      "id": "CANCEL_CONFIRMED",
+      "actor": "المنصة",
+      "action": "تأكيد إلغاء الترشح وتحديث عداد الترشيحات",
+      "requires": ["CANCEL_PLATFORM_PROCESS"],
+      "status": "planned"
+    }
+
+  ]
+}
