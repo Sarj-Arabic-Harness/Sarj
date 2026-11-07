@@ -141,10 +141,12 @@ def export(run_dir, output=None):
              f"Run classification: `{record.get('run_type', 'unrecorded')}`.\n",
              "The raw request links contain the complete submitted JSON. Instructions and tool definitions "
              "are shown once when unchanged; every call lists request settings and ordered new history items. "
-             "Earlier history is retained verbatim in subsequent requests. Tool results shown as inputs "
+             "Earlier history is retained verbatim within each session. Tool results shown as inputs "
              "were supplied to that call; a model function request alone does not establish execution.\n"]
     previous_request = None
     previous_response = None
+    starts = _session_starts(record, settings)
+    first_request = _read(request_files[0])
     for number, path in enumerate(request_files, 1):
         attempt = attempts[number - 1]
         if not isinstance(attempt, dict) or attempt.get("number") != number:
@@ -157,6 +159,14 @@ def export(run_dir, output=None):
         if not isinstance(request.get("instructions"), str) or not isinstance(request.get("tools"), list):
             raise EvidenceError("Request needs explicit instructions and tool definitions")
         retained_prefix = 0
+        if number in starts:
+            if (history != [first_request['input'][0], {'role':'user','content':starts[number]}]
+                    or request['instructions']!=first_request['instructions'] or request['tools']!=first_request['tools']
+                    or 'previous_response_id' in request):
+                raise EvidenceError('Fresh Responses session contains undeclared input or changed tools/instructions')
+            previous_request = previous_response = None
+            lines += ['## Session 2 — fresh conversation\n',
+                      'No earlier conversation is included. Only declared source tools and actual local workspace files persist.\n']
         if previous_request is not None:
             retained_prefix = len(previous_request["input"])
             if history[:retained_prefix] != previous_request["input"]:
@@ -222,6 +232,26 @@ def _without_cache(messages):
             for message in messages]
 
 
+def _session_starts(record, settings):
+    boundaries = record.get('session_boundaries', [])
+    if not boundaries:
+        return {}
+    if settings.get('session_protocol') != 'fresh_conversation_shared_files_v1' or len(boundaries) != 1:
+        raise EvidenceError('Undeclared or unsupported conversation reset')
+    boundary = boundaries[0]
+    updates = [r for r in record['trace'] if r['kind']=='user_message'
+               and r['payload'].get('event_id')=='next-session']
+    calls = [r for r in record['trace'] if r['kind']=='tool_call'
+             and r['payload']['name']=='finish_session']
+    if (len(updates)!=1 or len(calls)!=1 or calls[0]['seq']>=updates[0]['seq']
+            or boundary.get('session_number')!=2 or boundary.get('prior_conversation_included') is not False
+            or boundary.get('user_request')!=updates[0]['payload']['content']
+            or type(boundary.get('first_request')) is not int or boundary['first_request']<2
+            or boundary.get('after_request')!=boundary['first_request']-1):
+        raise EvidenceError('Conversation boundary differs from the actual handoff event')
+    return {boundary['first_request']: boundary['user_request']}
+
+
 def _export_bedrock(run_dir, destination, attempts, record, settings):
     """Show actual Converse bodies, never label normalized actions as API input."""
     requests = sorted((run_dir / "api_calls").glob("*.request.json"))
@@ -232,9 +262,11 @@ def _export_bedrock(run_dir, destination, attempts, record, settings):
              "an internal dispatcher representation, not the API payload. No inference was rerun.\n",
              "## Recorded settings\n", _block(settings),
              "Converse does not report a served model ID. The requested model/profile is recorded; "
-             "it is not presented as a returned identifier. Earlier messages are resubmitted on every call. "
+             "it is not presented as a returned identifier. Earlier messages are resubmitted within each session. "
              "Cache markers affect storage, not task instructions. No human correctness grade is supplied.\n"]
     previous = previous_response = None
+    starts = _session_starts(record, settings)
+    first_request = _read(requests[0])
     for number, path in enumerate(requests, 1):
         request, attempt = _read(path), attempts[number - 1]
         if not isinstance(attempt, dict) or attempt.get("number") != number:
@@ -247,6 +279,13 @@ def _export_bedrock(run_dir, destination, attempts, record, settings):
                 not isinstance(request.get("system"), list) or not isinstance(request.get("toolConfig"), dict)):
             raise EvidenceError("Malformed native Converse request")
         prefix = 0
+        if number in starts:
+            if (_without_cache(messages) != [{'role':'user','content':[{'text': starts[number]}]}]
+                    or request['system']!=first_request['system'] or request['toolConfig']!=first_request['toolConfig']):
+                raise EvidenceError('Fresh Bedrock session contains undeclared input or changed tools/instructions')
+            previous = previous_response = None
+            lines += ['## Session 2 — fresh conversation\n',
+                      'No earlier conversation is included. Only declared source tools and actual local workspace files persist.\n']
         if previous is not None:
             prefix = len(previous["messages"])
             if _without_cache(messages[:prefix]) != _without_cache(previous["messages"]):

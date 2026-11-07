@@ -19,3 +19,9 @@ into one generic verification rule. The generic document tools and inquiry check
 are already shared in the common runtime/evaluator.
 
 Tasks 11–20 and 22–30 use [workspace.py](workspace.py), [workspace_checks.py](workspace_checks.py), [workspace_conditions.py](workspace_conditions.py) and [workspace_snapshot.py](workspace_snapshot.py). The shared bilingual catalogs expose generic document reads, workbook inspection and actual immutable bundles. No tool reads private expected results. Dependencies: [pinned versions](../../../configs/government-workspace-requirements.txt).
+
+## Opt-in interactive workspace
+
+`interactive_workspace.py` extends the actual local bundle store for the declared browser or handoff tasks. `browser_replay.py` renders exact retained HTML with system Chromium and verifies original downloads; no source/menu answer selection, live backend or arbitrary filesystem/network tool is added. Install the pinned dependencies in `configs/government-workspace-requirements.txt` and system Chromium (`SARJ_CHROMIUM_PATH` may identify its executable). The pilot records the engine version.
+
+`interactive_conditions.py` validates each task-local Arabic/English catalog against the same structure. `interactive_checks.py` replays navigation and verifies native session boundaries and latest-file recovery. The native API runner resets conversation history on the declared handoff; persistent state is limited to the existing local files. Finite task-owner preferences arrive through declared `ask_user` events, not an LLM user simulator. `scripts/run_government_interactive_software.py` exercises these paths through an explicitly mocked API; it makes no hosted model calls.

@@ -40,7 +40,7 @@ from domains.government.scenarios.sa_restoration_recovery import conditions as r
 from domains.government.scenarios.lb_consular_birth_revision import conditions as consular_conditions
 
 TASK_ID = "GOV-GI-LB-001-ar"
-ADAPTER_VERSION = "government-responses-v15"
+ADAPTER_VERSION = "government-responses-v16"
 PROMPT_PRESENTATION = "shared-arabic-instruction-natural-question-native-tool-contracts-v3"
 # Every government task exposes generic discovery over complete documents.
 # Artifact tasks additionally retain their task-specific local storage tools.
@@ -67,11 +67,13 @@ def _register_workspaces():
     from runtime.catalog import get_profile
     from domains.government.shared.workspace import TOOL_NAMES
     for entry in manifest['tasks']:
-        if entry.get('runtime_profile') != 'document_workspace':
+        if entry.get('runtime_profile') not in {'document_workspace', 'interactive_workspace'}:
             continue
         profile = get_profile(entry['task_id'])
         module = profile['package'].replace('/', '.') + '.conditions'
-        TASK_BINDINGS[entry['task_id']] = (importlib.import_module(module), TOOL_NAMES)
+        names = (set(profile['task']['environment']['allowed_tools'])
+                 if entry.get('runtime_profile') == 'interactive_workspace' else TOOL_NAMES)
+        TASK_BINDINGS[entry['task_id']] = (importlib.import_module(module), names)
 
 
 _register_workspaces()
@@ -119,13 +121,14 @@ def _runtime_message(protocol):
     if (protocol["scheduling"] != "sequential"
             or set(protocol["allowed_actions"]) != {"tool_call", "assistant_message", "final"}
             or type(protocol["limits"]["max_user_turns"]) is not int
-            or protocol["limits"]["max_user_turns"] not in (0, 1, 2)):
+            or protocol["limits"]["max_user_turns"] not in (0, 1, 2, 3)):
         raise ValueError("Unsupported government API execution protocol")
     limits = protocol["limits"]
     interaction = {
         0: "ولا توجد جولات لردود المستخدم. ",
         1: "وقد ترد رسالة متابعة واحدة من المستخدم أثناء التنفيذ. ",
         2: "وقد ترد رسالتا متابعة من المستخدم أثناء التنفيذ. ",
+        3: "وقد ترد ثلاث رسائل متابعة من المستخدم أثناء التنفيذ. ",
     }[limits["max_user_turns"]]
     return (
         "حدود التنفيذ: استدعاءات الأدوات متتابعة. لا تطلب أكثر من استدعاء أداة واحد "
@@ -249,7 +252,7 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
-    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07'}:
+    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08'}:
         from domains.government.shared.workspace_checks import artifact_context
         with artifact_context(destination):
             return evaluate_run(record)
@@ -417,7 +420,7 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
     destination = Path(output) if output is not None else ROOT / "runs" / ("government-model-" + stamp)
     destination.mkdir(parents=True, exist_ok=False)
     from runtime.catalog import get_profile
-    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07'}:
+    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08'}:
         from domains.government.shared.workspace_snapshot import snapshot_inputs as workspace_snapshot
         hashes = workspace_snapshot(destination, task_id)
     else:
@@ -457,11 +460,19 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
                         additional_model_request_fields=deepcopy(bedrock.additional_model_request_fields),
                         returned_model_identity="not_reported_by_converse",
                         thinking="provider_default_no_explicit_override")
+    interactive_config = getattr(trial.handler, 'config', {})
+    if interactive_config.get('browser'):
+        from domains.government.shared.browser_replay import BrowserReplay
+        settings['browser_replay'] = BrowserReplay.engine_info()
+    if interactive_config.get('handoff'):
+        settings['session_protocol'] = 'fresh_conversation_shared_files_v1'
     save(destination / "settings.json", settings)
     save(destination / "public_initial.json", initial)
     calls_dir = destination / "api_calls"
     calls_dir.mkdir()
     attempts, models, seen = [], set(), set()
+    session_number, session_boundaries = 1, []
+    interactive = callable(getattr(trial.handler, 'consume_session_reset', None))
     observed = {key: 0 for key in TOKEN_FIELDS}
     observed_bedrock = {key: 0 for key in BEDROCK_USAGE_FIELDS}
     usage_complete = True
@@ -479,6 +490,8 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
         number = len(attempts) + 1
         save(calls_dir / f"{number:03d}.request.json", payload)
         attempt = {"number": number, "status": "started"}
+        if interactive:
+            attempt['session_number'] = session_number
         attempts.append(attempt)
         started = time.monotonic()
         try:
@@ -551,6 +564,24 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
                             user_messages.append(entry["payload"]["content"])
                     if bedrock:
                         bedrock.observe(call["call_id"], result, user_messages)
+                    if interactive and trial.handler.consume_session_reset():
+                        if call['name'] != 'finish_session' or session_number != 1 or len(user_messages) != 1:
+                            raise ValueError('Invalid declared session handoff')
+                        session_number = 2
+                        request = user_messages[0]
+                        # No previous text, tool results, reasoning/signatures or
+                        # cache checkpoints enter this new conversation. Only
+                        # the declared local workspace and source tools persist.
+                        history = [{'role': 'developer', 'content': _runtime_message(initial['protocol'])},
+                                   {'role': 'user', 'content': request}]
+                        if bedrock:
+                            bedrock = ConverseSession(trial.policy, _runtime_message(initial['protocol']),
+                                request, tools, prompt_cache,
+                                disable_parallel_tool_use=named_claude_model(model))
+                        session_boundaries.append({'session_number': 2, 'after_request': number,
+                            'first_request': number+1, 'trigger_trace_seq': len(trial.trace)-1,
+                            'user_request': request, 'prior_conversation_included': False})
+                        save(destination/'sessions.json', session_boundaries)
             attempt["status"] = "processed"
         except (ProviderError, BedrockError) as exc:
             attempt.update(status="infrastructure_error", error=exc.public())
@@ -589,6 +620,8 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
                                   observed_bedrock_usage=observed_bedrock,
                                   input_token_basis="inputTokens + cacheReadInputTokens + cacheWriteInputTokens")
     record["model_run_settings"] = settings
+    if interactive:
+        record['session_boundaries'] = deepcopy(session_boundaries)
     record["input_files_unchanged_during_run"] = unchanged
     evaluation = _evaluate_with_artifacts(record, destination)  # No fabricated human ratings.
     evaluation["condition"] = deepcopy(condition)

@@ -14,7 +14,7 @@ from .workspace import ROOT
 
 def required_input_paths(task_id):
     profile=get_profile(task_id)
-    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04','government-05','government-06','government-07'}:
+    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04','government-05','government-06','government-07','government-08'}:
         raise ValueError('Select a registered document-workspace task')
     package=ROOT/profile['package']
     files=set()
@@ -32,7 +32,7 @@ def required_input_paths(task_id):
         for p in [base/'tasks.json',base/'scenarios/manifest.json',*(base/'scenarios').glob('*/task.json')]:
             files.add(p.relative_to(ROOT).as_posix())
     for name in ('run_government_model.py','grade_government_workspace.py','run_government_workspace_software.py',
-                 'export_government_walkthrough.py','build_government_corpus.py'):
+                 'export_government_walkthrough.py','build_government_corpus.py','run_government_interactive_software.py'):
         files.add('scripts/'+name)
     files.add('configs/government-workspace-requirements.txt')
     return files

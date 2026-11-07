@@ -29,7 +29,7 @@ def binding(number):
 
 class WorkspaceTests(unittest.TestCase):
     def test_all_registered_conditions_and_authored_paths(self):
-        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,71)))
+        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,71))+[74,75,80])
         with tempfile.TemporaryDirectory() as tmp:
             for e in ENTRIES:
                 with self.subTest(task=e['task_id']):
@@ -149,6 +149,19 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue(r['checks']['artifact_contract']['passed'])
             self.assertFalse(r['checks']['structured_results']['passed'])
             self.assertIsNone(r['task_success'])
+
+    def test_interest_carryforward_dependency_and_acknowledgement_recovery(self):
+        e,_=binding(80)
+        def mutate(stages):
+            f=stages[0]['texts'][0];v=json.loads(f['content'])
+            v['years']['2026']['carry_in_aed']=0
+            f['content']=json.dumps(v,ensure_ascii=False)
+        with tempfile.TemporaryDirectory() as tmp:
+            record,r,_=run_control(e['task_id'],Path(tmp)/'wrong-carry',snapshot=False,mutate=mutate)
+            self.assertTrue(r['checks']['workspace_integrity']['passed'])
+            self.assertTrue(r['checks']['stage_changes']['passed'])
+            self.assertEqual(len(record['final_state']['versions']),1)
+            self.assertFalse(r['checks']['structured_results']['passed'])
 
     def test_equivalent_numeric_and_band_representations_are_accepted(self):
         e,_=binding(12)

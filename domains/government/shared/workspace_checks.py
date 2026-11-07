@@ -256,6 +256,13 @@ class Checks:
                 for name,expected in expected_files.items():
                     actual=strict_json(stage_files[name].decode('utf-8'))
                     expected=deepcopy(expected)
+                    # A task may accept explicitly enumerated equivalent
+                    # technical spellings without accepting a different value.
+                    for field,aliases in gold.get('json_string_aliases',{}).get(name,{}).items():
+                        if expected.get(field) not in aliases:
+                            raise ValueError('Expected identifier is absent from declared equivalents')
+                        if isinstance(actual.get(field),str) and actual[field] in aliases:
+                            actual[field]=expected[field]
                     for field,key in gold.get('list_sort_keys',{}).get(name,{}).items():
                         actual[field]=sorted(actual[field],key=lambda item:Decimal(str(item[key])))
                         expected[field]=sorted(expected[field],key=lambda item:Decimal(str(item[key])))

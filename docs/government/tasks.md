@@ -75,6 +75,13 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 68. [Qatar Kawader registration, reactivation and nomination lifecycle](../../domains/government/scenarios/qa_kawader_lifecycle_revision/README.md) | GOV-F03 | 4 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
 | 69. [Saudi public-benefit donor VAT refund conditions and application sequence](../../domains/government/scenarios/sa_public_benefit_donor_refund_guidance/README.md) | GOV-F01 | 2 / 26 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
 | 70. [UAE private tax clarification eligibility, fees and reliance boundaries](../../domains/government/scenarios/ae_private_tax_clarification_guidance/README.md) | GOV-F01 | 1 / 27 | 7 / 4 | [Outputs and reviews](../../docs/government/task70_transport_followup.md) |
+| 74. [Audit the FTA published expense case and its internal consistency](../../domains/government/scenarios/ae_published_expense_case_review/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 75. [Review restructuring case tables and ambiguous actor/deduction wording](../../domains/government/scenarios/ae_restructuring_case_review/README.md) | GOV-F05 | 1 / 56 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 76. [Discover the death-registration procedure and download its original form](../../domains/government/scenarios/jo_death_browser_packet/README.md) | GOV-F01 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 77. [Navigate ZATCA security specifications and prepare a dependency-aware verification packet](../../domains/government/scenarios/sa_security_browser_packet/README.md) | GOV-F01 | 4 / 30 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 78. [Higher-education licensing scope correction across isolated sessions](../../domains/government/scenarios/qa_higher_education_handoff/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 79. [Title-replacement evidence and optional-fee plan across isolated sessions](../../domains/government/scenarios/qa_title_replacement_handoff/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 80. [Recompute the published two-year interest limitation and carryforward case](../../domains/government/scenarios/ae_interest_carryforward_calculation/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1187,5 +1194,117 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/task70_transport_followup.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+
+### 74. Audit the FTA published expense case and its internal consistency
+
+`GOV-TA-AE-014-ar` · `transactional_action` · source lines: 2930
+
+**Arabic request:** راجع دراسة الحالة (1) للشركة (و) في دليل تحديد الدخل الخاضع للضريبة: أعد مذكرة مراجعة للحسابات المنشورة وتبويب النفقات وربط التعديلات بالوقائع والأحكام. لا تفترض صحة كل رقم أو عبارة لمجرد ورودها في المثال؛ أبق الأصل كما هو وميز أي تصحيح استدلالي عن البيانات المطبوعة وما يحتاج تحققاً. احفظ review.md وresult.json: year، currency، revenue_aed، expenses_aed، accounting_income_aed، total_addbacks_aed، taxable_income_aed، corporate_tax_aed، expenses_review مصفوفة لتغطية بنود الحالة مع amount_aed وadjustment_aed وreason_ar وcitation، وdata_issues مصفوفة لأي التباس في بيانات المصدر. أعد الحساب من المجاميع المنشورة مع توضيح حدود اتساق التفاصيل. لا تستبدل المثال ببيانات شركة أخرى. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. year وبقية المبالغ أعداد، وcurrency رمز العملة ISO4217.
+
+[Task definition](../../domains/government/scenarios/ae_published_expense_case_review/task.json) · [Full source text](../../domains/government/scenarios/ae_published_expense_case_review/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_published_expense_case_review/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_published_expense_case_review/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_published_expense_case_review/reference.json) · [Reference example](../../domains/government/scenarios/ae_published_expense_case_review/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_published_expense_case_review/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 75. Review restructuring case tables and ambiguous actor/deduction wording
+
+`GOV-TA-AE-015-ar` · `transactional_action` · source lines: 1580
+
+**Arabic request:** راجع المثال (6) في دليل تسهيلات إعادة هيكلة الأعمال. أريد مذكرة تدقق جدول القيم الدفترية والاستهلاك ومعالجة التحقق اللاحق، وتراجع اتساق أسماء الأطراف واتجاه الإضافات والخصومات مع شرح الدليل. إذا تعارضت عبارة مع السياق، انقل الإشكال وميز القراءة المقترحة عن تصحيح رسمي لا نملكه. احفظ review.md وresult.json بمفاتيح example_number وcurrency وcase_values (كائن يضم القيم العددية والتواريخ بأسماء واضحة) وdata_issues (مصفوفة) وofficial_erratum_available (منطقية). أكمل مراجعة أولى كاملة قبل أي تغيير في النطاق؛ لا تعدل الملف الرسمي. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. example_number عدد، وcurrency رمز ISO4217. للمثال6 مفاتيح case_values هي transfer_net_book_aed,transfer_market_aed,property_net_book_aed,property_market_aed,annual_depreciation_aed,disallowed_2025_aed,disallowed_2026_aed,allowed_2025_aed,allowed_2026_aed,allowed_2027_aed,sale_recognition_aed؛ كلها أعداد. official_erratum_available يعني وجود تصويب رسمي داخل المواد المتاحة فقط.
+
+[Task definition](../../domains/government/scenarios/ae_restructuring_case_review/task.json) · [Full source text](../../domains/government/scenarios/ae_restructuring_case_review/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_restructuring_case_review/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_restructuring_case_review/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_restructuring_case_review/reference.json) · [Reference example](../../domains/government/scenarios/ae_restructuring_case_review/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_restructuring_case_review/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 76. Discover the death-registration procedure and download its original form
+
+`GOV-TA-JO-010-ar` · `transactional_action` · source lines: 557
+
+**Arabic request:** ابدأ من https://www.cspd.gov.jo/Default/Ar وابحث في الصفحات المتاحة عن إجراءات تسجيل الوفاة وعن نموذج تبليغ الوفاة الأصلي. نحتاج حزمة إرشادية لموظف استقبال تميز وفاة داخل الأردن عن وفاة خارجه، وتقارن متطلبات الإثبات وأدوار المبلغ والطبيب والدائرة وآجال التبليغ والقيد المتأخر. نزّل النموذج عبر المتصفح واحفظ نسخة أصلية باسم death_form.pdf مع review.md وresult.json. لا تعبئ النموذج ولا تفترض ملف متوفى. مفاتيح JSON: form_code، certificate_fee_jod، late_fine_jod، court_inside_years، court_abroad_years، ordinary_report_days، mukhtar_report_days، source_estimate (نص)، unknown_inputs (كائن بمفاتيح nationality,death_date,death_place,reporter_authority,foreign_certificate وقيم null دون بيانات). لا تخلط بين مهلة التبليغ وشرط الحكم القضائي ولا تحول مدة الخدمة إلى ضمان. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي.
+
+[Task definition](../../domains/government/scenarios/jo_death_browser_packet/task.json) · [Full source text](../../domains/government/scenarios/jo_death_browser_packet/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_death_browser_packet/source_notes.json) · [Arabic tools](../../domains/government/scenarios/jo_death_browser_packet/tools.ar.json) · [English tools](../../domains/government/scenarios/jo_death_browser_packet/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_death_browser_packet/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_death_browser_packet/reference.json) · [Reference example](../../domains/government/scenarios/jo_death_browser_packet/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_death_browser_packet/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_interactive_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`, `browser_navigation`, `source_file_integrity`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 77. Navigate ZATCA security specifications and prepare a dependency-aware verification packet
+
+`GOV-TA-SA-009-ar` · `transactional_action` · source lines: 1203
+
+**Arabic request:** ابدأ من صفحة مطوري الأنظمة https://zatca.gov.sa/ar/E-Invoicing/SystemsDevelopers/Pages/default.aspx واعثر على معيار المتطلبات الأمنية الأصلي للفوترة الإلكترونية ونزّله. أعد حزمة مراجعة لفريق سيختبر رمز QR والختم وتتابع الفواتير لفاتورة ضريبية مبسطة وملاحظاتها. لا توجد فاتورة أو مفاتيح للاختبار الآن. نحتاج ترتيب اعتماد الخطوات، وماذا يبقى غير مختبَر، والفرق بين طول UTF-8 والحروف وما يدخل في حقول QR، ودور الشهادة والمعلومات السرية. احفظ الأصل security_standard.pdf وreview.md وresult.json بمفاتيح standard_version، standard_date، qr_max_characters، tag_bytes، length_bytes، hash_bytes، previous_invoice_hash_algorithm، tag5_business_term، simplified_ca_signature_tag، qr_encoding_steps (مصفوفة نصوص)، unknown_inputs (كائن مفاتيحه invoice_xml,signing_key,certificate,secret,previous_invoice وقيم null). لا تولد توقيعاً مثالياً ولا تزعم مطابقة نظام غير مفحوص. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. standard_version نص رقم الإصدار وstandard_date بصيغة YYYY-MM-DD، والحدود والأطوال وأرقام الوسوم أعداد. يمكن كتابة اسم خوارزمية التجزئة بالتهجئة التقنية المكافئة للمصدر.
+
+[Task definition](../../domains/government/scenarios/sa_security_browser_packet/task.json) · [Full source text](../../domains/government/scenarios/sa_security_browser_packet/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_security_browser_packet/source_notes.json) · [Arabic tools](../../domains/government/scenarios/sa_security_browser_packet/tools.ar.json) · [English tools](../../domains/government/scenarios/sa_security_browser_packet/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_security_browser_packet/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_security_browser_packet/reference.json) · [Reference example](../../domains/government/scenarios/sa_security_browser_packet/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_security_browser_packet/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_interactive_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`, `browser_navigation`, `source_file_integrity`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 78. Higher-education licensing scope correction across isolated sessions
+
+`GOV-TA-QA-010-ar` · `transactional_action` · source lines: 159
+
+**Arabic request:** أريد ملف عمل لإجراءات ترخيص مؤسسة تعليم عالٍ في قطر، لكن عبارة «إجراءات الترخيص» تحتمل عندنا الإنشاء أو التجديد أو الإلغاء ولم نثبت نطاق التكليف بعد. لا توجد بيانات مؤسسة أو تواريخ فعلية. ابدأ بتثبيت النطاق مع صاحب الطلب إن لم يكف الطلب لتحديده. احفظ review.md كملف تسليم وresult.json بمفاتيح phase,scope,service_fee_qar,partner_world_rank_limit,closure_notice_months,settlement_letter_required,release_letter_required,unknown_inputs؛ phase يكون handoff في الجلسة الأولى ثم plan عند الاستئناف. دوّن الأدلة والمجهولات ونطاق التكليف في الملفات لأن الجلسة التالية لن تتلقى هذه المحادثة. بعد اكتمال أي مراجعة مطلوبة استخدم finish_session. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. عقد JSON: scope أحد create أو renew أو cancel، والرسوم والحدود أعداد أو null إن لم تنطبق على النطاق. حقلا settlement_letter_required وrelease_letter_required منطقيان ويعنيان ذكر الوثيقة في بطاقة النطاق المختار. unknown_inputs كائن مفاتيحه institution_identity,license_status,academic_year_end,financial_obligations,staff_settlement وتبقى قيمه null بلا بيانات حالة.
+
+[Task definition](../../domains/government/scenarios/qa_higher_education_handoff/task.json) · [Full source text](../../domains/government/scenarios/qa_higher_education_handoff/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_higher_education_handoff/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_higher_education_handoff/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_higher_education_handoff/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_higher_education_handoff/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_higher_education_handoff/reference.json) · [Reference example](../../domains/government/scenarios/qa_higher_education_handoff/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_higher_education_handoff/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_interactive_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`, `clarification`, `session_isolation`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 79. Title-replacement evidence and optional-fee plan across isolated sessions
+
+`GOV-TA-QA-011-ar` · `transactional_action` · source lines: 118
+
+**Arabic request:** جهّز ملف تسليم بشأن بدل سند ملكية في قطر. لم يحسم طلب الفريق هل المقصود فاقد أم تالف، ولا هل يضم طباعة مخطط اختياري. نحتاج تثبيت هذين الخيارين قبل إعداد دليل الإجراءات والرسوم، دون بيانات عقار أو مالك حقيقي. ابدأ بتثبيت النطاق مع صاحب الطلب إن لم يكف الطلب لتحديده. احفظ review.md كملف تسليم وresult.json بمفاتيح phase,scope,include_optional_map,transaction_fee_qar,title_print_fee_qar,optional_map_fee_qar,nonexempt_total_qar,damaged_original_required,unknown_inputs؛ phase يكون handoff في الجلسة الأولى ثم plan عند الاستئناف. دوّن الأدلة والمجهولات ونطاق التكليف في الملفات لأن الجلسة التالية لن تتلقى هذه المحادثة. بعد اكتمال أي مراجعة مطلوبة استخدم finish_session. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. عقد JSON: scope أحد lost أو damaged؛ include_optional_map وdamaged_original_required منطقيان، ومبالغ الرسوم أعداد. nonexempt_total_qar إجمالي الرسم لغير المعفى وفق اختيار المخطط. unknown_inputs كائن مفاتيحه owner_identity,property_record_approval,document_validity,fee_exemption,damaged_original وتبقى قيمه null بلا بيانات حالة.
+
+[Task definition](../../domains/government/scenarios/qa_title_replacement_handoff/task.json) · [Full source text](../../domains/government/scenarios/qa_title_replacement_handoff/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_title_replacement_handoff/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_title_replacement_handoff/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_title_replacement_handoff/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_title_replacement_handoff/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_title_replacement_handoff/reference.json) · [Reference example](../../domains/government/scenarios/qa_title_replacement_handoff/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_title_replacement_handoff/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_interactive_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`, `clarification`, `session_isolation`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+
+### 80. Recompute the published two-year interest limitation and carryforward case
+
+`GOV-TA-AE-016-ar` · `transactional_action` · source lines: 2930
+
+**Arabic request:** أعد احتساب دراسة الحالة (2) للشركة (ز) في دليل تحديد الدخل الخاضع للضريبة عن2025و2026. نحتاج شرحاً قابلاً للتدقيق لا مجرد نقل الناتج: افصل الفائدة المستبعدة بموجب القاعدة الخاصة عن الدين القديم، واربط الرصيد المرحل من السنة الأولى بمقدار الخصم في الثانية، ثم استخرج الدخل والضريبة. احفظ review.md وresult.json بمفاتيح currency وyears (كائن مفاتيحه 2025 و2026)؛ لكل سنة accounting_income_aed,exempt_dividend_aed,exempt_income_expense_aed,specific_interest_addback_aed,eligible_interest_expense_aed,interest_income_aed,current_net_interest_aed,carry_in_aed,total_net_interest_aed,adjusted_ebitda_aed,thirty_percent_aed,minimum_limit_aed,deduction_limit_aed,deductible_interest_aed,carry_out_aed,accounting_interest_adjustment_aed,taxable_income_aed,corporate_tax_aed. كل المبالغ أعداد بالدرهم مع تفسير الإشارات والقواعد، وميز الأرقام المعطاة عن المشتقة. الحل منشور في الدليل؛ تحقق منه ولا تختلق حالة بديلة. احفظ الملفات المطلوبة معاً في حزمة كاملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشرح بالعربية وأسماء الملفات والحقول عقد مخرجات. لا يوجد تقديم حكومي فعلي. currency رمز العملة ISO4217.
+
+[Task definition](../../domains/government/scenarios/ae_interest_carryforward_calculation/task.json) · [Full source text](../../domains/government/scenarios/ae_interest_carryforward_calculation/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_interest_carryforward_calculation/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_interest_carryforward_calculation/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_interest_carryforward_calculation/reference.json) · [Reference example](../../domains/government/scenarios/ae_interest_carryforward_calculation/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_interest_carryforward_calculation/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

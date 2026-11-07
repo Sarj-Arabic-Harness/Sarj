@@ -17,7 +17,9 @@ OUTPUT = 'docs/government/capability_audit.json'
 PAGE = 'docs/government/coverage_matrix.md'
 KNOWN_LOCAL_TOOLS = {'list_documents', 'search_documents', 'read_document',
                      'read_guide', 'save_guide', 'import_source_file', 'read_packet',
-                     'save_packet', 'read_workspace', 'inspect_workbook', 'save_bundle'}
+                     'save_packet', 'read_workspace', 'inspect_workbook', 'save_bundle',
+                     'browser_open', 'browser_observe', 'browser_follow', 'browser_download',
+                     'ask_user', 'finish_session'}
 
 
 def read(path):
@@ -51,6 +53,7 @@ def collect():
         names = {t['name'] for t in tools}
         updates = [e for e in task.get('events', []) if e['type'] == 'user_update']
         faults = [e for e in task.get('events', []) if e['type'] == 'tool_failure']
+        interaction = read(base/'interaction.json') if (base/'interaction.json').is_file() else {}
         source = entry['path'] + '/task.json'
         reviewed = annotations['reviewed_task_sha256'].get(source) == digest(ROOT / source)
         # A new tool profile requires inspection, even if a task annotation survives.
@@ -66,7 +69,10 @@ def collect():
             'registered_deliverable': entry.get('primary_deliverable', seeds.get(entry['task_id'])),
             'tools': sorted(names), 'source_documents': len(corpus['documents']),
             'has_retained_webpage': any(d['media_type'] == 'text/html' for d in corpus['documents']),
-            'complete_document_retrieval_tools': {'list_documents', 'search_documents', 'read_document'} <= names,
+            'complete_document_retrieval_tools': 'read_document' in names,
+            'retained_browser_navigation': bool(interaction.get('browser')) and {'browser_open','browser_observe','browser_follow','browser_download'} <= names,
+            'finite_agent_clarification': bool(interaction.get('clarification')) and 'ask_user' in names and any(e['trigger']['tool']=='ask_user' for e in updates),
+            'fresh_session_handoff': bool(interaction.get('handoff')) and 'finish_session' in names and any(c['id']=='session_isolation' for c in task['evaluation']['checks']),
             'scheduled_user_updates': len(updates), 'recovery_faults': len(faults),
             'recovery_mechanisms': mechanisms,
             'workflow_graph_contract': bool(expected.get('workflow_graphs')),
@@ -106,6 +112,9 @@ def collect():
         'workbook_population_contract': ids(lambda r: r['workbook_population_contract']),
         'configured_user_simulator': ids(lambda r: r['user_simulator_mode'] != 'none'),
         'registered_numeric_output_label': ids(lambda r: r['registered_deliverable'] == 'O5'),
+        'retained_browser_navigation': ids(lambda r: r['retained_browser_navigation']),
+        'finite_agent_clarification': ids(lambda r: r['finite_agent_clarification']),
+        'fresh_session_handoff': ids(lambda r: r['fresh_session_handoff']),
     }
     return {
         'schema_version': '1', 'kind': 'Construction capability audit, not model success or human approval',
@@ -128,6 +137,7 @@ def collect():
         'partial_official_form_population': annotations['partial_official_form_population'],
         'actual_prior_model_artifact_review': annotations['actual_prior_model_artifact_review'],
         'independent_human_reviews_performed': 0, 'model_API_calls': 0, 'tasks': rows,
+        'reserved_unregistered_tasks': manifest.get('reserved_tasks', []),
     }
 
 
@@ -138,22 +148,23 @@ def render(audit):
     rows = [
         ['Information retrieval', count('retained_document_retrieval'), 'Complete retained documents; support still needs semantic review.'],
         ['Multiple source documents', count('multiple_source_documents'), 'Input breadth; does not by itself prove planning or complexity.'],
-        ['Captured website content', count('retained_webpage_sources'), 'HTML content is read as retained text. No browser navigation is offered.'],
+        ['Captured website content', count('retained_webpage_sources'), 'Original HTML is retained. Only the separate browser profiles execute DOM navigation.'],
         ['Scheduled multi-turn corrections', count('scheduled_scope_correction'), 'Authored scope changes after saves; earlier and later outputs matter.'],
         ['Workflow graph output', count('workflow_graph_contract'), 'Graph structure is checked; real administrative dependencies need semantic review.'],
-        ['Local recovery', count('local_recovery'), 'One mechanism throughout: saved data with lost acknowledgement.'],
-        ['Within-episode updates/recovery', count('within_episode_update_or_recovery'), 'Conversation/workspace state; no fresh-session memory handoff.'],
+        ['Injected acknowledgement-loss recovery', count('local_recovery'), 'Committed data with a lost acknowledgement. Task79 additionally supplies a stale handoff pointer guarded by actual revision conflicts; see its task contract.'],
+        ['Within-episode updates/recovery', count('within_episode_update_or_recovery'), 'Conversation/workspace state; the separately counted handoff profiles additionally reset conversation history.'],
         ['Partial official workbook population', count('workbook_population_contract'), 'Task 11 writes actual published sample data, but does not complete a valid application.'],
-        ['Numerical output label', count('registered_numeric_output_label'), 'Mixed extraction, published-example audit and calculation; not 13 novel rule-application problems.'],
+        ['Numerical output label', count('registered_numeric_output_label'), 'Mixed extraction, published-example audit and calculation; not a count of unseen numerical problems.'],
         ['Complete official application draft', absent, 'No sufficiently specified complete form-filling task in the reviewed contracts.'],
-        ['Applicant-dossier review', absent, 'The eight O3 labels below do not establish applicant cases.'],
-        ['Browser navigation / browser form interaction', absent, 'No executable browser tools or website state in current task interfaces.'],
-        ['Agent-initiated clarification with a supplied reply', absent, 'All user simulators are none; scripted updates are a separate capability.'],
-        ['Cross-session memory / workspace handoff', absent, 'No second-session protocol is implemented.'],
+        ['Real applicant-dossier review', absent, 'The O3 labels below include official demonstrations and template/prior-answer audits; they do not establish actual applicant dossiers.'],
+        ['Retained-page browser navigation', count('retained_browser_navigation'), 'Actual Chromium DOM actions and original downloads; static replay disables scripts and live backends.'],
+        ['Browser form interaction', absent, 'No complete browser-form workflow is implemented.'],
+        ['Agent-initiated clarification with a supplied reply', count('finite_agent_clarification'), 'A tool question triggers one finite editorial preference; no LLM user simulator or applicant facts are generated.'],
+        ['Cross-session memory / workspace handoff', count('fresh_session_handoff'), 'Second native API conversation excludes the first history; actual latest files persist and must be recovered.'],
     ]
     text = ['# Government capability coverage', '',
-            f"The repository contains **{audit['task_count']} executable development task packages across eight countries** (Task 21 remains deferred). This page is generated from actual task contracts, tools, corpora, events and output checks. It replaces the stale 29-task inventory. All source, Arabic, semantic and complex-core admission reviews remain pending.", '',
-            '**The current set is not yet diverse enough for the intended broad Arabic-agent evaluation.** Retrieval, source reasoning and local artifact work are well represented; complete application filling, browser interaction, clarification and cross-session memory are implementation gaps. A long document or a large tool-call count is not evidence of necessary complexity.', '',
+            f"The repository contains **{audit['task_count']} executable development task packages across eight countries**. Unregistered reservations: `{[e['number'] for e in audit['reserved_unregistered_tasks']]}`. This page is generated from actual task contracts, tools, corpora, events and output checks. All source, Arabic, semantic and complex-core admission reviews remain pending.", '',
+            '**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification and fresh-session handoff now have executable profiles. Complete application filling and actual applicant dossiers remain absent. A long document or a large tool-call count is not evidence of necessary complexity.', '',
             f"Construction annotations cover {audit['reviewed_contract_count']} current contracts. Changed or unreviewed contracts: `{audit['unreviewed_or_changed_contracts']}`. Counts describe implemented demands, not how many models passed them.", '',
             '## Implemented demands and limits', '', table(['Capability / observable demand', 'Task count', 'Meaning and boundary'], rows), '',
             f"The {count('workflow_graph_contract')} graph tasks measure planning artifacts, not live cross-agency execution. Task 40 supplies an actual prior model answer for review; it is useful artifact correction, but not a citizen dossier. Template population, template auditing, complete applications and applicant-case review are reported separately.", '',
@@ -163,14 +174,14 @@ def render(audit):
             '## Source and procedure dependence', '',
             f"There are {audit['declared_lineage_group_count']} declared lineage labels for {audit['task_count']} packages; labels are not verified independent procedure families. Existing labels group Tasks " + ', '.join('/'.join(map(str, v)) for v in audit['repeated_declared_lineage_groups'].values()) + ". Identical retained sources are also shared across different labels (Tasks 23/32). Different captures of one source may have different byte hashes, so hash overlap is only a lower-bound reuse diagnostic. See the per-task JSON inventory for exact groups. Semantic family review remains necessary; split allocation remains deferred.", '',
             '## Output labels need interpretation', '',
-            f"Registered labels are `{audit['registered_deliverable_labels']}`. In particular, O3 is currently labelled application/dossier review, but its eight records actually perform the following work. These labels must not be used to claim eight applicant-dossier tasks. Classification changes require an explicit audit; existing task definitions and frozen runs are preserved here.", '',
+            f"Registered labels are `{audit['registered_deliverable_labels']}`. O3 records perform the work listed below. Tasks74/75 use actual official demonstration cases, including source inconsistencies, and preserve their published solutions. These are distinct from applicant dossiers. Existing task definitions and frozen runs are preserved here.", '',
             table(['Task', 'Observed work', 'Why it does not fill the application/dossier gap'],
                   [[f"[{x['task_number']}](../../{next(r['path'] for r in audit['tasks'] if r['number']==x['task_number'])}/README.md)",x['audited_behavior'].replace('_',' '),x['reason']] for x in audit['registered_O3_review']]), '',
             '## Requirements before the next batch', '',
             'Use the [next-batch capability plan](next_capability_batch.md). It gives concrete resource gates, runtime work, outputs and evaluation for the missing capabilities. Do not fill another ten slots with source-summary bundles when those gates remain unmet. A reserved slot stays unfilled until its evidence and executable capability exist.', '',
             'Complex-core selection requires a documented necessary dependency chain, consequential branches or revisions, an inspectable outcome and a failure control that distinguishes the targeted ability. Human reviewers must still judge substantive complexity and ambiguity. Source length, country count, metadata tags and model failure cannot substitute for that review.', '',
             '## Reproduce and inspect', '',
-            '`python scripts/audit_government_capabilities.py --write` rebuilds this page and [the per-task evidence inventory](capability_audit.json). `--check` verifies that both remain current. The [construction annotations](capability_review_annotations.json) bind reviewed contracts by hash and explain the eight O3 cases; new/changed contracts require renewed review. No model call or human grade is made by this audit.', '',
+            '`python scripts/audit_government_capabilities.py --write` rebuilds this page and [the per-task evidence inventory](capability_audit.json). `--check` verifies that both remain current. The [construction annotations](capability_review_annotations.json) bind reviewed contracts by hash and explain the O3 cases; new/changed contracts require renewed review. No model call or human grade is made by this audit.', '',
             '[Task catalog](tasks.md) · [100-task plan](expansion_plan.md) · [Selection rules](task_selection_protocol.md) · [Historical six-country research matrix](coverage_matrix.json)', '']
     return '\n'.join(text)
 

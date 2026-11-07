@@ -1,6 +1,6 @@
 # Government construction batch
 
-Twenty-nine executable development drafts are registered on `government-domain`. [Tasks 11–20 and their source-backed selection](batch02.md) extend the original batch below. [Tasks 22–30](batch03.md) add nine more; Task 21 is explicitly deferred and unregistered. Split allocation is deferred. **[Inspect the task packages and evaluation](tasks.md)**; exact model evidence stays linked from each selected pilot. Human source/Arabic review, semantic grading and admission remain pending.
+The current [task catalog](tasks.md) contains76 executable development drafts on `government-domain`. [Batch08](batch08.md) implements Tasks74–80 and keeps form slots71–73 unregistered pending legitimate complete case inputs. Task21 remains deferred; Task30 Arabic API validation remains separately deferred. Split allocation and human source/Arabic/semantic review remain pending. The original ten-task selection table below is historical; current capability counts are in the [coverage audit](coverage_matrix.md).
 
 | Task | Selection rationale | Capability boundary |
 |---|---|---|
