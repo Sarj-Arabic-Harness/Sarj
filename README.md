@@ -2,14 +2,14 @@
 
 Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
 
-This branch contains **twenty executable local development scenarios**: five Islamic services, five commercial customer-support tasks and ten government tasks across Lebanon, Egypt, the UAE, Jordan, Saudi Arabia and Morocco. They use `0.5-draft`, local tools and explicit evaluation checks. Government sources are actual retained official documents; independent source/Arabic review and model semantic grading remain pending. Education, healthcare and the old unregistered government format example remain specification-only on this branch.
+This branch contains executable local development scenarios for Islamic services, commercial customer support and government. They use `0.5-draft`, local tools and explicit evaluation checks. The expanding [government catalog](docs/government/tasks.md) covers Lebanon, Egypt, the UAE, Jordan, Saudi Arabia, Morocco, Qatar and Kuwait using actual retained official documents. Independent source/Arabic review and model semantic grading remain pending. Education, healthcare and the old unregistered government format example remain specification-only on this branch.
 
 The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten have lightweight semantic user interpreters. The original two use the pilot contract; the eight packages use typed intent/term extraction with fixed controller-owned facts and consent. See [interpreter validation](docs/interpreter_extension.md).
 
-**The agent actions in offline development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. The first [government agent API pair](docs/government/history/task1/live_pilot_01.md) completed with actual `gpt-6-astra` calls under Arabic/English tool interfaces; deterministic checks passed, while human semantic/Quality grading remains pending. All twenty implemented tasks remain development material in the `dev` split, with content review distinct from model-run grading.
+**The agent actions in offline development tests are prepared software fixtures.** Live simulator checks test the user interpreter separately; they are not agent benchmark runs. The first [government agent API pair](docs/government/history/task1/live_pilot_01.md) completed with actual `gpt-6-astra` calls under Arabic/English tool interfaces; later [government pilots](docs/government/README.md) retain their own provider, model, inputs and results. Human semantic/Quality grading remains pending. Implemented tasks remain development material, with content review distinct from model-run grading; government split allocation is unassigned.
 
-The government domain now has a [ten-task catalog](docs/government/tasks.md),
-[evaluation guide](docs/government/evaluation.md) and [construction review](docs/government/review_10_tasks.md).
+The government domain has a [current task catalog](docs/government/tasks.md),
+[evaluation guide](docs/government/evaluation.md), [capability audit](docs/government/coverage_matrix.md) and [historical ten-task review](docs/government/review_10_tasks.md).
 The tasks use complete retained official documents, model-selected citations and
 actual local preparation artifacts where required. Current construction, software
 validation, frozen API experiments and human review are separate records.
@@ -46,7 +46,7 @@ Sarj/
 │       # Islamic and commercial also have executable tools.py
 │       # Islamic also has source_notes.json
 │       # Islamic and commercial each add scenarios/<scenario>/ complete packages
-│       # Government adds ten actual-source task packages and retained sources
+│       # Government adds actual-source task packages and retained sources
 ├── runtime/
 │   ├── README.md
 │   ├── catalog.py                # Discover trusted task packages
@@ -134,7 +134,7 @@ The agent never receives the whole task record. The runner exposes the request, 
 
 4. Inspect `runs/batch-software-<timestamp>/summary.json` and the per-case records. `record.json` is private harness evidence; `public_view.json` contains the agent-visible inputs and observations. `review.fixture.json` and `result.fixture.json` exercise grading with synthetic review annotations; they are not human approvals. `result.pending.json` leaves required human review unresolved.
 
-User simulation is **optional per task**. Omit `user_simulator`, or use `{"mode": "none"}`, when no `ask_user` action is offered. Scheduled user updates can still run without a user model. The ten Islamic/commercial tasks use user interpreters. Government Task 2 delivers one scheduled scope correction and Task 10 delivers two, without a user model; the other government tasks offer no user follow-up. The original two have a direct OpenAI interpreter adapter for hybrid mode. The eight additional interactive packages use typed semantic extraction through the same direct API transport. `runtime.interpreters.openai_interpreter_for(task_id)` selects the right adapter. Fixed facts, disclosure prerequisites and consent scope remain controller-owned. `load_scripted_trial(...)` remains an explicit finite-phrase offline regression mode; live hybrid mode does not require phrase membership.
+User simulation is **optional per task**. Omit `user_simulator`, or use `{"mode": "none"}`, when no user model is needed. Scheduled user updates can run without one. Government packages use task-specific corrections; the [handoff tasks](docs/government/batch08.md) also offer `ask_user` for finite declared task-owner preferences and then start genuinely fresh conversations. They do not use an LLM user simulator. The ten Islamic/commercial tasks use user interpreters: the original two have a direct OpenAI interpreter adapter for hybrid mode, and the eight additional packages use typed semantic extraction through the same transport. `runtime.interpreters.openai_interpreter_for(task_id)` selects the right adapter. Fixed facts, disclosure prerequisites and consent scope remain controller-owned. `load_scripted_trial(...)` remains an explicit finite-phrase offline regression mode; live hybrid mode does not require phrase membership.
 
 For live interpreter checks, configure `OPENAI_API_KEY` locally. Run `python3 scripts/test_arabic_simulator.py --live` for the original 39 cases and `python3 scripts/test_package_arabic_simulator.py --live` for the 120 cases covering the eight new tasks. Both accept `--env-file .env`. The default model is pinned to `gpt-5.4-mini-2026-03-17`; these calls incur API usage. The [simulator guide](docs/user_simulator.md) explains the tests, completed phrasing reviews R3/R12, and the review of actual model outputs still needed before model comparisons.
 

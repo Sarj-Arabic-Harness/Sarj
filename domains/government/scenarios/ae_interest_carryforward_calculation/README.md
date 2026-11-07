@@ -13,3 +13,5 @@ Source financial statements and rule classification →2025 limitation →carryf
 - [Language conditions](conditions.json)
 
 Original API evidence and blank digest-bound review forms are linked from the batch report after piloting. A complete software control does not establish semantic correctness.
+
+Raw source amounts may use either magnitude notation or an explained statement/deduction sign. Net results, carry balances and accounting adjustments retain their algebraic signs. See the [evaluation protocol](evaluation_protocol.md) and [recorded sign-comparison correction](../../../../docs/government/task80_sign_correction/README.md); the original API evidence is unchanged.

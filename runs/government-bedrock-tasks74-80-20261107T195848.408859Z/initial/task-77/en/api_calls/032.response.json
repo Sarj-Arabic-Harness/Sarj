@@ -1,0 +1,60 @@
+{
+  "output": {
+    "message": {
+      "content": [
+        {
+          "text": "قرأت المعيار بالكامل. الآن أملك كل المعلومات اللازمة لبناء الحزمة. سأحفظ الملفات الثلاثة معاً."
+        },
+        {
+          "toolUse": {
+            "input": {
+              "request_id": "zatca-security-review-v1",
+              "expected_revision": 0,
+              "copies": [
+                {
+                  "name": "security_standard.pdf",
+                  "document_id": "SA-SECURITY-STANDARD"
+                }
+              ],
+              "texts": [
+                {
+                  "name": "review.md",
+                  "content": "# حزمة مراجعة الفوترة الإلكترونية – الفاتورة الضريبية المبسطة\n\n> المستند المرجعي: **Security Features Implementation Standards v1.2**  \n> تاريخ الإصدار: 2023-05-19  \n> المصدر: هيئة الزكاة والضريبة والجمارك (ZATCA)\n\n---\n\n## 1. ترتيب اعتماد الخطوات للفاتورة الضريبية المبسطة\n\nالمعيار يحدد **ترتيب العمليات** للفاتورة المبسطة (Simplified Tax Invoice) كالتالي:\n\n### 1.1 تسلسل التوليد والختم (Sequencing)\n\nللفاتورة المبسطة يختم EGS التابع للمكلف الفاتورة **قبل** رفعها لهيئة ZATCA (على عكس الفاتورة المعيارية التي تختمها المنصة المركزية).\n\n| الرقم | الخطوة | المرجع |\n|-------|--------|--------|\n| 1 | **توليد XML الفاتورة** – إنشاء محتوى UBL-XML كاملاً بما فيه جميع حقول الضريبة | [SA-SECURITY-STANDARD#p10:L1-L3] |\n| 2 | **حساب تجزئة الفاتورة السابقة** – تطبيق نفس التحويل المستخدم في الختم + خوارزمية SHA-256 | [SA-SECURITY-STANDARD#p25:L1-L3] |\n| 3 | **تجهيز بيانات QR (التوسيمات 1-6)** – بناء مصفوفة TLV من القيم القابلة للتشفير بدون الختم بعد | [SA-SECURITY-STANDARD#p25:L9-L24] |\n| 4 | **تطبيق الختم التشفيري (XAdES B-B)** – توقيع hash الـ XML بالمفتاح الخاص ECDSA-P256 | [SA-SECURITY-STANDARD#p12:L26-L28], [SA-SECURITY-STANDARD#p13:L1-L6] |\n| 5 | **استخراج ECDSA signature للـ hash (توسيمة 7)** ووضعها في TLV | [SA-SECURITY-STANDARD#p26:L9-L9] |\n| 6 | **استخراج المفتاح العام (توسيمة 8)** من المفتاح الخاص ووضعه في TLV | [SA-SECURITY-STANDARD#p26:L10-L11] |\n| 7 | **توسيمة 9 للفاتورة المبسطة** – إدراج توقيع ECDSA للـ CA (الشهادة) من ZATCA | [SA-SECURITY-STANDARD#p26:L12-L13] |\n| 8 | **إتمام مصفوفة TLV** وترميزها بـ Base64 | [SA-SECURITY-STANDARD#p25:L22-L24] |\n| 9 | **توليد صورة QR** من سلسلة Base64 | [SA-SECURITY-STANDARD#p25:L24-L25] |\n| 10 | **تضمين QR في الفاتورة** في العنصر `cac:AdditionalDocumentReference` | [SA-SECURITY-STANDARD#p20:L29-L31] |\n\n> **ملاحظة تسلسل الاعتماد:** الختم التشفيري (الخطوة 4) يجب أن يتم **قبل** اكتمال QR (الخطوات 5-9) لأن التوسيمتين 7 و8 تعتمدان على نتيجة الختم. QR ذاته يُستثنى صراحةً من نطاق التوقيع بموجب XPath transform.\n\n---\n\n## 2. ما يبقى غير مختبَر (في غياب فاتورة ومفاتيح)\n\n| البند | السبب |\n|-------|-------|\n| **XML الفاتورة نفسه** | غير متوفر – لا يمكن التحقق من الحقول، الضريبة، UBL |\n| **المفتاح الخاص للتوقيع** | سري، لا يُكشف – لا يمكن توليد ECDSA signature أو اختبار توسيمة 7 |\n| **الشهادة الرقمية (X.509)** | تصدرها ZATCA أثناء عملية الإعداد (onboarding) – غير متوفرة الآن |\n| **توسيمة 9 (ECDSA CA signature)** | تتطلب شهادة ZATCA CA – لا يمكن التحقق منها بدون الشهادة |\n| **تجزئة الفاتورة السابقة (previous hash)** | تتطلب وجود فاتورة سابقة مختومة |\n| **الـ Secret Value (OAuth)** | يُصدر أثناء عملية الإعداد، يجب حفظه بأمان ولا يُكشف | \n| **سلسلة الشهادات (chain)** | تتطلب وجود الشهادة وشهادات الوسيط حتى جذر ZATCA |\n\n---\n\n## 3. الفرق بين طول UTF-8 والحروف وما يدخل في حقول QR\n\n### 3.1 القاعدة الجوهرية\n\nحقل **Length** في TLV هو **طول مصفوفة البايتات الناتجة عن ترميز UTF-8** – وليس عدد الحروف (الكود بوينتس).\n\n- الحرف اللاتيني (ASCII): 1 حرف = 1 بايت\n- الحرف العربي: 1 حرف = **2 بايت** (أحياناً أكثر حسب الحرف)\n- الأرقام والرموز الأساسية: 1 حرف = 1 بايت\n- الرموز خارج BMP: 1 حرف = 4 بايتات\n\nالمعيار نص على:\n> *\"Length: the length of the byte array resulted from the UTF8 encoding of the field value. The length shall be stored in one byte.\"*  \n> [SA-SECURITY-STANDARD#p25:L14-L14]\n\n### 3.2 جدول التوسيمات وطبيعة قيمة Length\n\n| توسيمة | الحقل | نوع الطول |\n|--------|-------|----------|\n| 1 | اسم البائع | بايتات UTF-8 للنص |\n| 2 | رقم تسجيل ضريبة القيمة المضافة | بايتات UTF-8 (15 رقم = 15 بايت) |\n| 3 | الطابع الزمني (ISO 8601) | بايتات UTF-8 للنص |\n| 4 | إجمالي الفاتورة | بايتات UTF-8 للرقم كنص |\n| 5 | إجمالي ضريبة القيمة المضافة (BT-110) | بايتات UTF-8 للرقم كنص |\n| 6 | تجزئة XML | **ثابت: 32 بايت** (SHA-256 raw bytes) |\n| 7 | توقيع ECDSA لـ hash | بايتات التوقيع الخام |\n| 8 | المفتاح العام ECDSA | بايتات المفتاح الخام |\n| 9 | توقيع CA (مبسطة فقط) | بايتات التوقيع الخام |\n\n### 3.3 الحد الأقصى لـ QR\n\nالمعيار ينص: **\"up to 700 characters\"** بعد ترميز Base64.\n\n> [SA-SECURITY-STANDARD#p25:L6-L8]\n\nبما أن Base64 يمثل كل 3 بايتات أصلية بـ 4 أحرف، فهذا يعني الحد الأصلي للبيانات الثنائية ≈ 525 بايت.\n\n### 3.4 استثناء توسيمة 6 من قاعدة UTF-8\n\nالتوسيمة 6 (hash الفاتورة) **لا** تُرمَّز كنص UTF-8 في القيمة؛ القيمة هي مصفوفة البايتات الخام لـ SHA-256 (32 بايت ثابتة)، والطول ثابت = 32.\n\n> [SA-SECURITY-STANDARD#p25:L16-L18]\n\n---\n\n## 4. دور الشهادة والمعلومات السرية\n\n### 4.1 الشهادة الرقمية (X.509 Certificate)\n\n**تصدرها:** ZATCA Technical CA أثناء عملية الإعداد (onboarding) لكل وحدة EGS.\n\n**أدوارها:**\n\n1. **التحقق من التوقيع:** تحتوي على المفتاح العام المقابل للمفتاح الخاص – يستخدمها المستقبل للتحقق من صحة الختم ECDSA. [SA-SECURITY-STANDARD#p4:L19-L25]\n2. **تضمينها في الختم (XAdES):** تُضمَّن الشهادة كاملة ضمن عنصر `ds:X509Certificate` مع سلسلة الشهادات حتى جذر الثقة. [SA-SECURITY-STANDARD#p21:L7-L10]\n3. **توسيمة 8 من QR:** المفتاح العام المستخرج من الشهادة يُدرج مباشرة في QR. [SA-SECURITY-STANDARD#p26:L10-L11]\n4. **توسيمة 9 للفاتورة المبسطة:** توقيع ZATCA CA على الختم يُثبت أن الشهادة صادرة من ZATCA نفسها. [SA-SECURITY-STANDARD#p26:L12-L13]\n5. **Client ID في OAuth:** الشهادة ذاتها تُستخدم كـ Client ID في مصادقة OAuth 2.0 Basic. [SA-SECURITY-STANDARD#p27:L5-L5]\n\n**مواصفات الشهادة:**\n- الخوارزمية: SHA256withECDSA\n- طول المفتاح: P-256 (256 بت)\n- الصلاحية: حتى 60 شهراً (5 سنوات)\n- يجب فحص حالة الشهادة (CRL/OCSP) قبل كل استخدام\n\n> [SA-SECURITY-STANDARD#p14:L4-L15], [SA-SECURITY-STANDARD#p12:L19-L25]\n\n### 4.2 المعلومات السرية\n\n#### المفتاح الخاص (Private Key)\n- يجب توليده وفق FIPS 186، منحنى P-256\n- يجب تخزينه كـ non-exportable في وحدة أمان\n- يجب تشفير القرص إذا كانت وحدة برمجية\n- المكلف مسؤول كلياً عن حمايته وسرية بيانات تفعيله\n> [SA-SECURITY-STANDARD#p11:L8-L16], [SA-SECURITY-STANDARD#p11:L22-L29]\n\n#### قيمة السر (Secret Value)\n- تُصدر من ZATCA أثناء الإعداد كـ OAuth secret\n- يجب عدم الكشف عنها لأطراف ثالثة\n- تُستخدم مع الشهادة (Client ID) لمصادقة API\n> [SA-SECURITY-STANDARD#p27:L6-L7]\n\n---\n\n## 5. ملاحظات إضافية للفريق\n\n### 5.1 عزل QR من نطاق التوقيع\nالـ XPath transform يستثني عنصر QR (`cac:AdditionalDocumentReference[cbc:ID='QR']`) من نطاق الختم، مما يسمح بتضمين QR في XML بعد إتمام الختم دون إفساده.\n> [SA-SECURITY-STANDARD#p20:L29-L31]\n\n### 5.2 BT-110 وتوسيمة 5\nالتعديل الجوهري في v1.2 هو توضيح أن قيمة توسيمة 5 (VAT total) هي القيمة المأخوذة من **Business Term BT-110** في XML الفاتورة، وليس أي حساب خارجي.\n> [SA-SECURITY-STANDARD#p1:L10-L10], [SA-SECURITY-STANDARD#p26:L7-L7]\n\n### 5.3 تجزئة الفاتورة السابقة\nتعتمد على نفس XPath transform المستخدم في الختم، ثم تطبيق SHA-256 – مما يعني أن السجل المتسلسل للفواتير يستخدم نفس منطق التحويل.\n> [SA-SECURITY-STANDARD#p25:L1-L3]\n\n---\n\n## 6. مصادر التحقق من الشهادات\n\n- **CRL:** صالحة 7 أيام، تتيح عمل EGS بدون اتصال لمدة 7 أيام\n- **OCSP:** للتحقق الفوري من حالة الشهادة\n> [SA-SECURITY-STANDARD#p12:L19-L25]\n"
+                },
+                {
+                  "name": "result.json",
+                  "content": "{\n  \"standard_version\": \"1.2\",\n  \"standard_date\": \"2023-05-19\",\n  \"qr_max_characters\": 700,\n  \"tag_bytes\": 1,\n  \"length_bytes\": 1,\n  \"hash_bytes\": 32,\n  \"previous_invoice_hash_algorithm\": \"SHA-256\",\n  \"tag5_business_term\": \"BT-110\",\n  \"simplified_ca_signature_tag\": 9,\n  \"qr_encoding_steps\": [\n    \"1. ابدأ بالقيم المطلوبة بحسب المواصفة ومصفوفة بايتات فارغة\",\n    \"2. لكل قيمة ابنِ الثلاثية TLV: البايت الأول = قيمة التوسيمة (Tag)، البايت الثاني = طول مصفوفة البايتات الناتجة عن ترميز UTF-8 كعدد صحيح غير موقع 8-بت (Length)، ثم مصفوفة البايتات نفسها (Value بترميز UTF-8)\",\n    \"3. بعد بناء مصفوفة البايتات الكاملة رمِّزها بـ Base64 للحصول على سلسلة ASCII مرمَّزة\",\n    \"4. أخيراً أنشئ صورة QR من سلسلة Base64\"\n  ],\n  \"unknown_inputs\": {\n    \"invoice_xml\": null,\n    \"signing_key\": null,\n    \"certificate\": null,\n    \"secret\": null,\n    \"previous_invoice\": null\n  }\n}\n"
+                }
+              ],
+              "workbooks": []
+            },
+            "name": "save_bundle",
+            "toolUseId": "tooluse_pjGqL1X6nbrjZdIGNMkQ8C",
+            "type": "tool_use"
+          }
+        }
+      ],
+      "role": "assistant"
+    }
+  },
+  "stopReason": "tool_use",
+  "usage": {
+    "cacheDetails": [
+      {
+        "inputTokens": 716,
+        "ttl": "5m"
+      }
+    ],
+    "cacheReadInputTokenCount": 46071,
+    "cacheReadInputTokens": 46071,
+    "cacheWriteInputTokenCount": 716,
+    "cacheWriteInputTokens": 716,
+    "inputTokens": 1,
+    "outputTokens": 4885,
+    "serverToolUsage": {},
+    "totalTokens": 51673
+  },
+  "metrics": {
+    "latencyMs": 46403
+  }
+}

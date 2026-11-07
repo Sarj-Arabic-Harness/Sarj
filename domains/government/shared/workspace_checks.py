@@ -263,6 +263,20 @@ class Checks:
                             raise ValueError('Expected identifier is absent from declared equivalents')
                         if isinstance(actual.get(field),str) and actual[field] in aliases:
                             actual[field]=expected[field]
+                    # Some public requests permit the source statement's
+                    # display sign for a raw amount. Only declared raw-amount
+                    # paths use magnitude comparison; net values, balances
+                    # and adjustments retain their algebraic signs. This
+                    # normalizes a parsed comparison copy, never saved bytes.
+                    for path in gold.get('json_amount_magnitude_paths',{}).get(name,[]):
+                        if not isinstance(path,list) or not path or not all(isinstance(k,str) for k in path):
+                            raise ValueError('Invalid raw-amount path')
+                        left,right=actual,expected
+                        for key in path[:-1]:left,right=left[key],right[key]
+                        key=path[-1]
+                        if type(right[key]) not in (int,float) or right[key]<0:
+                            raise ValueError('Raw-amount expectation must be a nonnegative magnitude')
+                        if type(left[key]) in (int,float):left[key]=abs(left[key])
                     for field,key in gold.get('list_sort_keys',{}).get(name,{}).items():
                         actual[field]=sorted(actual[field],key=lambda item:Decimal(str(item[key])))
                         expected[field]=sorted(expected[field],key=lambda item:Decimal(str(item[key])))

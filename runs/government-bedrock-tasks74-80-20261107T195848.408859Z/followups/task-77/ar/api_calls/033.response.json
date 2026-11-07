@@ -1,0 +1,32 @@
+{
+  "output": {
+    "message": {
+      "content": [
+        {
+          "text": "تم الحفظ بنجاح. إليك الملخص الكامل مع المسارات المحلية:\n\n---\n\n## ✅ تم الحفظ — المسارات المحلية\n\n| الملف | المسار |\n|-------|--------|\n| `security_standard.pdf` | `bundle/revision-1/security_standard.pdf` |\n| `review.md` | `bundle/revision-1/review.md` |\n| `result.json` | `bundle/revision-1/result.json` |\n\n---\n\n## ملخص ما استُخرج من المعيار (الإصدار 1.2 — 2023-05-19)\n\n### 1. ترتيب اعتماد الخطوات لفاتورة مبسطة وملاحظاتها\n\nيحدد المعيار [SA-SECURITY-STANDARD#p25:L20-L25] تسلسلاً صريحاً لبناء QR يجب اتباعه بالترتيب:\n\n| الترتيب | الخطوة | التبعية |\n|---------|--------|---------|\n| 1 | توليد زوج مفاتيح ECDSA P-256 وCSR | لا شيء |\n| 2 | إصدار شهادة رقمية من CA الخاصة بـ ZATCA | زوج المفاتيح + CSR |\n| 3 | إنتاج XML للفاتورة المبسطة بجميع حقولها | شهادة سارية |\n| 4 | حساب تجزئة SHA-256 لـ XML الفاتورة (مستثنى منها: UBLExtensions, Signature, QR) [SA-SECURITY-STANDARD#p20:L29-L31] | XML جاهز |\n| 5 | حساب تجزئة SHA-256 للفاتورة السابقة (نفس التحويلات) [SA-SECURITY-STANDARD#p25:L1-L3] | XML الفاتورة السابقة |\n| 6 | توليد توقيع ECDSA (الختم XAdES B-B) [SA-SECURITY-STANDARD#p12:L26-L28] | تجزئة XML + مفتاح خاص |\n| 7 | بناء TLV لكل وسم QR (1→9) ثم تشفيره بـ Base64 [SA-SECURITY-STANDARD#p25:L20-L25] | قيم الوسوم كلها جاهزة |\n| 8 | إدراج Base64 في XML ثم الختم النهائي | خطوة 7 مكتملة |\n\n### 2. ما يبقى غير مختبَر بدون مدخلات\n\nوفق ما وُجد في المعيار ولم يتوفر الآن:\n\n- **`invoice_xml`** — لا فاتورة للاختبار: يستحيل حساب تجزئة XML أو التحقق من بنية الحقول أو XAdES.\n- **`signing_key`** — لا مفتاح خاص: يستحيل توليد توقيع ECDSA (وسم 7) أو التحقق من زوج المفاتيح. [SA-SECURITY-STANDARD#p11:L8-L14]\n- **`certificate`** — لا شهادة رقمية: يستحيل استخراج المفتاح العام (وسم 8)، والتحقق من سلسلة الثقة، وصحة XAdES. [SA-SECURITY-STANDARD#p4:L19-L25]\n- **`secret`** — لا قيمة سرية: يستحيل اختبار مصادقة OAuth 2.0 Basic مع منصة ZATCA. [SA-SECURITY-STANDARD#p27:L5-L7]\n- **`previous_invoice`** — لا فاتورة سابقة: يستحيل حساب Previous Invoice Hash والتحقق من تتابع الفواتير. [SA-SECURITY-STANDARD#p25:L1-L3]\n\n### 3. الفرق بين طول UTF-8 والحروف وما يدخل في حقول QR\n\nينص المعيار صراحةً [SA-SECURITY-STANDARD#p25:L14]:\n> \"Length: **the length of the byte array resulted from the UTF8 encoding** of the field value.\"\n\n| | الحروف (characters) | بايتات UTF-8 |\n|-|---------------------|--------------|\n| التعريف | عدد رموز Unicode | عدد البايتات الفعلية |\n| الحرف اللاتيني | 1 حرف | **1 بايت** |\n| الحرف العربي | 1 حرف | **2 بايت** |\n| الرمز الخاص ≥ U+10000 | 1 حرف | **4 بايت** |\n| **ما يُكتب في حقل Length** | — | **عدد البايتات** (وليس عدد الحروف) |\n| حد 700 [SA-SECURITY-STANDARD#p25:L6] | — | حروف Base64 ناتجة بعد التشفير |\n\nمثال: اسم البائع \"شركة\" = 5 حروف عربية = **10 بايت UTF-8** → يُكتب في Length الرقم 10 لا 5.\n\nحقل **الوسم 6** (تجزئة XML) استثناء: Length دائماً = **32** [SA-SECURITY-STANDARD#p25:L17]، لأن SHA-256 ثابت عند 32 بايتاً، والقيمة ليست نصاً UTF-8 بل byte array مباشر.\n\n### 4. دور الشهادة والمعلومات السرية\n\n**الشهادة الرقمية** [SA-SECURITY-STANDARD#p4:L19-L25]:\n- تربط EGS بهوية المكلف (رقم ضريبي، رقم تسلسلي للجهاز، موقع)\n- تحمل المفتاح العام المقابل للمفتاح الخاص\n- تُضمَّن في توقيع XAdES (سلسلة كاملة حتى ZATCA Root CA) [SA-SECURITY-STANDARD#p21:L7-L9]\n- تُدرج في وسم QR رقم **8** (المفتاح العام المستخرج منها) [SA-SECURITY-STANDARD#p26:L10]\n- CA الخاصة بـ ZATCA توقّع عليها ويُدرج هذا التوقيع في وسم QR رقم **9** (للمبسطة فقط) [SA-SECURITY-STANDARD#p26:L12-L13]\n\n**القيمة السرية (Secret)** [SA-SECURITY-STANDARD#p27:L1-L7]:\n- تُستخدم **فقط** في مصادقة API (OAuth 2.0 Basic Authentication) مع منصة ZATCA\n- **لا تدخل** في QR ولا في توقيع XML\n- تُصدر مع الشهادة في مرحلة الإلحاق ويجب حفظها آمناً وعدم إفشائها"
+        }
+      ],
+      "role": "assistant"
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "cacheDetails": [
+      {
+        "inputTokens": 18669,
+        "ttl": "5m"
+      }
+    ],
+    "cacheReadInputTokenCount": 50106,
+    "cacheReadInputTokens": 50106,
+    "cacheWriteInputTokenCount": 18669,
+    "cacheWriteInputTokens": 18669,
+    "inputTokens": 1,
+    "outputTokens": 2067,
+    "serverToolUsage": {},
+    "totalTokens": 70843
+  },
+  "metrics": {
+    "latencyMs": 23073
+  }
+}

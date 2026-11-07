@@ -10,4 +10,6 @@ Run the task using the fixed registry, actual retained bytes and the selected to
 4. Human review applies every C criterion, claim-to-source entailment, scope boundaries and Arabic quality. Published worked solutions do not prove independent calculation.
 5. Human judgments are entered only in digest-bound review files. Until then task success is null, including for deterministic-clean software/API runs.
 
+The public request permits explained signs without specifying a sign convention for raw amounts. Compare the magnitudes of `exempt_dividend_aed`, `exempt_income_expense_aed`, `eligible_interest_expense_aed` and `interest_income_aed` in both years. All net quantities, balances, limits, explicit addbacks and accounting adjustments retain their signed expectations. A different magnitude or reversed accounting adjustment still fails. Human review must check that the explanation and equations use signs consistently. The [separate evaluator correction](../../../../docs/government/task80_sign_correction/README.md) preserves every original API answer and evaluation.
+
 Alternative valid wording, evidence ranges and read/navigation order are accepted. Direct access to private answers is absent from the offered tools. See control.json for the authored executable control sequence and tests/test_government_interactive.py for boundary/negative controls.

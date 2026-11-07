@@ -1,12 +1,13 @@
 # Arabic government benchmark
 
-**Sixty-nine executable development tasks across eight countries.** The working branch is
+**Seventy-six executable development tasks across eight countries.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All 69 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All 76 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Reserved Tasks 71–80](batch08.md)** | Seven implemented packages (74–80): published-case audits, actual static-browser navigation/downloads, fresh-conversation handoffs and a two-year calculation. [API pilots](batch08_live_pilot.md) retain every attempt. Complete-form slots 71–73 remain unregistered pending legitimate complete case inputs. |
 | **[Tasks 61–70](batch07.md)** | Ten packages across eight countries; [all original API trials](batch07_live_pilot.md), [requested failed-condition reruns](batch07_failed_reruns.md), the [Task 61 contract correction](task61_contract_correction.md), [Task 70 transport follow-up](task70_transport_followup.md), full official sources, evaluation and blank review forms. |
 | **[Tasks 51–60](batch06.md)** | Ten new packages across seven countries; [all original API trials](batch06_live_pilot.md), [Task 59 contract follow-up](task59_contract_followup.md), [failed-condition reruns](batch06_failed_reruns.md), source captures and evaluation are retained. |
 | **[Tasks 41–50](batch05.md)** | Ten packages with [retained Bedrock trials](batch05_live_pilot.md), a separate evaluator correction and the [Task 41 Arabic follow-up](task41_ar_recovery.md). |
@@ -21,12 +22,12 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
 | **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. Historical research; qualified sources are now reused by Tasks 22–30. |
 | **[Deferred Task 21 source resolution](qa_school_qualification/post_publication_access.md)** | Qatar school-premises candidate; network update applied, remaining website-access failures, actual sources retained and public document links/originals needed. Deferred by the user on 2026-11-06; not a registered task. |
-| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 69 tasks; explicit form, browser, clarification and memory gaps. |
-| **[Next-batch capability gates](next_capability_batch.md)** | Source and implementation requirements for a more varied next ten tasks. |
+| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 76 tasks; implemented browser, clarification and session-handoff capabilities, and remaining form/case coverage gaps. |
+| **[Batch08 capability gates](next_capability_batch.md)** | The prospective selection requirements, seven implemented outcomes and three still-unregistered form slots. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
 | [Construction blueprint](benchmark_construction_plan.md) / [selection protocol](task_selection_protocol.md) | Source-backed authoring, benchmark reuse, complexity and split methodology. |
-| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json), [Tasks 31–40 checksums](batch04_archive.json), [Tasks 41–50 checksums](batch05_archive.json), [Tasks 51–60 checksums](batch06_archive.json) and [Tasks 61–70 checksums](batch07_archive.json), including partial/rejected API attempts. |
+| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json), [Tasks 31–40 checksums](batch04_archive.json), [Tasks 41–50 checksums](batch05_archive.json), [Tasks 51–60 checksums](batch06_archive.json), [Tasks 61–70 checksums](batch07_archive.json) and [Tasks 74–80 checksums](batch08_review_archive.json), including partial/rejected API attempts. |
 | [Review register](review_register.json) | Explicit status and dated decisions; software evidence is separate from human approval. |
 
 The model gets a natural Arabic request, minimal Arabic evidence instruction,
@@ -45,4 +46,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The 69 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Tasks 61–70](batch07.md) describe the latest additions and limitations; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 76 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch08](batch08.md) describes the latest seven additions and the three unresolved form slots; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

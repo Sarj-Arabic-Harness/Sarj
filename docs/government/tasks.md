@@ -1209,7 +1209,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 75. Review restructuring case tables and ambiguous actor/deduction wording
 
@@ -1225,7 +1225,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 76. Discover the death-registration procedure and download its original form
 
@@ -1241,7 +1241,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 77. Navigate ZATCA security specifications and prepare a dependency-aware verification packet
 
@@ -1257,7 +1257,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 78. Higher-education licensing scope correction across isolated sessions
 
@@ -1273,7 +1273,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 79. Title-replacement evidence and optional-fee plan across isolated sessions
 
@@ -1289,7 +1289,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 ### 80. Recompute the published two-year interest limitation and carryforward case
 
@@ -1305,6 +1305,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `pending_freeze`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

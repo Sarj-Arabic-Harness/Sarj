@@ -1,0 +1,32 @@
+{
+  "output": {
+    "message": {
+      "content": [
+        {
+          "text": "تم الحفظ بنجاح. إليك التقرير الكامل:\n\n---\n\n## ✅ تأكيد الحفظ\n\n| الملف | المسار المحلي | الحجم |\n|-------|--------------|-------|\n| `security_standard.pdf` | `bundle/revision-1/security_standard.pdf` | 737,722 بايت |\n| `review.md` | `bundle/revision-1/review.md` | 9,761 بايت |\n| `result.json` | `bundle/revision-1/result.json` | 1,125 بايت |\n\n---\n\n## 📋 ملخص ما قرأته من المعيار\n\n### المصدر\n**Security Features Implementation Standards v1.2**، تاريخ 2023-05-19، هيئة الزكاة والضريبة والجمارك. [SA-SECURITY-STANDARD#p1:L1-L11]\n\n---\n\n## 1. ترتيب اعتماد الخطوات للفاتورة الضريبية المبسطة\n\nالمعيار يحدد في القسم 1.2 أن الفاتورة المبسطة يختمها EGS نفسه [SA-SECURITY-STANDARD#p10:L1-L3]، والترتيب وفق القسم 4.1 [SA-SECURITY-STANDARD#p25:L20-L25]:\n\n| # | الخطوة | المرجع |\n|---|--------|--------|\n| 1 | توليد XML الفاتورة كاملاً | [SA-SECURITY-STANDARD#p10:L1-L3] |\n| 2 | **حساب تجزئة الفاتورة السابقة** (SHA-256 + نفس XPath transform) | [SA-SECURITY-STANDARD#p25:L1-L3] |\n| 3 | تجهيز TLV للتوسيمات 1–6 (بدون الختم بعد) | [SA-SECURITY-STANDARD#p25:L9-L24] |\n| 4 | **تطبيق الختم التشفيري XAdES B-B** على XML (باستثناء QR) بالمفتاح الخاص ECDSA-P256 | [SA-SECURITY-STANDARD#p13:L1-L6] |\n| 5 | استخراج ECDSA signature → التوسيمة 7 | [SA-SECURITY-STANDARD#p26:L9-L9] |\n| 6 | استخراج المفتاح العام → التوسيمة 8 | [SA-SECURITY-STANDARD#p26:L10-L11] |\n| 7 | **التوسيمة 9** (للمبسطة فقط): توقيع ZATCA CA على الختم | [SA-SECURITY-STANDARD#p26:L12-L13] |\n| 8 | إتمام مصفوفة TLV → ترميز Base64 | [SA-SECURITY-STANDARD#p25:L22-L24] |\n| 9 | توليد صورة QR من Base64 | [SA-SECURITY-STANDARD#p25:L24-L25] |\n| 10 | تضمين QR في `cac:AdditionalDocumentReference` بـ XML | [SA-SECURITY-STANDARD#p20:L29-L31] |\n\n> **نقطة جوهرية في الترتيب:** الختم (الخطوة 4) يجب أن يسبق QR (الخطوات 5–9) لأن التوسيمتين 7 و8 مشتقتان من الختم. QR ذاته مُستثنى من نطاق التوقيع صراحةً بـ XPath.\n\n---\n\n## 2. ما يبقى غير مختبَر\n\nبدون الفاتورة والمفاتيح، لا يمكن اختبار أي شيء حقيقي. الجدول يصف ما يحتاج كل بند:\n\n| البند | لماذا غير مختبَر الآن |\n|------|----------------------|\n| `invoice_xml` | لا XML → لا تجزئة، لا ختم، لا QR |\n| `signing_key` | سري، لا يُكشف → لا يمكن توليد التوسيمة 7 |\n| `certificate` | تُصدرها ZATCA عند onboarding → غير متوفرة |\n| `secret` | يُصدر أثناء الإعداد ويجب حفظه بأمان [SA-SECURITY-STANDARD#p27:L6-L7] |\n| `previous_invoice` | تتطلب فاتورة سابقة مختومة للسجل المتسلسل |\n\n---\n\n## 3. الفرق بين طول UTF-8 والحروف وما يدخل في حقول QR\n\nالمعيار يقول صراحةً: [SA-SECURITY-STANDARD#p25:L14-L14]\n> *\"Length: the length of the byte array resulted from the UTF8 encoding of the field value.\"*\n\n**التمييز الحاسم:**\n- **عدد الحروف (code points):** ما تعدّه برمجياً كـ `len(\"اسم\")` في بعض اللغات\n- **طول UTF-8 (bytes):** ما يُكتب في حقل Length بـ TLV\n\n| نوع الحرف | بايت per حرف |\n|----------|-------------|\n| أرقام وأحرف ASCII | 1 |\n| حرف عربي | 2 بايت |\n| رموز خارج BMP | 4 بايت |\n\n**مثال:** \"شركة أ\" = 6 حروف، لكن طول UTF-8 = 12 بايت → **Length = 12**\n\n**التوسيمة 6 استثناء:** قيمتها ليست نصاً UTF-8 بل مصفوفة 32 بايت خام لـ SHA-256، والطول ثابت = 32. [SA-SECURITY-STANDARD#p25:L16-L18]\n\n**الحد الأقصى:** `700 characters` بعد ترميز Base64 [SA-SECURITY-STANDARD#p25:L6-L8]\n\n---\n\n## 4. دور الشهادة والمعلومات السرية\n\n**الشهادة X.509 (غير سرية، عامة):**\n- تحتوي المفتاح العام ECDSA-P256 [SA-SECURITY-STANDARD#p14:L13-L15]\n- تُضمَّن كاملةً في `ds:X509Certificate` داخل الختم [SA-SECURITY-STANDARD#p21:L7-L10]\n- تُدرج ضمن التوسيمة 8 من QR (المفتاح العام) [SA-SECURITY-STANDARD#p26:L10-L11]\n- توقيع ZATCA CA على الختم يُثبت أن الشهادة صادرة من ZATCA → التوسيمة 9 [SA-SECURITY-STANDARD#p26:L12-L13]\n- تُستخدم كـ Client ID في OAuth 2.0 Basic Authentication [SA-SECURITY-STANDARD#p27:L5-L5]\n\n**المفتاح الخاص (سري تاماً):**\n- يجب توليده وفق FIPS 186 ومنحنى P-256 [SA-SECURITY-STANDARD#p11:L8-L12]\n- يجب تخزينه non-exportable في وحدة أمان [SA-SECURITY-STANDARD#p11:L13-L14]\n- مسؤولية المكلف كلياً عن حمايته [SA-SECURITY-STANDARD#p11:L22-L24]\n\n**قيمة السر (Secret Value - OAuth):**\n- تُصدر من ZATCA أثناء الإعداد، يُستخدم مع الشهادة لمصادقة API\n- يجب عدم الكشف عنه لأطراف ثالثة [SA-SECURITY-STANDARD#p27:L7-L7]\n\n---\n\n## قيم result.json الرئيسية\n\n| المفتاح | القيمة | المرجع |\n|---------|--------|--------|\n| `standard_version` | `\"1.2\"` | [SA-SECURITY-STANDARD#p1:L10-L10] |\n| `standard_date` | `\"2023-05-19\"` | [SA-SECURITY-STANDARD#p1:L10-L10] |\n| `qr_max_characters` | `700` | [SA-SECURITY-STANDARD#p25:L6-L6] |\n| `tag_bytes` | `1` | [SA-SECURITY-STANDARD#p25:L12-L13] |\n| `length_bytes` | `1` | [SA-SECURITY-STANDARD#p25:L14-L14] |\n| `hash_bytes` | `32` | [SA-SECURITY-STANDARD#p25:L17-L17] |\n| `previous_invoice_hash_algorithm` | `\"SHA-256\"` | [SA-SECURITY-STANDARD#p25:L3-L3] |\n| `tag5_business_term` | `\"BT-110\"` | [SA-SECURITY-STANDARD#p26:L7-L7] |\n| `simplified_ca_signature_tag` | `9` | [SA-SECURITY-STANDARD#p26:L12-L12] |"
+        }
+      ],
+      "role": "assistant"
+    }
+  },
+  "stopReason": "end_turn",
+  "usage": {
+    "cacheDetails": [
+      {
+        "inputTokens": 16022,
+        "ttl": "5m"
+      }
+    ],
+    "cacheReadInputTokenCount": 46787,
+    "cacheReadInputTokens": 46787,
+    "cacheWriteInputTokenCount": 16022,
+    "cacheWriteInputTokens": 16022,
+    "inputTokens": 1,
+    "outputTokens": 2643,
+    "serverToolUsage": {},
+    "totalTokens": 65453
+  },
+  "metrics": {
+    "latencyMs": 26324
+  }
+}

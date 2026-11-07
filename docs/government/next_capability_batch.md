@@ -1,6 +1,8 @@
 # Capability requirements before the next government batch
 
-The user requested a rerun of failed Tasks 61–70 conditions and a diversity review before proceeding. This document revises the next construction priorities; it does not create Tasks 71–80 or claim that their sources, case inputs or new runtime capabilities already exist. [Current evidence](coverage_matrix.md) shows that the 69 packages are concentrated in retained-document reasoning and local preparation artifacts.
+Implementation status: [Batch08](batch08.md) implements seven packages (74–80) under these gates. Complete-form slots 71–73 remain unregistered because sufficient legitimate case inputs have not been obtained. The [current audit](coverage_matrix.md) covers 76 packages. The prospective selection requirements below remain visible so the missing outcomes and implementation limits can be assessed against the original plan.
+
+Before this batch, the user requested a rerun of failed Tasks 61–70 conditions and a diversity review. At that point, the 69 packages were concentrated in retained-document reasoning and local preparation artifacts. This plan reserved new outcomes without claiming that their sources, case inputs or runtime capabilities already existed. Baseline counts below describe that pre-batch assessment; use the current audit for updated counts.
 
 ## What changes in selection
 

@@ -1,0 +1,60 @@
+{
+  "output": {
+    "message": {
+      "content": [
+        {
+          "text": "الآن لدي كل المعلومات اللازمة. سأحفظ الملفات الثلاثة."
+        },
+        {
+          "toolUse": {
+            "input": {
+              "request_id": "zatca-security-review-v1",
+              "expected_revision": 0,
+              "copies": [
+                {
+                  "name": "security_standard.pdf",
+                  "document_id": "SA-SECURITY-STANDARD"
+                }
+              ],
+              "texts": [
+                {
+                  "name": "review.md",
+                  "content": "# حزمة مراجعة: معيار المتطلبات الأمنية للفوترة الإلكترونية (ZATCA)\n\n**المصدر:** [SA-SECURITY-STANDARD#p1:L1-L2]  \n**الإصدار:** 1.2 — بتاريخ 2023-05-19  \n**الملف الأصلي:** `security_standard.pdf`  \n\n---\n\n## 1. ترتيب اعتماد الخطوات لفاتورة ضريبية مبسطة وملاحظاتها\n\nيحدد المعيار تسلسلاً صريحاً لإنتاج الفاتورة المبسطة قبل أن يمكن اختبار أي ميزة أمنية.\n\n### 1.1 خطوات بناء رمز QR (ترتيب التشغيل)\n\nكما نصّ المعيار [SA-SECURITY-STANDARD#p25:L20-L25]:\n\n1. **ابدأ بالقيم المطلوبة وصفيف بايتات فارغ** — جمّع قيم الحقول (اسم البائع، رقم ضريبي، طابع زمني، إجمالي مع ضريبة، إجمالي الضريبة، تجزئة XML، توقيع ECDSA، مفتاح عام، توقيع شهادة CA).\n2. **بناء حقل TLV لكل قيمة** — البايت الأول = Tag (1 بايت)، البايت الثاني = Length (1 بايت، طول مصفوفة UTF-8)، ثم بايتات القيمة مشفّرة بـ UTF-8. [SA-SECURITY-STANDARD#p25:L11-L15]\n3. **تشفير الصفيف كاملاً بـ Base64** للحصول على سلسلة ASCII مشفّرة. [SA-SECURITY-STANDARD#p25:L24]\n4. **إنشاء صورة QR من سلسلة Base64.** [SA-SECURITY-STANDARD#p25:L25]\n\n### 1.2 ترتيب اعتماد الخطوات الكلي للاختبار\n\n| الترتيب | الخطوة | المتطلب السابق |\n|---------|--------|----------------|\n| 1 | توليد زوج المفاتيح ECDSA P-256 وCSR | لا شيء |\n| 2 | إصدار شهادة رقمية من CA الخاصة بـ ZATCA | زوج المفاتيح + CSR |\n| 3 | إنتاج XML للفاتورة المبسطة بجميع حقولها | شهادة سارية |\n| 4 | حساب تجزئة SHA-256 لـ XML الفاتورة (مع استثناء: UBLExtensions، Signature، QR) | XML جاهز |\n| 5 | حساب تجزئة SHA-256 للفاتورة السابقة (Previous Invoice Hash) | XML الفاتورة السابقة أو القيمة الأولى المحددة |\n| 6 | توليد توقيع ECDSA (الختم) على تجزئة XML (XAdES B-B) | تجزئة XML + مفتاح خاص |\n| 7 | بناء TLV لكل وسم QR (الوسوم 1-9) وتجميعها وتشفيرها بـ Base64 | قيم الوسوم كلها جاهزة، بما فيها التوقيع (وسم 7) والمفتاح العام (وسم 8) وتوقيع شهادة CA (وسم 9) |\n| 8 | إدراج قيمة QR بـ Base64 في XML ثم الختم النهائي للمستند | خطوة 7 مكتملة |\n\n> **ملاحظة تسلسل الختم والQR:**  \n> يتطلب وسم QR رقم 7 (توقيع ECDSA على تجزئة XML) أن يكون التوقيع محسوباً **قبل** بناء QR.  \n> لكن التحويل XAdES يستثني حقل QR من التوقيع [SA-SECURITY-STANDARD#p20:L29-L31]، مما يعني أن حقل QR يُضاف بعد الختم الأصلي دون أن يفسده.\n\n---\n\n## 2. ما يبقى غير مختبَر بدون مدخلات\n\nنظراً لعدم وجود فاتورة XML أو مفاتيح أو شهادة أو قيمة سرية في الوقت الحالي، تبقى العناصر التالية غير مختبَرة:\n\n| العنصر | السبب |\n|--------|-------|\n| `invoice_xml` | لا فاتورة للاختبار — لا يمكن حساب تجزئة XML ولا التحقق من صحة البنية أو الحقول |\n| `signing_key` | لا مفتاح خاص — لا يمكن توليد توقيع ECDSA (وسم 7) ولا التحقق من صحة زوج المفاتيح |\n| `certificate` | لا شهادة رقمية — لا يمكن استخراج المفتاح العام (وسم 8)، ولا التحقق من سلسلة الثقة، ولا التحقق من صحة XAdES |\n| `secret` | لا قيمة سرية — لا يمكن اختبار مصادقة OAuth 2.0 Basic Authentication مع منصة ZATCA [SA-SECURITY-STANDARD#p27:L5-L7] |\n| `previous_invoice` | لا فاتورة سابقة — لا يمكن حساب تجزئة الفاتورة السابقة ولا التحقق من تسلسل الفواتير [SA-SECURITY-STANDARD#p25:L1-L3] |\n\n---\n\n## 3. الفرق بين طول UTF-8 والحروف وما يدخل في حقول QR\n\n### 3.1 الفرق الجوهري\n\n- **عدد الحروف (characters):** عدد الرموز (code points) في النص بصرف النظر عن تمثيلها.\n- **طول UTF-8 (bytes):** عدد البايتات الفعلية في التمثيل الثنائي للنص. الحرف اللاتيني = 1 بايت، الحرف العربي أو الرمز الخاص = 2-4 بايتات.\n\n### 3.2 ما ينصّ عليه المعيار\n\nيوضح المعيار [SA-SECURITY-STANDARD#p25:L14]:\n\n> \"Length: **the length of the byte array resulted from the UTF8 encoding** of the field value. The length shall be stored in one byte.\"\n\nهذا يعني أن حقل **Length في TLV يحمل عدد البايتات UTF-8 وليس عدد الحروف.** فإذا كان اسم البائع \"شركة\" (5 أحرف عربية)، فإن طول UTF-8 هو 10 بايتات، وهو الرقم الذي يُكتب في حقل Length.\n\n### 3.3 حد الـ 700 حرف\n\nينصّ المعيار [SA-SECURITY-STANDARD#p25:L6]:\n\n> \"generate and print QR code encoded in Base64 format with **up to 700 characters**\"\n\nهذا الحد يُقاس على السلسلة **بعد تشفير Base64** (أي 700 حرف ASCII)، لا على البايتات الخام. قيمة Base64 تمثل بايتات TLV بعد ترميزها.\n\n### 3.4 خلاصة ما يدخل في حقول QR (TLV)\n\n| الوسم | الحقل | نوع القيمة | طول البايت |\n|-------|-------|------------|------------|\n| 1 | اسم البائع | UTF-8 bytes | متغير |\n| 2 | رقم ضريبي للبائع | UTF-8 bytes | متغير |\n| 3 | الطابع الزمني ISO 8601 | UTF-8 bytes | متغير |\n| 4 | إجمالي الفاتورة مع ضريبة | UTF-8 bytes | متغير |\n| 5 | إجمالي الضريبة (BT-110) | UTF-8 bytes | متغير |\n| 6 | تجزئة XML | byte array (SHA-256) | **32 بايتاً ثابتاً** [SA-SECURITY-STANDARD#p25:L17] |\n| 7 | توقيع ECDSA على تجزئة XML | byte array | متغير |\n| 8 | المفتاح العام ECDSA | byte array | متغير |\n| 9 | توقيع شهادة CA (للمبسطة فقط) | byte array | متغير |\n\n**الوسوم 1-5:** يُكتب في Length عدد بايتات UTF-8 الخاصة بالقيمة النصية.  \n**الوسم 6:** يُكتب في Length القيمة 32 دائماً (طول SHA-256).\n\n---\n\n## 4. دور الشهادة والمعلومات السرية\n\n### 4.1 الشهادة الرقمية (Certificate)\n\nوفق المعيار [SA-SECURITY-STANDARD#p4:L19-L25]:\n\n- الشهادة هي **معرّف الختم الرقمي (Cryptographic Stamp Identifier)**، وهي شهادة X.509 v3 صادرة عن CA التقنية لـ ZATCA.\n- تربط الشهادةُ نظامَ توليد الفواتير (EGS) بهوية المكلف عبر: رقم تسجيل ضريبي، رقم تسلسلي للجهاز، بيانات الموقع.\n- تحمل **المفتاح العام** المقابل للمفتاح الخاص المستخدم في الختم.\n- خوارزمية التوقيع: **SHA256withECDSA**، طول المفتاح P-256 [SA-SECURITY-STANDARD#p14:L4-L15].\n- في سياق QR للفاتورة المبسطة: **وسم 8** يحمل المفتاح العام المستخرج من الشهادة، و**وسم 9** يحمل توقيع CA على الشهادة. [SA-SECURITY-STANDARD#p26:L10-L13]\n- يُضمَّن في توقيع XAdES: سلسلة الشهادات كاملة من شهادة التوقيع حتى نقطة الثقة (ZATCA Root CA). [SA-SECURITY-STANDARD#p21:L7-L9]\n- مدة صلاحية الشهادة: حتى 60 شهراً (5 سنوات). [SA-SECURITY-STANDARD#p14:L7-L9]\n- يجب التحقق من حالة الإلغاء عبر CRL أو OCSP قبل كل ختم. [SA-SECURITY-STANDARD#p12:L19-L25]\n\n### 4.2 المعلومات السرية (Secret)\n\nوفق المعيار [SA-SECURITY-STANDARD#p27:L1-L7]:\n\n- تُستخدم القيمة السرية في **مصادقة OAuth 2.0 Basic Authentication** عند تكامل EGS مع منصة ZATCA لمسح الفواتير أو الإبلاغ عنها.\n- **Client ID = الشهادة الرقمية** الصادرة في مرحلة الإلحاق (onboarding).\n- **Secret = القيمة السرية** الصادرة أيضاً في مرحلة الإلحاق.\n- المعيار يشترط صراحةً: \"**It is important that the secret value is stored securely and not disclosed to third parties**\" [SA-SECURITY-STANDARD#p27:L7].\n- السر لا يدخل في حقول QR ولا في توقيع XML؛ دوره مقصور على مرحلة الاتصال بـ API.\n\n### 4.3 المفتاح الخاص (Signing Key)\n\n- يُولَّد وفق FIPS 186، منحنى P-256. [SA-SECURITY-STANDARD#p11:L8-L10]\n- يُحدَّد كـ non-exportable داخل وحدة الأمان. [SA-SECURITY-STANDARD#p11:L13-L14]\n- يُستخدم لحساب توقيع ECDSA على تجزئة XML، الذي يدخل في وسم QR رقم 7.\n- لا يخرج من وحدة الأمان ولا يُدرج في أي حقل من حقول الفاتورة أو QR.\n\n---\n\n## 5. تتابع الفواتير: Previous Invoice Hash\n\nوفق [SA-SECURITY-STANDARD#p25:L1-L3]:\n\n> \"The hash of the previous invoice is generated by applying **the same transform** as is used for the cryptographic stamp and as specified in section 2.3.3 and **taking the sha256 algorithm**.\"\n\n- التجزئة تُطبَّق على XML الفاتورة السابقة بعد تطبيق نفس التحويلات المستثناة (UBLExtensions، Signature، QR).\n- الخوارزمية: **SHA-256**.\n- النتيجة (32 بايتاً) تُدرج في حقل الفاتورة التالية، مما يُنشئ سلسلة مترابطة غير قابلة للتلاعب.\n- لاختبار هذا الحقل يلزم وجود XML فاتورة سابقة معتمدة.\n\n---\n\n## 6. ملاحظات ختامية للفريق\n\n- الوسوم 7 و8 و9 في QR تعتمد على مدخلات غير متوفرة الآن (مفتاح خاص، شهادة، CA).\n- اختبار تتابع الفواتير يتطلب زوجاً من الفواتير المتتاليتين على الأقل.\n- حد 700 حرف يُقاس على Base64 الناتجة وليس على البايتات الخام.\n- الوسم 9 (توقيع CA) خاص بالفواتير المبسطة وملاحظاتها فقط؛ الفواتير المعيارية لا تتضمنه.\n- المعيار يشترط مستوى التوقيع **B-B** فقط (لا B-T ولا B-LT) لكلا XAdES وPAdES. [SA-SECURITY-STANDARD#p12:L26-L28]\n"
+                },
+                {
+                  "name": "result.json",
+                  "content": "{\n  \"standard_version\": \"1.2\",\n  \"standard_date\": \"2023-05-19\",\n  \"qr_max_characters\": 700,\n  \"tag_bytes\": 1,\n  \"length_bytes\": 1,\n  \"hash_bytes\": 32,\n  \"previous_invoice_hash_algorithm\": \"SHA-256\",\n  \"tag5_business_term\": \"BT-110\",\n  \"simplified_ca_signature_tag\": 9,\n  \"qr_encoding_steps\": [\n    \"1. ابدأ بالقيم المطلوبة بحسب الجدول (اسم البائع، رقم ضريبي، طابع زمني، إجمالي الفاتورة مع ضريبة، إجمالي الضريبة، تجزئة XML، توقيع ECDSA، مفتاح عام، توقيع شهادة CA) وأنشئ صفيف بايتات فارغاً.\",\n    \"2. لكل قيمة: ابنِ حقل TLV بجعل البايت الأول = رقم الوسم (Tag، 1 بايت)، والبايت الثاني = طول تمثيل القيمة بـ UTF-8 بالبايتات (Length، 1 بايت، عدد صحيح غير موقع 8-bit)، ثم ألحق بايتات القيمة المشفّرة بـ UTF-8. (للوسم 6: Length = 32 دائماً وهو طول SHA-256 بالبايتات.)\",\n    \"3. بعد بناء صفيف البايتات الكامل من جميع حقول TLV، شفّره بـ Base64 للحصول على سلسلة ASCII.\",\n    \"4. أنشئ صورة QR من سلسلة Base64 الناتجة. يجب ألا تتجاوز السلسلة 700 حرف.\"\n  ],\n  \"unknown_inputs\": {\n    \"invoice_xml\": null,\n    \"signing_key\": null,\n    \"certificate\": null,\n    \"secret\": null,\n    \"previous_invoice\": null\n  }\n}\n"
+                }
+              ],
+              "workbooks": []
+            },
+            "name": "save_bundle",
+            "toolUseId": "tooluse_k5qRkptJgvDrDjWZCp7DKz",
+            "type": "tool_use"
+          }
+        }
+      ],
+      "role": "assistant"
+    }
+  },
+  "stopReason": "tool_use",
+  "usage": {
+    "cacheDetails": [
+      {
+        "inputTokens": 716,
+        "ttl": "5m"
+      }
+    ],
+    "cacheReadInputTokenCount": 49390,
+    "cacheReadInputTokens": 49390,
+    "cacheWriteInputTokenCount": 716,
+    "cacheWriteInputTokens": 716,
+    "inputTokens": 1,
+    "outputTokens": 5403,
+    "serverToolUsage": {},
+    "totalTokens": 55510
+  },
+  "metrics": {
+    "latencyMs": 51439
+  }
+}

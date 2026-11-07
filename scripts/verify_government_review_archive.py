@@ -143,13 +143,17 @@ def verify(root, *, git_index=False, manifest_path=MANIFEST):
                         "Original snapshot size differs: " + item["path"])
             snapshot_indexes += 1
 
-    episodes = 0
+    episodes = planned_bindings = 0
     for entry in directories:
         if entry["kind"] not in {"actual_model_pair", "actual_model_pair_collection"}:
             continue
         pair = safe_path(root, entry["path"])
         plan = read_json(pair / "plan.json")
         planned_hashes = plan.get("input_sha256_before_inference")
+        task_hashes = plan.get("task_input_sha256_before_inference")
+        if task_hashes is not None:
+            require(isinstance(task_hashes, dict) and bool(task_hashes),
+                    "Missing per-task prospective input hashes")
         if planned_hashes is not None and (pair / "inputs").is_dir():
             for relative, digest in planned_hashes.items():
                 retained_hash(safe_path((pair / "inputs").resolve(), relative), digest)
@@ -169,6 +173,15 @@ def verify(root, *, git_index=False, manifest_path=MANIFEST):
             if planned_hashes is not None:
                 require(episode_manifest["sha256"] == planned_hashes,
                         "Episode input hashes differ from the pre-inference plan")
+            if task_hashes is not None:
+                task = record.get("task")
+                task_id = task.get("task_id") if isinstance(task, dict) else None
+                require(isinstance(task_id, str) and task_id in task_hashes,
+                        "Episode task is absent from the pre-inference plan")
+                require(episode_manifest["sha256"] == task_hashes[task_id],
+                        "Episode input hashes differ from its task's pre-inference plan")
+            if planned_hashes is not None or task_hashes is not None:
+                planned_bindings += 1
             episodes += 1
     # New batch archives count every retained API trial, including a request
     # rejected before inference. Keep response-bearing model counts separate.
@@ -179,6 +192,7 @@ def verify(root, *, git_index=False, manifest_path=MANIFEST):
             "archive_bytes": sum(byte_counts.values()), "original_input_manifests_verified": input_manifests,
             "original_source_indexes_verified": snapshot_indexes,
             "model_records_and_review_template_digests_verified": episodes,
+            "prospective_episode_input_bindings_verified": planned_bindings,
             "git_index_files_verified": staged_files, "model_calls": 0,
             "human_reviews_performed": 0}
 

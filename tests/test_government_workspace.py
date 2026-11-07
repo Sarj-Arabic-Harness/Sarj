@@ -28,6 +28,29 @@ def binding(number):
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_raw_statement_amount_signs_do_not_relax_net_values_or_magnitudes(self):
+        e,_=binding(80)
+        raw_fields=['exempt_dividend_aed','exempt_income_expense_aed',
+                    'eligible_interest_expense_aed','interest_income_aed']
+        def mutate(kind):
+            def change(stages):
+                f=next(f for f in stages[0]['texts'] if f['name']=='result.json')
+                value=json.loads(f['content'])
+                for year in value['years'].values():
+                    for key in raw_fields:year[key]=-year[key]
+                if kind=='wrong_amount':value['years']['2025']['eligible_interest_expense_aed']-=1
+                if kind=='wrong_adjustment':value['years']['2026']['accounting_interest_adjustment_aed']*= -1
+                if kind=='wrong_net':value['years']['2025']['current_net_interest_aed']*= -1
+                f['content']=json.dumps(value,ensure_ascii=False)
+            return change
+        with tempfile.TemporaryDirectory() as tmp:
+            for kind in ['equivalent','wrong_amount','wrong_adjustment','wrong_net']:
+                with self.subTest(kind=kind):
+                    _,result,_=run_control(e['task_id'],Path(tmp)/kind,snapshot=False,mutate=mutate(kind))
+                    self.assertEqual(result['checks']['structured_results']['passed'],kind=='equivalent',result)
+                    self.assertTrue(result['checks']['workspace_integrity']['passed'],result)
+                    self.assertIsNone(result['task_success'])
+
     def test_all_registered_conditions_and_authored_paths(self):
         self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,71))+[74,75,80])
         with tempfile.TemporaryDirectory() as tmp:

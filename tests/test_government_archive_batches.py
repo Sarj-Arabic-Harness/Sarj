@@ -10,13 +10,16 @@ from scripts.verify_government_review_archive import verify
 
 
 class ArchiveBatchTests(unittest.TestCase):
-    def fixture(self, root):
+    def fixture(self, root, *, task_plan=None):
         pair=root/'runs/batch';episode=pair/'task-22/ar'
         (episode/'inputs').mkdir(parents=True)
         (episode/'inputs/source.txt').write_text('actual retained fixture bytes')
         record={'termination':'infrastructure_error','final_answer':None}
+        if task_plan is not None:
+            record['task']={'task_id':'GOV-FIXTURE'}
         digest=hashlib.sha256(json.dumps(record,ensure_ascii=False,sort_keys=True,separators=(',',':')).encode()).hexdigest()
-        values={pair/'plan.json':{},episode/'record.json':record,
+        plan={} if task_plan is None else {'task_input_sha256_before_inference':task_plan}
+        values={pair/'plan.json':plan,episode/'record.json':record,
                 episode/'review.template.json':{'run_digest':digest,'reviewer':'','checks':{'meaning':{'passed':None}}},
                 episode/'manifest.json':{'sha256':{'source.txt':hashlib.sha256((episode/'inputs/source.txt').read_bytes()).hexdigest()}}}
         for p,v in values.items():p.write_text(json.dumps(v))
@@ -50,6 +53,27 @@ class ArchiveBatchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError,'Unsafe archive path'):
                 verify(Path(tmp),manifest_path='../outside.json')
+
+    def test_per_task_prospective_plan_binds_each_episode(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            digest=hashlib.sha256(b'actual retained fixture bytes').hexdigest()
+            self.fixture(root,task_plan={'GOV-FIXTURE':{'source.txt':digest}})
+            result=verify(root,manifest_path='docs/batch.json')
+            self.assertEqual(result['prospective_episode_input_bindings_verified'],1)
+
+    def test_consistent_archive_hashes_cannot_hide_wrong_prospective_task_inputs(self):
+        for mapping,message in [
+            ({'GOV-FIXTURE':{'source.txt':'0'*64}},"differ from its task"),
+            ({'GOV-OTHER':{'source.txt':'0'*64}},"absent from the pre-inference plan")]:
+            with self.subTest(mapping=mapping), tempfile.TemporaryDirectory() as tmp:
+                root=Path(tmp)
+                # The archive's checksums are internally valid. The mismatch
+                # is specifically between the declared prospective plan and
+                # the actual task's frozen inputs.
+                self.fixture(root,task_plan=mapping)
+                with self.assertRaisesRegex(ValueError,message):
+                    verify(root,manifest_path='docs/batch.json')
 
     def test_staged_correction_outside_runs_must_match_archived_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
