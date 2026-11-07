@@ -29,7 +29,7 @@ def binding(number):
 
 class WorkspaceTests(unittest.TestCase):
     def test_all_registered_conditions_and_authored_paths(self):
-        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,61)))
+        self.assertEqual([e['number'] for e in ENTRIES],list(range(11,21))+list(range(22,71)))
         with tempfile.TemporaryDirectory() as tmp:
             for e in ENTRIES:
                 with self.subTest(task=e['task_id']):
