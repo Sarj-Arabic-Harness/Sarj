@@ -1,0 +1,24 @@
+{
+  "status": "completed",
+  "output": [
+    {
+      "type": "message",
+      "role": "assistant",
+      "content": [
+        {
+          "type": "output_text",
+          "text": "الحزمة الأكملة هي **revision-3** وتحتوي على الملفات الثلاثة. إليك الملخص الكامل:\n\n---\n\n## ✅ تأكيد الحفظ — الحزمة الأخيرة (revision-3)\n\n| الملف | المسار المحلي | الحجم |\n|---|---|---|\n| **calculations.csv** | `bundle/revision-3/calculations.csv` | 97 بايت |\n| **result.json** | `bundle/revision-3/result.json` | 5,619 بايت |\n| **review.md** | `bundle/revision-3/review.md` | 7,181 بايت |\n\n---\n\n## شرح مفصّل بالمصادر الموثّقة\n\n### 📊 calculations.csv — الحسابات\n\n| route | issue_fee_jod | increment_vs_damaged_jod |\n|---|---|---|\n| damaged | 100 | 0 |\n| first_loss | 125 | +25 |\n| repeat_loss | 250 | +150 |\n\n- رسم **التالف 100 دينار** مأخوذ مباشرةً من جدول دليل الخدمة: [JO-PASSPORT-DAMAGED#p1:L139-L139]\n- رسم **الفاقد أولى 125 دينار** وتكرار **250 دينار**: [JO-PASSPORT-LOST#p1:L150-L151]\n- **الفارق** محسوب عن رسم التالف فقط دون إضافة أي كفالة مفترضة كما طُلب\n\n---\n\n### 📋 result.json — هيكل البيانات\n\n**`damaged`:**\n- `issue_fee_jod: 100` ← [JO-PASSPORT-DAMAGED#p1:L139-L139]\n- `published_minutes: 45` ← [JO-PASSPORT-DAMAGED#p1:L132-L132]\n- `intentional_damage_investigation: true` ← إذا ثبت التلف المتعمد **تُحال المعاملة إلى لجنة التحقيق لاتخاذ الإجراءات القانونية والحصول على الموافقات الأمنية** [JO-PASSPORT-DAMAGED#p1:L138-L138]\n\n**`lost`:**\n- `first_issue_fee_jod: 125`, `repeat_issue_fee_jod: 250` ← [JO-PASSPORT-LOST#p1:L150-L151]\n- `guarantee_min_jod: 50`, `guarantee_max_jod: 500` ← **\"كفالة مالية من 50-500 دينار\"** [JO-PASSPORT-LOST#p1:L121-L121]\n- `previous_guarantee_collection_below_years: 5` ← **\"تحصل قيمة الكفالة السابقة إذا مضى عن الفقدان السابق أقل من 5 سنوات\"** [JO-PASSPORT-LOST#p1:L151-L151]\n- `published_minutes: 45` ← [JO-PASSPORT-LOST#p1:L140-L140]\n\n**`guarantee_model`:** يميّز ثلاثة مستويات:\n1. **رسم الإصدار** → ثابت منشور يدفع لأمين الصندوق\n2. **الكفالة الجديدة** → تقررها لجنة التحقيق في [50–500] بعد مخاطبة الجهات الأمنية [JO-PASSPORT-LOST#p1:L132-L132]\n3. **استيفاء الكفالة السابقة** → يُفعَّل إذا مضى أقل من 5 سنوات ولا يُصرف الجواز قبل دفعها [JO-PASSPORT-LOST#p1:L148-L149]\n\nصيغة التكلفة المشروطة:\n```\nأولى:          125 + G_new\nتكرار ≥5y:     250 + G_new\nتكرار <5y:     250 + G_prev + G_new\n```\n\n**`nodes`** — 11 عقدة مخططة لمسار التالف والفاقد معاً بالتفرعات الصحيحة (لجنة التحقيق، التلف المتعمد، الطباعة، التسليم).\n\n**`unknown_inputs`** — 7 مدخلات بقيم `null` لأن الوثيقة لا تحدد قيمها: عدد مرات الفقد، تاريخ الفقدان السابق، قيمة الكفالة السابقة، قيمة الكفالة الجديدة (قرار اللجنة)، ثبوت التلف المتعمد، مكان الفقدان، وسن المتقدم.\n\n---\n\n### 📝 review.md — أبرز ما يشرحه\n\n1. **حد الـ 5 سنوات:** مدة استحقاق الكفالة مرتبطة بـ\"المدة القانونية للجواز\" [JO-PASSPORT-LOST#p1:L148-L149]، والشرط الزمني للتحصيل هو أقل من 5 سنوات صراحةً [JO-PASSPORT-LOST#p1:L151-L151].\n\n2. **التلف المتعمد:** لا يوجد رسم إضافي مختلف منشور، لكن المسار يتحول إلى تحقيقي قانوني [JO-PASSPORT-DAMAGED#p1:L138-L138] مما يجعل التكلفة **غير محددة مسبقاً**.\n\n3. **الفقدان خارج المملكة:** يستلزم ترجمة معتمدة للبلاغ + وثيقة سفر اضطرارية + جواز أجنبي [JO-PASSPORT-LOST#p1:L125-L128] — تكلفة هذه الوثائق **مجهولة** في الوثيقة.\n\n4. **زمن الخدمة المنشور 45 دقيقة** [JO-PASSPORT-DAMAGED#p1:L132-L132] يعكس الإجراءات المكتبية فحسب، لا يشمل انتظار الموافقات الأمنية ولا قرارات اللجنة.\n\n5. جميع المدخلات السبعة في `unknown_inputs` موثّقة الأسباب مع التمييز بين ما هو **مجهول بالنص** (كقيمة الكفالة) وما هو **مجهول بالسياق** (كعدد مرات الفقد)."
+        }
+      ]
+    }
+  ],
+  "usage": {
+    "input_tokens": 67852,
+    "output_tokens": 1930,
+    "total_tokens": 69782,
+    "provider_total_tokens": 69782,
+    "uncached_input_tokens": 1,
+    "cache_read_input_tokens": 67347,
+    "cache_write_input_tokens": 504
+  }
+}

@@ -1,12 +1,14 @@
 # Arabic government benchmark
 
-**Thirty-nine executable development tasks across eight countries.** The working branch is
+**Fifty-nine executable development tasks across eight countries.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All 39 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All 59 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Tasks 51–60](batch06.md)** | Ten new packages across seven countries; [all original API trials](batch06_live_pilot.md), [Task 59 contract follow-up](task59_contract_followup.md), source captures and evaluation are retained. |
+| **[Tasks 41–50](batch05.md)** | Ten packages with [retained Bedrock trials](batch05_live_pilot.md), a separate evaluator correction and the [Task 41 Arabic follow-up](task41_ar_recovery.md). |
 | **[Tasks 31–40](batch04.md)** | Ten new executable drafts; [original Bedrock outputs](batch04_live_pilot.md), [six targeted reruns](batch04_single_call_reruns.md), controls and evaluation are retained. Task 21 and Task 30 Arabic API validation deferred. |
 | **[Tasks 22–30](batch03.md)** | Nine packages; [latest Bedrock tests](bedrock_tasks23_30_live_pilot.md) preserve finals, protocol failures and the deferred Task 30 Arabic infrastructure blocker. Older OpenAI attempts remain archived. |
 | **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
@@ -22,7 +24,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
 | [Construction blueprint](benchmark_construction_plan.md) / [selection protocol](task_selection_protocol.md) | Source-backed authoring, benchmark reuse, complexity and split methodology. |
-| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json) and [Tasks 31–40 checksums](batch04_archive.json), including partial/rejected API attempts. |
+| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json), [Tasks 31–40 checksums](batch04_archive.json), [Tasks 41–50 checksums](batch05_archive.json) and [Tasks 51–60 checksums](batch06_archive.json), including partial/rejected API attempts. |
 | [Review register](review_register.json) | Explicit status and dated decisions; software evidence is separate from human approval. |
 
 The model gets a natural Arabic request, minimal Arabic evidence instruction,
@@ -40,4 +42,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 and `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The 39 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch 2](batch02.md) records what was added and the remaining country/capability gaps. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 59 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Tasks 51–60](batch06.md) describe the latest additions and limitations; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

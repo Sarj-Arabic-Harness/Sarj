@@ -31,7 +31,7 @@ Each package defines an Arabic request and public output contract, minimal Arabi
 
 Both language conditions keep the request, sources, identifiers, budgets, events and grading fixed. Conversation history provides within-episode context and the workspace records actual versions; persistent cross-session memory, live government portals and cross-agency execution are not claimed. Dependency graphs are planned artifacts, not executed administrative steps.
 
-Runtime limits:60 agent steps,50 tool calls,1800 seconds,32000 characters per action. For this batch, prospective live settings are Bedrock `us.anthropic.claude-sonnet-4-6`, `us-east-1`,32768 output tokens per response,180-second timeout,5-minute prompt cache, one tool call per response and zero automatic retries. Arabic then English per task, at most two episodes concurrently. Every actual outcome is retained; these development observations are not a language-performance estimate.
+Runtime limits:60 agent steps,50 tool calls,1800 seconds,32000 characters per action. For this batch, frozen live settings were Bedrock `us.anthropic.claude-sonnet-4-6`, `us-east-1`,32768 output tokens per response,180-second timeout,5-minute prompt cache, one tool call per response and zero automatic retries. Arabic then English per task, at most two episodes concurrently. Every actual outcome is retained; these development observations are not a language-performance estimate.
 
 ## Evaluation and review
 
@@ -40,3 +40,7 @@ Automatic checks validate replay, actual saved bytes, required schemas, source-d
 Open task README → task.json → source_manifest.json and originals → documents/complete_text.md → reference.json/reference_answer.md → evaluation_protocol.md. The reference is authored, not a model answer. After a live pilot, inspect its actual answer, all artifact revisions, native API calls and blank run-bound review template. Review both stages of52/54/56/59 and the local uncertain-save trace of60.
 
 [Selected sources](batch06_source_index.md) · [Validation](batch06_validation.json) · [All tasks](tasks.md) · [Review guide](human_review_guide.md)
+
+## Retained live trials
+
+The [live pilot report](batch06_live_pilot.md) preserves all 20 attempts: `{'final': 20}`. 9/20 have no automatic required-check failures; semantic judgments remain pending. Task 59 additionally has one [matched pair after clarifying field types](task59_contract_followup.md), selected for its current package. Full actual answers, files, API calls and blank review forms are linked there.

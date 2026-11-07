@@ -1,6 +1,6 @@
 # Government task packages
 
-The [manifest](manifest.json) registers the ten active development tasks.
+The [manifest](manifest.json) registers the active development tasks.
 **[Open the task catalog](../../../docs/government/tasks.md)** for every request,
 source, tool, reference, evaluator and selected pilot. The catalog is generated
 from this manifest and the task files, so counts and check names are not maintained

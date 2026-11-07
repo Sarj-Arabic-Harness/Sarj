@@ -1,0 +1,58 @@
+{
+  "damaged": {
+    "issue_fee_jod": 100,
+    "published_minutes": 45,
+    "intentional_damage_investigation": true
+  },
+  "lost": {
+    "first_issue_fee_jod": 125,
+    "repeat_issue_fee_jod": 250,
+    "guarantee_min_jod": 50,
+    "guarantee_max_jod": 500,
+    "previous_guarantee_collection_below_years": 5,
+    "published_minutes": 45
+  },
+  "guarantee_model": {
+    "description": "الكفالة مستقلة عن رسم الإصدار؛ رسم الإصدار ثابت منشور يدفع لأمين الصندوق، والكفالة مبلغ تضميني تحدده لجنة التحقيق في نطاق 50-500 دينار.",
+    "issue_fee_formula": "أولى: 125 JOD. تكرار: 250 JOD.",
+    "guarantee_formula": "G_new = تقدير لجنة التحقيق في [50, 500] JOD.",
+    "previous_guarantee_recovery": "إذا مضى على الفقدان السابق أقل من 5 سنوات تُستوفى G_prev إضافة إلى 250 JOD وكفالة جديدة.",
+    "conditional_cost_formula": "أولى: 125+G_new. تكرار>=5y: 250+G_new. تكرار<5y: 250+G_prev+G_new."
+  },
+  "conditional_documents": {
+    "always_required_damaged": ["البطاقة الشخصية", "جواز السفر التالف", "صورتان ملونتان"],
+    "always_required_lost": ["البطاقة الشخصية", "موافقة لجنة التحقيق", "بلاغ الفقدان الأمني", "الموافقة الأمنية", "كفالة مالية 50-500 دينار", "صورتان ملونتان"],
+    "conditional": [
+      {"condition": "ذكور المواليد المطلوبة لخدمة العلم", "document": "دفتر الخدمة مؤجلاً أو شهادة إنهاء الخدمة"},
+      {"condition": "حامل بطاقة جسور أو فلسطينية إسرائيلية", "document": "البطاقة أو مشروحات المتابعة والتفتيش"},
+      {"condition": "منتسبو القوات المسلحة والأمن والدرك وزوجاتهم", "document": "كتاب القيادة العامة أو شؤون الأفراد"},
+      {"condition": "طلب جواز لقاصر", "document": "حجة الوصاية أو الولاية"},
+      {"condition": "فقدان خارج المملكة بتقديم من صاحب العلاقة", "document": "بلاغ مترجم + وثيقة سفر اضطرارية + جواز أجنبي"},
+      {"condition": "ثبوت التلف المتعمد", "document": "إحالة للجنة التحقيق + موافقات أمنية"}
+    ]
+  },
+  "nodes": [
+    {"id": "N01", "actor": "المتقدم", "action": "تحديد نوع الحالة: تالف أم فاقد", "requires": [], "status": "planned"},
+    {"id": "N02_DAMAGED", "actor": "المتقدم", "action": "تجميع وثائق التالف: بطاقة شخصية + جواز تالف + صورتان + وثائق شرطية", "requires": ["N01"], "status": "planned"},
+    {"id": "N02_LOST", "actor": "المتقدم", "action": "تقديم بلاغ فقدان في المركز الأمني والحصول على نسخة البلاغ", "requires": ["N01"], "status": "planned"},
+    {"id": "N03_LOST", "actor": "المتقدم", "action": "تجميع وثائق الفاقد: بطاقة شخصية + بلاغ فقدان + صورتان + وثائق شرطية", "requires": ["N02_LOST"], "status": "planned"},
+    {"id": "N04", "actor": "المتقدم", "action": "مراجعة مكتب خدمة الجمهور في الدائرة أو السفارة وتعبئة النموذج والحصول على رقم الدور", "requires": ["N02_DAMAGED", "N03_LOST"], "status": "planned"},
+    {"id": "N05", "actor": "موظف قبول المعاملات", "action": "قبول الطلب على النظام وسحب الصورة والمرفقات", "requires": ["N04"], "status": "planned"},
+    {"id": "N06_LOST", "actor": "لجنة التحقيق", "action": "مخاطبة الجهات الأمنية وتحديد قيمة الكفالة 50-500 دينار", "requires": ["N05"], "status": "planned"},
+    {"id": "N06_DAMAGED_INTENTIONAL", "actor": "لجنة التحقيق", "action": "إحالة معاملة التالف المتعمد لاتخاذ الإجراءات القانونية والموافقات الأمنية", "requires": ["N05"], "status": "planned"},
+    {"id": "N07_LOST", "actor": "لجنة التحقيق", "action": "إصدار كتاب الموافقة وإحالة المعاملة لمكتب الجواز", "requires": ["N06_LOST"], "status": "planned"},
+    {"id": "N08", "actor": "أمين المكتب", "action": "تخزين حركة التدقيق وإجازة الطلب", "requires": ["N07_LOST", "N05"], "status": "planned"},
+    {"id": "N09", "actor": "أمين الصندوق", "action": "استيفاء الرسوم: 100 (تالف) / 125 (فاقد أولى) / 250 (فاقد تكرار) + الكفالة (فاقد) + الكفالة السابقة إن مضى أقل من 5 سنوات", "requires": ["N08"], "status": "planned"},
+    {"id": "N10", "actor": "قسم الطباعة", "action": "طباعة جواز السفر الجديد", "requires": ["N09"], "status": "planned"},
+    {"id": "N11", "actor": "موظف التسليم", "action": "تغليف الجواز وقراءته آلياً وتسليمه للمتقدم بعد استلام الوصل", "requires": ["N10"], "status": "planned"}
+  ],
+  "unknown_inputs": {
+    "loss_count": null,
+    "previous_loss_date": null,
+    "previous_guarantee": null,
+    "committee_guarantee": null,
+    "intentional_damage": null,
+    "location": null,
+    "applicant_age": null
+  }
+}
