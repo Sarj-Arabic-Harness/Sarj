@@ -1,6 +1,6 @@
 # Government benchmark construction and evaluation plan
 
-**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The 39 current packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
+**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The 59 current packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
 
 This revision replaces the fixed six-country/archetype quotas from [the earlier allocation](https://github.com/Sarj-Arabic-Harness/Sarj/blob/c3f14ea/docs/government/expansion_plan.md). Their specificity exceeded the source evidence. It builds on the [initial ten-task research audit](expansion_research/README.md), [Tasks 11–20](batch02.md), existing reuse work, and pinned WorkArena, WebArena and tau2 evaluator code. **The 5 November [Qatar/Kuwait retry](qa_kw_source_audit/README.md) retrieved actual procedure cards and PDFs after the environment update. Candidate qualification and review remain pending; some endpoints still return errors.**
 
@@ -25,14 +25,14 @@ The sourcing slate is **Lebanon, Jordan, Egypt, Saudi Arabia, UAE, Morocco, Qata
 <!-- countries:start -->
 | Country | Registered packages | Conditional floor | Concentration ceiling | Source status |
 | --- | --- | --- | --- | --- |
-| Lebanon | 8 | 8 | 16 | Retained sources; new selection and human review pending |
-| Jordan | 7 | 8 | 16 | Retained sources; new selection and human review pending |
-| Egypt | 6 | 8 | 16 | Retained sources; new selection and human review pending |
-| Saudi Arabia | 6 | 8 | 16 | Retained sources; new selection and human review pending |
-| UAE | 8 | 8 | 16 | Retained sources; new selection and human review pending |
+| Lebanon | 9 | 8 | 16 | Retained sources; new selection and human review pending |
+| Jordan | 8 | 8 | 16 | Retained sources; new selection and human review pending |
+| Egypt | 7 | 8 | 16 | Retained sources; new selection and human review pending |
+| Saudi Arabia | 7 | 8 | 16 | Retained sources; new selection and human review pending |
+| UAE | 10 | 8 | 16 | Retained sources; new selection and human review pending |
 | Morocco | 4 | 8 | 16 | Retained sources; new selection and human review pending |
-| Qatar | 6 | 8 | 16 | Retained sources; new selection and human review pending |
-| Kuwait | 4 | 8 | 16 | Retained sources; new selection and human review pending |
+| Qatar | 8 | 8 | 16 | Retained sources; new selection and human review pending |
+| Kuwait | 6 | 8 | 16 | Retained sources; new selection and human review pending |
 <!-- countries:end -->
 
 Use a **conditional floor of eight qualified tasks per country**, then select the remaining 36 by evidence quality and uncovered needs, with a **concentration ceiling of 16 per country**. Eight is a practical coverage floor, not a power calculation; the ceiling prevents one easy-to-source jurisdiction from dominating. Seek at least three deliverable types and three distinct authority/procedure clusters per country. Neither rule forces every country/service/deliverable combination to exist.
@@ -49,9 +49,9 @@ Assign one primary deliverable per task. The preferred counts sum to 100; bands 
 | O1: Supported advice or guide | 18 | 15–20 | 7 |
 | O2: Completed official-form draft | 18 | 15–20 | 0 |
 | O3: Application or dossier review/correction | 18 | 15–20 | 8 |
-| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 25 |
-| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 9 |
-| **Total preferred / registered** | 100 | Bands are selection goals | 49 |
+| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 32 |
+| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 12 |
+| **Total preferred / registered** | 100 | Bands are selection goals | 59 |
 <!-- outputs:end -->
 
 Advice remains useful but is capped so the benchmark cannot again become mostly guide writing. Forms and dossier review receive explicit space because they add document extraction, conditional field handling and verification. Preparation bundles receive the largest share because they can combine real forms, attachments and dependencies without official submission. Numerical work remains a separate, substantial stratum; distinguish rule application from source-answer-visible auditing and seek at least eight legitimate rule-application cases.
@@ -62,7 +62,7 @@ Civil registration and municipal services remain initial priorities. Also source
 
 ## 4. Form filling and dossier review: the data and execution contract
 
-These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form task is established by the 39 registered packages. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
+These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form task is established by the 59 registered packages. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
 
 For each candidate distinguish four origins:
 

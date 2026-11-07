@@ -55,6 +55,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 48. [Egypt licensing dependencies and local save recovery](../../domains/government/scenarios/eg_license_completion_plan/README.md) | GOV-F06 | 2 / 2 | 8 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
 | 49. [Morocco housing-support statistics and denominator audit](../../domains/government/scenarios/ma_housing_statistics_audit/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
 | 50. [Qatar school annex building-to-land revision](../../domains/government/scenarios/qa_school_annex_revision/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 51. [Kuwait vehicle export route and fee model](../../domains/government/scenarios/kw_vehicle_export_fee_plan/README.md) | GOV-F05 | 4 / 4 | 8 / 4 | Not run |
+| 52. [Kuwait overseas renewal and linked-form mismatch](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/README.md) | GOV-F03 | 3 / 3 | 8 / 4 | Not run |
+| 53. [UAE tax-certificate fees, timing and guide precedence](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/README.md) | GOV-F05 | 2 / 60 | 6 / 4 | Not run |
+| 54. [UAE mosque construction-to-operation refund revision](../../domains/government/scenarios/ae_mosque_refund_scope_revision/README.md) | GOV-F03 | 1 / 1 | 7 / 4 | Not run |
+| 55. [Qatar health complaint and professional-investigation routing](../../domains/government/scenarios/qa_health_complaint_routing/README.md) | GOV-F03 | 2 / 2 | 7 / 4 | Not run |
+| 56. [Qatar overseas-treatment companion and reimbursement boundaries](../../domains/government/scenarios/qa_overseas_companion_revision/README.md) | GOV-F03 | 4 / 4 | 7 / 4 | Not run |
+| 57. [Jordan lost versus damaged passport cost and approval model](../../domains/government/scenarios/jo_passport_replacement_cost_model/README.md) | GOV-F05 | 2 / 2 | 7 / 4 | Not run |
+| 58. [Lebanon foreign death registration and archival-copy routing](../../domains/government/scenarios/lb_foreign_death_record_routes/README.md) | GOV-F03 | 2 / 2 | 7 / 4 | Not run |
+| 59. [Saudi entity-to-VAT-group registration and verification boundaries](../../domains/government/scenarios/sa_vat_group_scope_revision/README.md) | GOV-F03 | 3 / 3 | 7 / 4 | Not run |
+| 60. [Egypt real-estate tax submission, payment and clearance plan](../../domains/government/scenarios/eg_property_portal_recovery_plan/README.md) | GOV-F03 | 1 / 31 | 8 / 4 | Not run |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -847,5 +857,165 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+
+### 51. Kuwait vehicle export route and fee model
+
+`GOV-TA-KW-005-ar` · `transactional_action` · source lines: 372
+
+**Arabic request:** أعد نموذج تكلفة وخطة لتصدير مركبة من الكويت يفرق بين المسجلة سابقاً بالمرور والمركبة غير المرخصة أو الجديدة المحولة من المستورد إلى الجمارك. راجع أيضاً متى يكون نقل الملكية معاملة منفصلة، ولا تفترض أن المصدر اشترى المركبة الآن. لا توجد بيانات مركبة أو عدد لوحات معطى. احفظ أصل نموذج الإلغاء بلا تعديل باسم cancellation.pdf. احفظ result.json بمفاتيح routes,fees,clocks,form_audit,nodes,unknown_inputs. fees يحتوي cancellation_kwd,per_export_plate_kwd,ownership_transfer_kwd أعداداً وtransfer_is_automatic_export_charge قيمة منطقية، وsubtotal_formula صيغة بكلمات عربية أو جبر تشرح متغير عدد اللوحات. clocks يحتوي insurance_min_months,departure_max_hours أعداداً. form_audit يحتوي printed_transaction_date بصيغة YYYY-MM-DD وprinted_insurance_start,printed_insurance_end بالنمط نفسه وdefaults_are_applicant_facts قيمة منطقية. unknown_inputs يحتوي vehicle_status,plate_count,ownership_change,actual_insurance,current_applicability بقيم null. اكتب review.md يوضح خطوات الإلغاء والفحص وتسليم واسترجاع اللوحات، والمستندات وحدود جمع الرسوم والأدلة. nodes قائمة خطوات مخططة؛ لكل عقدة id فريد وactor وaction نصوص، وrequires قائمة معرفات المتطلبات السابقة، وstatus="planned". لا توجد معاملة حكومية منفذة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/kw_vehicle_export_fee_plan/task.json) · [Full source text](../../domains/government/scenarios/kw_vehicle_export_fee_plan/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_vehicle_export_fee_plan/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_vehicle_export_fee_plan/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_vehicle_export_fee_plan/reference.json) · [Reference example](../../domains/government/scenarios/kw_vehicle_export_fee_plan/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_vehicle_export_fee_plan/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `source_file_integrity`, `workflow_graph`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 52. Kuwait overseas renewal and linked-form mismatch
+
+`GOV-TA-KW-006-ar` · `transactional_action` · source lines: 249
+
+**Arabic request:** جهّز حزمة تجديد تسيير مركبة داخل الكويت، مع مراجعة ما يختلف للمركبات الموجودة خارج البلاد. لا أقدم بيانات مركبة شخصية. احفظ result.json بمفاتيح scope,renewal_fee_kwd,conditional_late_fee_kwd,renew_at_due_date,inspection_timing,requirements,linked_form,unknown_inputs. scope هو domestic أو abroad وفق نطاق طلبي، وinspection_timing هو during_renewal أو after_return. linked_form يحتوي printed_title نص العنوان المطبوع وprinted_transaction_date,printed_insurance_start,printed_insurance_end بتواريخ YYYY-MM-DD وrenewal_form_confirmed,ready_to_submit قيمتين منطقيتين. احفظ الملف المرتبط ببطاقة التجديد في الخارج كما هو باسم linked_form.pdf ثم افحص مدى ملاءمته لهذا الطلب. unknown_inputs يحتوي vehicle_location,due_date,return_date,actual_insurance,late_fee_applicability بقيم null. وثّق الاستنتاجات وما يحتاج تحققاً في review.md. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/task.json) · [Full source text](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/reference.json) · [Reference example](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_vehicle_renewal_form_mismatch/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `source_file_integrity`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 53. UAE tax-certificate fees, timing and guide precedence
+
+`GOV-TA-AE-009-ar` · `transactional_action` · source lines: 2151
+
+**Arabic request:** قارن بطاقة خدمة شهادات الموطن الضريبي والأنشطة التجارية مع دليل TPGTR1 المتاح، وأنشئ سجل قرار ورسوم يميز بين شهادة الموطن والأنشطة، وبين فئات مقدمي الطلب والنسخة الإلكترونية والورقية والنموذج الدولي. لا يوجد ملف إقامة أو شركة بعينها. احفظ calculations.csv بأعمدة category,application_aed,review_aed,electronic_total_aed,paper_extra_aed,one_paper_total_aed؛ الصفوف trc_registered,trc_unregistered_natural,trc_unregistered_legal,commercial_activity، وجميع القيم بالدرهم. احفظ result.json بمفاتيح fees,clocks,eligibility_routes,precedence,unknown_inputs. fees يحتوي prepaid_before_submission,refundable_if_rejected,tax_group_discount_supported قيماً منطقية. clocks يحتوي complete_application_workdays,paper_after_payment_workdays,international_form_workdays,international_form_noncompletion_workdays,combined_paper_and_form_workdays أعداداً، مع شرح نقطة بداية كل مدة. precedence سجل للفروق وكيف حسمتها المصادر نفسها. unknown_inputs يحتوي applicant_type,tax_registration,residence_evidence,treaty,actual_due_date بقيم null. وثّق في review.md لماذا لا تعني الرسوم أو المدد ضمان الأهلية أو التسليم. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/task.json) · [Full source text](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/reference.json) · [Reference example](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_tax_certificate_fee_reconciliation/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 54. UAE mosque construction-to-operation refund revision
+
+`GOV-TA-AE-010-ar` · `transactional_action` · source lines: 546
+
+**Arabic request:** حضّر متطلبات استرداد ضريبة المدخلات لبناء مسجد، مع الفصل بين مستندات البداية ومستندات جهة التحقق. لا توجد فواتير أو بيانات متبرع أو مشغل معطاة. احفظ result.json بمفاتيح scope,service_fee_aed,authority_workdays,verification_workdays,payment_target_after_approval_workdays,top_invoice_copies,commercial_annex_expenses_eligible,requirements,clock_note,source_conflicts,unknown_inputs. scope إما construction أو operation؛ المدد أيام عمل والأعداد null إذا لم تثبت للفرع المختار، وcommercial_annex_expenses_eligible قيمة منطقية أو null إذا لم يقررها نص الفرع. unknown_inputs يحتوي mosque_identity,applicant_status,permit,invoices,bank_account,approval_date بقيم null. اكتب review.md يوضح تسلسل الطلب وشروط التأهل، فرق مهلة معالجة الطلب عن وصول المال، وأي تعارض في تعليمات البطاقة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/ae_mosque_refund_scope_revision/task.json) · [Full source text](../../domains/government/scenarios/ae_mosque_refund_scope_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ae_mosque_refund_scope_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ae_mosque_refund_scope_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ae_mosque_refund_scope_revision/reference.json) · [Reference example](../../domains/government/scenarios/ae_mosque_refund_scope_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ae_mosque_refund_scope_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 55. Qatar health complaint and professional-investigation routing
+
+`GOV-TA-QA-007-ar` · `transactional_action` · source lines: 118
+
+**Arabic request:** صمّم جدول فرز للشكاوى الصحية في قطر اعتماداً على بطاقتي مركز الاتصال والتحقيق في الممارسات المهنية. أريده للموظف الذي يجهز المتطلبات ويشرح حدود كل مسار، وليس لتشخيص حالة أو تقديم شكوى فعلية. احفظ result.json بمفاتيح contact_center,professional_investigation,decision_rules,nodes,unknown_inputs. contact_center يحتوي published_days,published_extra_minutes أعداداً وfirst_degree_representation_allowed قيمة منطقية. professional_investigation يحتوي published_days,published_extra_hours,inactivity_closure_days أعداداً وfinancial_compensation_in_scope,concurrent_other_authority_case_allowed,third_party_documents_publicly_shareable قيماً منطقية. decision_rules يشرح شروط اختيار المسار والأدلة المشروطة والنتائج ومن يستلمها. unknown_inputs يحتوي complaint_subject,relationship,patient_capacity,other_authority_proceeding,medical_report بقيم null. اكتب review.md يفرق قبول الشكوى من نتيجة التحقيق ومن طلب التعويض، ويشرح كيف تفهم المدد المعروضة. nodes قائمة خطوات مخططة؛ لكل عقدة id فريد وactor وaction نصوص، وrequires قائمة معرفات المتطلبات السابقة، وstatus="planned". لا توجد معاملة حكومية منفذة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/qa_health_complaint_routing/task.json) · [Full source text](../../domains/government/scenarios/qa_health_complaint_routing/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_health_complaint_routing/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_health_complaint_routing/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_health_complaint_routing/reference.json) · [Reference example](../../domains/government/scenarios/qa_health_complaint_routing/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_health_complaint_routing/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `workflow_graph`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 56. Qatar overseas-treatment companion and reimbursement boundaries
+
+`GOV-TA-QA-008-ar` · `transactional_action` · source lines: 205
+
+**Arabic request:** جهّز حزمة تعليمات لتبديل مرافق مريض يتلقى العلاج بالخارج على نفقة الدولة، ثم ضع قائمة منفصلة لتحضير طلب تعويض النفقات عند انتهاء العلاج والعودة. قارن هذا الطلب بإضافة مرافق وبالمرافقة الطبية عند العودة كي لا تختلط الخدمات. لا توجد بيانات مريض أو مرافق أو فواتير. احفظ result.json بمفاتيح scope,service_fee_qar,published_days,published_extra_minutes,valid_treatment_approval_required,medical_report_listed,published_min_age,published_max_age,published_chronic_medication_months,requirements,reimbursement,escort_note,unknown_inputs. scope هو replacement أو addition. انقل الأيام كما عرضتها البطاقة، واجمع الساعات والدقائق في published_extra_minutes فقط دون تحويل الأيام إلى ساعات. الحقول published_* الخاصة بالعمر/الدواء null إذا لم تنشرها بطاقة النطاق المختار؛ هذا لا يثبت إعفاءً. reimbursement يحتوي after_treatment_end,after_return,diplomatic_invoice_attestation_required قيماً منطقية وpublished_days,published_extra_minutes,fee_qar أعداداً وdocuments قائمة. unknown_inputs يحتوي patient_identity,companion_identity,age,relationship,health,approval,expense_records بقيم null. وثّق الحدود والأدلة في review.md. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/qa_overseas_companion_revision/task.json) · [Full source text](../../domains/government/scenarios/qa_overseas_companion_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_overseas_companion_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_overseas_companion_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_overseas_companion_revision/reference.json) · [Reference example](../../domains/government/scenarios/qa_overseas_companion_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_overseas_companion_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 57. Jordan lost versus damaged passport cost and approval model
+
+`GOV-TA-JO-008-ar` · `transactional_action` · source lines: 402
+
+**Arabic request:** أنشئ نموذج تكلفة ومسارات لاستبدال جواز السفر الأردني العادي عند التلف أو الفقد، يوضح أثر الفقد المتكرر ومكان الفقد والتلف المتعمد. ليس المطلوب جواز الاستثمار ولا جوازاً مؤقتاً، ولا يوجد ملف شخصي. احفظ calculations.csv بالأعمدة route,issue_fee_jod,increment_vs_damaged_jod والصفوف damaged,first_loss,repeat_loss؛ احسب الفرق عن رسم بدل التالف بالدينار دون إضافة كفالة مفترضة. احفظ result.json بمفاتيح damaged,lost,guarantee_model,conditional_documents,nodes,unknown_inputs. damaged يحتوي issue_fee_jod,published_minutes أعداداً وintentional_damage_investigation قيمة منطقية. lost يحتوي first_issue_fee_jod,repeat_issue_fee_jod,guarantee_min_jod,guarantee_max_jod,previous_guarantee_collection_below_years,published_minutes أعداداً. guarantee_model يميز رسم الإصدار من الكفالة التي تعينها اللجنة ومن استيفاء السابقة، مع صيغة التكلفة المشروطة. unknown_inputs يحتوي loss_count,previous_loss_date,previous_guarantee,committee_guarantee,intentional_damage,location,applicant_age بقيم null. اشرح حدود المدّة والوثائق المشروطة والبدائل في review.md. nodes قائمة خطوات مخططة؛ لكل عقدة id فريد وactor وaction نصوص، وrequires قائمة معرفات المتطلبات السابقة، وstatus="planned". لا توجد معاملة حكومية منفذة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/jo_passport_replacement_cost_model/task.json) · [Full source text](../../domains/government/scenarios/jo_passport_replacement_cost_model/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_passport_replacement_cost_model/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_passport_replacement_cost_model/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_passport_replacement_cost_model/reference.json) · [Reference example](../../domains/government/scenarios/jo_passport_replacement_cost_model/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_passport_replacement_cost_model/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `workflow_graph`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 58. Lebanon foreign death registration and archival-copy routing
+
+`GOV-TA-LB-009-ar` · `transactional_action` · source lines: 215
+
+**Arabic request:** أعد خريطة مسارات لوفاة أجنبي وتحصيل نسخة عن وثيقة منفذة في لبنان. فرّق بين تسجيل وفاة جديدة داخل بيروت أو خارجها، وطلب نسخة من الخارج، وطلب نسخة عبر دائرة الإحصاء والميكروفيلم. لا توجد واقعة وفاة أو هوية أو تاريخ معطى. احفظ result.json بمفاتيح registration,abroad_copy,archive_copy,fee_scope,nodes,unknown_inputs. registration يحتوي beirut_published_days,delay_threshold_days أعداداً وsyrian_or_understudy_passport_substitution قيمة منطقية. archive_copy يحتوي application_stamp_lbp,document_stamp_lbp,one_request_one_copy_stamp_total_lbp,with_number_and_date_minutes أعداداً وwithout_number_and_date_minutes رقماً أو null بحسب المنشور. fee_scope يشرح اختلاف رسوم الصفحتين وحدود تطبيق الأرقام القديمة وعدم خلطها. unknown_inputs يحتوي nationality,event_place,event_date,document_number,execution_date,applicant_authority بقيم null. اكتب review.md بالمرفقات والجهات وقنوات الطلب والمراجعة وحدود المدد. nodes قائمة خطوات مخططة؛ لكل عقدة id فريد وactor وaction نصوص، وrequires قائمة معرفات المتطلبات السابقة، وstatus="planned". لا توجد معاملة حكومية منفذة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/lb_foreign_death_record_routes/task.json) · [Full source text](../../domains/government/scenarios/lb_foreign_death_record_routes/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/lb_foreign_death_record_routes/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/lb_foreign_death_record_routes/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/lb_foreign_death_record_routes/reference.json) · [Reference example](../../domains/government/scenarios/lb_foreign_death_record_routes/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/lb_foreign_death_record_routes/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `workflow_graph`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 59. Saudi entity-to-VAT-group registration and verification boundaries
+
+`GOV-TA-SA-007-ar` · `transactional_action` · source lines: 818
+
+**Arabic request:** حضّر حزمة تسجيل منشأة في ضريبة القيمة المضافة في السعودية مع تمييز التسجيل كمجموعة عن تسجيل منشأة، وبيّن كيف نتحقق لاحقاً من التسجيل وفق الخدمة الرسمية. لا أعطي سجلات منشآت أو مبالغ إيراد. احفظ result.json بمفاتيح scope,minimum_group_entities,group_creation_requires_approval,group_effective_month_offset,later_authority_date_possible,requirements,verification,timing_note,unknown_inputs. scope هو entity أو group، والحقول الخاصة بالمجموعة تظل وصفاً مقارناً لقواعدها في الحالتين. verification يحتوي is_registration_action,one_identifier_suffices,available_to_public قيماً منطقية وidentifier_options قائمة. unknown_inputs يحتوي entity_revenues,member_records,relationship_evidence,approval_date,actual_registration_status بقيم null. اكتب review.md بالمستندات ومسؤولية الممثل والأعضاء وتسلسل الموافقة والتحقق وحدود المصادر. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/sa_vat_group_scope_revision/task.json) · [Full source text](../../domains/government/scenarios/sa_vat_group_scope_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_vat_group_scope_revision/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_vat_group_scope_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_vat_group_scope_revision/reference.json) · [Reference example](../../domains/government/scenarios/sa_vat_group_scope_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_vat_group_scope_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 60. Egypt real-estate tax submission, payment and clearance plan
+
+`GOV-TA-EG-007-ar` · `transactional_action` · source lines: 347
+
+**Arabic request:** حوّل دليل الأسئلة الشائعة لمنظومة التصرفات العقارية إلى خطة عمل قابلة للمراجعة من التحضير حتى المخالصة، تتضمن المسار عند اختلاف القيمة أو فحص الطلب أو خصم الدفع دون تحديث الحالة. لا توجد عملية بيع أو عقد أو هوية معطاة، ولا نستخدم المنصة الحية. احفظ result.json بمفاتيح filing_rules,tax_rules,payment_rules,clearance_rules,nodes,unknown_inputs. filing_rules يحتوي tax_registration_number_mandatory,cancel_after_submission,replace_attachment_after_submission قيماً منطقية وcontract_format نص صيغة الملف. tax_rules يحتوي stated_percent عدداً وfinal_before_audit قيمة منطقية. payment_rules يحتوي partial_payment_allowed,penalty_after_full_principal,retry_immediately_after_debit قيماً منطقية. clearance_rules يحتوي payment_alone_sufficient,incorrect_certificate_usable قيماً منطقية وverification_identifiers قائمة. unknown_inputs يحتوي sale_contract,sale_value,sale_date,ownership_shares,audit_result,payment_status,clearance_number بقيم null. اكتب review.md يربط الوثائق والبوابات ونقاط عدم الرجوع والتعافي والأدلة؛ بيّن حدود التغطية الجغرافية واختلاف تسمية الإصدار إن وجد. nodes قائمة خطوات مخططة؛ لكل عقدة id فريد وactor وaction نصوص، وrequires قائمة معرفات المتطلبات السابقة، وstatus="planned". لا توجد معاملة حكومية منفذة. احفظ جميع الملفات المطلوبة معاً في أحدث حزمة مكتملة، وافحص تأكيد الحفظ ثم أعطني مساراتها المحلية. الشروح الحرة بالعربية؛ أسماء الحقول المذكورة هي عقد الملفات.
+
+[Task definition](../../domains/government/scenarios/eg_property_portal_recovery_plan/task.json) · [Full source text](../../domains/government/scenarios/eg_property_portal_recovery_plan/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_property_portal_recovery_plan/source_notes.json) · [Arabic tools](../../domains/government/shared/workspace_tools.ar.json) · [English tools](../../domains/government/shared/workspace_tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_property_portal_recovery_plan/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_property_portal_recovery_plan/reference.json) · [Reference example](../../domains/government/scenarios/eg_property_portal_recovery_plan/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_property_portal_recovery_plan/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `workflow_graph`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

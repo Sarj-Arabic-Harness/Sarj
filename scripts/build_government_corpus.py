@@ -12,6 +12,7 @@ import hashlib
 import json
 from pathlib import Path
 import sys
+import subprocess
 import textwrap
 import unicodedata
 import warnings
@@ -47,6 +48,21 @@ def extract(spec):
             b=(ROOT/t['path']).read_bytes()
             if sha(b)!=t['sha256']:raise ValueError('Visual transcription hash differs')
             pages.append(lines(b.decode('utf-8')))
+    elif method=='complete_pdf_layout_nfkc':
+        # Some official PDFs position each Arabic word separately. Poppler's
+        # layout extraction reconstructs complete visual lines, while retaining
+        # every page. No task-specific passage selection or generated text.
+        import fitz
+        extracted=subprocess.run(['pdftotext','-layout','-enc','UTF-8','-','-'],
+                                 input=raw,capture_output=True,check=True).stdout.decode('utf-8')
+        chunks=extracted.split('\f')
+        if not chunks[-1].strip():chunks.pop()
+        controls=dict.fromkeys(map(ord,'\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'))
+        pages=[lines(unicodedata.normalize('NFKC',p).translate(controls)) for p in chunks]
+        with fitz.open(stream=raw,filetype='pdf') as pdf:
+            if len(pages)!=len(pdf) or any(not p for p in pages):
+                raise ValueError('Incomplete PDF layout extraction; require retained full-page transcription')
+        notes.append('Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method.')
     elif method in {'complete_native_pdf_nfkc', 'complete_pdf_text_and_widgets'}:
         import fitz
         with fitz.open(stream=raw,filetype='pdf') as pdf:
