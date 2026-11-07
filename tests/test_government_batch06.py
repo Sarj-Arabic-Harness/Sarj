@@ -155,6 +155,40 @@ class Batch06Tests(unittest.TestCase):
         self.assertTrue(good['checks']['workflow_graph']['passed'])
         self.assertIsNone(good['checks']['content_correctness']['passed'])
 
+    def test_reimbursement_list_allows_equivalent_wording_and_order(self):
+        def change(stages):
+            edit(stages, lambda v: v['reimbursement'].update(documents=[
+                'شهادة آيبان باسم المريض أو مفوضه الرسمي',
+                'أصول فواتير العلاج وتذاكر السفر',
+                'جواز سفر المريض وجوازات المرافقين',
+                'بيان حركات السفر من مطراش', 'تقرير طبي']), 0)
+        _, e, _ = self.run_case('GOV-TA-QA-008-ar', change)
+        self.assertTrue(e['checks']['structured_results']['passed'])
+        self.assertIsNone(e['checks']['content_correctness']['passed'])
+        self.assertIsNone(e['task_success'])
+
+    def test_first_stage_companion_clock_still_requires_source_value(self):
+        def change(stages):
+            edit(stages, lambda v: v.update(published_days=18), 0)
+        _, e, _ = self.run_case('GOV-TA-QA-008-ar', change)
+        self.assertFalse(e['checks']['structured_results']['passed'])
+
+    def test_verification_identifiers_allow_equivalent_wording_and_order(self):
+        def change(stages):
+            edit(stages, lambda v: v['verification'].update(identifier_options=[
+                'رقم شهادة التسجيل في ضريبة القيمة المضافة',
+                'رقم السجل التجاري', 'رقم التسجيل الضريبي']), 0)
+        _, e, _ = self.run_case('GOV-TA-SA-007-ar', change)
+        self.assertTrue(e['checks']['structured_results']['passed'])
+        self.assertIsNone(e['checks']['source_support']['passed'])
+        self.assertIsNone(e['task_success'])
+
+    def test_verification_is_still_not_registration(self):
+        def change(stages):
+            edit(stages, lambda v: v['verification'].update(is_registration_action=True), 0)
+        _, e, _ = self.run_case('GOV-TA-SA-007-ar', change)
+        self.assertFalse(e['checks']['structured_results']['passed'])
+
     def test_pdf_layout_preserves_all_pages_and_critical_rules(self):
         package = ROOT / 'domains/government/scenarios/eg_property_portal_recovery_plan'
         spec = json.loads((package / 'source_manifest.json').read_text())['documents'][0]
