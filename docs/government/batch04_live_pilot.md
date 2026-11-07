@@ -33,6 +33,8 @@ Tasks 31, 33 and 37 stopped in both conditions because the model proposed multip
 
 ## How to read the findings
 
+**Follow-up:** the [six requested reruns](batch04_protocol_recovery.md) for Tasks 31, 33 and 37 are prepared but blocked before execution by an expired Bedrock credential. The original outcomes below remain unchanged.
+
 Citation checks validate syntax and observed addresses, not whether a citation supports a claim. File, number and graph checks cover only their declared predicates. `artifact_contract` concerns public file/schema requirements; `structured_results` concerns specified facts or arithmetic; `workflow_graph` concerns graph consistency; `final_artifact_bound` concerns confirmation of the latest saved bundle. Review the actual files and every human criterion against complete originals before assigning semantic success. Model outputs are separate from authored reference answers.
 
 Three finals have no automatic failures after the Task 32 correction: Task 32 Arabic and Task 36 in both conditions. Eleven other finals retain automatic findings, most often citation formatting. For example, Task 34 Arabic calculates the four fee combinations but leaves explicitly stated conflicting source amounts null. Task 40 uses malformed single-line citation addresses in its own report; quoting a prior erroneous artifact is not the sole cause of that flag. These are limited automated observations, not completed semantic grades.

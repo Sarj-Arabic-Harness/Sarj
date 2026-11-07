@@ -14,6 +14,8 @@ exchanges, artifacts and evaluation caveats. The earlier
 
 [Tasks 23–30 results and unresolved Task 30 AR infrastructure](bedrock_tasks23_30_live_pilot.md) preserve all native exchanges, retries selected for infrastructure only, actual files and blank reviews.
 
+**7 November access update:** the configured bearer token has expired. The [six-run recovery report](batch04_protocol_recovery.md) preserves the rejected probes and explicit AWS message; no task rerun has started. Historical successful calls below remain valid evidence of earlier access.
+
 ## Configuration and verified model selection
 
 Configure `SARJ_BEDROCK_API_KEY` securely, `SARJ_AWS_REGION=us-east-1`, and

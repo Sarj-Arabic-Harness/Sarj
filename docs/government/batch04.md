@@ -41,6 +41,8 @@ Declared limits, fixed before pilots: 60 agent steps, 50 tool calls, 1800 second
 
 ## Status and review navigation
 
+**Follow-up:** the [six requested reruns](batch04_protocol_recovery.md) for Tasks 31, 33 and 37 are prepared but blocked before execution by an expired Bedrock credential. The original outcomes below remain unchanged.
+
 Construction, source/interface checks and 20 paired authored controls passed. The [live pilot](batch04_live_pilot.md) preserves 14 normal finals and six protocol stops across 20 actual attempts. Full-suite validation is recorded in [batch04_validation.json](batch04_validation.json). The [Task 32 grading correction](batch04_task32_regrade/README.md) preserves the original results. Human approval and full semantic success remain pending. See [construction status](batch04_construction.json). Review each linked README → task.json/public request → source originals/full text → private criteria/reference → evaluation protocol. Actual model outputs belong in the pilot archive, not in reference_answer.md.
 
 [All tasks](tasks.md) · [Human review guide](human_review_guide.md) · [Expansion methodology](expansion_plan.md)
