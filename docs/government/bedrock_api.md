@@ -14,7 +14,7 @@ exchanges, artifacts and evaluation caveats. The earlier
 
 [Tasks 23–30 results and unresolved Task 30 AR infrastructure](bedrock_tasks23_30_live_pilot.md) preserve all native exchanges, retries selected for infrastructure only, actual files and blank reviews.
 
-**7 November access update:** the configured bearer token has expired. The [six-run recovery report](batch04_protocol_recovery.md) preserves the rejected probes and explicit AWS message; no task rerun has started. Historical successful calls below remain valid evidence of earlier access.
+**7 November access update:** the user renewed the expired credential. A fresh compatibility request to Sonnet 4.6 returned HTTP 200 and one tool proposal. The [earlier recovery report](batch04_protocol_recovery.md) preserves the expired-token rejection. Six new task trials are being prepared with the provider constraint below; the earlier model outcomes remain unchanged.
 
 ## Configuration and verified model selection
 
@@ -82,9 +82,21 @@ results use native `toolResult` JSON. Runtime-delivered user follow-ups occur
 after the corresponding tool result, never in the initial request.
 
 The native Converse interface has no OpenAI `store`, `parallel_tool_calls` or
-`reasoning.effort` parameters. Those flags are not sent. The runtime still enforces
-one tool call per response: multiple requests terminate as an agent protocol
-error without partially executing them. OpenAI reasoning-effort flags are
+`reasoning.effort` parameters. Those flags are not sent. For explicit Claude
+model IDs and US/EU/APAC/global Claude profile IDs, adapter v2 requests
+`additionalModelRequestFields.tool_choice.disable_parallel_tool_use=true`, while
+leaving `toolConfig.toolChoice.auto` in place. This allows a final answer or at most
+one tool proposal. Do not repeat `tool_choice.type` in the additional fields:
+AWS rejects it as conflicting with `toolConfig.toolChoice.auto`. The corrected
+combination was accepted by Sonnet 4.6 on 7 November 2026. Other providers and
+unresolved ARN targets receive no Claude-specific parameter; they retain the
+runtime guard. Settings record the requested constraint and adapter version.
+
+The runtime still rejects multiple calls without partial execution if a provider
+returns them despite the constraint. This changes provider request configuration
+only: no source-derived instructions, tool definitions, task limits or grading
+are changed. Historical adapter-v1 results keep their original requests and
+evaluations. OpenAI reasoning-effort flags are
 rejected for Bedrock; thinking uses the provider default. Provider reasoning
 continuation blocks and signatures are retained unchanged in native history;
 they are not graded as answers or treated as public task evidence.

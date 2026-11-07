@@ -27,7 +27,7 @@ from evaluation.evaluate import digest_record, evaluate_run
 from runtime.semantic_interpreter import MAX_REQUEST_BYTES, RESPONSES_URL, _read_response
 from runtime.government_bedrock import (BedrockError, BedrockTransport, ConverseSession,
     ADAPTER_VERSION as BEDROCK_ADAPTER_VERSION, USAGE_FIELDS as BEDROCK_USAGE_FIELDS,
-    endpoint as bedrock_endpoint, usage as bedrock_usage)
+    endpoint as bedrock_endpoint, usage as bedrock_usage, named_claude_model)
 from domains.government.scenarios.lb_civil_extract_inquiry import conditions as lb_conditions
 from domains.government.scenarios.eg_document_attestation import conditions as eg_conditions
 from domains.government.scenarios.ae_identity_service_routing import conditions as ae_conditions
@@ -434,7 +434,8 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
     history = [{"role": "developer", "content": _runtime_message(initial["protocol"])},
                {"role": "user", "content": initial["agent_input"]["user_request"]}]
     bedrock = (ConverseSession(trial.policy, _runtime_message(initial["protocol"]),
-               initial["agent_input"]["user_request"], tools, prompt_cache)
+               initial["agent_input"]["user_request"], tools, prompt_cache,
+               disable_parallel_tool_use=named_claude_model(model))
                if provider == "bedrock" else None)
     task_identity = {"task_id": task_id}
     if "task_version" in trial.task:
@@ -443,14 +444,17 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
                 **task_identity,
                 "prompt_presentation": PROMPT_PRESENTATION,
                 "endpoint": endpoint, "store": None if bedrock else False,
-                "parallel_tool_calls": None if bedrock else False,
+                "parallel_tool_calls": (False if not bedrock or bedrock.additional_model_request_fields else None),
                 "timeout_seconds": timeout_seconds, "max_output_tokens": max_output_tokens,
                 "reasoning_effort": reasoning_effort, "api_key_env": api_key_env,
                 "automatic_retries": 0, "execution_kind": execution_kind,
                 "condition": deepcopy(condition)}
     if bedrock:
         settings.update(region=region, prompt_cache=prompt_cache,
-                        tool_scheduling="one_call_per_response_enforced_by_runtime",
+                        tool_scheduling=("provider_single_call_requested_and_runtime_enforced"
+                            if bedrock.additional_model_request_fields else
+                            "one_call_per_response_enforced_by_runtime"),
+                        additional_model_request_fields=deepcopy(bedrock.additional_model_request_fields),
                         returned_model_identity="not_reported_by_converse",
                         thinking="provider_default_no_explicit_override")
     save(destination / "settings.json", settings)

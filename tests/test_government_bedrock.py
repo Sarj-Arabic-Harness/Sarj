@@ -30,7 +30,7 @@ class BedrockTests(unittest.TestCase):
     def execute(self, transport, **kwargs):
         temp = tempfile.TemporaryDirectory()
         self.addCleanup(temp.cleanup)
-        directory, summary = runner.run(model="mock-bedrock-model", provider="bedrock", region="us-east-1",
+        directory, summary = runner.run(model=kwargs.pop("model", "mock-bedrock-model"), provider="bedrock", region="us-east-1",
             output=Path(temp.name) / "run", transport=transport, **kwargs)
         return directory, summary, json.loads((directory / "record.json").read_text())
 
@@ -124,9 +124,54 @@ class BedrockTests(unittest.TestCase):
 
     def test_parallel_tool_requests_fail_without_partial_execution(self):
         _, summary, _ = self.execute(lambda *_: response(call("list_documents", {}, 1),
-            call("list_documents", {}, 2), stop="tool_use"))
+            call("list_documents", {}, 2), stop="tool_use"), model="us.anthropic.claude-sonnet-4-6")
         self.assertEqual(summary["termination"], "agent_error")
         self.assertEqual(summary["tool_calls"], 0)
+
+    def test_claude_requests_disable_parallel_generation_and_still_allow_final(self):
+        requests = []
+        def transport(payload, timeout):
+            requests.append(deepcopy(payload))
+            return (response(call("list_documents", {}), stop="tool_use") if len(requests) == 1
+                    else response({"text": "انتهيت من قراءة الفهرس فقط."}))
+        directory, summary, record = self.execute(transport,
+            model="us.anthropic.claude-sonnet-4-6", prompt_cache="5m")
+        self.assertEqual(summary['termination'], 'final')
+        self.assertEqual(summary['tool_calls'], 1)
+        expected = {"tool_choice": {"disable_parallel_tool_use": True}}
+        for request in requests:
+            self.assertEqual(request['additionalModelRequestFields'], expected)
+            self.assertEqual(request['toolConfig']['toolChoice'], {'auto': {}})
+            self.assertNotIn('type', request['additionalModelRequestFields']['tool_choice'])
+        settings = json.loads((directory/'settings.json').read_text())
+        self.assertEqual(settings['additional_model_request_fields'], expected)
+        self.assertIs(settings['parallel_tool_calls'], False)
+        self.assertEqual(settings['adapter_version'], 'government-bedrock-converse-v2')
+        self.assertIn('disable_parallel_tool_use', export(directory).read_text())
+        self.assertTrue(record['input_files_unchanged_during_run'])
+
+    def test_claude_specific_field_is_not_sent_for_other_or_unresolved_models(self):
+        for model in ('anthropic.claude-sonnet-4-6', 'us.anthropic.claude-sonnet-4-6',
+                      'eu.anthropic.claude-sonnet-4-6', 'global.anthropic.claude-sonnet-4-6'):
+            self.assertTrue(bedrock.named_claude_model(model))
+        for model in ('amazon.nova-pro-v1:0', 'mock-bedrock-model', 'us.anthropic.',
+                      'untrusted.us.anthropic.claude', 'arn:aws:bedrock:us-east-1:000000000000:application-inference-profile/example'):
+            self.assertFalse(bedrock.named_claude_model(model))
+        requests = []
+        def transport(payload, timeout):
+            requests.append(payload)
+            return response({'text': 'Mocked final.'})
+        directory, _, _ = self.execute(transport, model='amazon.nova-pro-v1:0')
+        self.assertNotIn('additionalModelRequestFields', requests[0])
+        self.assertIsNone(json.loads((directory/'settings.json').read_text())['parallel_tool_calls'])
+
+    def test_single_call_setting_survives_request_mutation_and_requires_boolean(self):
+        session = bedrock.ConverseSession('', '', 'طلب', [], disable_parallel_tool_use=True)
+        request = session.request(64)
+        request['additionalModelRequestFields']['tool_choice']['disable_parallel_tool_use'] = False
+        self.assertTrue(session.request(64)['additionalModelRequestFields']['tool_choice']['disable_parallel_tool_use'])
+        with self.assertRaises(ValueError):
+            bedrock.ConverseSession('', '', 'طلب', [], disable_parallel_tool_use='true')
 
     def test_output_limit_preserves_text_without_accepting_it_as_final(self):
         directory, summary, record = self.execute(lambda *_: response({"text": "إجابة غير مكتملة"}, stop="max_tokens"))

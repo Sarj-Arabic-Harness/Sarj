@@ -14,7 +14,7 @@ from urllib.request import Request, build_opener
 
 from runtime.semantic_interpreter import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES, _NoRedirect
 
-ADAPTER_VERSION = "government-bedrock-converse-v1"
+ADAPTER_VERSION = "government-bedrock-converse-v2"
 USAGE_FIELDS = ("uncached_input_tokens", "cache_read_input_tokens",
                 "cache_write_input_tokens", "output_tokens")
 ERROR_TYPES = frozenset({"AccessDeniedException", "ThrottlingException",
@@ -141,11 +141,22 @@ def usage(response):
             "cache_read_input_tokens": read, "cache_write_input_tokens": write}
 
 
+def named_claude_model(model):
+    """Recognize explicit Claude model/profile IDs, without guessing ARN targets."""
+    return bool(re.fullmatch(r"(?:(?:us|eu|apac|global)\.)?anthropic\.[A-Za-z0-9_.:-]+", model))
+
+
 class ConverseSession:
-    def __init__(self, policy, runtime_message, request, tools, prompt_cache="off"):
+    def __init__(self, policy, runtime_message, request, tools, prompt_cache="off",
+                 *, disable_parallel_tool_use=False):
         if prompt_cache not in {"off", "5m"}:
             raise ValueError("Bedrock prompt_cache must be off or 5m")
+        if type(disable_parallel_tool_use) is not bool:
+            raise ValueError("disable_parallel_tool_use must be a boolean")
         self.prompt_cache = prompt_cache
+        self.additional_model_request_fields = (
+            {"tool_choice": {"disable_parallel_tool_use": True}}
+            if disable_parallel_tool_use else {})
         self.system = [{"text": text} for text in (policy, runtime_message) if text]
         self.tools = [{"toolSpec": {"name": t["name"], "description": t["description"],
                        "inputSchema": {"json": deepcopy(t["parameters"])}}} for t in tools]
@@ -155,6 +166,10 @@ class ConverseSession:
         result = {"system": deepcopy(self.system), "messages": deepcopy(self.messages),
                   "toolConfig": {"tools": deepcopy(self.tools), "toolChoice": {"auto": {}}},
                   "inferenceConfig": {"maxTokens": max_output_tokens}}
+        if self.additional_model_request_fields:
+            # Converse merges this Claude-specific setting with toolChoice.auto.
+            # Repeating tool_choice.type here is rejected as a field conflict.
+            result["additionalModelRequestFields"] = deepcopy(self.additional_model_request_fields)
         if self.prompt_cache == "5m":
             point = {"cachePoint": {"type": "default", "ttl": "5m"}}
             result["toolConfig"]["tools"].append(deepcopy(point))
