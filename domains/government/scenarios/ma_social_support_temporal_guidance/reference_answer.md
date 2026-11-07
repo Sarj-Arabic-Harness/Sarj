@@ -10,9 +10,9 @@ Private evaluator material, not an API output and never exposed by tools. This i
 {
   "increase_news_date": "2025-11-26",
   "announced_start_month": "2025-11",
-  "school_or_under 6_first 3_mad": 250,
+  "school_or_under6_first3_mad": 250,
   "non_school_child_mad": 175,
-  "father_orphan_first 3_mad": 375,
+  "father_orphan_first3_mad": 375,
   "minimum_household_mad": 500,
   "reported_widows": 390000,
   "widows_news_date": "2026-01-16",

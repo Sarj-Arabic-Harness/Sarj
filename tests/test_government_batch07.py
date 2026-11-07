@@ -34,6 +34,17 @@ class Batch07Tests(unittest.TestCase):
                 self.assertIsNone(e['task_success'])
                 self.assertIsNone(e['checks']['source_support']['passed'])
 
+    def test_public_output_keys_match_private_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        for n in range(61, 71):
+            with self.subTest(task=n):
+                entry, conditions = binding(n)
+                request = conditions.task_for_condition('ar')['agent_input']['user_request']
+                expected = json.loads((root / entry['path'] / 'expected_results.json').read_text())
+                for keys in expected.get('json_keys', {}).values():
+                    for key in keys:
+                        self.assertIn(key, request, 'Required output key must be declared exactly in the public contract')
+
     def test_capture_date_does_not_change_announcement_month(self):
         _, e, _ = self.case(61, lambda s: edit(s, lambda v: v.update(announced_start_month='2026-11')))
         self.assertFalse(e['checks']['structured_results']['passed'])
