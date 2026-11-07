@@ -44,3 +44,7 @@ Open task README → task.json → source_manifest.json and originals → docume
 ## Retained live trials
 
 The [live pilot report](batch06_live_pilot.md) preserves all 20 attempts: `{'final': 20}`. 9/20 have no automatic required-check failures; semantic judgments remain pending. Task 59 additionally has one [matched pair after clarifying field types](task59_contract_followup.md), selected for its current package. Full actual answers, files, API calls and blank review forms are linked there.
+
+## User-requested failed-condition reruns
+
+[Ten requested reruns plus one transport follow-up](batch06_failed_reruns.md) repeat every currently failed condition with identical initial API inputs. 2/10 now have no automatic findings; original attempts and human-review status remain intact.
