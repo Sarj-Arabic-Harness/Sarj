@@ -113,3 +113,7 @@ Do not pool these single development observations into a language-performance cl
 Observed billing token buckets: `{'uncached_input_tokens': 246, 'cache_read_input_tokens': 4687318, 'cache_write_input_tokens': 805928, 'output_tokens': 246091}`. No verified dollar charge or remaining-credit estimate is inferred.
 
 [Frozen plan](../../runs/government-bedrock-tasks41-50-20261107T110906.261717Z/plan.json) · [Preflight](../../runs/government-bedrock-tasks41-50-20261107T110906.261717Z/preflight.json) · [Structured results](batch05_live_pilot.json) · [Archive hashes](batch05_archive.json) · [All tasks](tasks.md)
+
+## Task 41 follow-up
+
+The user requested one [Arabic-tool rerun with a larger output allowance](task41_ar_recovery.md). The original cohort and all results above remain unchanged; the follow-up is reported separately because its token budget differs.

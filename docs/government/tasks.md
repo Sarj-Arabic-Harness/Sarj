@@ -45,7 +45,7 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 38. [UAE visit-visa fee and guarantee reconciliation](../../domains/government/scenarios/ae_visit_fee_reconciliation/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
 | 39. [Morocco administrative-appeal clock and escalation model](../../domains/government/scenarios/ma_administrative_appeal_clocks/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
 | 40. [UAE audit and correction of an actual prior model bundle](../../domains/government/scenarios/ae_residence_artifact_audit/README.md) | GOV-F03 | 4 / 4 | 6 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
-| 41. [Kuwait driving-licence rule and translation audit](../../domains/government/scenarios/kw_driving_bilingual_rule_audit/README.md) | GOV-F03 | 1 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 41. [Kuwait driving-licence rule and translation audit](../../domains/government/scenarios/kw_driving_bilingual_rule_audit/README.md) | GOV-F03 | 1 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/task41_ar_recovery.md) |
 | 42. [Lebanon electoral correction form revision](../../domains/government/scenarios/lb_electoral_correction_packet/README.md) | GOV-F02 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
 | 43. [Lebanon judicial birth-registration routing](../../domains/government/scenarios/lb_judicial_birth_registration_plan/README.md) | GOV-F03 | 1 / 1 | 7 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
 | 44. [UAE establishment-card category and guarantee audit](../../domains/government/scenarios/ae_establishment_category_audit/README.md) | GOV-F03 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
@@ -702,7 +702,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task41_ar_recovery.md) use frozen commit `a315786fe37921e537ffecbdeaf708d3b3c54f1d`. Grade those runs with that captured code, not the current refactor.
 
 ### 42. Lebanon electoral correction form revision
 
