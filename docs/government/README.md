@@ -7,7 +7,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | Start here | Purpose |
 |---|---|
 | **[Task catalog](tasks.md)** | All 39 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
-| **[Tasks 31–40](batch04.md)** | Ten new executable drafts; [actual Bedrock outputs and reviews](batch04_live_pilot.md), controls and evaluation are retained. Task 21 and Task 30 Arabic API validation deferred. |
+| **[Tasks 31–40](batch04.md)** | Ten new executable drafts; [original Bedrock outputs](batch04_live_pilot.md), [six targeted reruns](batch04_single_call_reruns.md), controls and evaluation are retained. Task 21 and Task 30 Arabic API validation deferred. |
 | **[Tasks 22–30](batch03.md)** | Nine packages; [latest Bedrock tests](bedrock_tasks23_30_live_pilot.md) preserve finals, protocol failures and the deferred Task 30 Arabic infrastructure blocker. Older OpenAI attempts remain archived. |
 | **[Tasks 11–20](batch02.md)** | Actual new sources, outputs, capability boundaries, evaluation and batch review status. |
 | **[Evaluation guide](evaluation.md)** | Automatic checks, human criteria, strict success, Quality and frozen-run grading. |

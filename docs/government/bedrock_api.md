@@ -14,7 +14,7 @@ exchanges, artifacts and evaluation caveats. The earlier
 
 [Tasks 23–30 results and unresolved Task 30 AR infrastructure](bedrock_tasks23_30_live_pilot.md) preserve all native exchanges, retries selected for infrastructure only, actual files and blank reviews.
 
-**7 November access update:** the user renewed the expired credential. A fresh compatibility request to Sonnet 4.6 returned HTTP 200 and one tool proposal. The [earlier recovery report](batch04_protocol_recovery.md) preserves the expired-token rejection. Six new task trials are being prepared with the provider constraint below; the earlier model outcomes remain unchanged.
+**7 November access update:** the user renewed the expired credential. A fresh compatibility request to Sonnet 4.6 returned HTTP 200 and one tool proposal. The [earlier recovery report](batch04_protocol_recovery.md) preserves the expired-token rejection. The [six new task trials](batch04_single_call_reruns.md) use the provider constraint below; the earlier model outcomes remain unchanged.
 
 ## Configuration and verified model selection
 

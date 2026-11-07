@@ -1,4 +1,6 @@
-# Tasks 31, 33 and 37: requested reruns
+# Tasks 31, 33 and 37: historical expired-token blocker
+
+**Resolved:** the user renewed the credential; the [six fresh trials and adapter repair](batch04_single_call_reruns.md) are recorded separately. The account-access observations below describe the earlier failed attempt.
 
 The six original episodes stopped when Claude proposed multiple tool calls in one response. Our executor requires one sequential call, but the Bedrock request did not constrain parallel generation at the provider. These stops do not establish incorrect government reasoning. The user requested rerunning them on 7 November 2026.
 

@@ -33,7 +33,7 @@ Tasks 31, 33 and 37 stopped in both conditions because the model proposed multip
 
 ## How to read the findings
 
-**Follow-up:** the [six requested reruns](batch04_protocol_recovery.md) for Tasks 31, 33 and 37 are prepared but blocked before execution by an expired Bedrock credential. The original outcomes below remain unchanged.
+**Follow-up:** after credential renewal and the provider tool-call repair, the [six fresh trials for Tasks 31, 33 and 37](batch04_single_call_reruns.md) are retained separately. The original cohort and [expired-token diagnostics](batch04_protocol_recovery.md) remain unchanged.
 
 Citation checks validate syntax and observed addresses, not whether a citation supports a claim. File, number and graph checks cover only their declared predicates. `artifact_contract` concerns public file/schema requirements; `structured_results` concerns specified facts or arithmetic; `workflow_graph` concerns graph consistency; `final_artifact_bound` concerns confirmation of the latest saved bundle. Review the actual files and every human criterion against complete originals before assigning semantic success. Model outputs are separate from authored reference answers.
 
