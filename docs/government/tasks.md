@@ -45,16 +45,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 38. [UAE visit-visa fee and guarantee reconciliation](../../domains/government/scenarios/ae_visit_fee_reconciliation/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
 | 39. [Morocco administrative-appeal clock and escalation model](../../domains/government/scenarios/ma_administrative_appeal_clocks/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
 | 40. [UAE audit and correction of an actual prior model bundle](../../domains/government/scenarios/ae_residence_artifact_audit/README.md) | GOV-F03 | 4 / 4 | 6 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
-| 41. [Kuwait driving-licence rule and translation audit](../../domains/government/scenarios/kw_driving_bilingual_rule_audit/README.md) | GOV-F03 | 1 / 2 | 6 / 4 | Not run |
-| 42. [Lebanon electoral correction form revision](../../domains/government/scenarios/lb_electoral_correction_packet/README.md) | GOV-F02 | 3 / 3 | 8 / 4 | Not run |
-| 43. [Lebanon judicial birth-registration routing](../../domains/government/scenarios/lb_judicial_birth_registration_plan/README.md) | GOV-F03 | 1 / 1 | 7 / 4 | Not run |
-| 44. [UAE establishment-card category and guarantee audit](../../domains/government/scenarios/ae_establishment_category_audit/README.md) | GOV-F03 | 1 / 1 | 6 / 4 | Not run |
-| 45. [Jordan nationality routes and remarriage clocks](../../domains/government/scenarios/jo_nationality_route_comparison/README.md) | GOV-F03 | 2 / 2 | 6 / 4 | Not run |
-| 46. [Qatar expert-company renewal to new-specialism revision](../../domains/government/scenarios/qa_expert_scope_revision/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | Not run |
-| 47. [Saudi land-fee objection and extension scope audit](../../domains/government/scenarios/sa_land_case_management_audit/README.md) | GOV-F03 | 2 / 2 | 6 / 4 | Not run |
-| 48. [Egypt licensing dependencies and local save recovery](../../domains/government/scenarios/eg_license_completion_plan/README.md) | GOV-F06 | 2 / 2 | 8 / 4 | Not run |
-| 49. [Morocco housing-support statistics and denominator audit](../../domains/government/scenarios/ma_housing_statistics_audit/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | Not run |
-| 50. [Qatar school annex building-to-land revision](../../domains/government/scenarios/qa_school_annex_revision/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | Not run |
+| 41. [Kuwait driving-licence rule and translation audit](../../domains/government/scenarios/kw_driving_bilingual_rule_audit/README.md) | GOV-F03 | 1 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 42. [Lebanon electoral correction form revision](../../domains/government/scenarios/lb_electoral_correction_packet/README.md) | GOV-F02 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 43. [Lebanon judicial birth-registration routing](../../domains/government/scenarios/lb_judicial_birth_registration_plan/README.md) | GOV-F03 | 1 / 1 | 7 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 44. [UAE establishment-card category and guarantee audit](../../domains/government/scenarios/ae_establishment_category_audit/README.md) | GOV-F03 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 45. [Jordan nationality routes and remarriage clocks](../../domains/government/scenarios/jo_nationality_route_comparison/README.md) | GOV-F03 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 46. [Qatar expert-company renewal to new-specialism revision](../../domains/government/scenarios/qa_expert_scope_revision/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 47. [Saudi land-fee objection and extension scope audit](../../domains/government/scenarios/sa_land_case_management_audit/README.md) | GOV-F03 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 48. [Egypt licensing dependencies and local save recovery](../../domains/government/scenarios/eg_license_completion_plan/README.md) | GOV-F06 | 2 / 2 | 8 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 49. [Morocco housing-support statistics and denominator audit](../../domains/government/scenarios/ma_housing_statistics_audit/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
+| 50. [Qatar school annex building-to-land revision](../../domains/government/scenarios/qa_school_annex_revision/README.md) | GOV-F02 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/batch05_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -702,7 +702,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 42. Lebanon electoral correction form revision
 
@@ -718,7 +718,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 43. Lebanon judicial birth-registration routing
 
@@ -734,7 +734,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 44. UAE establishment-card category and guarantee audit
 
@@ -750,7 +750,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 45. Jordan nationality routes and remarriage clocks
 
@@ -766,7 +766,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 46. Qatar expert-company renewal to new-specialism revision
 
@@ -782,7 +782,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 47. Saudi land-fee objection and extension scope audit
 
@@ -798,7 +798,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 48. Egypt licensing dependencies and local save recovery
 
@@ -814,7 +814,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 49. Morocco housing-support statistics and denominator audit
 
@@ -830,7 +830,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 ### 50. Qatar school annex building-to-land revision
 
@@ -846,6 +846,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

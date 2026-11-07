@@ -1,4 +1,4 @@
-# Tasks41–50: source index
+# Tasks 41–50: source index
 
 Original URLs, complete retained bytes and extraction method. Publication/capture is not proof of current legal operation. All source/transcription/rights reviews are pending.
 
@@ -70,4 +70,4 @@ Original URLs, complete retained bytes and extraction method. Publication/captur
 - `QA-SCHOOL-LAND`: [ضم قطعة أرض مجاورة لمنشأة تعليمية خاصة](https://www.sharek.gov.qa/articles/ministry-of-education-and-higher-education/%D8%B6%D9%85-%D9%82%D8%B7%D8%B9%D8%A9-%D8%A3%D8%B1%D8%B6-%D9%85%D8%AC%D8%A7%D9%88%D8%B1%D8%A9-%D9%84%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9-%D8%AE%D8%A7%D8%B5%D8%A9/679b2b6722938a05a01e5686) · [original](../../domains/government/resources/batch05/qa_detail_6.html) · captured 2026-11-07T10:55:46.275782+00:00 · `complete_html_body` · SHA256 `8ccd9f954c1b8b22145bcb8311d75d5b430d27e8b183bc0239b71a494c8f9a63`.
 - `QA-SCHOOL-BUILDING`: [ضم مبنى مجاور لمنشأة تعليمية خاصة](https://www.sharek.gov.qa/articles/ministry-of-education-and-higher-education/%D8%B6%D9%85-%D9%85%D8%A8%D9%86%D9%89-%D9%85%D8%AC%D8%A7%D9%88%D8%B1-%D9%84%D9%85%D9%86%D8%B4%D8%A3%D8%A9-%D8%AA%D8%B9%D9%84%D9%8A%D9%85%D9%8A%D8%A9-%D8%AE%D8%A7%D8%B5%D8%A9/679b2a9d6798e422f45ac404) · [original](../../domains/government/resources/batch05/qa_detail_7.html) · captured 2026-11-07T10:55:46.296203+00:00 · `complete_html_body` · SHA256 `61392f005b6c3f6839230d77fe975d4313c6ec1203582bf7c15564a1ee3fbcf1`.
 
-[Complete model-accessible text](../../domains/government/scenarios/qa_school_annex_revision/documents/complete_text.md). Complete public Sharek cards. Separate narrow annex procedure from deferred Task21 private-school licensing qualification; does not resolve inaccessible licensing rules.
+[Complete model-accessible text](../../domains/government/scenarios/qa_school_annex_revision/documents/complete_text.md). Complete public Sharek cards. Separate narrow annex procedure from deferred Task 21 private-school licensing qualification; does not resolve inaccessible licensing rules.

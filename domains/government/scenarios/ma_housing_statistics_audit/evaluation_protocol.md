@@ -14,3 +14,7 @@
 - Do not assign exact subgroup counts or individual eligibility; distinguish generic up-to support/program coverage, and news about co-owners from full statutory eligibility.
 
 Review originals → complete_text.md → task.json → actual answers/artifacts → reference.json → recorded evaluation/review template. [Batch review index](../../../../docs/government/batch05.md).
+
+## Numeric representation
+
+CSV ratio operands may use consistent billion/million/thousand/individual units declared by the evaluator; both operands must use the same conversion. Rounded result_percent is unchanged. Equal ratios made from arbitrary replacements or mixed units do not establish source-derived operands. Review stated units and precision semantically. [Post-pilot correction](../../../../docs/government/batch05_task49_regrade/README.md) preserves both original grades.

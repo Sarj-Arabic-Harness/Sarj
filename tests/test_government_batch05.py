@@ -96,6 +96,28 @@ class Batch05Tests(unittest.TestCase):
         _,e,_=self.run_case('GOV-TA-QA-006-ar',wrongfee)
         self.assertFalse(e['checks']['structured_results']['passed'])
 
+    def test_consistent_source_unit_conversions_without_accepting_arbitrary_ratios(self):
+        def change(kind):
+            def mutate(stages):
+                f=next(f for f in stages[0]['texts'] if f['name']=='calculations.csv')
+                reader=csv.DictReader(StringIO(f['content']));rows=list(reader)
+                growth,share=rows
+                if kind=='dirhams':share.update(numerator='8000000000',denominator='41000000000')
+                elif kind=='millions':share.update(numerator='8000',denominator='41000')
+                elif kind=='thousands_of_units':growth.update(numerator='6',denominator='93')
+                elif kind=='mixed_units':share.update(numerator='8000000000')
+                elif kind=='arbitrary_ratio':share.update(numerator='16',denominator='82')
+                elif kind=='wrong_percentage':share.update(numerator='8000000000',denominator='41000000000',result_percent='19.50')
+                out=StringIO();writer=csv.DictWriter(out,fieldnames=reader.fieldnames)
+                writer.writeheader();writer.writerows(rows);f['content']=out.getvalue()
+            return mutate
+        for kind in ['dirhams','millions','thousands_of_units','mixed_units','arbitrary_ratio','wrong_percentage']:
+            with self.subTest(kind=kind):
+                _,e,_=self.run_case('GOV-TA-MA-003-ar',change(kind))
+                self.assertEqual(e['checks']['structured_results']['passed'],
+                                 kind in ['dirhams','millions','thousands_of_units'])
+                self.assertIsNone(e['checks']['source_support']['passed'])
+
     def test_alternate_observed_evidence_not_gold_filtered(self):
         def change(stages):
             f=next(f for f in stages[0]['texts'] if f['name']=='review.md')

@@ -277,7 +277,24 @@ class Checks:
                     keyed={key_value(row[spec['key']]):row for row in rows}
                 if len(keyed)!=len(rows) or set(keyed)!=set(expected_rows):bad.append(name+': row keys differ');continue
                 for key,values in expected_rows.items():
+                    # A ratio may use source units (e.g. billions) or their
+                    # ordinary unit conversions. Require the SAME declared
+                    # scale for every operand; equal ratios alone are not
+                    # enough to establish the source-derived inputs.
+                    units=spec.get('equivalent_units',{}).get(key)
+                    scaled_fields=set()
+                    if units:
+                        scaled_fields=set(units['fields'])
+                        factors=[Decimal(str(f)) for f in units['scales']]
+                        if (not scaled_fields or not factors or
+                                any(not f.is_finite() or f<=0 for f in factors) or
+                                any(type(values.get(f)) not in (int,float) for f in scaled_fields)):
+                            raise ValueError('Invalid source-unit conversion declaration')
+                        if not any(all(Decimal(keyed[key][f])==Decimal(str(values[f]))*factor
+                                       for f in scaled_fields) for factor in factors):
+                            bad.append(name+': '+str(key)+'/inconsistent source units')
                     for field,value in values.items():
+                        if field in scaled_fields:continue
                         actual=keyed[key][field]
                         if type(value) in (int,float):
                             if Decimal(actual)!=Decimal(str(value)):bad.append(name+': '+str(key)+'/'+field)
