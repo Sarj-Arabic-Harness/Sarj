@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+import subprocess
 
 from scripts.verify_government_review_archive import verify
 
@@ -49,6 +50,31 @@ class ArchiveBatchTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             with self.assertRaisesRegex(ValueError,'Unsafe archive path'):
                 verify(Path(tmp),manifest_path='../outside.json')
+
+    def test_staged_correction_outside_runs_must_match_archived_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);manifest=self.fixture(root)
+            correction=root/'docs/correction';correction.mkdir()
+            report=correction/'report.json';report.write_text('{"corrected": true}\n')
+            name=report.relative_to(root).as_posix();raw=report.read_bytes()
+            manifest['sha256'][name]=hashlib.sha256(raw).hexdigest()
+            manifest['directories'].append({'path':'docs/correction','kind':'evaluation_correction',
+                                            'file_count':1,'bytes':len(raw)})
+            manifest['counts']['files']+=1;manifest['counts']['directories']+=1
+            manifest['counts']['bytes']+=len(raw)
+            (root/'docs/batch.json').write_text(json.dumps(manifest))
+            subprocess.run(['git','init','-q'],cwd=root,check=True)
+            subprocess.run(['git','add','runs'],cwd=root,check=True)
+            with self.assertRaisesRegex(ValueError,'Git index omits archived files'):
+                verify(root,git_index=True,manifest_path='docs/batch.json')
+            subprocess.run(['git','add','docs'],cwd=root,check=True)
+            result=verify(root,git_index=True,manifest_path='docs/batch.json')
+            self.assertEqual(result['git_index_files_verified'],manifest['counts']['files'])
+            report.write_text('{"corrected": false}\n')
+            subprocess.run(['git','add','docs/correction'],cwd=root,check=True)
+            report.write_bytes(raw)
+            with self.assertRaisesRegex(ValueError,'Staged bytes differ'):
+                verify(root,git_index=True,manifest_path='docs/batch.json')
 
 
 if __name__=='__main__':unittest.main()

@@ -57,6 +57,14 @@ class Batch04Tests(unittest.TestCase):
         self.assertFalse(ev['checks']['structured_results']['passed'])
         self.assertIn('first stage',ev['checks']['structured_results']['reason'])
 
+    def test_branch_revision_accepts_all_public_keys_without_optional_example_field(self):
+        def mutate(stages):
+            edit_json(stages,'closure.json',lambda value:value.pop('removed_from_active_scope',None))
+        _,ev,_=self.run_case('GOV-TA-QA-004-ar',mutate)
+        self.assertTrue(ev['checks']['artifact_contract']['passed'])
+        self.assertEqual(ev['known_required_failures'],[])
+        self.assertIsNone(ev['task_success'])
+
     def test_unknowns_cannot_be_invented_then_removed(self):
         def mutate(stages):edit_json(stages,'replacement.json',lambda v:v['unknown_inputs'].update(age=19),0)
         _,ev,_=self.run_case('GOV-TA-JO-006-ar',mutate)

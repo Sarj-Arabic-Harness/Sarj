@@ -1,5 +1,7 @@
 # Run outputs
 
+For **government Tasks 31–40**, use the [current Bedrock pilot](../docs/government/batch04_live_pilot.md) for full actual outputs, exact calls and blank review templates. [Checksums](../docs/government/batch04_archive.json) preserve the frozen inputs, all attempts and the separate Task 32 correction. Task 21 and Task 30 Arabic validation remain deferred.
+
 For **Tasks 23–30**, the [Bedrock pilot report](../docs/government/bedrock_tasks23_30_live_pilot.md) links all 16 selected conditions and every interrupted attempt. Task 30 AR remains infrastructure-blocked; full outputs and blank reviews are preserved for the other conditions.
 
 For the latest **Task 22** evidence, use the [completion and review report](../docs/government/task22_completion.md). It preserves the fresh matched Bedrock pair, both saved stages, automatic failures and blank human reviews separately from older cohorts.

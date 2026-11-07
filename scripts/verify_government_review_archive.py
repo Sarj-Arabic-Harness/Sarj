@@ -36,12 +36,13 @@ def read_json(path):
     return json.loads(path.read_text(encoding="utf-8"))
 
 
-def verify_git_index(root, hashes):
+def verify_git_index(root, hashes, directories):
     """Read staged blobs without changing the index, checkout or evidence."""
+    paths = [entry["path"] for entry in directories]
     output = subprocess.check_output(
-        ["git", "ls-files", "--stage", "-z", "--", "runs/"], cwd=root)
+        ["git", "ls-files", "--stage", "-z", "--", *paths], cwd=root)
     staged = {}
-    prefixes = {"/".join(name.split("/")[:2]) + "/" for name in hashes}
+    prefixes = {path + "/" for path in paths}
     for row in output.split(b"\0"):
         if not row:
             continue
@@ -173,7 +174,7 @@ def verify(root, *, git_index=False, manifest_path=MANIFEST):
     # rejected before inference. Keep response-bearing model counts separate.
     require(episodes == counts.get("api_trial_records", counts["actual_model_episodes"]),
             "API trial/episode record count differs")
-    staged_files = verify_git_index(root, hashes) if git_index else None
+    staged_files = verify_git_index(root, hashes, directories) if git_index else None
     return {"archive_files_verified": len(hashes), "archive_directories": len(directories),
             "archive_bytes": sum(byte_counts.values()), "original_input_manifests_verified": input_manifests,
             "original_source_indexes_verified": snapshot_indexes,
