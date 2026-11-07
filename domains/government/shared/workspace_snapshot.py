@@ -14,7 +14,7 @@ from .workspace import ROOT
 
 def required_input_paths(task_id):
     profile=get_profile(task_id)
-    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04'}:
+    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04','government-05'}:
         raise ValueError('Select a registered document-workspace task')
     package=ROOT/profile['package']
     files=set()

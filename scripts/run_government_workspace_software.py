@@ -30,7 +30,7 @@ def save(path,value):
 
 def run_control(task_id,directory,language='ar',*,snapshot=True,mutate=None):
     profile=get_profile(task_id)
-    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04'}:raise ValueError('Not a workspace task')
+    if profile['task'].get('construction',{}).get('batch') not in {'government-02','government-03','government-04','government-05'}:raise ValueError('Not a workspace task')
     package=ROOT/profile['package'];module=profile['package'].replace('/','.')
     binding=importlib.import_module(module+'.conditions')
     reference=json.loads((package/'reference_bundle.json').read_text())
