@@ -22,7 +22,7 @@ Construction annotations cover 99 current contracts. Changed or unreviewed contr
 | Complete applicant PDF draft | 12 | Authentic forms filled from explicitly fictional cases, with corrections and saved-field inspection. Government-only fields/signatures remain blank; no acceptance or identity validation is claimed. |
 | Supplied case files | 10 | Tasks91–100 read actual retained fictional JSON/CSV/PDF inputs before saving. These are not authenticated applicant dossiers. |
 | Repair supplied fictional PDFs | 2 | Tasks91/92 compare defective received drafts against separate case facts, repair fields and apply later corrections. |
-| Whole-page OCR coordinates | 2 | Tasks94/100 expose every OCR word and its page position, including unrelated fields; no private answer-field map is returned. |
+| Whole-page OCR coordinates | 4 | Tasks92/93/94/100 expose every OCR word and its page position, including unrelated fields; no private answer-field map is returned. |
 | Decimal calculator | 3 | Tasks97–99 provide bounded arithmetic; the agent chooses formulas, windows, categories and exclusions. |
 | Complete supplied ledger in an official workbook | 1 | Task73 populates both complete fictional accountant records in the 2026 template. This tests transfer, types, correction and original-file preservation, not statutory tax computation or an authority response. |
 | Explicit fictional case inputs | 23 | Authorized by the task owner on 2026-11-08; separated from authentic government sources. These are not real applicant dossiers. |

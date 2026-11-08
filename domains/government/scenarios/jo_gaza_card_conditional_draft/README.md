@@ -14,3 +14,5 @@ Inspect a separate case file, ask one consequential clarification covering proce
 Authentic form determines field meaning, not independent proof of legal entitlement. Fictional applicant has no proof documents. Full-page transcription preserves all printed fields; independent visual review pending.
 
 Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+
+`source_layouts.json` binds every mechanically OCRed word and its coordinates on the complete original form. `inspect_source_layout` supplements native text with whole-page geometry; it supplies no private field map or answer selection. Native drawing segments in `inspect_pdf` / `inspect_case_pdf` are paginated with total/next offsets.

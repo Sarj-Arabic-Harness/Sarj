@@ -31,7 +31,9 @@ The Kuwait residence form and Lebanon foreign-events procedure share earlier sou
 
 The opt-in `case_files_workspace` profile extends the existing local case workspace. `list_case_files`, `read_case_file` and, where needed, `inspect_case_pdf` read only registered, hash-bound fictional inputs. They cannot read arbitrary repository paths or private expected answers. `calculate`, offered only for97–99, implements bounded decimal arithmetic without code execution or financial interpretation.
 
-For scanned forms94/100, `inspect_source_layout` exposes **all** mechanically recognized words and bounding boxes on every retained original PDF page, including unrelated sections. It is OCR geometry, not vision, a private field map or a citation whitelist. Complete source text supplies page/line citation addresses. Source and transcription/OCR limitations remain visible and independently reviewable.
+For scanned or difficult native-text forms92/93/94/100, `inspect_source_layout` exposes **all** mechanically recognized words and bounding boxes on every retained original PDF page, including unrelated sections. It is OCR geometry, not vision, a private field map or a citation whitelist. Complete source text supplies page/line citation addresses. Source and transcription/OCR limitations remain visible and independently reviewable.
+
+Native drawing segments are paginated in their original order, with total/next offsets; all page text and widgets remain visible and every drawing segment remains accessible. This prevents dense vector forms from forcing oversized tool observations, without selecting answer fields or changing the native request-size guard.
 
 Native PDF checkboxes are supported only by the new profile; older profiles keep their previous behavior. Originals remain prefixes of the incremental draft bytes, and official-only fields, signatures and unrelated controls are protected by private checks. Browser forms are actual local DOM controls, with no scripts, upload simulation or government backend. A required missing upload in95 remains a blocker; exporting a local draft is not submission.
 

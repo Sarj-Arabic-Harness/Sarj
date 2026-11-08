@@ -63,6 +63,18 @@ def calculate(expression, round_places=None):
         return format(value, 'f')
 
 
+def ruling_window(data, arguments):
+    """Paginate every native drawing segment without selecting relevant areas."""
+    start = arguments.get('ruling_start', 0)
+    count = arguments.get('max_rulings', 100)
+    total = len(data['rulings'])
+    if type(start) is not int or not 0 <= start <= total or type(count) is not int or not 1 <= count <= 300:
+        raise ToolError('INVALID_ARGUMENTS', 'Invalid drawing window.')
+    end = min(start + count, total)
+    return {**data, 'rulings': data['rulings'][start:end], 'ruling_count': total,
+            'ruling_start': start, 'next_ruling_start': end if end < total else None}
+
+
 class CaseFilesWorkspace(CaseWorkspace):
     @staticmethod
     def pdf_editor(raw, edits):
@@ -101,7 +113,7 @@ class CaseFilesWorkspace(CaseWorkspace):
                 _, raw = self.original(arguments['identifier'])
             else:
                 raw = self._bytes[arguments['identifier']]
-            data = inspect_pdf(raw, arguments['page'], checkbox_states=True)
+            data = ruling_window(inspect_pdf(raw, arguments['page'], checkbox_states=True), arguments)
             return ToolResult({**result.data, 'content': json.dumps(data, ensure_ascii=False)})
         if name not in {'list_case_files', 'read_case_file', 'inspect_case_pdf', 'calculate', 'inspect_source_layout'}:
             return super().__call__(state, name, arguments)
@@ -150,7 +162,7 @@ class CaseFilesWorkspace(CaseWorkspace):
             if name == 'inspect_case_pdf':
                 if entry['format'] != 'pdf':
                     raise ToolError('INVALID_ARGUMENTS', 'A case PDF is required.')
-                data.update(inspect_pdf(raw, page))
+                data.update(ruling_window(inspect_pdf(raw, page), arguments))
             else:
                 if entry['format'] == 'pdf':
                     import fitz

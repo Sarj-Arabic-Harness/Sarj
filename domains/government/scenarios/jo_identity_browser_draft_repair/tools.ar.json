@@ -1175,7 +1175,7 @@
   {
     "name": "inspect_pdf",
     "app": "local_document_workspace",
-    "description": "افحص أبعاد الصفحة وكل حقول PDF وخياراتها وقيمها ونصوصها وإحداثياتها وخطوط الجدول. لا توجد خريطة إجابة؛ اختر الحقول والمواضع بنفسك. يعرض الملف المحفوظ فعلياً عند اختيار workspace. تتضمن خيارات مربعات الاختيار قيمتها الأصلية للتأشير وقيمة Off للإلغاء.",
+    "description": "افحص أبعاد الصفحة وكل حقول PDF وخياراتها وقيمها ونصوصها وإحداثياتها وخطوط الجدول. لا توجد خريطة إجابة؛ اختر الحقول والمواضع بنفسك. يعرض الملف المحفوظ فعلياً عند اختيار workspace. تتضمن خيارات مربعات الاختيار قيمتها الأصلية للتأشير وقيمة Off للإلغاء. يعيد جميع النصوص والحقول الأصلية للصفحة ونافذة من مقاطع الرسم بترتيبها الأصلي، مع ruling_count وnext_ruling_start؛ استخدم ruling_start لاستكمالها. لا تختار النافذة حقول الإجابة.",
     "effect": "read",
     "parameters": {
       "type": "object",
@@ -1196,6 +1196,17 @@
           "type": "integer",
           "minimum": 1,
           "description": "رقم الصفحة من واحد."
+        },
+        "ruling_start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "فهرس أول مقطع رسم، بدءاً من الصفر؛ الافتراضي 0."
+        },
+        "max_rulings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "description": "عدد مقاطع الرسم في النافذة، الافتراضي 100. جميع المقاطع متاحة بالتصفح."
         }
       },
       "required": [
@@ -1816,7 +1827,7 @@
   {
     "name": "inspect_case_pdf",
     "app": "fictional_case_files",
-    "description": "افحص صفحة كاملة من مسودة PDF خيالية مسجلة: النص الأصلي وقيم الحقول وخياراتها وإحداثياتها. للقراءة فقط؛ ليست نموذجاً حكومياً أصلياً ولا فهماً بصرياً.",
+    "description": "افحص صفحة كاملة من مسودة PDF خيالية مسجلة: النص الأصلي وقيم الحقول وخياراتها وإحداثياتها. للقراءة فقط؛ ليست نموذجاً حكومياً أصلياً ولا فهماً بصرياً. يعيد جميع النصوص والحقول الأصلية للصفحة ونافذة من مقاطع الرسم بترتيبها الأصلي، مع ruling_count وnext_ruling_start؛ استخدم ruling_start لاستكمالها. لا تختار النافذة حقول الإجابة.",
     "effect": "read",
     "parameters": {
       "type": "object",
@@ -1827,6 +1838,17 @@
         "page": {
           "type": "integer",
           "minimum": 1
+        },
+        "ruling_start": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "فهرس أول مقطع رسم، بدءاً من الصفر؛ الافتراضي 0."
+        },
+        "max_rulings": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300,
+          "description": "عدد مقاطع الرسم في النافذة، الافتراضي 100. جميع المقاطع متاحة بالتصفح."
         }
       },
       "required": [
@@ -1841,6 +1863,64 @@
         "content": {
           "type": "string",
           "description": "ملاحظة كاملة بترميز JSON."
+        }
+      },
+      "required": [
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "المعاملات أو أسماء الملفات أو خلايا المصنف غير صالحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "UNKNOWN_TOOL",
+        "description": "هذه الأداة غير متاحة؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "الوثيقة المحفوظة أو الأسطر أو ورقة العمل أو الملف المحفوظ غير موجود؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "CONFLICT",
+        "description": "مفتاح العملية مرتبط بمعاملات مختلفة أو رقم المراجعة المتوقع قديم؛ لم تتغير الحالة.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "inspect_source_layout",
+    "app": "retained_source_layout",
+    "description": "اقرأ جميع كلمات OCR الآلية وإحداثياتها في صفحة PDF رسمية محفوظة، بما فيها الأقسام الفارغة وغير المتصلة بالإجابة. الإحداثيات بنقاط PDF. قد يخطئ OCR؛ قارنه بالنص الكامل. لا اختيار لحقول الإجابة ولا فهم بصري أو عناوين استشهاد.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "document_id": {
+          "type": "string"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "document_id",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "content": {
+          "type": "string",
+          "description": "إحداثيات OCR للصفحة كاملة بترميز JSON."
         }
       },
       "required": [

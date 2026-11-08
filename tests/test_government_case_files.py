@@ -9,7 +9,7 @@ from unittest.mock import patch
 
 import fitz
 
-from domains.government.shared.case_files_workspace import calculate
+from domains.government.shared.case_files_workspace import calculate, ruling_window
 from domains.government.shared.conditions import structure
 from domains.government.shared.form_workspace import edit_pdf, inspect_pdf
 from domains.government.shared.workspace import ROOT
@@ -132,6 +132,39 @@ class CaseFileTests(unittest.TestCase):
             self.assertEqual(summary['termination'], 'final')
             self.assertFalse(ev['checks']['case_input_observation']['passed'])
             self.assertTrue(ev['checks']['structured_results']['passed'])
+
+    def test_dense_pdf_geometry_is_losslessly_paginated(self):
+        raw = (ROOT/'domains/government/resources/batch10/qa_consultant_branch_form.pdf').read_bytes()
+        full = inspect_pdf(raw, 2)
+        self.assertGreater(len(full['rulings']), 10000)
+        rebuilt = []; offset = 0
+        while offset is not None:
+            view = ruling_window(full, {'ruling_start': offset, 'max_rulings': 300})
+            self.assertEqual(view['text_lines'], full['text_lines'])
+            self.assertEqual(view['widgets'], full['widgets'])
+            self.assertLessEqual(len(view['rulings']), 300)
+            rebuilt.extend(view['rulings']); offset = view['next_ruling_start']
+        self.assertEqual(rebuilt, full['rulings'])
+        trial = binding(100).load_condition_trial('en', monotonic=lambda: 0)
+        try:
+            corpus = trial.handler.corpus_loader()
+            source = next(d['document_id'] for d in corpus['documents'] if d['original']['path'].endswith('qa_consultant_branch_form.pdf'))
+            a = json.loads(trial.handler(trial.state, 'inspect_pdf', {'location': 'source', 'identifier': source, 'page': 2}).data['content'])
+            b = json.loads(trial.handler(trial.state, 'inspect_pdf', {'location': 'source', 'identifier': source, 'page': 2, 'ruling_start': 100}).data['content'])
+            self.assertEqual(a['rulings'], full['rulings'][:100])
+            self.assertEqual(b['rulings'], full['rulings'][100:200])
+            self.assertLess(len(json.dumps(a).encode()), 50000)
+        finally: trial.handler.close()
+
+    def test_authored_pdf_paths_fit_existing_native_request_guard(self):
+        from runtime.government_bedrock import encode, MAX_REQUEST_BYTES
+        with tempfile.TemporaryDirectory() as directory:
+            for number in [91, 92, 93, 94, 97, 100]:
+                requests = []
+                _, ev, summary = run_control(entry(number)['task_id'], Path(directory)/str(number), capture_requests=requests)
+                self.assertEqual(summary['termination'], 'final')
+                self.assertEqual(ev['known_required_failures'], [])
+                self.assertLessEqual(max(map(lambda r: len(encode(r)), requests)), MAX_REQUEST_BYTES, number)
 
     def test_cross_actor_swap_does_not_pass_pdf_completion(self):
         def swap(stages):
