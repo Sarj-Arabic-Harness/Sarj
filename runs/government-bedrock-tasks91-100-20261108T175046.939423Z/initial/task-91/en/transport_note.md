@@ -1,0 +1,1 @@
+Prepared request bodies [12] were rejected locally before network dispatch by the500000-byte total-request guard. Their messages were not observed by the model. Earlier actual responses and resulting files remain retained; this termination is unscored infrastructure failure.

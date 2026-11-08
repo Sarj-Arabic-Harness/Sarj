@@ -1,0 +1,3 @@
+# Corrected batch10 form interface
+
+Tasks91–94,97,100: unchanged official documents/cases/numeric answers; documented private format equivalents for98/99; lossless pagination of native drawing segments. Tasks92/93 additionally receive all OCR words and page coordinates, including unrelated fields. The500000-byte native-request guard is unchanged. All20 authored controls verify new and unaffected tasks; matched AR/EN live pilots cover all ten tasks. The four unchanged interfaces are a single repeat of the baseline. Only the six changed form interfaces receive at most one further unchanged repeat per failing condition, with all attempts retained. Human review remains pending.
