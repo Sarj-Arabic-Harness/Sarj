@@ -1,6 +1,6 @@
 # Arabic government benchmark
 
-**Eighty-nine executable development tasks across eight countries.** The working branch is
+**Ninety-nine executable development tasks across eight countries, numbered through100.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
@@ -29,7 +29,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
 | [Construction blueprint](benchmark_construction_plan.md) / [selection protocol](task_selection_protocol.md) | Source-backed authoring, benchmark reuse, complexity and split methodology. |
-| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json), [Tasks 31–40 checksums](batch04_archive.json), [Tasks 41–50 checksums](batch05_archive.json), [Tasks 51–60 checksums](batch06_archive.json), [Tasks 61–70 checksums](batch07_archive.json) and [Tasks 74–80 checksums](batch08_review_archive.json), [Tasks81–90 checksums](batch09_review_archive.json) and [clarified-contract/recovery checksums](batch09_contract_review_archive.json), plus [requested rerun checksums](batch09_failed_reruns_archive.json), including partial/rejected API attempts. |
+| [Review archive](review_archive.md) / [checksum manifest](review_archive.json) | Historical archive plus the separate [Tasks 22–30 checksums](batch03_archive.json), [Tasks 31–40 checksums](batch04_archive.json), [Tasks 41–50 checksums](batch05_archive.json), [Tasks 51–60 checksums](batch06_archive.json), [Tasks 61–70 checksums](batch07_archive.json) and [Tasks 74–80 checksums](batch08_review_archive.json), [Tasks81–90 checksums](batch09_review_archive.json) and [clarified-contract/recovery checksums](batch09_contract_review_archive.json), plus [requested rerun checksums](batch09_failed_reruns_archive.json), plus [Tasks91–100 checksums](batch10_review_archive.json), including partial/rejected API attempts. |
 | [Review register](review_register.json) | Explicit status and dated decisions; software evidence is separate from human approval. |
 
 The model gets a natural Arabic request, minimal Arabic evidence instruction,

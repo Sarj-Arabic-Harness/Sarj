@@ -1,6 +1,6 @@
 # Government construction batch
 
-The current [task catalog](tasks.md) contains99 executable development drafts on `government-domain`. [Batch10](batch10.md) implements Tasks91–100; Task90 is preserved; all Tasks71–80 are also implemented. Task21 remains deferred; Task30 Arabic API validation remains separately deferred. Split allocation and human source/Arabic/semantic review remain pending. The original ten-task selection table below is historical; current capability counts are in the [coverage audit](coverage_matrix.md).
+The current [task catalog](tasks.md) contains99 executable development drafts on `government-domain`. [Batch10](batch10.md) implements Tasks91–100, with [all live attempts and review links](batch10_live_pilot.md); Task90 is preserved; all Tasks71–80 are also implemented. Task21 remains deferred; Task30 Arabic API validation remains separately deferred. Split allocation and human source/Arabic/semantic review remain pending. The original ten-task selection table below is historical; current capability counts are in the [coverage audit](coverage_matrix.md).
 
 | Task | Selection rationale | Capability boundary |
 |---|---|---|

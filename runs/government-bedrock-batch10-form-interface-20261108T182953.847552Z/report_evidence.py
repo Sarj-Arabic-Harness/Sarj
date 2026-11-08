@@ -11,7 +11,7 @@ for row in rows:
  row['failure_reasons']={k:ev['checks'][k].get('reason') for k in row['automatic_failures']}
  row['evaluation_status']=ev['evaluation_status']
  row['display_findings']=', '.join(row['automatic_failures']) or ('unscored: '+', '.join(e['category'] for e in row['errors']) if row['errors'] else 'none')
- answer=record.get('final_answer'); (d/'final_answer.md').write_text(answer if isinstance(answer,str) else 'No accepted final answer is present. Inspect the exact API walkthrough and rejected/partial response logs.\n')
+ answer=record.get('final_answer'); (d/'final_answer.md').write_text(answer if isinstance(answer,str) and answer else 'No accepted final answer is present. Inspect the exact API walkthrough and rejected/partial response logs.\n')
  links=['# Actual model answer and artifacts','',f"Termination: `{row['termination']}`. Automatic findings: `{row['automatic_failures']}`. Human review pending.",'','[Literal accepted answer](final_answer.md) · [Exact API calls](api_walkthrough.md) · [Frozen inputs](inputs/) · [Pending evaluation](evaluation.pending.json) · [Blank review](review.template.json)','', 'Saved files below are actual output bytes. No authored reference is presented as a model answer.','']
  for p in sorted((d/'artifacts').rglob('*')):
   if p.is_file():links.append(f'- [{p.relative_to(d).as_posix()}]({p.relative_to(d).as_posix()})')

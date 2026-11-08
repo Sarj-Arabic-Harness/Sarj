@@ -1,0 +1,7 @@
+"""Private replay-bound case checks; never imported by tools."""
+from pathlib import Path
+from domains.government.shared.workspace_checks import artifact_context
+from domains.government.shared.case_checks import CaseChecks
+_checks = CaseChecks(Path(__file__).resolve().parent)
+CHECKS = {n:getattr(_checks,n) for n in ('observed_evidence_integrity', 'workspace_integrity', 'citation_references', 'artifact_contract', 'source_file_integrity', 'structured_results', 'final_artifact_bound', 'form_completion', 'clarification')}
+globals().update(CHECKS)
