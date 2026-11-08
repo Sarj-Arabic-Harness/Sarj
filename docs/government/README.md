@@ -1,12 +1,13 @@
 # Arabic government benchmark
 
-**Seventy-nine executable development tasks across eight countries.** The working branch is
+**Eighty-nine executable development tasks across eight countries.** The working branch is
 `government-domain`. The task set is ready for construction review; independent
 source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All 79 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All 89 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Tasks 81–90](batch09.md)** | Authentic multi-PDF packets, native browser form drafts, clarification, isolated-session recovery and contrasting fictional cases; construction and review boundaries are explicit. |
 | **[Tasks 71–80](batch08.md)** | Ten implemented packages: [Tasks71–73](forms71_73_live_pilot.md), with [requested failed-condition reruns](forms71_73_failed_reruns.md), add authentic PDF/workbook drafts with explicitly fictional cases, corrections and saved-file checks; [Tasks74–80](batch08_live_pilot.md) cover published cases, browser navigation, handoffs and calculation. Every API attempt is retained. |
 | **[Tasks 61–70](batch07.md)** | Ten packages across eight countries; [all original API trials](batch07_live_pilot.md), [requested failed-condition reruns](batch07_failed_reruns.md), the [Task 61 contract correction](task61_contract_correction.md), [Task 70 transport follow-up](task70_transport_followup.md), full official sources, evaluation and blank review forms. |
 | **[Tasks 51–60](batch06.md)** | Ten new packages across seven countries; [all original API trials](batch06_live_pilot.md), [Task 59 contract follow-up](task59_contract_followup.md), [failed-condition reruns](batch06_failed_reruns.md), source captures and evaluation are retained. |
@@ -22,7 +23,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
 | **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. Historical research; qualified sources are now reused by Tasks 22–30. |
 | **[Deferred Task 21 source resolution](qa_school_qualification/post_publication_access.md)** | Qatar school-premises candidate; network update applied, remaining website-access failures, actual sources retained and public document links/originals needed. Deferred by the user on 2026-11-06; not a registered task. |
-| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 79 tasks; implemented browser, clarification and session-handoff capabilities, and remaining form/case coverage gaps. |
+| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 89 tasks; implemented browser, clarification and session-handoff capabilities, and remaining form/case coverage gaps. |
 | **[Batch08 capability gates](next_capability_batch.md)** | The prospective selection requirements and the documented case-data clarification for the ten implemented packages. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
@@ -34,8 +35,7 @@ The model gets a natural Arabic request, minimal Arabic evidence instruction,
 execution limits and the offered tools. It retrieves complete retained documents
 and chooses its own answer and citations. The reference answer, rubric, source
 map and future user updates stay private until an update is actually delivered.
-No invented citizen records, government decisions or unavailable source content
-are substituted for missing evidence.
+Clearly labelled fictional case facts are permitted under the user's explicit authorization; they are not genuine applicant dossiers. Government forms, rules, responses, decisions and unavailable source content are never synthesized to fill evidence gaps.
 
 Arabic/English conditions change tool documentation and ordinary error prose.
 Tool names, schemas, source text, task and grading stay fixed. See
@@ -46,4 +46,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The 79 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch08](batch08.md) describes the ten latest packages and the distinction between local form drafts, ledger transfer and actual government acceptance; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 89 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch09](batch09.md) describes the ten latest packages and the distinction between local form drafts, ledger transfer and actual government acceptance; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

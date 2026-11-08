@@ -60,8 +60,19 @@ def extract(spec):
         controls=dict.fromkeys(map(ord,'\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069'))
         pages=[lines(unicodedata.normalize('NFKC',p).translate(controls)) for p in chunks]
         with fitz.open(stream=raw,filetype='pdf') as pdf:
-            if len(pages)!=len(pdf) or any(not p for p in pages):
+            if len(pages)!=len(pdf):
                 raise ValueError('Incomplete PDF layout extraction; require retained full-page transcription')
+        seen=set()
+        for transcription in spec['extraction'].get('full_page_transcriptions',[]):
+            number=transcription['page']
+            if type(number) is not int or number in seen or not 1<=number<=len(pages):
+                raise ValueError('Invalid/duplicate page transcription')
+            b=(ROOT/transcription['path']).read_bytes()
+            if sha(b)!=transcription['sha256']:raise ValueError('Page transcription hash differs')
+            pages[number-1]=lines(b.decode('utf-8'));seen.add(number)
+            retained_pages[number]={'coverage_notes':['Entire page visually transcribed; graphical/QR content is described without inferring rules. Independent human review pending.']}
+        if any(not p for p in pages):
+            raise ValueError('Incomplete PDF layout extraction; require retained full-page transcription')
         notes.append('Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method.')
     elif method in {'complete_native_pdf_nfkc', 'complete_pdf_text_and_widgets'}:
         import fitz

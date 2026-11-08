@@ -29,3 +29,7 @@ Tasks 11–20 and 22–30 use [workspace.py](workspace.py), [workspace_checks.py
 ## Form workspace
 
 `form_workspace.py` provides opt-in case reading, full PDF geometry/widget inspection and incremental PDF drafts through the same atomic bundle operation. `form_conditions.py` binds paired descriptions; `form_checks.py` privately verifies actual saved fields, correction stages, original structure and reread. Native Arabic appearances use the [retained DejaVu font](fonts/README.md). No PDF scripts are executed. Case files are explicitly fictional and separately hash-bound; authentic official source bytes remain unchanged. These tools are exposed only by the task-local form catalogs.
+
+## Case workspace
+
+`case_workspace.py` composes form drafting and interactive features for Tasks81–90. `browser_forms.py` edits observed native DOM controls from authentic retained HTML; the entire control set is visible, with no private answer mapping. Exports contain inert HTML and a derived field snapshot, bound to the original and saved HTML hashes. No government submission/backend is simulated. `case_checks.py` checks every PDF in a packet or the actual browser fields across stages. `case_conditions.py` binds equivalent bilingual catalogs. Finite clarification can supply explicitly fictional missing facts; only the declared handoff resets the native conversation while preserving actual files. `scripts/run_government_case_software.py` runs authored mocked controls; semantic/source review remains separate.

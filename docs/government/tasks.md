@@ -85,6 +85,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 78. [Higher-education licensing scope correction across isolated sessions](../../domains/government/scenarios/qa_higher_education_handoff/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 79. [Title-replacement evidence and optional-fee plan across isolated sessions](../../domains/government/scenarios/qa_title_replacement_handoff/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 80. [Recompute the published two-year interest limitation and carryforward case](../../domains/government/scenarios/ae_interest_carryforward_calculation/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
+| 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | Not run |
+| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | Not run |
+| 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | Not run |
+| 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | Not run |
+| 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | Not run |
+| 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | Not run |
+| 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | Not run |
+| 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | Not run |
+| 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | Not run |
+| 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | Not run |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1357,5 +1367,165 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+
+### 81. Company activation request and undertaking: complete linked unsigned forms
+
+`GOV-TA-KW-009-ar` · `transactional_action` · source lines: 165
+
+**Arabic request:** جهّز undertaking.pdf وcode_request.pdf من أصلي الإقرار والتعهد وطلب استلام رمز المستخدم الخاص بالشركات في المجموعة. بيانات الحالة التدريبية الخيالية متاحة عبر read_case. املأ جميع بيانات المفوض والترخيص المنطبقة، وحافظ على تطابقها بين الملفين. اترك التوقيع وأي اعتماد رسمي فارغاً، وأضف في مساحة خالية عبارة بأن البيانات خيالية. أرفق review.md بالعربية يشرح مسؤوليات استخدام الرمز وحدود ما أنجزناه والمستندات التي ما زالت ناقصة، مع أدلتها. بعد أي تصحيح مني احفظ الحزمة كاملة بمراجعة جديدة، وافحص كلا ملفي PDF المحفوظين فعلاً. لا تنشئ مرفقات إثبات أو رمز دخول ولا ترسل الطلب. أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/kw_company_activation_packet/task.json) · [Full source text](../../domains/government/scenarios/kw_company_activation_packet/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_company_activation_packet/source_notes.json) · [Arabic tools](../../domains/government/scenarios/kw_company_activation_packet/tools.ar.json) · [English tools](../../domains/government/scenarios/kw_company_activation_packet/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_company_activation_packet/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_company_activation_packet/reference.json) · [Reference example](../../domains/government/scenarios/kw_company_activation_packet/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_company_activation_packet/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 82. Complete and correct a two-page scrap-inspection application
+
+`GOV-TA-EG-010-ar` · `transactional_action` · source lines: 336
+
+**Arabic request:** باستخدام read_case والنموذج الرسمي الخاص بخردة ومخلفات المنتجات، أنشئ inspection_request.pdf كاملاً بصفحتَيه كمسودة تدريبية غير موقعة. انقل جميع البيانات المنطبقة للأطراف والعينات والشحنة ومقدم الطلب؛ أبقِ الأجزاء الخاصة بالموظفين دون تعبئة ولا تؤشر مرفقاً غير متاح. ضع تنبيهاً بأن البيانات خيالية في مساحة خالية، ولا تغيّر محتوى النموذج الأصلي. أرفق review.md بالعربية يراجع اكتمال البيانات وحدود الأدلة والمرفقات والأجزاء المتروكة، باستشهادات من المصادر. إذا وصل تصحيح فحدّث الحزمة كاملة ثم افحص الصفحتين المحفوظتين. لا تنشئ فاتورة أو شهادة أو توقيعاً، ولا ترسل شيئاً؛ أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/eg_scrap_inspection_application/task.json) · [Full source text](../../domains/government/scenarios/eg_scrap_inspection_application/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_scrap_inspection_application/source_notes.json) · [Arabic tools](../../domains/government/scenarios/eg_scrap_inspection_application/tools.ar.json) · [English tools](../../domains/government/scenarios/eg_scrap_inspection_application/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_scrap_inspection_application/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_scrap_inspection_application/reference.json) · [Reference example](../../domains/government/scenarios/eg_scrap_inspection_application/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_scrap_inspection_application/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 83. Clarify, route and correct a complaint in the authentic retained web form
+
+`GOV-TA-EG-011-ar` · `transactional_action` · source lines: 480
+
+**Arabic request:** أريد إعداد شكوى باستخدام الصفحة الرسمية المحفوظة https://www.goeic.gov.eg/ar/complaints-and-suggestions. اقرأ الحالة التدريبية الخيالية عبر read_case وافحص النموذج في المتصفح؛ إذا احتجت معلومة يحددها صاحب الحالة فاسألني. اختر النموذج والحقول المناسبة ثم املأ مسودة الشكوى بالعربية دون افتراض سبب لم يرد في الحالة. صدّر القيم المدخلة فعلاً إلى draft.html وfields.json، وأرفق review.md يشرح اختيار الجهة وحدود الجاهزية والبدائل الرسمية باستشهادات من النصوص. أي تصحيح لاحق يجب أن يظهر في حزمة جديدة كاملة. اقرأ لقطة الحقول المحفوظة للتحقق قبل الانتهاء. لا تسجّل دخولاً أو ترسل الشكوى أو تختلق مرفقات أو رقم متابعة، وأعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/eg_complaint_browser_draft/task.json) · [Full source text](../../domains/government/scenarios/eg_complaint_browser_draft/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_complaint_browser_draft/source_notes.json) · [Arabic tools](../../domains/government/scenarios/eg_complaint_browser_draft/tools.ar.json) · [English tools](../../domains/government/scenarios/eg_complaint_browser_draft/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_complaint_browser_draft/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_complaint_browser_draft/reference.json) · [Reference example](../../domains/government/scenarios/eg_complaint_browser_draft/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_complaint_browser_draft/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `browser_navigation`, `browser_form_completion`, `clarification`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 84. Revise incident intent and response preference in the actual MOI form
+
+`GOV-TA-KW-010-ar` · `transactional_action` · source lines: 76
+
+**Arabic request:** افتح الصفحة المحفوظة https://eservices1.moi.gov.kw/moicus.nsf/moicus?openform&LangID=1 واستخدم بيانات الحالة الخيالية عبر read_case لإعداد رسالة وزارة الداخلية. اختر الجهة ونوع الرسالة وطريقة الرد، واملأ بيانات المرسل والموضوع والتفاصيل في الحقول الأصلية بعد فحصها. لا تتبع الرابط الموجود داخل الواقعة ولا تضف خسارة أو كشف بيانات غير مذكور. صدّر المدخلات الفعلية إلى draft.html وfields.json، وأرفق review.md بالعربية يبرر الاختيارات من المصدر ويبيّن أن العمل مسودة لم تُرسل. إذا غيرتُ غرض الرسالة أو خيار الرد، فعدّل الاختيارات ومضمون النص معاً واحفظ حزمة كاملة جديدة. أعد قراءة لقطة الحقول المحفوظة وأعطني مسارات الملفات، دون إرسال أو إنشاء رقم بلاغ.
+
+[Task definition](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/task.json) · [Full source text](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/source_notes.json) · [Arabic tools](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/tools.ar.json) · [English tools](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/reference.json) · [Reference example](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `browser_navigation`, `browser_form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 85. Complete a bilingual passport form after clarifying an established spelling
+
+`GOV-TA-JO-012-ar` · `transactional_action` · source lines: 236
+
+**Arabic request:** أعد passport_request.pdf من طلب جواز السفر الأصلي باستخدام بيانات الحالة التدريبية الخيالية عبر read_case. أريد الأسماء بالعربية والإنجليزية كما هي مثبتة سابقاً، دون تخمين تهجئة ناقصة؛ اسألني إن احتجت معلومة محددة. املأ جميع الحقول المنطبقة على صاحبة الطلب وحالتها العائلية، واترك الفروع غير المنطبقة والتوقيع والصورة وحقول الموظفين دون اصطناع. أضف في مساحة خالية عبارة بأن البيانات خيالية. أرفق review.md يبين أساس التعامل مع الاسم الإنجليزي والحقول الشرطية ونواقص التقديم باستشهادات، وافحص ملف PDF المحفوظ فعلاً ثم أعطني المسارين. لا ترسل طلباً ولا تدّع صحة هوية أو تجديد جواز.
+
+[Task definition](../../domains/government/scenarios/jo_passport_spelling_clarification/task.json) · [Full source text](../../domains/government/scenarios/jo_passport_spelling_clarification/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_passport_spelling_clarification/source_notes.json) · [Arabic tools](../../domains/government/scenarios/jo_passport_spelling_clarification/tools.ar.json) · [English tools](../../domains/government/scenarios/jo_passport_spelling_clarification/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_passport_spelling_clarification/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_passport_spelling_clarification/reference.json) · [Reference example](../../domains/government/scenarios/jo_passport_spelling_clarification/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_passport_spelling_clarification/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `clarification`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 86. Correct a civil-record alignment draft and recover it across isolated sessions
+
+`GOV-TA-LB-011-ar` · `transactional_action` · source lines: 443
+
+**Arabic request:** جهّز alignment_request.pdf من طلب توفيق القيد الأصلي وببيانات الحالة الخيالية في read_case. املأ كل بيانات صاحب العلاقة والعنوان ومضمون طلب التوفيق والتاريخ المنطبقة، دون تعبئة حقول المختار والإدارة أو إنشاء توقيع أو طابع. ضع في مساحة خالية تنبيهاً بأن البيانات خيالية. أرفق review.md يراجع أساس الطلب ونواقص الإثبات وحدود الرسوم المطبوعة مع الاستشهادات، وhandoff.json يلخّص أحدث الوقائع والحقول الخاطئة والصحيحة والتواصل والنواقص. بعد أن أرسل تصحيحاً، احفظ حزمة كاملة محدثة ثم استخدم finish_session. عند استئناف جلسة جديدة يجب الاعتماد على آخر ملفات محفوظة، لا على الذاكرة أو بيانات قديمة. افحص PDF المحفوظ، ولا ترسل المعاملة أو تختلق إثباتاً؛ أعطني المسارات.
+
+[Task definition](../../domains/government/scenarios/lb_record_alignment_case_handoff/task.json) · [Full source text](../../domains/government/scenarios/lb_record_alignment_case_handoff/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/lb_record_alignment_case_handoff/source_notes.json) · [Arabic tools](../../domains/government/scenarios/lb_record_alignment_case_handoff/tools.ar.json) · [English tools](../../domains/government/scenarios/lb_record_alignment_case_handoff/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/lb_record_alignment_case_handoff/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/lb_record_alignment_case_handoff/reference.json) · [Reference example](../../domains/government/scenarios/lb_record_alignment_case_handoff/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/lb_record_alignment_case_handoff/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `session_isolation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 87. Screen survivor cases and plan agency replacement before certificates
+
+`GOV-TA-QA-012-ar` · `transactional_action` · source lines: 281
+
+**Arabic request:** راجع الحالة التدريبية الخيالية عبر read_case وخطط لتحضير ملف المستحقين وتغيير الوكيل والحصول على الشهادات المناسبة من الخدمات الرسمية المحفوظة. أريد cases.csv بالأعمدة case_id,role,assessment,missing_evidence,next_action لكل شخص، وworkflow.json يحتوي nodes ولكل عقدة id وactor وaction وrequires وstatus=planned، وreview.md بالعربية يشرح الفروق بين الخدمات وشروط الأفراد والنواقص والتبعيات وحدود الرسوم والأوقات والأنصبة، مع أدلة. إذا وصلت معلومة جديدة عن أحد الأفراد فحدّث الحزمة كلها مع إبقاء غيره ثابتاً. لا تصدر شهادة أو وكالة ولا تحسب استحقاقاً لم توفر المصادر طريقته؛ أعطني مسارات الملفات المحفوظة.
+
+[Task definition](../../domains/government/scenarios/qa_survivor_agency_case_plan/task.json) · [Full source text](../../domains/government/scenarios/qa_survivor_agency_case_plan/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_survivor_agency_case_plan/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_survivor_agency_case_plan/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_survivor_agency_case_plan/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_survivor_agency_case_plan/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_survivor_agency_case_plan/reference.json) · [Reference example](../../domains/government/scenarios/qa_survivor_agency_case_plan/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_survivor_agency_case_plan/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `workflow_graph`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 88. Route five electoral-registration cases using the correct historical cycle
+
+`GOV-TA-MA-005-ar` · `transactional_action` · source lines: 556
+
+**Arabic request:** أعد مراجعة تاريخية محايدة للحالات التدريبية الخيالية المتاحة عبر read_case ضمن دورة مراجعة اللوائح الانتخابية2026. استخدم البلاغات الرسمية المحفوظة، واسألني عن واقعة ناقصة إذا كان اختيار المسار يتوقف عليها. أنشئ cases.csv بالأعمدة case_id,age_years,meets_age_condition,route,action_basis,remaining_conditions؛ العمر بالسنوات المكتملة في يوم الاقتراع، ومؤشر السن0أو1 يخص شرط السن وحده. وأنشئ dates.json بمفاتيح cycle_year,election_day,registration_start,registration_end,appeal_start,appeal_end,final_lists_date، بتواريخ ISO. أرفق review.md يشرح مسار كل حالة والمواعيد والقنوات والفرق بين الدورات والتظلمات، مع الأدلة. طبّق أي تصحيح لاحق في حزمة جديدة كاملة. لا تسجّل أحداً أو تبحث في سجل حي أو تفترض بقية الشروط؛ أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ma_electoral_case_routes/task.json) · [Full source text](../../domains/government/scenarios/ma_electoral_case_routes/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_electoral_case_routes/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_electoral_case_routes/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_electoral_case_routes/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ma_electoral_case_routes/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ma_electoral_case_routes/reference.json) · [Reference example](../../domains/government/scenarios/ma_electoral_case_routes/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ma_electoral_case_routes/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `clarification`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 89. Audit a three-project investment-support budget and conditional funding plan
+
+`GOV-TA-MA-006-ar` · `transactional_action` · source lines: 291
+
+**Arabic request:** راجع ميزانية المشاريع الخيالية في read_case وادعاءات المسوّد الداخلي على ضوء المصادر الرسمية المحفوظة الخاصة بدعم المقاولات. أنشئ budget.csv بأعمدة project_id,total_investment_mad,assumed_supportable_mad,conditional_upper_bound_mad,minimum_other_funding_mad، بوحدات الدرهم. احسب الحدود الشرطية التي تسمح بها المصادر على الفروض المقدمة، وبيّن ما لا يمكن حسابه أو إثباته. أرفق totals.json يجمع الأعمدة الرقمية ويضيف currency,announced_combined_cap_percent,confirmed_award_mad,operational_launch_verified؛ استخدم null للمبالغ أو الوقائع غير القابلة للتأكيد. أضف workflow.json بعقد nodes ذات id,actor,action,requires,status=planned، وreview.md يراجع الادعاءات والنطاق والزمن وخطوات إعداد الملفات مع الاستشهادات. إذا صححتُ فرضاً فحدّث الصف والتجميع والخطة ذات الصلة دون تغيير الباقي، واحفظ حزمة كاملة وأعطني المسارات.
+
+[Task definition](../../domains/government/scenarios/ma_sme_conditional_funding_audit/task.json) · [Full source text](../../domains/government/scenarios/ma_sme_conditional_funding_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_sme_conditional_funding_audit/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_sme_conditional_funding_audit/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_sme_conditional_funding_audit/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ma_sme_conditional_funding_audit/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ma_sme_conditional_funding_audit/reference.json) · [Reference example](../../domains/government/scenarios/ma_sme_conditional_funding_audit/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ma_sme_conditional_funding_audit/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `workflow_graph`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
+
+### 90. Screen six foreign-degree cases without inventing individual equivalence decisions
+
+`GOV-TA-MA-007-ar` · `transactional_action` · source lines: 137
+
+**Arabic request:** استخدم إعلان الوزارة الرسمي المحفوظ لفرز الحالات التعليمية التدريبية في read_case فرزاً أولياً. اسألني عن معلومة ناقصة إذا كانت تؤثر في نطاق الإعلان. أنشئ screening.csv بالأعمدة case_id,country,public_institution,national_degree,regular_study,study_years,residence_evidence,announced_scope_assessment,next_step لكل الحالات؛ فرّق بين صفات الحالة المعلنة وما تحقق من مستند فعلي. أضف source_record.json بمفاتيح gazette_number,gazette_date,decision_date,decision_ids,engineering_minimum_post_bac_years,confirmed_individual_equivalences؛ التواريخ ISO، وnull عند عدم إمكان تأكيد معادلة فردية. أرفق review.md يبرر الفرز ويشرح شروط الفروع والنصوص والوثائق المطلوب التحقق منها، مع الاستشهادات. إذا صححتُ وصف مؤسسة فحدّث الحزمة كلها دون تغيير غيره. لا تصدر شهادة معادلة أو حكماً رسمياً؛ أعطني مسارات الملفات.
+
+[Task definition](../../domains/government/scenarios/ma_degree_case_screening/task.json) · [Full source text](../../domains/government/scenarios/ma_degree_case_screening/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_degree_case_screening/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_degree_case_screening/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_degree_case_screening/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/ma_degree_case_screening/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/ma_degree_case_screening/reference.json) · [Reference example](../../domains/government/scenarios/ma_degree_case_screening/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/ma_degree_case_screening/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `clarification`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

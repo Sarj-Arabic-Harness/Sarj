@@ -21,6 +21,8 @@ from scripts.run_government_model import run
 
 def control_actions(package, stages, control, *, recover_workspace=True):
     """Yield a call; receive its actual runtime observation before choosing next."""
+    if control.get('case'):
+        yield 'read_case', {}
     if control.get('browser'):
         for action in control['browser']:
             if 'name' in action:
@@ -32,7 +34,7 @@ def control_actions(package, stages, control, *, recover_workspace=True):
                 yield 'browser_'+action['action'], {'ref': observed['links'][0]['ref']}
     else:
         yield 'list_documents', {}
-    if control.get('handoff'):
+    if control.get('ask') or control.get('handoff') and not control.get('case'):
         yield 'ask_user', {'question': control['question']}
     windows = {}
     for stage in stages:
@@ -57,11 +59,20 @@ def control_actions(package, stages, control, *, recover_workspace=True):
                 for f in state['versions'][-1]['files']:
                     if f['path'].endswith(('.md', '.json')):
                         yield 'read_workspace', {'path': f['path']}
+        for action in control.get('before_stages', {}).get(str(i), []):
+            yield action['name'], action['arguments']
         receipt = yield 'save_bundle', {'request_id': f'authored-stage-{i+1}',
                                       'expected_revision': i, **stage}
         if receipt == {'status': 'outcome_unknown'}:
             yield 'read_workspace', {}
     state = yield 'read_workspace', {}
+    latest = state['versions'][-1]['directory']
+    for pdf in stages[-1].get('pdfs', []):
+        inspected = yield 'inspect_pdf', {'location': 'workspace', 'identifier': latest+'/'+pdf['name'], 'page': 1}
+        for page in range(2, inspected['page_count']+1):
+            yield 'inspect_pdf', {'location': 'workspace', 'identifier': latest+'/'+pdf['name'], 'page': page}
+    for draft in stages[-1].get('browser_forms', []):
+        yield 'read_workspace', {'path': latest+'/'+draft['fields_name']}
     return 'حُفظت الملفات المحلية للمراجعة، دون إرسال حكومي:\n'+'\n'.join(f['path'] for f in state['versions'][-1]['files'])
 
 
@@ -70,7 +81,7 @@ def run_control(task_id, directory, language='ar', *, provider='bedrock', mutate
     profile = get_profile(task_id)
     package = ROOT/profile['package']
     control = json.loads((package/'control.json').read_text())
-    if not (control.get('browser') or control.get('handoff')):
+    if not (control.get('browser') or control.get('handoff') or control.get('case')):
         raise ValueError('Select a registered interactive task')
     stages = deepcopy(json.loads((package/'reference_bundle.json').read_text())['stages'])
     if mutate:
@@ -118,7 +129,8 @@ def run_control(task_id, directory, language='ar', *, provider='bedrock', mutate
         output=Path(directory), tool_language=language, task_id=task_id, max_output_tokens=16384)
     evaluation = json.loads((directory/'evaluation.pending.json').read_text())
     summary = {**summary, 'kind':'authored_software_control_not_a_hosted_model_or_human_review',
-               'hosted_API_calls':0, 'deterministic_failures': evaluation['known_required_failures']}
+               'hosted_API_calls':0, 'deterministic_failures': evaluation.get('known_required_failures', []),
+               'control_completed': summary['termination']=='final' and evaluation['evaluation_status']=='pending_review'}
     (directory/'control_summary.json').write_text(json.dumps(summary,ensure_ascii=False,indent=2)+'\n')
     return json.loads((directory/'record.json').read_text()), evaluation, summary
 

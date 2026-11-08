@@ -1,6 +1,6 @@
 # Government construction batch
 
-The current [task catalog](tasks.md) contains76 executable development drafts on `government-domain`. [Batch08](batch08.md) implements Tasks74–80 and keeps form slots71–73 unregistered pending legitimate complete case inputs. Task21 remains deferred; Task30 Arabic API validation remains separately deferred. Split allocation and human source/Arabic/semantic review remain pending. The original ten-task selection table below is historical; current capability counts are in the [coverage audit](coverage_matrix.md).
+The current [task catalog](tasks.md) contains89 executable development drafts on `government-domain`. [Batch09](batch09.md) implements Tasks81–90; all Tasks71–80 are also implemented. Task21 remains deferred; Task30 Arabic API validation remains separately deferred. Split allocation and human source/Arabic/semantic review remain pending. The original ten-task selection table below is historical; current capability counts are in the [coverage audit](coverage_matrix.md).
 
 | Task | Selection rationale | Capability boundary |
 |---|---|---|
@@ -17,7 +17,7 @@ The current [task catalog](tasks.md) contains76 executable development drafts on
 
 The [structured decisions](construction_batch.json) retain dated selections, source IDs, reuse patterns and original reserve decisions. The [candidate shortlist](candidate_shortlist.md) is research material, not additional implemented tasks. The [coverage matrix](coverage_matrix.md) identifies missing families/capabilities.
 
-For each future task, establish real official resources, a natural Arabic request, an observable outcome, private evidence-backed acceptance criteria, full-document tools, source and runtime checks, valid alternative solutions and meaningful negative controls. Do not substitute a fictional applicant, API, document or rule for unavailable evidence.
+For each future task, establish real official resources, a natural Arabic request, an observable outcome, private evidence-backed acceptance criteria, full-document tools, source and runtime checks, valid alternative solutions and meaningful negative controls. Clearly labelled fictional case facts are authorized; do not substitute them for missing official forms, rules or source evidence, and never represent them as real applicant records.
 
 Freeze task/source/tool/evaluator inputs before any model experiment. Retain all attempts and distinguish software controls, actual model outputs and human reviews. Variants sharing a procedure, source lineage or solution template belong in a common split group. A failed model attempt is not by itself evidence that a task is invalid.
 
