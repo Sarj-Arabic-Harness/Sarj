@@ -43,7 +43,7 @@ The 13 graph tasks measure planning artifacts, not live cross-agency execution. 
 | QA | 11 | 8 | 16 |
 | SA | 9 | 8 | 16 |
 
-Country breadth does not remove common-source, authority or workflow-template dependence. Morocco and Kuwait remain below the conditional floor. Selection still requires real sources and legitimate inputs; no national procedure should be inferred from another country.
+Country breadth does not remove common-source, authority or workflow-template dependence. Countries below the conditional floor: MA. Selection still requires authentic government sources and legitimate, explicitly identified case inputs; no national procedure should be inferred from another country.
 
 ## Source and procedure dependence
 

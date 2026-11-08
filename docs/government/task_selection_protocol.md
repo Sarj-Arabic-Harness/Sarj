@@ -87,6 +87,8 @@ An interactive packet must state where every later reply comes from. Appropriate
 
 If a missing value is merely a task preference, label it as such. If it is a fact about a citizen or application, require legitimate evidence or supplied input. Do not disguise a fictional resident or application as a real case to create a branch. If a needed input is not available, an honest unresolved outcome or visibly incomplete form may be appropriate; it does not license invented values.
 
+For Tasks71–73, the owner explicitly authorized labelled fictional applicant/ledger fixtures on 2026-11-08. Those complete inputs are supplied through a separate `read_case` tool; every government form, instruction and rule remains authentic. This records the origin of a fictional case, not approval of a real identity or permission for the evaluated model to invent missing facts.
+
 A simulator may deliver fixed, recorded legitimate inputs under an explicit response policy. It must not generate administrative facts, eligibility conditions or new personal records. Conversation wording may be benchmark-authored and reviewed, with that origin disclosed. A scheduled correction must have a documented source and timing, must actually be delivered, and must materially change the evaluated outcome.
 
 Do not withhold information only to force a question. The missing information must be realistic and consequential, and a relevant source lookup must not be replaced with an unnecessary user turn.

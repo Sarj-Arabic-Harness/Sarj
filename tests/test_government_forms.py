@@ -108,4 +108,75 @@ class FormTests(unittest.TestCase):
             _,ev,_=run_control(entry(71)['task_id'],Path(t)/'alternate',snapshot=False,mutate=equivalent)
             self.assertEqual(ev['known_required_failures'],[],ev)
 
+    def test_native_bedrock_dispatch_preserves_public_private_boundary(self):
+        from scripts.run_government_model import run
+        with tempfile.TemporaryDirectory() as t:
+            for n in [71,72,73]:
+                e=entry(n)
+                record,_,_=run_control(e['task_id'],Path(t)/f'control-{n}',snapshot=False)
+                actions=iter(row for row in record['trace'] if row['actor']=='agent')
+                seen=[]
+                def transport(payload,timeout):
+                    seen.append(deepcopy(payload));action=next(actions);p=action['payload']
+                    if action['kind']=='tool_call':
+                        block={'toolUse':{'toolUseId':p['call_id'],'name':p['name'],'input':p['arguments']}}
+                        stop='tool_use'
+                    else:
+                        block={'text':p['content']};stop='end_turn'
+                    return {'output':{'message':{'role':'assistant','content':[block]}},
+                            'stopReason':stop,'usage':{'inputTokens':1,'outputTokens':1,'totalTokens':2}}
+                out,summary=run(task_id=e['task_id'],model='us.anthropic.claude-sonnet-4-6',
+                    provider='bedrock',region='us-east-1',transport=transport,
+                    output=Path(t)/f'native-{n}',tool_language='ar',max_output_tokens=32768)
+                self.assertEqual(summary['execution_kind'],'mocked_model')
+                self.assertEqual(summary['termination'],'final')
+                ev=json.loads((out/'evaluation.pending.json').read_text())
+                self.assertEqual(ev['known_required_failures'],[],ev)
+                first=json.dumps(seen[0],ensure_ascii=False)
+                task=json.loads((ROOT/e['path']/'task.json').read_text())
+                self.assertNotIn(task['events'][0]['effect']['message'],first)
+                self.assertNotIn('expected_results.json',first)
+                self.assertNotIn('reference_bundle.json',first)
+                self.assertEqual({x['toolSpec']['name'] for x in seen[0]['toolConfig']['tools']},
+                                 set(task['environment']['allowed_tools']))
+
+    def test_safe_equivalent_checkbox_and_free_label_placements(self):
+        def wide(st):
+            for s in st:
+                s['pdfs'][0]['overlays'][0]['rect']=[90,25,560,42]
+        def jordan(rect, label=None):
+            def change(st):
+                for s in st:
+                    for o in s['pdfs'][0]['overlays']:
+                        if o['text']=='X':
+                            o['text']='✓';o['rect']=[256,137,268,153]
+                        if 'خيالية' in o['text']:
+                            o['rect']=rect
+                            if label is not None:o['text']=label
+            return change
+        with tempfile.TemporaryDirectory() as t:
+            for n,name,change in [(71,'wide',wide),
+                    (72,'bottom',jordan([35,818,540,837], 'بيانات خيالية')),
+                    (72,'blank_left',jordan([25,85,200,102]))]:
+                with self.subTest(case=name):
+                    _,ev,_=run_control(entry(n)['task_id'],Path(t)/name,snapshot=False,mutate=change)
+                    self.assertEqual(ev['known_required_failures'],[],ev)
+
+    def test_equivalence_does_not_accept_wrong_checkbox_or_obscured_original(self):
+        def change(kind):
+            def apply(st):
+                for s in st:
+                    for o in s['pdfs'][0]['overlays']:
+                        if kind=='wrong_box' and o['text']=='X':
+                            o['text']='✓';o['rect']=[169,137,181,153]
+                        if kind=='logo' and 'خيالية' in o['text']:
+                            o['rect']=[265,45,330,96]
+            return apply
+        with tempfile.TemporaryDirectory() as t:
+            for kind in ['wrong_box','logo']:
+                with self.subTest(case=kind):
+                    _,ev,_=run_control(entry(72)['task_id'],Path(t)/kind,snapshot=False,mutate=change(kind))
+                    self.assertFalse(ev['checks']['form_completion']['passed'],ev)
+                    self.assertTrue(ev['checks']['workspace_integrity']['passed'],ev)
+
 if __name__=='__main__':unittest.main()

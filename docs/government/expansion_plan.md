@@ -1,6 +1,6 @@
 # Government benchmark construction and evaluation plan
 
-**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The 69 current packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
+**Decision: build a source-qualified, varied 100-task benchmark, then use controlled evaluations to design the Arabic harness.** This is the construction method and selection policy. It does not claim that 100 eligible tasks, applicant records or completed human reviews already exist. The 79 registered packages remain development material, including Task 1 as a baseline; the target is one baseline plus 99 complex tasks, subject to review.
 
 This revision replaces the fixed six-country/archetype quotas from [the earlier allocation](https://github.com/Sarj-Arabic-Harness/Sarj/blob/c3f14ea/docs/government/expansion_plan.md). Their specificity exceeded the source evidence. It builds on the [initial ten-task research audit](expansion_research/README.md), [Tasks 11–20](batch02.md), existing reuse work, and pinned WorkArena, WebArena and tau2 evaluator code. **The 5 November [Qatar/Kuwait retry](qa_kw_source_audit/README.md) retrieved actual procedure cards and PDFs after the environment update. Candidate qualification and review remain pending; some endpoints still return errors.**
 
@@ -8,9 +8,9 @@ The [structured plan](expansion_plan.json) owns numerical goals, research priori
 
 ## Current capability audit and revised next batch
 
-The [69-task capability audit](coverage_matrix.md) is now the source for implemented capability counts. It finds no complete application draft, browser interaction, agent-initiated clarification protocol or cross-session handoff in the reviewed contracts. Twenty tasks deliver scheduled corrections, thirteen check workflow graphs, and seven inject the same lost-acknowledgement mechanism. The eight registered O3 labels describe heterogeneous source/template/artifact reviews; they do not establish eight applicant-dossier tasks. The output tables below retain registered labels for historical consistency and must not be read as verified capability coverage.
+The [current capability audit](coverage_matrix.md) covers 79 registered packages. Batch08 implements two complete applicant PDF drafts and one supplied-ledger workbook, two retained-page browser tasks, two finite agent-initiated clarification protocols and two cross-session handoffs. These are executable demands, not human admission decisions. No real applicant-dossier task or complete browser-form interaction is established; registered O3 labels include published demonstrations and template/prior-artifact reviews.
 
-The [revised next-batch gates](next_capability_batch.md) reserve three complete-form tasks, two genuine case-review tasks, two browser tasks, two preparation/handoff tasks and one numerical rule-application task. These are source- and runtime-gated research slots. They supersede the older research-slot ordering for the next batch, without claiming the missing resources or capabilities exist. No Tasks 71–80 are created by this revision.
+The [next-batch gates](next_capability_batch.md) retain the prospective selection rationale; [Batch08](batch08.md) records the implemented outcomes and limitations. Tasks71–73 became possible after the owner's explicit authorization of separately labelled fictional applicant/ledger inputs, while every government form, instruction and rule remains authentic. The task and source-family diversity gates still apply.
 
 ## 1. What we are trying to measure
 
@@ -32,13 +32,13 @@ The sourcing slate is **Lebanon, Jordan, Egypt, Saudi Arabia, UAE, Morocco, Qata
 | Country | Registered packages | Conditional floor | Concentration ceiling | Source status |
 | --- | --- | --- | --- | --- |
 | Lebanon | 10 | 8 | 16 | Retained sources; new selection and human review pending |
-| Jordan | 9 | 8 | 16 | Retained sources; new selection and human review pending |
-| Egypt | 8 | 8 | 16 | Retained sources; new selection and human review pending |
-| Saudi Arabia | 8 | 8 | 16 | Retained sources; new selection and human review pending |
-| UAE | 13 | 8 | 16 | Retained sources; new selection and human review pending |
+| Jordan | 11 | 8 | 16 | Retained sources; new selection and human review pending |
+| Egypt | 9 | 8 | 16 | Retained sources; new selection and human review pending |
+| Saudi Arabia | 9 | 8 | 16 | Retained sources; new selection and human review pending |
+| UAE | 16 | 8 | 16 | Retained sources; new selection and human review pending |
 | Morocco | 5 | 8 | 16 | Retained sources; new selection and human review pending |
-| Qatar | 9 | 8 | 16 | Retained sources; new selection and human review pending |
-| Kuwait | 7 | 8 | 16 | Retained sources; new selection and human review pending |
+| Qatar | 11 | 8 | 16 | Retained sources; new selection and human review pending |
+| Kuwait | 8 | 8 | 16 | Retained sources; new selection and human review pending |
 <!-- countries:end -->
 
 Use a **conditional floor of eight qualified tasks per country**, then select the remaining 36 by evidence quality and uncovered needs, with a **concentration ceiling of 16 per country**. Eight is a practical coverage floor, not a power calculation; the ceiling prevents one easy-to-source jurisdiction from dominating. Seek at least three deliverable types and three distinct authority/procedure clusters per country. Neither rule forces every country/service/deliverable combination to exist.
@@ -52,12 +52,12 @@ Assign one primary deliverable per task. The preferred counts sum to 100; bands 
 <!-- outputs:start -->
 | Primary deliverable | Preferred count | Selection band | Registered |
 | --- | --- | --- | --- |
-| O1: Supported advice or guide | 18 | 15–20 | 15 |
-| O2: Completed official-form draft | 18 | 15–20 | 0 |
-| O3: Application or dossier review/correction | 18 | 15–20 | 8 |
-| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 33 |
-| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 13 |
-| **Total preferred / registered** | 100 | Bands are selection goals | 69 |
+| O1: Supported advice or guide | 18 | 15–20 | 17 |
+| O2: Completed official-form draft | 18 | 15–20 | 3 |
+| O3: Application or dossier review/correction | 18 | 15–20 | 10 |
+| O4: Preparation bundle or dependency artifact | 32 | 25–35 | 35 |
+| O5: Reproducible calculation or numerical audit | 14 | 10–15 | 14 |
+| **Total preferred / registered** | 100 | Bands are selection goals | 79 |
 <!-- outputs:end -->
 
 Advice remains useful but is capped so the benchmark cannot again become mostly guide writing. Forms and dossier review receive explicit space because they add document extraction, conditional field handling and verification. Preparation bundles receive the largest share because they can combine real forms, attachments and dependencies without official submission. Numerical work remains a separate, substantial stratum; distinguish rule application from source-answer-visible auditing and seek at least eight legitimate rule-application cases.
@@ -68,14 +68,14 @@ Civil registration and municipal services remain initial priorities. Also source
 
 ## 4. Form filling and dossier review: the data and execution contract
 
-These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. No fully sourced completed-form task is established by the 76 registered packages. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
+These are explicit benchmark activities, but **a blank official form plus instructions does not supply the applicant facts needed to complete it**. Tasks71–73 now implement complete local drafts using original forms and fully specified, explicitly fictional inputs authorized by the owner; they do not establish official acceptance or human-verified legal correctness. The retained Jordan birth form, Lebanese identity forms and newly retrieved Kuwaiti residency form make this concrete: they include personal data, signatures and official-use sections. The second batch retained an actual Egyptian payroll workbook, but its missing/invalid case inputs prevent claiming a fully completed payroll application; Task 11 explicitly evaluates partial transfer and gap identification.
 
 For each candidate distinguish four origins:
 
 | Input | Acceptable origin | Treatment |
 |---|---|---|
 | Procedure, rule, fee, form and document requirements | Actual official publication with retained bytes, version/scope and readable content | Preserve original meaning/language; review extraction and effective-date claims. |
-| Applicant/company/case facts | Legitimately supplied real records, permitted public non-sensitive records, or official published example data | Record provenance and suitability for benchmark use. Do not invent names, salaries, IDs, dates, statuses or approvals. |
+| Applicant/company/case facts | Legitimately supplied records, permitted public non-sensitive records, official published examples; for Tasks71–73, explicitly authorized and labelled fictional fixtures | Record provenance and suitability. Keep fictional fixtures separate from official sources and real-person claims. The agent may not invent missing inputs or approvals. |
 | Request wording and choices | Authored natural Arabic instructions and legitimate task-level scope/output choices | Label as authored, not an official source or claim about an actual person's status. |
 | Local drafts, notes and failures | Actual generated workspace artifacts and declared local runtime behavior | Record who/what created them and actual state. Never portray them as government records or outages. |
 

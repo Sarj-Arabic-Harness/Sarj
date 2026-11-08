@@ -1212,7 +1212,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
 
 ### 72. Fill and correct the original Jordan family-book replacement PDF
 
@@ -1228,7 +1228,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
 
 ### 73. Prepare and correct a complete fictional payroll ledger in the authentic 2026 workbook
 
@@ -1244,7 +1244,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
 
 ### 74. Audit the FTA published expense case and its internal consistency
 

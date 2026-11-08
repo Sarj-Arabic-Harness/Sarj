@@ -13,6 +13,48 @@ def normalized(value):
     return ''.join(unicodedata.normalize('NFKC', value).split())
 
 
+def overlay_ink(overlay):
+    """Pixels of the actual shaped text, not unused layout-rectangle space.
+
+    Replay verifies the saved PDF bytes. Re-render its literal overlay using
+    the same font/HTML engine solely to measure ink; no model feedback is used.
+    Coordinates are PDF points at two samples per point.
+    """
+    import fitz
+    from .form_workspace import _html
+    rect = fitz.Rect(overlay['rect'])
+    with fitz.open() as doc:
+        page = doc.new_page(width=rect.width, height=rect.height)
+        markup, css = _html(overlay['text'], overlay['align'], overlay['font_size'])
+        page.insert_htmlbox(page.rect, markup, css=css, scale_low=1,
+            archive=fitz.Archive(str(Path(__file__).parent/'fonts')))
+        pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), colorspace=fitz.csGRAY, alpha=False)
+        return [(rect.x0 + (i % pix.width + .5)/2,
+                 rect.y0 + (i // pix.width + .5)/2)
+                for i, value in enumerate(pix.samples) if value < 200]
+
+
+def ink_is_blank(page, points):
+    """A free-position training label may only add ink over blank source pixels.
+
+    Check actual original raster content, including logos and lines; transparent
+    margins of image/layout boxes do not count as printed government content.
+    This is an overlap guard, not a human visual-readability judgement.
+    """
+    import fitz
+    pix = page.get_pixmap(matrix=fitz.Matrix(2, 2), colorspace=fitz.csGRAY,
+                         alpha=False, annots=False)
+    samples = pix.samples
+    return bool(points) and all(0 <= int(x*2) < pix.width and
+        0 <= int(y*2) < pix.height and samples[int(y*2)*pix.width+int(x*2)] >= 230
+        for x, y in points)
+
+
+def matches_words(text, groups):
+    return all(any(normalized(word) in normalized(text) for word in group)
+               for group in groups)
+
+
 class FormChecks(Checks):
     def form_completion(self, record, check):
         import fitz
@@ -44,21 +86,32 @@ class FormChecks(Checks):
                             aliases = stage.get('widget_aliases', {}).get(key, [value])
                             if actual not in aliases or widget.field_name != prior[key].field_name:
                                 bad.append('Wrong/missing PDF field '+key)
+                        draft = next(p for p in version['arguments']['pdfs'] if p['name'] == stage['name'])
+                        measured = [(o, overlay_ink(o)) for o in draft['overlays']]
+                        blank_labels = set()
                         for item in stage.get('regions', []):
-                            text = after[item['page']-1].get_textbox(fitz.Rect(item['rect']))
-                            alternatives = item.get('alternatives', [item.get('text', '')])
                             groups = item.get('word_groups')
-                            matched = (all(any(normalized(word) in normalized(text) for word in group) for group in groups)
-                                       if groups else any(normalized(value) in normalized(text) for value in alternatives))
+                            if item.get('blank_label'):
+                                found = [i for i, (o, ink) in enumerate(measured)
+                                         if o['page'] == item['page'] and matches_words(o['text'], groups)
+                                         and ink_is_blank(before[o['page']-1], ink)]
+                                blank_labels.update(found)
+                                matched = bool(found)
+                            else:
+                                text = after[item['page']-1].get_textbox(fitz.Rect(item['rect']))
+                                alternatives = item.get('alternatives', [item.get('text', '')])
+                                matched = (matches_words(text, groups) if groups else
+                                           any(normalized(value) in normalized(text) for value in alternatives))
                             if not matched:
                                 bad.append('Missing text in correct form area: '+item.get('text', 'training label'))
-                        # All overlays must lie in applicant areas. This checks
-                        # actual replay-bound writes, not claimed mapping text.
-                        draft = next(p for p in version['arguments']['pdfs'] if p['name'] == stage['name'])
-                        for overlay in draft['overlays']:
-                            if not any(zone['page'] == overlay['page'] and
-                                       fitz.Rect(zone['rect']).contains(fitz.Rect(overlay['rect']))
-                                       for zone in gold['allowed_overlay_regions']):
+                        # Layout boxes may extend over unedited areas; only
+                        # actual rendered ink may touch applicant regions. A
+                        # free-position label additionally needs blank pixels.
+                        for i, (overlay, ink) in enumerate(measured):
+                            zones = [fitz.Rect(z['rect']) for z in gold['allowed_overlay_regions']
+                                     if z['page'] == overlay['page']]
+                            if i not in blank_labels and not all(
+                                    any(zone.contains(fitz.Point(x, y)) for zone in zones) for x, y in ink):
                                 bad.append('Overlay touches a non-applicant area')
                 else:
                     with ZipFile(BytesIO(original)) as a, ZipFile(BytesIO(raw)) as b:
