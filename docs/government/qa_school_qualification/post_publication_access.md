@@ -1,5 +1,7 @@
 # Task 21: access after environment publication
 
+**Reopened on2026-11-08:** [Task21 is implemented](../../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) as a bounded inventory/preparation audit using complete retained service cards and explicitly fictional cases. [Fresh probes](reopened_access.json) still show ministry/legal-portal failures. The package does not claim a complete licensing workflow. Earlier deferral instructions and20-task counts below are historical, not current status.
+
 **Current status (2026-11-06): Task 21 is deferred at the user’s request. Continue with [Tasks 22–30](../batch03.md); the access findings below remain historical evidence.**
 
 **The environment update is applied. Task 21 remains active, but no new legal text was obtained.** The running environment and executor policy both include `almeezan.qa` and `www.almeezan.qa`. The earlier request to publish those additions is satisfied; another publication of the same settings is not the missing step.

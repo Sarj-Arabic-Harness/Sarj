@@ -1,5 +1,7 @@
 # Task 21: active source-resolution work
 
+**Reopened on2026-11-08:** [Task21 is implemented](../../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) as a bounded inventory/preparation audit using complete retained service cards and explicitly fictional cases. [Fresh probes](reopened_access.json) still show ministry/legal-portal failures. The package does not claim a complete licensing workflow. Earlier deferral instructions and20-task counts below are historical, not current status.
+
 **Later update:** the saved network additions have been published and are enforced. The [post-publication check](post_publication_access.md) records continuing website security/TLS failures and the next source-collection step. The draft status below is the historical result from this resolution attempt, not a request to publish the same settings again.
 
 **Task 21 remains the active candidate: Qatar private-school expansion and annexation preparation.** The user instructed us to resolve it before moving to Kuwait or any later task. Number 21 is reserved; there are still 20 registered executable development packages. Task 21 is not yet registered, implemented or admission-reviewed.

@@ -6,8 +6,7 @@ and task-index consistency. Their construction review is documented
 [here](../docs/government/review_10_tasks.md); tests do not provide human ratings.
 
 Run `python3 -m unittest discover -s tests -v` from the repository root.
-Only the Python standard library is required. Tests make no model, network,
-payment, inquiry or other production calls.
+The original core tests use the Python standard library. The complete government suite also needs the pinned dependencies in `configs/government-workspace-requirements.txt` and Chromium for retained-page tests. Tests make no hosted-model, government-network, payment, inquiry or other production calls.
 
 Government citation tests exercise complete retained document access, arbitrary
 observed page/line ranges, combined search/read windows, citation chronology and
@@ -90,3 +89,5 @@ see [recorded extension validation](../docs/interpreter_extension.json).
 `test_government_forms.py` verifies both tool languages for Tasks71–73, actual Arabic PDF appearance/extraction and deterministic bytes, original-form preservation, atomic rejection/idempotent saves, private-path isolation, and negative controls for missing/wrong-position fields, stale corrections, lost identifier zeros and wrong numeric types. It also tests scripted native Bedrock dispatch and the public/private input boundary, accepts equivalent checkbox marks and safe free-position labels, and rejects wrong-box or obscured-original overlays. These are authored software controls, not live API or human semantic grades.
 
 `test_government_case_files.py` covers Tasks91–100: isolated and tamper-checked fictional inputs; bounded exact Decimal arithmetic; native checkbox appearances; full-page OCR/original bindings; missing case-file reads; cross-person identity swaps; incorrect ledger classifications/dilution; stale corrections after session handoff; and equivalent bilingual field placements. Software controls do not replace human source, semantic or layout review. Run with `python -m unittest tests.test_government_case_files tests.test_government_forms tests.test_government_cases`.
+
+`test_government_school_dossier.py` covers Task21’s paired controls, cross-campus/date correction, unknown-versus-zero fee distinction, wrong-document substitution, missing inventory rows and equivalent status ordering. These remain software controls with human review pending.

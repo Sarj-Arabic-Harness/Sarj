@@ -1,6 +1,6 @@
 # Government benchmark
 
-Executable Arabic development tasks cover Lebanon, Egypt, the UAE, Jordan,
+One hundred executable Arabic development tasks cover Lebanon, Egypt, the UAE, Jordan,
 Saudi Arabia, Morocco, Qatar and Kuwait. They use actual retained official
 documents and local read-only retrieval or preparation tools. Human source/Arabic review, model
 semantic grading and benchmark admission remain pending.

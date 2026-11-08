@@ -61,3 +61,5 @@ Reviewer:
 A second LLM may provide advisory analysis. Keep its identity and comments separate; do not mark `review_kind=human` unless an actual person has made and accepted those judgments.
 
 Apply completed reviews using the task’s linked grader from its exact frozen checkout, original manifest and actual artifact tree. Write a new evaluation file. The [archive guide](review_archive.md) explains preservation and earlier experiments; [review_register.json](review_register.json) records task/source approval separately.
+
+For the completed deferred slots, start with [Task21 paired outputs and Task30 Arabic follow-up](completion_live_pilot.md). Task21 has a separate documented evaluator-equivalence correction; use the corrected evaluation alongside the original record and blank digest-bound review. For file/provenance locations, see [resources and environment](resources_and_environment.md). Main-branch adapter integration is described separately in [the handoff plan](main_integration_plan.md).

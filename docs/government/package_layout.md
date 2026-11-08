@@ -11,10 +11,11 @@ increase the task count.
 | Shared minimal evidence instruction | `policy.md` | Public Arabic citation/output contract, not the reference solution. |
 | Tool interface | Task-local catalogs or shared `workspace_tools.json` / `workspace_tools.ar.json`, plus local `conditions.json` | Public names/arguments/results/errors; equivalent documentation languages. |
 | Tool implementation and condition binding | `tools.py`, `conditions.py` | Execute only the documented local operations. Shared validation avoids copied infrastructure. |
-| Initial local state | `db.json` | Document catalog or empty preparation store. No fabricated applicant data. |
+| Initial local state | `db.json` | Document catalog or empty preparation store. Explicitly labelled fictional cases, when used, live in separate case fixtures/files; no invented government records. |
 | Official resources | `evidence/`, shared `resources/`, or retained source-register paths | Original bytes and capture provenance. Missing resources are recorded as missing. |
 | Complete addressable text | `full_sources.json`, `documents/`, `full_corpus.py` | All retained pages/lines; source-specific integrity verification and extraction limitations. |
 | Provenance | `source_notes.json`, optional `source_map.json` / `source_manifest.json` | Reviewer-only scope, original paths, hashes, uncertainties and evidence mapping. |
+| Fictional case inputs | `case_fixture.json`, optional `case_files.json` / `case_files/` | Explicitly authorized test facts, separate from authentic government sources; never presented as genuine applicant documents. |
 | Expected outcome | `reference.json`, `reference_answer.md`, and (workspace tasks) `reference_bundle.json` / `expected_results.json` | Private acceptance criteria and an example; allow other supported wording/ranges. |
 | Evaluation | `checks.py`, `evaluation_protocol.md` | Deterministic guards and the exact semantic review boundary. |
 | Authored controls | `evaluation_cases.json` / fixtures and a software runner | Deliberately correct/incorrect software examples, never extra benchmark tasks or human scores. |

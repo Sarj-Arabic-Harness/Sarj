@@ -99,3 +99,5 @@ transfer score.
 ## Government Tasks 11–20
 
 The [task catalog](../docs/government/tasks.md) and [batch pilot report](../docs/government/batch02_live_pilot.md) separate definitions from actual model answers. Batch workspace runs preserve complete input snapshots, real versioned files, request/response exchanges, pending evaluation and blank digest-bound reviews. Authored software controls are separate. Transport-timeout attempts and explicitly labeled recovery pairs remain visible; neither is human approval.
+
+[Task21 and Task30 completion pilots](../docs/government/completion_live_pilot.md) retain every native API exchange, saved file, frozen input and blank review, plus a separate private evaluator-equivalence correction. The [completion audit](../docs/government/completion_audit.md) reports full-collection verification without treating these pilots as human admission.

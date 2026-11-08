@@ -1,5 +1,7 @@
 # Tasks91–100: final construction batch
 
+**Completion update — 2026-11-08:** Task 21 is now registered and Task 30’s Arabic API follow-up has completed. The current collection has 100 executable development tasks. See the [completion audit](completion_audit.md). The batch-time counts and deferred status below are retained as historical context.
+
 The later [user-requested reruns](batch10_failed_reruns.md) provide current review navigation. Original construction pilots and their evaluations remain separately retained.
 
 Task90 is preserved. This batch adds ten development tasks, bringing the executable registry to **99 tasks numbered through100**. Task21 remains unregistered at the user's request; Task30's Arabic live-validation follow-up remains separately deferred. No task is admitted as an independently reviewed benchmark item merely because construction or an automatic check passes.

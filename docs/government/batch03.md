@@ -1,5 +1,7 @@
 # Government Tasks 22–30
 
+**Completion update (2026-11-08):** Task21 is now registered as a source-scoped multi-campus inventory audit, and Task30 Arabic returned a final API answer. See [the completion report](completion_live_pilot.md). Historical failures and source-access findings below remain unchanged.
+
 Nine new executable development drafts, across seven countries. **Task 21 remains reserved and deferred at the user’s request.** The repository contains **29 registered tasks**, numbered 1–20 and 22–30. There is no completed Task 21 hidden in that count.
 
 ## Selection and outcomes

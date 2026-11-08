@@ -26,7 +26,7 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
-| 21. [Qatar school-premises multi-campus dossier audit](../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | Not run |
+| 21. [Qatar school-premises multi-campus dossier audit](../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/completion_live_pilot.md) |
 | 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/task22_completion.md) |
 | 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
 | 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
@@ -35,7 +35,7 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 27. [Saudi occupancy-certificate dependency plan and save recovery](../../domains/government/scenarios/sa_occupancy_dependency_plan/README.md) | GOV-F06 | 1 / 1 | 7 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
 | 28. [Lebanon foreign-marriage registration classification revision](../../domains/government/scenarios/lb_foreign_marriage_revision/README.md) | GOV-F02 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
 | 29. [UAE residence-category eligibility and threshold reconciliation](../../domains/government/scenarios/ae_residence_category_rules/README.md) | GOV-F05 | 1 / 1 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
-| 30. [Morocco administrative-receipt template digitization audit](../../domains/government/scenarios/ma_receipt_digitization/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
+| 30. [Morocco administrative-receipt template digitization audit](../../domains/government/scenarios/ma_receipt_digitization/README.md) | GOV-F03 | 1 / 14 | 7 / 4 | [Outputs and reviews](../../docs/government/completion_live_pilot.md) |
 | 31. [Qatar first-registration prerequisite review](../../domains/government/scenarios/qa_property_dependency_review/README.md) | GOV-F03 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/batch04_single_call_reruns.md) |
 | 32. [Qatar company closure to branch-only revision](../../domains/government/scenarios/qa_company_closure_revision/README.md) | GOV-F02 | 1 / 56 | 7 / 4 | [Outputs and reviews](../../docs/government/batch04_live_pilot.md) |
 | 33. [Kuwait student-entry and residence lifecycle](../../domains/government/scenarios/kw_student_residence_stages/README.md) | GOV-F03 | 3 / 3 | 7 / 4 | [Outputs and reviews](../../docs/government/batch04_single_call_reruns.md) |
@@ -451,7 +451,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/completion_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 22. Kuwait residence-transfer direction revision
 
@@ -595,7 +595,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/completion_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 31. Qatar first-registration prerequisite review
 

@@ -116,3 +116,5 @@ Task10 [API protocol](../docs/government/consular_birth_api.md) and [live report
 For Tasks 11–20 and 22–30: `run_government_workspace_software.py` executes authored controls without an API; `grade_government_workspace.py` consumes a completed human review against frozen inputs; `build_government_corpus.py` rebuilds complete retained text offline. See the [Tasks11–20 guide](../docs/government/batch02.md) and [Tasks22–30 guide](../docs/government/batch03.md).
 
 Verify the separate Tasks22–30 evidence archive with `python scripts/verify_government_review_archive.py --manifest docs/government/batch03_archive.json --git-index`. Omitting `--manifest` verifies the unchanged historical archive. Batch counts separate API trial records from episodes that actually received model responses.
+
+`audit_government_handoff.py --output NEW_FILE.json` verifies the100 current government task slots, original source bytes, explicitly fictional case files and conservative shared-source groups. It makes no API calls and supplies no human approval. See the [completion audit](../docs/government/completion_audit.md).

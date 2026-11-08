@@ -1,6 +1,6 @@
 # Task 30: Morocco administrative-receipt template digitization audit
 
-[Latest Bedrock API outputs and review templates](../../../../docs/government/bedrock_tasks23_30_live_pilot.md). Human review remains pending. The Arabic condition remains infrastructure-blocked after repeated AWS 503 responses.
+[Completed Arabic follow-up and review templates](../../../../docs/government/completion_live_pilot.md). The Arabic pilot now reaches a final answer; citation findings and human review remain pending. [Earlier English result and infrastructure attempts](../../../../docs/government/bedrock_tasks23_30_live_pilot.md) remain preserved.
 
 Executable development draft. Source/Arabic/interface review, semantic grading and benchmark admission remain **pending**. Split allocation is deferred.
 

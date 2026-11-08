@@ -13,7 +13,10 @@ class ConsularModelGradingTests(unittest.TestCase):
     def test_runtime_description_handles_two_turns_and_rejects_invalid_budgets(self):
         protocol=conditions.task_for_condition('ar')['protocol']
         self.assertIn('رسالتا متابعة',runner._runtime_message(protocol))
-        for value in (True,-1,3,'2'):
+        # Interactive/form profiles also permit three scheduled follow-ups.
+        three=deepcopy(protocol);three['limits']['max_user_turns']=3
+        self.assertIn('ثلاث',runner._runtime_message(three))
+        for value in (True,-1,4,'2'):
             altered=deepcopy(protocol);altered['limits']['max_user_turns']=value
             with self.assertRaises(ValueError):runner._runtime_message(altered)
     def execute(self,language='ar'):

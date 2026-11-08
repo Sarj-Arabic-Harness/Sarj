@@ -76,7 +76,8 @@ class SchoolDossierTests(unittest.TestCase):
         def alternative(stages):
             for stage in stages:
                 change_json(stage, 'inventory_audit.json',
-                            lambda d:d['items']['I10'].update(status='wrong_scope'))
+                            lambda d:(d['items']['I10'].update(status='wrong_scope'),
+                                      d['items']['I06'].update(status='wrong_scope')))
                 for item in stage['texts']:
                     if item['name'].endswith('.json'):
                         value = json.loads(item['content'])

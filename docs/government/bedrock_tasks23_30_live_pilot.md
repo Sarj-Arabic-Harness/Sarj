@@ -1,5 +1,7 @@
 # Tasks 23–30: Bedrock API pilot
 
+**Completion update (2026-11-08):** Task21 is now registered as a source-scoped multi-campus inventory audit, and Task30 Arabic returned a final API answer. See [the completion report](completion_live_pilot.md). Historical failures and source-access findings below remain unchanged.
+
 **All 16 conditions were attempted: 10 final responses, 5 protocol failures and 1 infrastructure-blocked condition.** Tasks 23–29 have usable API outcomes in both tool languages. Task 30 EN finished; Task 30 AR remains blocked after three AWS `503` interruptions, with no accepted final answer. No further recovery was launched. All attempts and actual outputs are retained; human review and benchmark admission remain pending.
 
 ## Read the actual answers and files

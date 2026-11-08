@@ -1,5 +1,7 @@
 # Qatar school-premises candidate: qualification result
 
+**Reopened on2026-11-08:** [Task21 is implemented](../../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) as a bounded inventory/preparation audit using complete retained service cards and explicitly fictional cases. [Fresh probes](reopened_access.json) still show ministry/legal-portal failures. The package does not claim a complete licensing workflow. Earlier deferral instructions and20-task counts below are historical, not current status.
+
 **Current status (2026-11-06): Task 21 is deferred at the user’s request. Continue with [Tasks 22–30](../batch03.md); the access findings below remain historical evidence.**
 
 **Active focus: resolve Task 21 before moving to any other candidate.** The user reserved number 21 for Qatar private-school expansion and annexation preparation. It is not yet registered. The [latest access check](post_publication_access.md) confirms that the environment update is applied, but cloud requests still receive website security blocks/TLS errors. Both portals open in the user's browser; actual public document links/originals are the next input. The [retained Commerce manual](resolution_attempt_01.md) adds evidence but does not resolve the Education questions.

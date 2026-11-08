@@ -2,7 +2,7 @@
 
 Sarj is a proposed benchmark for agents that **understand a request, ask for missing information, use tools, observe results, adapt, and finish correctly**.
 
-This branch contains executable local development scenarios for Islamic services, commercial customer support and government. They use `0.5-draft`, local tools and explicit evaluation checks. The expanding [government catalog](docs/government/tasks.md) covers Lebanon, Egypt, the UAE, Jordan, Saudi Arabia, Morocco, Qatar and Kuwait using actual retained official documents. Independent source/Arabic review and model semantic grading remain pending. Education, healthcare and the old unregistered government format example remain specification-only on this branch.
+This branch contains executable local development scenarios for Islamic services, commercial customer support and government. They use `0.5-draft`, local tools and explicit evaluation checks. The100-task [government catalog](docs/government/tasks.md) covers Lebanon, Egypt, the UAE, Jordan, Saudi Arabia, Morocco, Qatar and Kuwait using actual retained official documents. Independent source/Arabic review and model semantic grading remain pending. Education, healthcare and the old unregistered government format example remain specification-only on this branch.
 
 The [first ten-task batch](docs/batch_01.md) is content-approved and integrated. It combines the original two pilots with eight scenario packages. Offline tests exercise correct solutions, valid alternatives and deliberately incorrect behavior across all ten. All ten have lightweight semantic user interpreters. The original two use the pilot contract; the eight packages use typed intent/term extraction with fixed controller-owned facts and consent. See [interpreter validation](docs/interpreter_extension.md).
 
@@ -14,6 +14,8 @@ The tasks use complete retained official documents, model-selected citations and
 actual local preparation artifacts where required. Current construction, software
 validation, frozen API experiments and human review are separate records.
 Start with the catalog instead of navigating historical run directories.
+
+The [completion audit](docs/government/completion_audit.md) covers Tasks21/30 and the full collection. [Resources and environment](docs/government/resources_and_environment.md) distinguishes official PDFs, fictional cases, cloud settings and model evidence. This branch retains the native engine layout; [main-branch integration](docs/government/main_integration_plan.md) must use the collaborators’ current shared intake and isolated bridge after review.
 
 ## Two tracks, one format
 

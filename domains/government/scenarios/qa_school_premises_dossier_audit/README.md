@@ -13,6 +13,6 @@ The earlier candidate required unavailable full ministry licensing instructions.
 - reference.json, reference_answer.md, reference_bundle.json and expected_results.json: private grading material and authored controls, never evaluated-model inputs.
 - evaluation_protocol.md and checks.py: automatic and human checks.
 
-Task50 shares these exact source pages but asks for a building-to-land guide revision. Task21 adds case-file reconciliation, evidence provenance/expiry, a correction affecting two projects and consistent cross-file planning. They share the QA-SCHOOL-PREMISES lineage and are not independent families. Source accuracy, Arabic equivalence, complexity, rights and semantic admission remain human review gates.
+Task50 shares these exact source pages but asks for a building-to-land guide revision. Task21 adds case-file reconciliation, evidence provenance/expiry, a correction affecting two projects and consistent cross-file planning. They reuse the same source family and are not independent families. The completion inventory groups their identical original hashes together despite older registration-label differences. Source accuracy, Arabic equivalence, complexity, rights and semantic admission remain human review gates.
 
 [Task catalog](../../../../docs/government/tasks.md) · [Deferred-task completion and final audit](../../../../docs/government/completion_audit.md)
