@@ -223,6 +223,33 @@ class CaseFileTests(unittest.TestCase):
             self.assertFalse(ev['checks']['form_completion']['passed'])
             self.assertTrue(ev['checks']['workspace_integrity']['passed'])
 
+    def test_submission_flag_placement_preserves_meaning_and_rejects_false_claims(self):
+        def change(mode):
+            def mutate(stages):
+                for stage in stages:
+                    item = next(t for t in stage['texts'] if t['name'] == 'result.json')
+                    value = json.loads(item['content'])
+                    flag = value.pop('actual_submission')
+                    for case in value['cases'].values():
+                        case['actual_submission'] = flag
+                    if mode == 'missing': del value['cases']['C']['actual_submission']
+                    if mode == 'claimed': value['cases']['B']['actual_submission'] = True
+                    if mode == 'number': value['cases']['A']['actual_submission'] = 0
+                    if mode == 'conflict':
+                        value['actual_submission'] = False
+                        value['cases']['C']['actual_submission'] = True
+                    item['content'] = json.dumps(value, ensure_ascii=False)
+            return mutate
+        with tempfile.TemporaryDirectory() as directory:
+            for language, mode in [('ar', 'valid'), ('en', 'valid'), ('ar', 'missing'),
+                                   ('ar', 'claimed'), ('ar', 'number'), ('ar', 'conflict')]:
+                with self.subTest(language=language, mode=mode):
+                    _, ev, _ = run_control(entry(96)['task_id'], Path(directory)/(language+'-'+mode),
+                                           language, mutate=change(mode))
+                    self.assertTrue(ev['checks']['workspace_integrity']['passed'])
+                    self.assertEqual(ev['checks']['structured_results']['passed'], mode == 'valid')
+                    if mode == 'valid': self.assertEqual(ev['known_required_failures'], [])
+
     def test_cross_actor_swap_does_not_pass_pdf_completion(self):
         def swap(stages):
             for w in stages[-1]['pdfs'][0]['widgets']:

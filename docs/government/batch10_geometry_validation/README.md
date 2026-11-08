@@ -24,3 +24,9 @@ Subsequent review found valid Task98 month-boundary ISO dates and Task99 exclude
 ## Native-control correction
 
 Visual inspection found the Task91 reference mark hidden below the original radio widget. Native radio editing is now an opt-in case-file capability, with original states exposed by inspection; the reference selects the actual residence control. The grader requires that native state and rejects a hidden X. A rendered-pixel regression confirms the selected control is visible and other fields remain unchanged. Task97 also accepts an explicit Off for an originally empty, unchecked box, while rejecting an unrelated Yes. Twenty-eight targeted/regression tests pass after these changes. Existing profiles retain their previous defaults.
+
+Final-branch construction and capability checks passed after merging the native-radio fix; see `final-construction.log` and `final-capabilities.log`. The final campaign separately retains20 AR/EN authored controls and native request sizes in its `software/summary.json`. These checks make no human judgment.
+
+## Task96 submission-flag placement
+
+The Arabic request reasonably permits the boolean globally or inside each case. A task-local private check now accepts both layouts, requires every necessary flag to be a genuine boolean, and rejects true, missing, numeric or contradictory flags. All other fields and first/latest-stage checks remain unchanged. Positive Arabic/English controls and four negative variants exercise actual saves and replay. Public task/source/tool bytes and original API evaluations are unchanged; separately bound reevaluations are recorded in the final campaign.
