@@ -1,0 +1,10 @@
+"""Reproduce all retained Saudi PDF page/line text without private task inputs."""
+import argparse
+import json
+from .full_corpus import build
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    print(json.dumps(build(write=not args.check), ensure_ascii=False, indent=2))

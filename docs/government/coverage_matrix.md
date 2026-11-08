@@ -2,7 +2,7 @@
 
 The repository contains **99 executable development task packages across eight countries**. Unregistered reservations: `[21]`. This page is generated from actual task contracts, tools, corpora, events and output checks. All source, Arabic, semantic and complex-core admission reviews remain pending.
 
-**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification, fresh-session handoff and local form drafts have executable profiles. Tasks71–73 and81–90 use explicitly fictional case data; real applicant dossiers and live submissions remain absent. A long document or a large tool-call count is not evidence of necessary complexity.
+**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification, fresh-session handoff and local form drafts have executable profiles. Tasks71–73 and81–100 use explicitly fictional case data; real applicant dossiers and live submissions remain absent. A long document or a large tool-call count is not evidence of necessary complexity.
 
 Construction annotations cover 99 current contracts. Changed or unreviewed contracts: `[]`. Counts describe implemented demands, not how many models passed them.
 

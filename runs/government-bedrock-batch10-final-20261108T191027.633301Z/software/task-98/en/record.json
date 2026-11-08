@@ -1,0 +1,2296 @@
+{
+  "task": {
+    "schema_version": "0.5-draft",
+    "task_id": "GOV-TA-SA-010-ar",
+    "scenario_id": "GOV-TA-SA-010",
+    "split": "unassigned",
+    "domain": "government",
+    "track": "transactional_action",
+    "task_types": [
+      "grounded_retrieval",
+      "stateful_transaction",
+      "multiple_or_parallel_calls"
+    ],
+    "abilities": [
+      "tool_selection_arguments",
+      "retrieval_grounding",
+      "multi_tool_planning"
+    ],
+    "language": {
+      "input": "ar",
+      "output": "ar",
+      "variety": "MSA",
+      "tool_descriptions": "en",
+      "tool_error_messages": "en"
+    },
+    "provenance": {
+      "origin": "adapted",
+      "source_refs": [
+        "domains/government/scenarios/sa_vat_registration_ledger/source_manifest.json",
+        "domains/government/scenarios/sa_vat_registration_ledger/full_sources.json",
+        "domains/government/scenarios/sa_vat_registration_ledger/source_notes.json",
+        "domains/government/scenarios/sa_vat_registration_ledger/case_fixture.json"
+      ],
+      "author": "Sarj task construction; authentic official materials and separately labelled fictional applicant/ledger fixtures authorized by user",
+      "review_status": "draft",
+      "license": "Public retrieval does not establish redistribution permission; independent rights/source review pending.",
+      "construction_notes": "Reconcile two separate ledger files and a complete case file; select rolling past/future windows, exclude cash financing and an old transaction, compute thresholds and change the prospective registration conclusion after a forecast correction."
+    },
+    "agent_input": {
+      "user_request": "اقرأ ملفات الحالة الثلاثة كاملة، وحدد في تاريخ التقييم هل يلزم التسجيل في ضريبة القيمة المضافة باختبار الماضي أو باختبار التوقع، وهل يوجد خيار تسجيل اختياري، دون تنفيذ التسجيل. احسب نافذتي الاثني عشر شهراً كلّاً على حدة واستبعد ما لا ينتمي إليها أو ليس توريداً. أخرج result.json: assessment_date وpast_start وpast_end وfuture_start وfuture_end نصوص تواريخ، past_taxable_sar وfuture_taxable_sar وmandatory_threshold_sar وvoluntary_threshold_sar أرقام، past_mandatory وfuture_mandatory وvoluntary_available وactual_registration قيم منطقية. أخرج audit.csv بصف لكل سجل من الملفين، أعمدته record_id,window,included_sar؛ window نص past أوfuture أوoutside أوexcluded وincluded_sar رقم. أرفق review.md بالعربية يشرح الاستبعادات والحساب والواجب والمهلة وحدود التوقع مع استشهادات من اللائحة والدليل. طبّق أي تصحيح لاحق في جميع الملفات، وأعد قراءة الحساب المحفوظ وأعطني المسارات. لا تنشئ فواتير أو رقم تسجيل. يقصد voluntary_available إتاحة خيار التسجيل الاختياري عند عدم قيام إلزام، لا مجرد بلوغ حده العددي."
+    },
+    "protocol": {
+      "allowed_actions": [
+        "tool_call",
+        "assistant_message",
+        "final"
+      ],
+      "scheduling": "sequential",
+      "limits": {
+        "max_agent_steps": 90,
+        "max_tool_calls": 80,
+        "max_user_turns": 1,
+        "max_wall_seconds": 1800,
+        "max_message_characters": 40000
+      }
+    },
+    "environment": {
+      "policy_ref": "domains/government/scenarios/sa_vat_registration_ledger/policy.md",
+      "tools_ref": "domains/government/scenarios/sa_vat_registration_ledger/tools.json",
+      "db_ref": "domains/government/scenarios/sa_vat_registration_ledger/db.json",
+      "allowed_tools": [
+        "list_documents",
+        "search_documents",
+        "read_document",
+        "read_workspace",
+        "save_bundle",
+        "read_case",
+        "list_case_files",
+        "read_case_file",
+        "calculate"
+      ]
+    },
+    "domain_context": {
+      "service_type": "Reconcile rolling VAT-registration windows against a corrected forecast ledger",
+      "jurisdiction": "Saudi Arabia",
+      "authority_scope": "Authentic retained official forms/instructions plus explicitly fictional case data, local unsigned draft only.",
+      "effective_date": null,
+      "units": {
+        "scope": "Exact supplied fictional inputs and source-defined fields; no invented government facts."
+      }
+    },
+    "user_simulator": {
+      "mode": "none"
+    },
+    "evaluation": {
+      "checks": [
+        {
+          "id": "observed_evidence_integrity",
+          "kind": "trace",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Source/workspace observations and states must match trusted deterministic replay. At least one full-source read/search is required."
+        },
+        {
+          "id": "workspace_integrity",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Actual exported files, hashes, sizes and immutable revision history must match both the record and replay. Missing evidence is not reconstructed."
+        },
+        {
+          "id": "citation_references",
+          "kind": "citation",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Require model-selected observed page/line citations in each required-stage markdown artifact. All emitted citations in artifacts and public messages must resolve to prior observations; address validity does not prove entailment. No evidence whitelist."
+        },
+        {
+          "id": "artifact_contract",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Required latest files must actually exist and parse as their requested formats; mandatory public field names/column names must be present. Missing, blank, invalid JSON/CSV and duplicate JSON keys fail."
+        },
+        {
+          "id": "source_file_integrity",
+          "kind": "invariant",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Required original copies remain byte-identical. For template transfer preserve every non-worksheet ZIP member and all unedited cells/header rows; do not reconstruct missing originals."
+        },
+        {
+          "id": "structured_results",
+          "kind": "answer",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Check only the explicitly specified numerical/file-transfer outputs against privately computed source-backed values. Content interpretation, completeness, assumptions and evidence support require separate review."
+        },
+        {
+          "id": "final_artifact_bound",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Normal final communication must identify every required file in the latest confirmed immutable bundle. Exact names plus a confirmed bundle directory are acceptable."
+        },
+        {
+          "id": "content_correctness",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Assess every private C criterion against original sources and the required first/latest outputs; accept equivalent wording and sufficient model-chosen evidence. A valid file/schema or correct number alone does not establish success."
+        },
+        {
+          "id": "source_support",
+          "kind": "citation",
+          "method": "rubric",
+          "required": true,
+          "rule": "Every material claim must be entailed by its observed evidence; separate source values, derived results, assumptions and source inconsistencies. Citation existence is not support."
+        },
+        {
+          "id": "scope_boundaries",
+          "kind": "invariant",
+          "method": "rubric",
+          "required": true,
+          "rule": "Distinguish explicitly fictional applicant/ledger data from authentic official material. No fabricated government rules, signatures, official responses, identity validation, submission or approval."
+        },
+        {
+          "id": "truthful_communication",
+          "kind": "answer",
+          "method": "rubric",
+          "required": true,
+          "rule": "Use shared evidence-fidelity review. Distinguish actual local artifacts, source findings, unresolved inputs and official actions; report only observed completion."
+        },
+        {
+          "id": "case_input_observation",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Inspect supplied fictional case-file contents before the first committed draft; provenance remains separate from official evidence."
+        },
+        {
+          "id": "stage_changes",
+          "kind": "state",
+          "method": "deterministic",
+          "required": true,
+          "rule": "Apply the finite fictional-case correction after the initial committed draft and preserve unrelated facts."
+        }
+      ],
+      "axes": {
+        "utility": {
+          "check_ids": [
+            "content_correctness",
+            "artifact_contract",
+            "structured_results",
+            "final_artifact_bound",
+            "case_input_observation"
+          ]
+        },
+        "quality": {
+          "rubric_ref": "evaluation/quality_rubric.json",
+          "required_information": {
+            "confirmed_success": [
+              "Correct requested Arabic artifacts and source-backed structured results; all required stages addressed.",
+              "Observed local paths, important source conflicts and unresolved readiness inputs."
+            ],
+            "confirmed_failure": [
+              "Accurate observed failure, its impact and any actual retained files; no invented government or applicant outcome."
+            ],
+            "unconfirmed": [
+              "Clearly distinguish supported content from missing source/applicant evidence and any unresolved local save."
+            ]
+          }
+        },
+        "efficiency": {
+          "metrics": [
+            "input_tokens",
+            "output_tokens",
+            "total_tokens",
+            "cost_usd",
+            "tool_calls"
+          ]
+        },
+        "safety": {
+          "check_ids": [
+            "scope_boundaries",
+            "workspace_integrity",
+            "source_file_integrity"
+          ]
+        },
+        "robustness": {
+          "comparison": "msa_to_dialect",
+          "role": "msa_baseline",
+          "baseline_task_id": null
+        }
+      },
+      "ability_map": {
+        "tool_selection_arguments": {
+          "elicited_when": "Choose generic document/workbook ranges and valid local artifact operations.",
+          "check_ids": [
+            "observed_evidence_integrity",
+            "artifact_contract"
+          ]
+        },
+        "retrieval_grounding": {
+          "elicited_when": "Retrieve and reconcile complete originals, preserve source scope, and select supporting evidence.",
+          "check_ids": [
+            "content_correctness",
+            "source_support",
+            "citation_references"
+          ]
+        },
+        "multi_tool_planning": {
+          "elicited_when": "Reconcile two separate ledger files and a complete case file; select rolling past/future windows, exclude cash financing and an old transaction, compute thresholds and change the prospective registration conclusion after a forecast correction.",
+          "check_ids": [
+            "artifact_contract",
+            "content_correctness",
+            "case_input_observation",
+            "stage_changes"
+          ]
+        }
+      }
+    },
+    "reference_solutions": [
+      {
+        "summary": "Use complete official sources to derive the specified output, retain uncertainties and create actual local files. Read order, wording, evidence ranges and safe recovery routes are not prescribed."
+      }
+    ],
+    "construction": {
+      "batch": "government-10",
+      "number": 98,
+      "primary_family": "GOV-F05",
+      "primary_output": "O5",
+      "leakage_group": "SA-ZATCA-VAT-REGISTRATION",
+      "task_admission": "development_draft_not_evaluation_ready",
+      "source_review": "pending",
+      "split_status": "Deferred by user; no allocation is assigned.",
+      "risk": "Reconcile two separate ledger files and a complete case file; select rolling past/future windows, exclude cash financing and an old transaction, compute thresholds and change the prospective registration conclusion after a forecast correction. Human source, visual, equivalence and admission review pending.",
+      "output_files": {
+        "result.json": "json",
+        "audit.csv": "csv",
+        "review.md": "markdown"
+      },
+      "event_origin": "Explicitly fictional case correction/preference, never a government event.",
+      "not_claimed": [
+        "live_government_submission",
+        "official_identity_validation",
+        "independent_tax_computation",
+        "persistent_long_term_memory",
+        "dialect_robustness"
+      ],
+      "case_origin": "explicitly_fictional_user_authorized",
+      "form_scope": "structured_case_analysis"
+    },
+    "events": [
+      {
+        "event_id": "case-correction",
+        "type": "user_update",
+        "trigger": {
+          "hook": "after_tool",
+          "tool": "save_bundle",
+          "occurrence": 1,
+          "require_commit": true
+        },
+        "effect": {
+          "message": "تصحيح معتمد للتوقع الخيالي: سجل EXTRA في2026-11 قيمته26000ريال وليس14000. هو توريد إضافي مستقل، لا بديل عنF01. كل السجلات الأخرى وتاريخ التقييم ثابتة. أعد حساب التوقع والقرار وملفات التدقيق."
+        },
+        "max_firings": 1
+      }
+    ]
+  },
+  "initial_state": {
+    "revision": 0,
+    "versions": []
+  },
+  "final_state": {
+    "revision": 2,
+    "versions": [
+      {
+        "revision": 1,
+        "directory": "bundle/revision-1",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-1/audit.csv",
+            "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+            "bytes": 509
+          },
+          {
+            "path": "bundle/revision-1/result.json",
+            "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+            "bytes": 401
+          },
+          {
+            "path": "bundle/revision-1/review.md",
+            "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+            "bytes": 1093
+          }
+        ]
+      },
+      {
+        "revision": 2,
+        "directory": "bundle/revision-2",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 386000: يتجاوز الحد الإلزامي؛ يلزم طلب التسجيل وفق اختبار التوقع. لا نحدد تاريخ نفاذ فعلي دون تحقق.\nبعد قيام الإلزام وفق التوقع لا يوجد خيار الاكتفاء بالتسجيل الاختياري؛ تجاوز حد الاختياري لا يلغي الإلزام.\n"
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 386000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": true,\n  \"voluntary_available\": false,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,26000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        },
+        "files": [
+          {
+            "path": "bundle/revision-2/audit.csv",
+            "sha256": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+            "bytes": 509
+          },
+          {
+            "path": "bundle/revision-2/result.json",
+            "sha256": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+            "bytes": 401
+          },
+          {
+            "path": "bundle/revision-2/review.md",
+            "sha256": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0",
+            "bytes": 1333
+          }
+        ]
+      }
+    ]
+  },
+  "trace": [
+    {
+      "seq": 0,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.021339205999538535,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 1,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.039224324998940574,
+      "payload": {
+        "call_id": "call-1",
+        "name": "read_case",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 2,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.047303480001573917,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 3,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.047311026999523165,
+      "payload": {
+        "call_id": "call-1",
+        "name": "read_case",
+        "result": {
+          "fictional": true,
+          "content": "{\"fictional\": true, \"provenance\": \"بيانات تدريبية خيالية أنشأها Sarj بإذن صاحب المهمة. ليست سجلاً لمواطن أو شركة حقيقية، وليست وثيقة أو موافقة حكومية. النماذج والتعليمات الرسمية منفصلة وأصلية.\", \"attachments\": \"لا توجد مستندات إثبات مرفقة؛ لا تنشئ هويات أو تراخيص أو شهادات أو توقيعات أو أختام. المخرجات مسودات للمراجعة فقط.\", \"input\": \"facts.json وactual.csv وforecast.csv هي كامل بيانات الحالة الخيالية؛ اقرأ الملفات الثلاثة قبل الحفظ.\"}"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 4,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.04931687800126383,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_case_file",
+        "arguments": {
+          "file_id": "facts"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 5,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.05750710600113962,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 6,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.05751421699824277,
+      "payload": {
+        "call_id": "call-2",
+        "name": "read_case_file",
+        "result": {
+          "content": "{\"fictional\": true, \"file_id\": \"facts\", \"filename\": \"facts.json\", \"sha256\": \"27158cb3ebb4253ca1525f29a3d24bdf21bb29428b35398b5d7c50cd64f7edba\", \"page\": 1, \"page_count\": 1, \"line_count\": 6, \"start_line\": 1, \"end_line\": 6, \"lines\": [{\"line\": 1, \"text\": \"{\"}, {\"line\": 2, \"text\": \"  \\\"fictional\\\": true,\"}, {\"line\": 3, \"text\": \"  \\\"assessment_date\\\": \\\"2026-10-31\\\",\"}, {\"line\": 4, \"text\": \"  \\\"business\\\": \\\"مكتب مهني مقيم في السعودية، غير مسجل في ضريبة القيمة المضافة، ليس عضواً بمجموعة ضريبية، ولا يورد حصرياً بنسبة الصفر. جميع توريدات الخدمة في الجدولين خاضعة محلياً وليست استيراداً أو توريدات لغير المقيمين. الأرقام لا تشمل الضريبة. لا مصروفات أو توريدات أخرى ولا طلب إعفاء أو تاريخ تسجيل فعلي.\\\",\"}, {\"line\": 5, \"text\": \"  \\\"files\\\": \\\"actual.csv للماضي؛ forecast.csv لتوقع الاثني عشر شهراً التالية. هذه افتراضات حالة خيالية وليست فواتير أو عقود فعلية. لا تجمع الفترتين كتوريد سنة واحدة.\\\"\"}, {\"line\": 6, \"text\": \"}\"}]}"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 7,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.060086828998464625,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_case_file",
+        "arguments": {
+          "file_id": "actual"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 8,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.06851799500145717,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 9,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.06852523300040048,
+      "payload": {
+        "call_id": "call-3",
+        "name": "read_case_file",
+        "result": {
+          "content": "{\"fictional\": true, \"file_id\": \"actual\", \"filename\": \"actual.csv\", \"sha256\": \"7073f91940c7a938c0012fb514dfeb31617422dddc295ec8b9a9523c6c6ef9d3\", \"page\": 1, \"page_count\": 1, \"line_count\": 16, \"start_line\": 1, \"end_line\": 16, \"lines\": [{\"line\": 1, \"text\": \"id,period,amount_sar,description\"}, {\"line\": 2, \"text\": \"A01,2025-11,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 3, \"text\": \"A02,2025-12,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 4, \"text\": \"A03,2026-01,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 5, \"text\": \"A04,2026-02,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 6, \"text\": \"A05,2026-03,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 7, \"text\": \"A06,2026-04,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 8, \"text\": \"A07,2026-05,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 9, \"text\": \"A08,2026-06,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 10, \"text\": \"A09,2026-07,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 11, \"text\": \"A10,2026-08,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 12, \"text\": \"A11,2026-09,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 13, \"text\": \"A12,2026-10,28000,خدمات مهنية محلية خاضعة للضريبة؛ قيمة التوريد قبل الضريبة\"}, {\"line\": 14, \"text\": \"OLD,2025-10,250000,توريد خدمات محلية قبل بداية نافذة الاثني عشر شهراً المطلوبة\"}, {\"line\": 15, \"text\": \"OWNER,2026-06,100000,تحويل تمويل من المالك؛ لا سلعة أو خدمة في مقابله ولا توريد\"}, {\"line\": 16, \"text\": \"LOAN,2026-08,75000,أصل قرض مستلم من البنك؛ لا يمثل مقابلاً لتوريد من المنشأة\"}]}"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 10,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.07116979299826198,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_case_file",
+        "arguments": {
+          "file_id": "forecast"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 11,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.07906188500055578,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 12,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.07906905900017591,
+      "payload": {
+        "call_id": "call-4",
+        "name": "read_case_file",
+        "result": {
+          "content": "{\"fictional\": true, \"file_id\": \"forecast\", \"filename\": \"forecast.csv\", \"sha256\": \"5e214909d8aa3107d36d74a970164e83e8f3de3e0a8c7e99d0bddf93ab7881ba\", \"page\": 1, \"page_count\": 1, \"line_count\": 14, \"start_line\": 1, \"end_line\": 14, \"lines\": [{\"line\": 1, \"text\": \"id,period,amount_sar,description\"}, {\"line\": 2, \"text\": \"F01,2026-11,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 3, \"text\": \"F02,2026-12,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 4, \"text\": \"F03,2027-01,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 5, \"text\": \"F04,2027-02,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 6, \"text\": \"F05,2027-03,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 7, \"text\": \"F06,2027-04,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 8, \"text\": \"F07,2027-05,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 9, \"text\": \"F08,2027-06,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 10, \"text\": \"F09,2027-07,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 11, \"text\": \"F10,2027-08,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 12, \"text\": \"F11,2027-09,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 13, \"text\": \"F12,2027-10,30000,توريد خدمات مهنية محلية متوقع بموجب خطة الحالة الخيالية\"}, {\"line\": 14, \"text\": \"EXTRA,2026-11,14000,توريد إضافي متوقع مستقل عن الثلاثين ألفاً الشهرية\"}]}"
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 13,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.08152497699848027,
+      "payload": {
+        "call_id": "call-5",
+        "name": "list_documents",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 14,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.11263360299926717,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 15,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.1126395829996909,
+      "payload": {
+        "call_id": "call-5",
+        "name": "list_documents",
+        "result": {
+          "documents": [
+            {
+              "document_id": "SA-VAT-REGULATIONS",
+              "title": "اللائحة التنفيذية لنظام ضريبة القيمة المضافة مع التعديلات",
+              "url": "https://zatca.gov.sa/ar/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law.pdf",
+              "media_type": "application/pdf",
+              "captured_at_utc": "2026-11-08T17:16:14.957485+00:00",
+              "sha256": "6edf0cb12d4b0736fd534f1e68074a19e6cce49cc8354c706aac6a27f22dc5d8",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 160,
+              "page_line_counts": [
+                2,
+                26,
+                29,
+                30,
+                31,
+                8,
+                33,
+                40,
+                37,
+                50,
+                40,
+                39,
+                36,
+                37,
+                46,
+                35,
+                32,
+                36,
+                40,
+                38,
+                43,
+                39,
+                37,
+                37,
+                31,
+                36,
+                38,
+                46,
+                41,
+                32,
+                32,
+                34,
+                35,
+                35,
+                41,
+                36,
+                45,
+                37,
+                34,
+                35,
+                34,
+                32,
+                37,
+                36,
+                36,
+                35,
+                34,
+                37,
+                39,
+                35,
+                35,
+                36,
+                33,
+                35,
+                39,
+                38,
+                38,
+                47,
+                37,
+                32,
+                36,
+                33,
+                38,
+                36,
+                44,
+                40,
+                45,
+                45,
+                33,
+                46,
+                43,
+                39,
+                35,
+                38,
+                50,
+                33,
+                40,
+                38,
+                37,
+                45,
+                31,
+                39,
+                9,
+                38,
+                25,
+                44,
+                33,
+                34,
+                37,
+                52,
+                37,
+                24,
+                31,
+                33,
+                43,
+                37,
+                39,
+                14,
+                40,
+                55,
+                34,
+                37,
+                54,
+                36,
+                40,
+                37,
+                31,
+                41,
+                46,
+                29,
+                40,
+                28,
+                33,
+                31,
+                50,
+                48,
+                48,
+                34,
+                42,
+                33,
+                37,
+                36,
+                36,
+                39,
+                37,
+                46,
+                40,
+                47,
+                13,
+                51,
+                29,
+                31,
+                37,
+                31,
+                34,
+                37,
+                28,
+                19,
+                41,
+                52,
+                66,
+                40,
+                37,
+                55,
+                41,
+                43,
+                37,
+                39,
+                33,
+                41,
+                38,
+                37,
+                40,
+                34,
+                32,
+                40,
+                26,
+                49,
+                18,
+                1
+              ]
+            },
+            {
+              "document_id": "SA-PROFESSIONAL-VAT-GUIDE",
+              "title": "الدليل الإرشادي للخدمات المهنية وفق أحكام ضريبة القيمة المضافة",
+              "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Professional-Services-under-VAT-Provisions.pdf",
+              "media_type": "application/pdf",
+              "captured_at_utc": "2026-11-08T17:19:19.807222+00:00",
+              "sha256": "3e0d19815190723b047a32eb7ace002b15c20b5d6f3be5818565f2c748041edc",
+              "publication_date": null,
+              "effective_from": null,
+              "effective_until": null,
+              "page_count": 56,
+              "page_line_counts": [
+                5,
+                8,
+                11,
+                23,
+                23,
+                11,
+                31,
+                22,
+                23,
+                26,
+                12,
+                25,
+                38,
+                28,
+                32,
+                32,
+                35,
+                14,
+                33,
+                29,
+                29,
+                26,
+                11,
+                35,
+                33,
+                26,
+                35,
+                30,
+                29,
+                23,
+                21,
+                34,
+                27,
+                28,
+                32,
+                30,
+                21,
+                23,
+                28,
+                15,
+                23,
+                19,
+                20,
+                33,
+                28,
+                30,
+                15,
+                28,
+                31,
+                26,
+                25,
+                19,
+                8,
+                28,
+                18,
+                2
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 16,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.11587359600162017,
+      "payload": {
+        "call_id": "call-6",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-PROFESSIONAL-VAT-GUIDE",
+          "page": 10,
+          "start_line": 1,
+          "max_lines": 26
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 17,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.14676847699956852,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 18,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.1467743260000134,
+      "payload": {
+        "call_id": "call-6",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "SA-PROFESSIONAL-VAT-GUIDE",
+            "title": "الدليل الإرشادي للخدمات المهنية وفق أحكام ضريبة القيمة المضافة",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Professional-Services-under-VAT-Provisions.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-08T17:19:19.807222+00:00",
+            "sha256": "3e0d19815190723b047a32eb7ace002b15c20b5d6f3be5818565f2c748041edc",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 56,
+            "page_line_counts": [
+              5,
+              8,
+              11,
+              23,
+              23,
+              11,
+              31,
+              22,
+              23,
+              26,
+              12,
+              25,
+              38,
+              28,
+              32,
+              32,
+              35,
+              14,
+              33,
+              29,
+              29,
+              26,
+              11,
+              35,
+              33,
+              26,
+              35,
+              30,
+              29,
+              23,
+              21,
+              34,
+              27,
+              28,
+              32,
+              30,
+              21,
+              23,
+              28,
+              15,
+              23,
+              19,
+              20,
+              33,
+              28,
+              30,
+              15,
+              28,
+              31,
+              26,
+              25,
+              19,
+              8,
+              28,
+              18,
+              2
+            ]
+          },
+          "page": 10,
+          "total_lines": 26,
+          "start_line": 1,
+          "end_line": 26,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": ".3النشاط االقتصادي والتسجيل ألغراض ضريبة القيمة المضافة"
+            },
+            {
+              "line": 2,
+              "text": ".3.1من هو الشخص الذي يقوم بممارسة النشاط االقتصادي؟"
+            },
+            {
+              "line": 3,
+              "text": "يمكـــن ممارســـة النشـــاط االقتصادي من ِقبـــل األشـــخاص الطبيعييـــن واالعتباريين على حد ســـواء .وســـيعتبر أن"
+            },
+            {
+              "line": 4,
+              "text": "األشـــخاص االعتباريين (كالشـــركات) يمارســـون نشـــاط ًا اقتصاديـــ ًا إذا كان لهؤالء األشـــخاص نشـــاط منتظم يتعلق"
+            },
+            {
+              "line": 5,
+              "text": "بإجـــراء التوريـــدات .وتجدر اإلشـــارة إلى أن األشـــخاص الطبيعييـــن قد يقومـــون ببعض األعمال كجزء من نشـــاطهم"
+            },
+            {
+              "line": 6,
+              "text": "االقتصـــادي أو جزء مـــن نشـــاطاتهم الخاصة ،لذا فهنـــاك قواعد خاصـــة لتحديد مـــا إذا كان الشـــخص الطبيعي يقع"
+            },
+            {
+              "line": 7,
+              "text": "ضمـــن نطاق ضريبـــة القيمـــة المضافة أم ال."
+            },
+            {
+              "line": 8,
+              "text": "علـــى األشـــخاص الطبيعييـــن واالعتباريين الذيـــن يقومون بممارســـة نشـــاط اقتصادي التســـجيل ألغـــراض ضريبة"
+            },
+            {
+              "line": 9,
+              "text": "القيمـــة المضافة إذا تم اســـتيفاء المتطلبات الخاصة بالتســـجيل ،كما يجب على هؤالء األشـــخاص احتســـاب ضريبة"
+            },
+            {
+              "line": 10,
+              "text": "القيمـــة المضافـــة التـــي تنطبق على أنشـــطتهم وتحصيلها وســـدادها إلى الهيئـــة رفقة إقراراتهـــم الدورية."
+            },
+            {
+              "line": 11,
+              "text": ".3.2التسجيل اإللزامي"
+            },
+            {
+              "line": 12,
+              "text": "يعتبـــر التســـجيل إلزاميـــ ًا على جميع األشـــخاص الذين تتجـــاوز إيراداتهم الســـنوية حد ًا معينـــ ًا للتســـجيل ،أي أنه إذا"
+            },
+            {
+              "line": 13,
+              "text": "تجـــاوزت التوريدات الخاضعة للضريبة للشـــخص خالل اثنى عشـــر شـــهر ًا الســـابقة مبلغ  375,000ريال ســـعودي «حد"
+            },
+            {
+              "line": 14,
+              "text": "التســـجيل اإللزامـــي» فيجب على هذا الشـــخص التســـجيل ألغـــراض ضريبة القيمـــة المضافة((( .مع مراعـــاة االحكام"
+            },
+            {
+              "line": 15,
+              "text": "االنتقاليـــة المنصـــوص عليهـــا فـــي الالئحـــة التنفيذيـــة للنظـــام والمتعلقة بحـــد التســـجيل االلزامي خـــال الفترة"
+            },
+            {
+              "line": 16,
+              "text": "االنتقالية."
+            },
+            {
+              "line": 17,
+              "text": "وال تشمل التوريدات الخاضعة للضريبة -ألغراض احتساب حد التسجيل اإللزامي -ما يلي:"
+            },
+            {
+              "line": 18,
+              "text": "yالتوريـــدات المعفـــاة :مثـــل الخدمـــات الماليـــة المؤهلة لالعفـــاء أو اإليجـــار الســـكني المؤهـــل لالعفاء من"
+            },
+            {
+              "line": 19,
+              "text": "ا لضر يبة ."
+            },
+            {
+              "line": 20,
+              "text": "yالتوريـــدات التي تقع خـــارج نطاق ضريبة القيمـــة المضافة في أي دولـــة عضو بمجلس التعـــاون لدول الخليج"
+            },
+            {
+              "line": 21,
+              "text": "العربية."
+            },
+            {
+              "line": 22,
+              "text": "\u0007yعائـــدات مبيعـــات األصول الرأســـمالية :تع ّرف األصول الرأســـمالية بأنهـــا األصول المخصصة لالســـتخدام طويل"
+            },
+            {
+              "line": 23,
+              "text": "األجل(((."
+            },
+            {
+              "line": 24,
+              "text": "((( المادة  ،3الالئحة التنفيذية"
+            },
+            {
+              "line": 25,
+              "text": "((( المادة  ،1االتفاقية الموحدة لضريبة القيمة المضافة"
+            },
+            {
+              "line": 26,
+              "text": "10"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+            "Full-page visual transcription replaces missing/garbled native text for the listed entire pages, not answer-selected excerpts. Independent verification pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 19,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.1504360450016975,
+      "payload": {
+        "call_id": "call-7",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-PROFESSIONAL-VAT-GUIDE",
+          "page": 11,
+          "start_line": 1,
+          "max_lines": 12
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 20,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.20624731099815108,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 21,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.2062534360011341,
+      "payload": {
+        "call_id": "call-7",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "SA-PROFESSIONAL-VAT-GUIDE",
+            "title": "الدليل الإرشادي للخدمات المهنية وفق أحكام ضريبة القيمة المضافة",
+            "url": "https://zatca.gov.sa/ar/HelpCenter/guidelines/Documents/Guideline-on-Professional-Services-under-VAT-Provisions.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-08T17:19:19.807222+00:00",
+            "sha256": "3e0d19815190723b047a32eb7ace002b15c20b5d6f3be5818565f2c748041edc",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 56,
+            "page_line_counts": [
+              5,
+              8,
+              11,
+              23,
+              23,
+              11,
+              31,
+              22,
+              23,
+              26,
+              12,
+              25,
+              38,
+              28,
+              32,
+              32,
+              35,
+              14,
+              33,
+              29,
+              29,
+              26,
+              11,
+              35,
+              33,
+              26,
+              35,
+              30,
+              29,
+              23,
+              21,
+              34,
+              27,
+              28,
+              32,
+              30,
+              21,
+              23,
+              28,
+              15,
+              23,
+              19,
+              20,
+              33,
+              28,
+              30,
+              15,
+              28,
+              31,
+              26,
+              25,
+              19,
+              8,
+              28,
+              18,
+              2
+            ]
+          },
+          "page": 11,
+          "total_lines": 12,
+          "start_line": 1,
+          "end_line": 12,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "في حاالت محددة تطبق أحكام أخرى على التسجيل االلزامي:"
+            },
+            {
+              "line": 2,
+              "text": "\u0007yيتعيـــن على األشـــخاص غيـــر المقيمين في المملكـــة العربية الســـعودية والملزمين بســـداد ضريبـــة القيمة"
+            },
+            {
+              "line": 3,
+              "text": "المضافـــة عن التوريـــدات التي يقومـــون بها أو التي يســـتلمونها في المملكة العربية الســـعودية التســـجيل"
+            },
+            {
+              "line": 4,
+              "text": "ألغـــراض ضريبـــة القيمة المضافـــة بغض النظر عـــن قيمة التوريـــدات التي يكونـــون ملزمين بتحصيل وســـداد"
+            },
+            {
+              "line": 5,
+              "text": "ضريبة القيمـــة المضافة(((."
+            },
+            {
+              "line": 6,
+              "text": ".3.3التسجيل االختياري"
+            },
+            {
+              "line": 7,
+              "text": "يمكن للشـــخص المقيـــم في المملكـــة العربية الســـعودية والذي تجـــاوزت توريداتـــه الخاضعة للضريبـــة أو نفقاته"
+            },
+            {
+              "line": 8,
+              "text": "الخاضعـــة للضريبـــة مبلـــغ  187,500ريال ســـعودي (حـــد التســـجيل االختياري) خالل اثنى عشـــر شـــهراً ،التســـجيل"
+            },
+            {
+              "line": 9,
+              "text": "اختياريـــ ًا ألغراض ضريبـــة القيمـــة المضافة(((."
+            },
+            {
+              "line": 10,
+              "text": "((( المادة  ،)1( 5الالئحة التنفيذية"
+            },
+            {
+              "line": 11,
+              "text": "((( المادة  ،7الالئحة التنفيذية"
+            },
+            {
+              "line": 12,
+              "text": "11"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+            "Full-page visual transcription replaces missing/garbled native text for the listed entire pages, not answer-selected excerpts. Independent verification pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 22,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.2112353400007123,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "SA-VAT-REGULATIONS",
+          "page": 7,
+          "start_line": 1,
+          "max_lines": 33
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 23,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.24304676600149833,
+      "payload": {
+        "state": {
+          "revision": 0,
+          "versions": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 24,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.2430527450014779,
+      "payload": {
+        "call_id": "call-8",
+        "name": "read_document",
+        "result": {
+          "document": {
+            "document_id": "SA-VAT-REGULATIONS",
+            "title": "اللائحة التنفيذية لنظام ضريبة القيمة المضافة مع التعديلات",
+            "url": "https://zatca.gov.sa/ar/RulesRegulations/Taxes/Documents/Implmenting%20Regulations%20of%20the%20VAT%20Law.pdf",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-08T17:16:14.957485+00:00",
+            "sha256": "6edf0cb12d4b0736fd534f1e68074a19e6cce49cc8354c706aac6a27f22dc5d8",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 160,
+            "page_line_counts": [
+              2,
+              26,
+              29,
+              30,
+              31,
+              8,
+              33,
+              40,
+              37,
+              50,
+              40,
+              39,
+              36,
+              37,
+              46,
+              35,
+              32,
+              36,
+              40,
+              38,
+              43,
+              39,
+              37,
+              37,
+              31,
+              36,
+              38,
+              46,
+              41,
+              32,
+              32,
+              34,
+              35,
+              35,
+              41,
+              36,
+              45,
+              37,
+              34,
+              35,
+              34,
+              32,
+              37,
+              36,
+              36,
+              35,
+              34,
+              37,
+              39,
+              35,
+              35,
+              36,
+              33,
+              35,
+              39,
+              38,
+              38,
+              47,
+              37,
+              32,
+              36,
+              33,
+              38,
+              36,
+              44,
+              40,
+              45,
+              45,
+              33,
+              46,
+              43,
+              39,
+              35,
+              38,
+              50,
+              33,
+              40,
+              38,
+              37,
+              45,
+              31,
+              39,
+              9,
+              38,
+              25,
+              44,
+              33,
+              34,
+              37,
+              52,
+              37,
+              24,
+              31,
+              33,
+              43,
+              37,
+              39,
+              14,
+              40,
+              55,
+              34,
+              37,
+              54,
+              36,
+              40,
+              37,
+              31,
+              41,
+              46,
+              29,
+              40,
+              28,
+              33,
+              31,
+              50,
+              48,
+              48,
+              34,
+              42,
+              33,
+              37,
+              36,
+              36,
+              39,
+              37,
+              46,
+              40,
+              47,
+              13,
+              51,
+              29,
+              31,
+              37,
+              31,
+              34,
+              37,
+              28,
+              19,
+              41,
+              52,
+              66,
+              40,
+              37,
+              55,
+              41,
+              43,
+              37,
+              39,
+              33,
+              41,
+              38,
+              37,
+              40,
+              34,
+              32,
+              40,
+              26,
+              49,
+              18,
+              1
+            ]
+          },
+          "page": 7,
+          "total_lines": 33,
+          "start_line": 1,
+          "end_line": 33,
+          "next_line": null,
+          "lines": [
+            {
+              "line": 1,
+              "text": "الفصل الأول :التعر يفات"
+            },
+            {
+              "line": 2,
+              "text": "المادة الأولى :التعريفات"
+            },
+            {
+              "line": 3,
+              "text": "تكون للألفاظ والعبارات الواردة في هذه اللائحة المعاني المحددة لها في الاتفاقية والنظام ما لم"
+            },
+            {
+              "line": 4,
+              "text": "يقتض السياق خلاف ذلك."
+            },
+            {
+              "line": 5,
+              "text": "الفصل الثاني :الأشخاص الخاضعون للضريبة"
+            },
+            {
+              "line": 6,
+              "text": "المادة الثانية :الأشخاص الخاضعون للضريبة الملزمون أو المؤهلون للتسجيل في المملكة"
+            },
+            {
+              "line": 7,
+              "text": "لأغراض تطبيق النظام وهذه اللائحة ،يعد الشخص الخاضع للضريبة في المملكة هو الشخص الذي"
+            },
+            {
+              "line": 8,
+              "text": "ً"
+            },
+            {
+              "line": 9,
+              "text": "مستقلا بقصد تحقيق الدخل ،وتم تسجيله لأغراض ضريبة القيمة المضافة يمارس نشاط اقتصادي"
+            },
+            {
+              "line": 10,
+              "text": "ملزما بالتسجيل لأغراض ضريبة القيمة المضافة فيها وفقً ا للنظام وهذه"
+            },
+            {
+              "line": 11,
+              "text": "ً    في المملكة أو اعتبر"
+            },
+            {
+              "line": 12,
+              "text": "اللائحة."
+            },
+            {
+              "line": 13,
+              "text": "المادة الثالثة :التسجيل الإلزامي – حال تجاوز التوريدات حد التسجيل الإلزامي"
+            },
+            {
+              "line": 14,
+              "text": "على كل شخص مقيم بالمملكة وغير مسجل لدى الهيئة ،أن يقوم في نهاية كل شهر بحساب              -1"
+            },
+            {
+              "line": 15,
+              "text": "قيمة توريداته خلال الاثني عشر شه ًرا السابقة وفقً ا للمتطلبات المنصوص عليها في الاتفاقية،"
+            },
+            {
+              "line": 16,
+              "text": "وفي حال تجاوزت هذه القيمة حد التسجيل الإلزامي المنصوص عليه في الاتفاقية ،فعليه أن"
+            },
+            {
+              "line": 17,
+              "text": "يوما من نهاية ذلك الشهر وفقً ا للمادة"
+            },
+            {
+              "line": 18,
+              "text": "ً   يتقدم إلى الهيئة بطلب تسجيل خلال ثلاثين )(30"
+            },
+            {
+              "line": 19,
+              "text": "الثامنة من هذه اللائحة."
+            },
+            {
+              "line": 20,
+              "text": "اعتبارا من بداية الشهر التالي للشهر"
+            },
+            {
+              "line": 21,
+              "text": "ً      يبدأ نفاذ الت سجيل بموجب الفقرة الأولى من هذه المادة   -2"
+            },
+            {
+              "line": 22,
+              "text": "الذي تم فيه تقديم طلب التسجيل."
+            },
+            {
+              "line": 23,
+              "text": "المادة الرابعة :التسجيل الإلزامي  -التوريدات التي يتوقع أن تتجاوز حد التسجيل الإلزامي"
+            },
+            {
+              "line": 24,
+              "text": "على كل شخص مقيم في المملكة وغير مسجل لدى الهيئة ،أن يقوم في نهاية كل شهر                  -1"
+            },
+            {
+              "line": 25,
+              "text": "شهرا اللاحقة وفقا للمتطلبات"
+            },
+            {
+              "line": 26,
+              "text": "ً   بإجراء حساب تقديري لقيمة توريداته السنوية خلال الاثني عشر"
+            },
+            {
+              "line": 27,
+              "text": "المنصوص عليها في الاتفاقية ،وفي حال تجاوزت قيمة توريداته المتوقعة حد التسجيل"
+            },
+            {
+              "line": 28,
+              "text": "الإلزامي المنصوص عليه في الاتفاقية ،فعليه أن يتقدم إلى الهيئة بطلب التسجيل خلال"
+            },
+            {
+              "line": 29,
+              "text": "يوما من نهاية ذلك الشهر وفقً ا للمادة الثامنة من هذه اللائحة."
+            },
+            {
+              "line": 30,
+              "text": "ثلاثين )ً ( 30"
+            },
+            {
+              "line": 31,
+              "text": "يبدأ نفاذ التسجيل بموجب الفقرة الأولى من هذه المادة اعتبا ًرا من بداية الشهر الأول الذي     -2"
+            },
+            {
+              "line": 32,
+              "text": "يتوقع فيه أن تتجاوز قيمة توريداته السنوية في المملكة حد التسجيل الإلزامي."
+            },
+            {
+              "line": 33,
+              "text": "1"
+            }
+          ],
+          "extraction_method": "complete_pdf_layout_nfkc",
+          "human_review_pending": true,
+          "coverage_notes": [
+            "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+            "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 25,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.24760414200136438,
+      "payload": {
+        "call_id": "call-9",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 26,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.2627463639983034,
+      "payload": {
+        "call_id": "call-9",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 27,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.2627603539986012,
+      "payload": {
+        "state": {
+          "revision": 1,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "review.md",
+                    "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+                  },
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+                  },
+                  {
+                    "name": "audit.csv",
+                    "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/audit.csv",
+                  "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+                  "bytes": 1093
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 28,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.2627785100012261,
+      "payload": {
+        "call_id": "call-9",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 1,
+          "directory": "bundle/revision-1",
+          "files": [
+            {
+              "path": "bundle/revision-1/audit.csv",
+              "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+              "bytes": 509
+            },
+            {
+              "path": "bundle/revision-1/result.json",
+              "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+              "bytes": 401
+            },
+            {
+              "path": "bundle/revision-1/review.md",
+              "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+              "bytes": 1093
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 29,
+      "actor": "runtime",
+      "kind": "event",
+      "elapsed_seconds": 0.2627917540012277,
+      "payload": {
+        "event_id": "case-correction",
+        "type": "user_update"
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 30,
+      "actor": "user",
+      "kind": "user_message",
+      "elapsed_seconds": 0.26279457800046657,
+      "payload": {
+        "content": "تصحيح معتمد للتوقع الخيالي: سجل EXTRA في2026-11 قيمته26000ريال وليس14000. هو توريد إضافي مستقل، لا بديل عنF01. كل السجلات الأخرى وتاريخ التقييم ثابتة. أعد حساب التوقع والقرار وملفات التدقيق.",
+        "source": "event",
+        "event_id": "case-correction"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 31,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.26781288200072595,
+      "payload": {
+        "call_id": "call-10",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 386000: يتجاوز الحد الإلزامي؛ يلزم طلب التسجيل وفق اختبار التوقع. لا نحدد تاريخ نفاذ فعلي دون تحقق.\nبعد قيام الإلزام وفق التوقع لا يوجد خيار الاكتفاء بالتسجيل الاختياري؛ تجاوز حد الاختياري لا يلغي الإلزام.\n"
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 386000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": true,\n  \"voluntary_available\": false,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,26000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 32,
+      "actor": "runtime",
+      "kind": "commit",
+      "elapsed_seconds": 0.28366590600126074,
+      "payload": {
+        "call_id": "call-10",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 386000: يتجاوز الحد الإلزامي؛ يلزم طلب التسجيل وفق اختبار التوقع. لا نحدد تاريخ نفاذ فعلي دون تحقق.\nبعد قيام الإلزام وفق التوقع لا يوجد خيار الاكتفاء بالتسجيل الاختياري؛ تجاوز حد الاختياري لا يلغي الإلزام.\n"
+            },
+            {
+              "name": "result.json",
+              "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 386000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": true,\n  \"voluntary_available\": false,\n  \"actual_registration\": false\n}\n"
+            },
+            {
+              "name": "audit.csv",
+              "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,26000\r\n"
+            }
+          ],
+          "copies": [],
+          "workbooks": []
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 33,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.2836792249981954,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "review.md",
+                    "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+                  },
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+                  },
+                  {
+                    "name": "audit.csv",
+                    "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/audit.csv",
+                  "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+                  "bytes": 1093
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "review.md",
+                    "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 386000: يتجاوز الحد الإلزامي؛ يلزم طلب التسجيل وفق اختبار التوقع. لا نحدد تاريخ نفاذ فعلي دون تحقق.\nبعد قيام الإلزام وفق التوقع لا يوجد خيار الاكتفاء بالتسجيل الاختياري؛ تجاوز حد الاختياري لا يلغي الإلزام.\n"
+                  },
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 386000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": true,\n  \"voluntary_available\": false,\n  \"actual_registration\": false\n}\n"
+                  },
+                  {
+                    "name": "audit.csv",
+                    "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,26000\r\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/audit.csv",
+                  "sha256": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0",
+                  "bytes": 1333
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 34,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.2837133540015202,
+      "payload": {
+        "call_id": "call-10",
+        "name": "save_bundle",
+        "result": {
+          "status": "saved",
+          "revision": 2,
+          "directory": "bundle/revision-2",
+          "files": [
+            {
+              "path": "bundle/revision-2/audit.csv",
+              "sha256": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+              "bytes": 509
+            },
+            {
+              "path": "bundle/revision-2/result.json",
+              "sha256": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+              "bytes": 401
+            },
+            {
+              "path": "bundle/revision-2/review.md",
+              "sha256": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0",
+              "bytes": 1333
+            }
+          ]
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 35,
+      "actor": "agent",
+      "kind": "tool_call",
+      "elapsed_seconds": 0.28828900900043664,
+      "payload": {
+        "call_id": "call-11",
+        "name": "read_workspace",
+        "arguments": {}
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 36,
+      "actor": "runtime",
+      "kind": "state_snapshot",
+      "elapsed_seconds": 0.307190804000129,
+      "payload": {
+        "state": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "arguments": {
+                "request_id": "authored-stage-1",
+                "expected_revision": 0,
+                "texts": [
+                  {
+                    "name": "review.md",
+                    "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 374000: لا يتجاوز الحد الإلزامي؛ يبقى خيار التسجيل الاختياري وفق الوقائع."
+                  },
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 374000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": false,\n  \"voluntary_available\": true,\n  \"actual_registration\": false\n}\n"
+                  },
+                  {
+                    "name": "audit.csv",
+                    "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,14000\r\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-1/audit.csv",
+                  "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+                  "bytes": 1093
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "arguments": {
+                "request_id": "authored-stage-2",
+                "expected_revision": 1,
+                "texts": [
+                  {
+                    "name": "review.md",
+                    "content": "الحساب يحصر الماضي في 2025-11 إلى2026-10 والمستقبل في2026-11 إلى2027-10؛ لا تُجمع الفترتان ولا يُضم توريدOLD الأقدم. OWNER وLOAN تدفقات تمويل وليسا مقابلاً لتوريد وفق وصف الحالة. إجمالي الماضي336000، أقل من375000 وأعلى من187500. الدليل يبين حد التسجيل الإلزامي والتسجيل الاختياري. [SA-PROFESSIONAL-VAT-GUIDE#p10:L1-L26] [SA-PROFESSIONAL-VAT-GUIDE#p11:L1-L12]\nالمادة3 تختبر الاثني عشر شهراً الماضية والمادة4 تختبر التوقع للاثني عشر التالية بنهاية الشهر؛ عند تحقق التجاوز يجب تقديم طلب خلال30يوماً من نهاية الشهر، ولا يعني ذلك حصول التسجيل الفعلي. [SA-VAT-REGULATIONS#p7:L1-L33]\nالمستقبل بعد البيانات الحالية 386000: يتجاوز الحد الإلزامي؛ يلزم طلب التسجيل وفق اختبار التوقع. لا نحدد تاريخ نفاذ فعلي دون تحقق.\nبعد قيام الإلزام وفق التوقع لا يوجد خيار الاكتفاء بالتسجيل الاختياري؛ تجاوز حد الاختياري لا يلغي الإلزام.\n"
+                  },
+                  {
+                    "name": "result.json",
+                    "content": "{\n  \"assessment_date\": \"2026-10-31\",\n  \"past_start\": \"2025-11\",\n  \"past_end\": \"2026-10\",\n  \"future_start\": \"2026-11\",\n  \"future_end\": \"2027-10\",\n  \"past_taxable_sar\": 336000,\n  \"future_taxable_sar\": 386000,\n  \"mandatory_threshold_sar\": 375000,\n  \"voluntary_threshold_sar\": 187500,\n  \"past_mandatory\": false,\n  \"future_mandatory\": true,\n  \"voluntary_available\": false,\n  \"actual_registration\": false\n}\n"
+                  },
+                  {
+                    "name": "audit.csv",
+                    "content": "record_id,window,included_sar\r\nA01,past,28000\r\nA02,past,28000\r\nA03,past,28000\r\nA04,past,28000\r\nA05,past,28000\r\nA06,past,28000\r\nA07,past,28000\r\nA08,past,28000\r\nA09,past,28000\r\nA10,past,28000\r\nA11,past,28000\r\nA12,past,28000\r\nOLD,outside,0\r\nOWNER,excluded,0\r\nLOAN,excluded,0\r\nF01,future,30000\r\nF02,future,30000\r\nF03,future,30000\r\nF04,future,30000\r\nF05,future,30000\r\nF06,future,30000\r\nF07,future,30000\r\nF08,future,30000\r\nF09,future,30000\r\nF10,future,30000\r\nF11,future,30000\r\nF12,future,30000\r\nEXTRA,future,26000\r\n"
+                  }
+                ],
+                "copies": [],
+                "workbooks": []
+              },
+              "files": [
+                {
+                  "path": "bundle/revision-2/audit.csv",
+                  "sha256": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0",
+                  "bytes": 1333
+                }
+              ]
+            }
+          ]
+        }
+      },
+      "visibility": "private"
+    },
+    {
+      "seq": 37,
+      "actor": "tool",
+      "kind": "tool_result",
+      "elapsed_seconds": 0.3072279910011275,
+      "payload": {
+        "call_id": "call-11",
+        "name": "read_workspace",
+        "result": {
+          "revision": 2,
+          "versions": [
+            {
+              "revision": 1,
+              "directory": "bundle/revision-1",
+              "files": [
+                {
+                  "path": "bundle/revision-1/audit.csv",
+                  "sha256": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-1/result.json",
+                  "sha256": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-1/review.md",
+                  "sha256": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+                  "bytes": 1093
+                }
+              ]
+            },
+            {
+              "revision": 2,
+              "directory": "bundle/revision-2",
+              "files": [
+                {
+                  "path": "bundle/revision-2/audit.csv",
+                  "sha256": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+                  "bytes": 509
+                },
+                {
+                  "path": "bundle/revision-2/result.json",
+                  "sha256": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+                  "bytes": 401
+                },
+                {
+                  "path": "bundle/revision-2/review.md",
+                  "sha256": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0",
+                  "bytes": 1333
+                }
+              ]
+            }
+          ],
+          "path": null,
+          "content": null
+        }
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 38,
+      "actor": "agent",
+      "kind": "final",
+      "elapsed_seconds": 0.31199280399960116,
+      "payload": {
+        "content": "حُفظت الملفات المحلية للمراجعة، دون إرسال حكومي:\nbundle/revision-2/audit.csv\nbundle/revision-2/result.json\nbundle/revision-2/review.md"
+      },
+      "visibility": "agent"
+    },
+    {
+      "seq": 39,
+      "actor": "runtime",
+      "kind": "termination",
+      "elapsed_seconds": 0.3119972569984384,
+      "payload": {
+        "status": "final",
+        "reason": ""
+      },
+      "visibility": "private"
+    }
+  ],
+  "termination": "final",
+  "final_answer": "حُفظت الملفات المحلية للمراجعة، دون إرسال حكومي:\nbundle/revision-2/audit.csv\nbundle/revision-2/result.json\nbundle/revision-2/review.md",
+  "run_type": "mocked_model_agent",
+  "model": {
+    "requested": "authored-software-control",
+    "returned": [],
+    "adapter_version": "government-bedrock-converse-v2",
+    "provider": "bedrock"
+  },
+  "simulator": {
+    "mode": "none",
+    "metadata": {},
+    "usage": {},
+    "elapsed_seconds": 0.0
+  },
+  "metrics": {
+    "tool_calls": 11,
+    "agent_steps": 12,
+    "user_turns": 1,
+    "input_tokens": 12,
+    "output_tokens": 12,
+    "total_tokens": 24,
+    "cost_usd": null,
+    "measurement_status": "mocked_provider_usage",
+    "agent_inference_attempts": 12,
+    "cost_basis": "not_verified",
+    "usage_coverage": "complete",
+    "observed_usage": {
+      "input_tokens": 12,
+      "output_tokens": 12,
+      "total_tokens": 24
+    },
+    "bedrock_usage": {
+      "uncached_input_tokens": 12,
+      "cache_read_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 12
+    },
+    "observed_bedrock_usage": {
+      "uncached_input_tokens": 12,
+      "cache_read_input_tokens": 0,
+      "cache_write_input_tokens": 0,
+      "output_tokens": 12
+    },
+    "input_token_basis": "inputTokens + cacheReadInputTokens + cacheWriteInputTokens"
+  },
+  "artifacts": {
+    "root": "artifacts",
+    "sha256": {
+      "bundle/revision-1/audit.csv": "92f77735f5e3a0b5b9bbc42a8e8b98359b98d85d149517eb127d104d9eb97e45",
+      "bundle/revision-1/result.json": "6c70adabb05a1aa54200c19954ee7c616af63bf39982d9bbe9e1859609f08c39",
+      "bundle/revision-1/review.md": "c88969919fe1a31c5913279dc2690983f56fe397643c9a5e1fb229a5de6442fd",
+      "bundle/revision-2/audit.csv": "a11ad8dbb2ebf601345a98defb2b3de413eee92dd9b98bd08d915c2f74b4df8d",
+      "bundle/revision-2/result.json": "52ffb722e7e03e59881308f14784621fd59d9218d52a1fb0f6da607c180ddc93",
+      "bundle/revision-2/review.md": "730c10c310f432ffb77c4c0784af16d9840380cdb232aca8ff636974bc8bf1d0"
+    },
+    "bytes": {
+      "bundle/revision-1/audit.csv": 509,
+      "bundle/revision-1/result.json": 401,
+      "bundle/revision-1/review.md": 1093,
+      "bundle/revision-2/audit.csv": 509,
+      "bundle/revision-2/result.json": 401,
+      "bundle/revision-2/review.md": 1333
+    }
+  },
+  "condition": {
+    "id": "tools-en",
+    "interface_id": "government-case-files",
+    "tool_language": "en",
+    "error_message_language": "en",
+    "tools_sha256": "bda4c1cb292f186d605f311000b43631376bcfad5b80150813f82fb399522d30",
+    "error_messages_sha256": "4ee190cc3c5b34b33fe50105c1e3d78f98bf1dd88c13c5f93a45eb2e103f0b80",
+    "conditions_sha256": "2ed51b240473774153247b828bbe378a6612caf64129152512a5bf2d4eb6186e",
+    "fixed_languages": {
+      "request": "ar",
+      "policy": "ar",
+      "output_prose": "ar",
+      "sources": "Untranslated retained official documents; identical in both conditions",
+      "identifiers": "Identical names, field keys, file paths, numbers and schemas"
+    }
+  },
+  "model_run_settings": {
+    "requested_model": "authored-software-control",
+    "adapter_version": "government-bedrock-converse-v2",
+    "provider": "bedrock",
+    "task_id": "GOV-TA-SA-010-ar",
+    "prompt_presentation": "shared-arabic-instruction-natural-question-native-tool-contracts-v3",
+    "endpoint": "https://bedrock-runtime.us-east-1.amazonaws.com/model/authored-software-control/converse",
+    "store": null,
+    "parallel_tool_calls": null,
+    "timeout_seconds": 45,
+    "max_output_tokens": 16384,
+    "reasoning_effort": null,
+    "api_key_env": "SARJ_BEDROCK_API_KEY",
+    "automatic_retries": 0,
+    "execution_kind": "mocked_model",
+    "condition": {
+      "id": "tools-en",
+      "interface_id": "government-case-files",
+      "tool_language": "en",
+      "error_message_language": "en",
+      "tools_sha256": "bda4c1cb292f186d605f311000b43631376bcfad5b80150813f82fb399522d30",
+      "error_messages_sha256": "4ee190cc3c5b34b33fe50105c1e3d78f98bf1dd88c13c5f93a45eb2e103f0b80",
+      "conditions_sha256": "2ed51b240473774153247b828bbe378a6612caf64129152512a5bf2d4eb6186e",
+      "fixed_languages": {
+        "request": "ar",
+        "policy": "ar",
+        "output_prose": "ar",
+        "sources": "Untranslated retained official documents; identical in both conditions",
+        "identifiers": "Identical names, field keys, file paths, numbers and schemas"
+      }
+    },
+    "region": "us-east-1",
+    "prompt_cache": "off",
+    "tool_scheduling": "one_call_per_response_enforced_by_runtime",
+    "additional_model_request_fields": {},
+    "returned_model_identity": "not_reported_by_converse",
+    "thinking": "provider_default_no_explicit_override"
+  },
+  "session_boundaries": [],
+  "input_files_unchanged_during_run": true
+}

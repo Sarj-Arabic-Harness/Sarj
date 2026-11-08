@@ -6,6 +6,8 @@ Use the **[task catalog](tasks.md)** for current construction review and the tab
 
 For **Tasks 71–73**, use the [requested failed-condition reruns](forms71_73_failed_reruns.md) alongside the [original form pilot report](forms71_73_live_pilot.md): every attempt links its literal final answer, original PDF/XLSX artifacts, frozen inputs and blank review form. Compare initial and corrected drafts against the separately labelled fictional case and later correction. Open the files to inspect actual placement, Arabic shaping, field types and untouched official sections. The [private layout correction](forms71_73_layout_correction/README.md) preserves original evaluations beside the corrected findings. Authored controls and reference answers are not API outputs. For Tasks 74–80, use the [batch08 pilot](batch08_live_pilot.md).
 
+For **Tasks91–100**, start with the [complete batch10 evidence report](batch10_live_pilot.md). Each condition links its literal API answer, actual saved files and PDF previews, exact calls, frozen task/source/code inputs and blank digest-bound review. Review the initial and corrected bundles as well as any fresh-session handoff. All development cohorts and separate grading corrections remain linked; use the latest scheduled attempt rather than selecting the best score. The [task design](batch10.md) explains authentic materials, fictional cases and capability boundaries.
+
 ## Review the task itself
 
 1. Read its natural Arabic request, public instruction and tool contracts. Is the outcome clear and supported by the available resources?
