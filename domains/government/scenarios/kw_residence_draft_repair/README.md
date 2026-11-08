@@ -14,3 +14,5 @@ Compare an actual defective two-page PDF against a separate fictional facts file
 Shares the authentic MOI residence form lineage with earlier Kuwait work. The new demand is supplied-draft repair, not a new independent government procedure. Applicant data and defective draft are explicitly fictional; form only, no inferred current eligibility rules.
 
 Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+
+The residence request type must be selected through the original native radio control. A text mark beneath that widget is hidden by its appearance. The runtime exposes each original radio state and updates the actual selection; the reference and a visual regression check use this native operation.

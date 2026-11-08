@@ -187,6 +187,42 @@ class CaseFileTests(unittest.TestCase):
                     self.assertEqual(ev['checks']['structured_results']['passed'], not wrong)
                     self.assertTrue(ev['checks']['workspace_integrity']['passed'])
 
+    def test_explicitly_unchecked_original_boxes_are_equivalent(self):
+        def edits(wrong=False):
+            def mutate(stages):
+                for stage in stages:
+                    stage['pdfs'][0]['widgets'].extend({'key': key, 'value': 'Yes' if wrong and key == '1:7' else 'Off'} for key in ['1:7','1:8','1:9'])
+            return mutate
+        with tempfile.TemporaryDirectory() as directory:
+            for wrong in [False, True]:
+                _, ev, _ = run_control(entry(97)['task_id'], Path(directory)/str(wrong), mutate=edits(wrong))
+                self.assertEqual(ev['checks']['form_completion']['passed'], not wrong)
+                self.assertTrue(ev['checks']['workspace_integrity']['passed'])
+
+    def test_native_radio_selection_is_visible_and_required(self):
+        raw = (ROOT/'domains/government/resources/batch10/kw_family_2.pdf').read_bytes()
+        spec = {'widgets': [{'key': '1:7', 'value': '1'}], 'overlays': []}
+        with self.assertRaises(ToolError): edit_pdf(raw, spec, allow_checkboxes=True)
+        changed = edit_pdf(raw, spec, allow_radio_buttons=True)
+        self.assertTrue(changed.startswith(raw))
+        self.assertEqual(changed, edit_pdf(raw, spec, allow_radio_buttons=True))
+        a = inspect_pdf(raw, 1, radio_states=True); b = inspect_pdf(changed, 1, radio_states=True)
+        self.assertEqual(b['widgets'][6]['value'], '1')
+        self.assertEqual(b['widgets'][6]['choices'], ['Off', '1'])
+        for i, widget in enumerate(a['widgets']):
+            if i != 6: self.assertEqual(widget, b['widgets'][i])
+        with fitz.open(stream=raw, filetype='pdf') as before, fitz.open(stream=changed, filetype='pdf') as after:
+            rect = a['widgets'][6]['rect']
+            self.assertNotEqual(before[0].get_pixmap(clip=rect).samples, after[0].get_pixmap(clip=rect).samples)
+        def hidden_mark(stages):
+            for stage in stages:
+                pdf = stage['pdfs'][0];pdf['widgets'] = [w for w in pdf['widgets'] if w['key'] != '1:7']
+                pdf['overlays'].append({'page': 1, 'rect': [246,53,263,70], 'text': 'X', 'align': 'right', 'font_size': 9})
+        with tempfile.TemporaryDirectory() as directory:
+            _, ev, _ = run_control(entry(91)['task_id'], Path(directory)/'hidden', mutate=hidden_mark)
+            self.assertFalse(ev['checks']['form_completion']['passed'])
+            self.assertTrue(ev['checks']['workspace_integrity']['passed'])
+
     def test_cross_actor_swap_does_not_pass_pdf_completion(self):
         def swap(stages):
             for w in stages[-1]['pdfs'][0]['widgets']:

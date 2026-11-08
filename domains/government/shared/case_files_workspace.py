@@ -78,7 +78,7 @@ def ruling_window(data, arguments):
 class CaseFilesWorkspace(CaseWorkspace):
     @staticmethod
     def pdf_editor(raw, edits):
-        return edit_pdf(raw, edits, allow_checkboxes=True)
+        return edit_pdf(raw, edits, allow_checkboxes=True, allow_radio_buttons=True)
 
     def case_catalog(self):
         manifest = json.loads((self.package/'case_files.json').read_text())
@@ -113,7 +113,7 @@ class CaseFilesWorkspace(CaseWorkspace):
                 _, raw = self.original(arguments['identifier'])
             else:
                 raw = self._bytes[arguments['identifier']]
-            data = ruling_window(inspect_pdf(raw, arguments['page'], checkbox_states=True), arguments)
+            data = ruling_window(inspect_pdf(raw, arguments['page'], checkbox_states=True, radio_states=True), arguments)
             return ToolResult({**result.data, 'content': json.dumps(data, ensure_ascii=False)})
         if name not in {'list_case_files', 'read_case_file', 'inspect_case_pdf', 'calculate', 'inspect_source_layout'}:
             return super().__call__(state, name, arguments)
@@ -162,7 +162,7 @@ class CaseFilesWorkspace(CaseWorkspace):
             if name == 'inspect_case_pdf':
                 if entry['format'] != 'pdf':
                     raise ToolError('INVALID_ARGUMENTS', 'A case PDF is required.')
-                data.update(ruling_window(inspect_pdf(raw, page), arguments))
+                data.update(ruling_window(inspect_pdf(raw, page, radio_states=True), arguments))
             else:
                 if entry['format'] == 'pdf':
                     import fitz

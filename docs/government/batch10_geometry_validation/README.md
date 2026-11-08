@@ -20,3 +20,7 @@ python scripts/audit_government_capabilities.py --write
 ## Private format correction
 
 Subsequent review found valid Task98 month-boundary ISO dates and Task99 excluded-product null taxes rejected by overly strict private representations. These exact alternatives are now accepted; wrong boundary days, positive excluded tax, unknown energy tax replaced with zero and incorrect calculations still fail. Eighteen further tests pass, including existing workspace regressions. Original API evaluations remain intact with separately bound reevaluations; human review remains pending.
+
+## Native-control correction
+
+Visual inspection found the Task91 reference mark hidden below the original radio widget. Native radio editing is now an opt-in case-file capability, with original states exposed by inspection; the reference selects the actual residence control. The grader requires that native state and rejects a hidden X. A rendered-pixel regression confirms the selected control is visible and other fields remain unchanged. Task97 also accepts an explicit Off for an originally empty, unchecked box, while rejecting an unrelated Yes. Twenty-eight targeted/regression tests pass after these changes. Existing profiles retain their previous defaults.
