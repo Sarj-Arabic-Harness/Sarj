@@ -263,6 +263,20 @@ class Checks:
                             raise ValueError('Expected identifier is absent from declared equivalents')
                         if isinstance(actual.get(field),str) and actual[field] in aliases:
                             actual[field]=expected[field]
+                    # Explicit task-local alternatives for a nested value.
+                    # Other fields (including the category making a value
+                    # inapplicable) remain independently required by subset.
+                    for spec in gold.get('json_value_aliases',{}).get(name,[]):
+                        path, aliases = spec['path'], spec['values']
+                        if not path or not all(isinstance(k,str) for k in path) or not aliases:
+                            raise ValueError('Invalid value-alias specification')
+                        left,right=actual,expected
+                        for key in path[:-1]:left,right=left[key],right[key]
+                        key=path[-1]
+                        if not any(subset(right[key],alias) for alias in aliases):
+                            raise ValueError('Expected value is absent from declared equivalents')
+                        if any(subset(left[key],alias) for alias in aliases):
+                            left[key]=right[key]
                     # Some public requests permit the source statement's
                     # display sign for a raw amount. Only declared raw-amount
                     # paths use magnitude comparison; net values, balances

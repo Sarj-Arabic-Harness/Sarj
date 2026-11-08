@@ -166,6 +166,27 @@ class CaseFileTests(unittest.TestCase):
                 self.assertEqual(ev['known_required_failures'], [])
                 self.assertLessEqual(max(map(lambda r: len(encode(r)), requests)), MAX_REQUEST_BYTES, number)
 
+    def test_equivalent_date_boundaries_and_inapplicable_tax_are_accepted(self):
+        def edit(number, wrong=False):
+            def mutate(stages):
+                for stage in stages:
+                    file = next(f for f in stage['texts'] if f['name'] == 'result.json')
+                    value = json.loads(file['content'])
+                    if number == 98:
+                        value.update(past_start='2025-11-01', past_end='2026-10-31',
+                                     future_start='2026-11-01', future_end='2027-10-30' if wrong else '2027-10-31')
+                    else:
+                        value['items']['F']['tax_sar'] = 1 if wrong else None
+                        value['items']['G']['tax_sar'] = None
+                    file['content'] = json.dumps(value, ensure_ascii=False)
+            return mutate
+        with tempfile.TemporaryDirectory() as directory:
+            for number in [98, 99]:
+                for wrong in [False, True]:
+                    _, ev, _ = run_control(entry(number)['task_id'], Path(directory)/f'{number}-{wrong}', mutate=edit(number, wrong))
+                    self.assertEqual(ev['checks']['structured_results']['passed'], not wrong)
+                    self.assertTrue(ev['checks']['workspace_integrity']['passed'])
+
     def test_cross_actor_swap_does_not_pass_pdf_completion(self):
         def swap(stages):
             for w in stages[-1]['pdfs'][0]['widgets']:
