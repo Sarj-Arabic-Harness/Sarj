@@ -31,7 +31,7 @@ def binding(number):
 
 class CaseFileTests(unittest.TestCase):
     def test_paired_contracts_and_separate_fictional_inputs(self):
-        self.assertEqual([e['number'] for e in ENTRIES], list(range(91, 101)))
+        self.assertEqual([e['number'] for e in ENTRIES], [21, *range(91, 101)])
         for e in ENTRIES:
             p = ROOT/e['path']; c = binding(e['number'])
             self.assertEqual(structure(c.tools_for_condition('ar')), structure(c.tools_for_condition('en')))

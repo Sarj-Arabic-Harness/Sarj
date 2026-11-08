@@ -28,6 +28,19 @@ def binding(number):
 
 
 class WorkspaceTests(unittest.TestCase):
+    def test_no_bundle_does_not_report_source_preservation_as_success(self):
+        from unittest.mock import patch
+        from domains.government.shared.workspace_checks import Checks
+        entry, _ = binding(30)
+        checks = Checks(ROOT/entry['path'])
+        replay = {'state': {'versions': []}, 'corpus': {'documents': []},
+                  'bad': [], 'actual_bad': []}
+        with patch.object(checks, 'replay', return_value=replay):
+            observed = checks.source_file_integrity({}, {})
+        self.assertFalse(observed['passed'])
+        self.assertIn('No committed artifact bundle', observed['reason'])
+        self.assertNotIn('content preserved', observed['reason'])
+
     def test_raw_statement_amount_signs_do_not_relax_net_values_or_magnitudes(self):
         e,_=binding(80)
         raw_fields=['exempt_dividend_aed','exempt_income_expense_aed',

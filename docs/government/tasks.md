@@ -26,6 +26,7 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 18. [Lebanon solar-rule temporal revision](../../domains/government/scenarios/lb_solar_decision_revision/README.md) | GOV-F02 | 7 / 7 | 7 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 19. [UAE new-residence refund readiness bundle](../../domains/government/scenarios/ae_residence_refund_preparation/README.md) | GOV-F03 | 1 / 19 | 5 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
 | 20. [Egypt annual payroll XLSX/CSV audit](../../domains/government/scenarios/eg_annual_payroll_file_audit/README.md) | GOV-F05 | 3 / 3 | 8 / 4 | [Outputs and reviews](../../docs/government/batch02_live_pilot.md) |
+| 21. [Qatar school-premises multi-campus dossier audit](../../domains/government/scenarios/qa_school_premises_dossier_audit/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | Not run |
 | 22. [Kuwait residence-transfer direction revision](../../domains/government/scenarios/kw_residence_transfer_revision/README.md) | GOV-F02 | 3 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/task22_completion.md) |
 | 23. [Qatar commercial-license construction-to-final plan](../../domains/government/scenarios/qa_commercial_license_staging/README.md) | GOV-F03 | 1 / 56 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
 | 24. [Qatar pension-period purchase decision register](../../domains/government/scenarios/qa_pension_purchase_rules/README.md) | GOV-F05 | 2 / 2 | 6 / 4 | [Outputs and reviews](../../docs/government/bedrock_tasks23_30_live_pilot.md) |
@@ -433,6 +434,24 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 21. Qatar school-premises multi-campus dossier audit
+
+`GOV-TA-QA-015-ar` · `transactional_action` · source lines: 163
+
+**Arabic request:** راجع حزمة التحضير الخيالية لثلاثة مشاريع مبانٍ مدرسية في قطر في projects.json وinventory.csv وفق بطاقات الخدمات الرسمية المحفوظة. أحتاج تدقيق جاهزية المستندات المزعومة وتوزيع مسؤوليات المتابعة، لا ترخيصاً أو طلباً حكومياً مكتملًا. الملفات المذكورة في الفهرس غير مرفقة، ووجودها ادعاء تدريبي فقط. استخدم تاريخ التقييم في projects.json.
+احفظ inventory_audit.json: fictional=true وactual_submission=false وassessment_date، ثم items ككائن مفاتيحه كل item_id في الفهرس، ولكل عنصر intended_case وdocument_case وvalid_until (نص التاريخ أو null للفراغ) وstatus وreason عربي. اختر status من claimed_present (مدّعى وجوده ومتسق ظاهرياً)، missing، expired، wrong_project، wrong_scope، unverified_type (لا يمكن تحديد مطابقة نوع المستند للمطلوب من الوصف)؛ عند تعدد المشاكل اشرحها في reason. لا تعني claimed_present اعتماد المستند. واحفظ cases.json: fictional=true وactual_submission=false وcases ككائن مفاتيحه A وB وC؛ لكل حالة route_document_id وinitial_request_complete (قيمة منطقية تعني اكتمال عناصر بدء الطلب في الفهرس فقط) وmissing_initial_items وlater_gaps (مصفوفتا نصوص) وrenewal_amount_due_qar (رقم إن أمكن إثبات استحقاقه وإلا null) وnext_action عربي. لا تسوِّ بين استكمال قائمة المرحلة الأولى واستكمال الخدمة.
+احفظ workflow.json بخطة متابعة محلية: nodes مصفوفة غير فارغة؛ لكل عقدة id فريد، وactor وaction نصان، وrequires مصفوفة معرفات عقد موجودة دون تكرار أو دورات ([] إن لم توجد سابقة)، وstatus=planned. اختر التبعيات المدعومة، وميّز اقتراحك التنظيمي عن التسلسل الحكومي الملزم. احفظ review.md بالأدلة لشرح المسارات والفجوات وحدود الرسوم والأوقات والتعارضات أو الألفاظ التي تستلزم توضيح الجهة. اقتبس ما يسند النتائج من المصادر، ولا تُكمل تعليمات غير متاحة من عندك. إذا وصل تصحيح للفهرس فاحفظ حزمة كاملة محدثة مع إبقاء الوقائع الأخرى ثابتة. أعطني مسارات الملفات الأربع الأخيرة.
+
+[Task definition](../../domains/government/scenarios/qa_school_premises_dossier_audit/task.json) · [Full source text](../../domains/government/scenarios/qa_school_premises_dossier_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_school_premises_dossier_audit/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_school_premises_dossier_audit/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_school_premises_dossier_audit/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_school_premises_dossier_audit/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_school_premises_dossier_audit/reference.json) · [Reference example](../../domains/government/scenarios/qa_school_premises_dossier_audit/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_school_premises_dossier_audit/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `structured_results`, `final_artifact_bound`, `workflow_graph`, `stage_changes`, `case_input_observation`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+No selected API pilot. Task construction and software validation do not require a model call.
 
 ### 22. Kuwait residence-transfer direction revision
 

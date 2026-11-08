@@ -214,6 +214,8 @@ class Checks:
 
     def source_file_integrity(self,record,check):
         r=self.replay(record);bad=[];docs={d['document_id']:d for d in r['corpus']['documents']}
+        if not r['state']['versions']:
+            bad.append('No committed artifact bundle; source preservation cannot be checked.')
         for version in r['state']['versions']:
             for name,fmt in record['task']['construction']['output_files'].items():
                 if fmt.startswith('copy:'):
