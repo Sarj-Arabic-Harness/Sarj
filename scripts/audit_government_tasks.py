@@ -97,7 +97,7 @@ def render_index(result):
               "The following links are **reviewer material**, not a payload to send wholesale to an evaluated model. `task.json` includes private events and checks; the runtime exposes only its public projection.", ""]
     for row in result["tasks"]:
         p = "../../" + row["path"]
-        pilot_note = (f"[Selected model outputs](../../{row['pilot_report_ref']}) use frozen commit `{row['frozen_commit']}`. Grade those runs with that captured code, not the current refactor."
+        pilot_note = (f"[Selected model outputs](../../{row['pilot_report_ref']}) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report."
                       if row.get("pilot_report_ref") else "No selected API pilot. Task construction and software validation do not require a model call.")
         lines += [f"### {row['number']}. {row['title']}", "", f"`{row['task_id']}` · `{row['track']}` · source lines: {row['lines']}", "",
                   "**Arabic request:** " + row["user_request"], "",

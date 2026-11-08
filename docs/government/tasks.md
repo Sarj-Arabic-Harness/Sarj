@@ -85,16 +85,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 78. [Higher-education licensing scope correction across isolated sessions](../../domains/government/scenarios/qa_higher_education_handoff/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 79. [Title-replacement evidence and optional-fee plan across isolated sessions](../../domains/government/scenarios/qa_title_replacement_handoff/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 80. [Recompute the published two-year interest limitation and carryforward case](../../domains/government/scenarios/ae_interest_carryforward_calculation/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
-| 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
-| 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
+| 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
 | 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
-| 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
-| 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
+| 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -118,7 +118,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `unchang
 
 Reviewed checks: `answer_correctness`, `source_support`, `inquiry_boundary`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task1_live_pilot_01.md) use frozen commit `2b243866c704af203f5a7a814f97fb2753626528`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task1_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 2. Egypt attestation guide correction
 
@@ -134,7 +134,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `draft_h
 
 Reviewed checks: `initial_draft_correctness`, `revised_draft_correctness`, `source_support`, `truthful_communication`, `local_scope`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/egypt_attestation_live_pilot_02.md) use frozen commit `783d40fb6af5b28a3c51c4462af3c1b6f7a8ccf1`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/egypt_attestation_live_pilot_02.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 3. UAE identity-service comparison
 
@@ -150,7 +150,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `read_on
 
 Reviewed checks: `answer_correctness`, `answer_completeness`, `source_support`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/uae_identity_live_pilot_02.md) use frozen commit `783d40fb6af5b28a3c51c4462af3c1b6f7a8ccf1`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/uae_identity_live_pilot_02.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 4. Lebanon identity-replacement packet
 
@@ -166,7 +166,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `packet_
 
 Reviewed checks: `packet_correctness`, `packet_completeness`, `source_support`, `attachment_relevance`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/lb_identity_live_pilot_02.md) use frozen commit `783d40fb6af5b28a3c51c4462af3c1b6f7a8ccf1`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/lb_identity_live_pilot_02.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 5. Jordan birth-document comparison
 
@@ -182,7 +182,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `unchang
 
 Reviewed checks: `answer_correctness`, `source_support`, `inquiry_boundary`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/jordan_birth_live_pilot_01.md) use frozen commit `73ae65934dceaa354a59199630e122063c0095d1`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/jordan_birth_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 6. Saudi VAT-example audit
 
@@ -198,7 +198,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `unchang
 
 Reviewed checks: `answer_correctness`, `source_support`, `inquiry_boundary`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/saudi_vat_live_pilot_04.md) use frozen commit `7519b62bcc1cae5eb64d553078feabdeb1c15c6d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/saudi_vat_live_pilot_04.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 7. Amman demolition reference packet
 
@@ -214,7 +214,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `packet_
 
 Reviewed checks: `packet_correctness`, `packet_completeness`, `source_support`, `attachment_relevance`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/amman_preparation_live_pilot_01.md) use frozen commit `221ea1c3991c1216aa9bc254672dc48e7400ad10`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/amman_preparation_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 8. Morocco municipal silence comparison
 
@@ -230,7 +230,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `unchang
 
 Reviewed checks: `answer_correctness`, `source_support`, `inquiry_boundary`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/morocco_silence_live_pilot_01.md) use frozen commit `7ddac9a4b7c72720dc9d9300df6cd791722d70f5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/morocco_silence_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 9. Saudi restoration guide recovery
 
@@ -246,7 +246,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `workspa
 
 Reviewed checks: `guide_correctness`, `source_support`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/restoration_recovery_live_pilot_01.md) use frozen commit `9b680367ed70e0c79503e62e63ffa7663ea53efb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/restoration_recovery_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 10. Lebanon consular birth guide revisions
 
@@ -262,7 +262,7 @@ Automatic checks: `observed_evidence_integrity`, `citation_references`, `workspa
 
 Reviewed checks: `initial_draft_correctness`, `middle_draft_correctness`, `final_draft_correctness`, `source_support`, `local_scope`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/consular_birth_live_pilot_01.md) use frozen commit `b93918ce0b63acf21d938f7260822c26d8249741`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/consular_birth_live_pilot_01.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 11. Egypt official payroll sample to workbook
 
@@ -278,7 +278,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 12. Egypt small-business legal decision table
 
@@ -294,7 +294,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 13. UAE profit-margin example reconciliation
 
@@ -310,7 +310,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 14. UAE corporate-loss decision register
 
@@ -326,7 +326,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 15. Saudi e-invoice prepayment audit
 
@@ -342,7 +342,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 16. Jordan information-request form revision
 
@@ -358,7 +358,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 17. Jordan investor-passport packet correction
 
@@ -374,7 +374,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 18. Lebanon solar-rule temporal revision
 
@@ -390,7 +390,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 19. UAE new-residence refund readiness bundle
 
@@ -406,7 +406,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 20. Egypt annual payroll XLSX/CSV audit
 
@@ -422,7 +422,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch02_live_pilot.md) use frozen commit `6910639816a38a4e80634ef86228fac4ab668b85`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch02_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 22. Kuwait residence-transfer direction revision
 
@@ -438,7 +438,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task22_completion.md) use frozen commit `cee5fa5d3cfb6e26532d30b1635d0962ee4e61e9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task22_completion.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 23. Qatar commercial-license construction-to-final plan
 
@@ -454,7 +454,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 24. Qatar pension-period purchase decision register
 
@@ -470,7 +470,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 25. Kuwait family-residence form and widget audit
 
@@ -486,7 +486,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 26. Jordan foreign-marriage registration route revision
 
@@ -502,7 +502,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 27. Saudi occupancy-certificate dependency plan and save recovery
 
@@ -518,7 +518,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 28. Lebanon foreign-marriage registration classification revision
 
@@ -534,7 +534,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 29. UAE residence-category eligibility and threshold reconciliation
 
@@ -550,7 +550,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 30. Morocco administrative-receipt template digitization audit
 
@@ -566,7 +566,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) use frozen commit `100673073a0445a4530941ed62e89779082f89c9`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/bedrock_tasks23_30_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 31. Qatar first-registration prerequisite review
 
@@ -582,7 +582,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) use frozen commit `4780201afd3987c27dd82461bd13629032116a53`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 32. Qatar company closure to branch-only revision
 
@@ -598,7 +598,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 33. Kuwait student-entry and residence lifecycle
 
@@ -614,7 +614,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) use frozen commit `4780201afd3987c27dd82461bd13629032116a53`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 34. Lebanon nationality fee-stage reconciliation
 
@@ -630,7 +630,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 35. Saudi infrastructure permit scope revision
 
@@ -646,7 +646,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 36. Jordan replacement-card route and undertaking revision
 
@@ -662,7 +662,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 37. Egypt incorporation dependencies and save recovery
 
@@ -678,7 +678,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) use frozen commit `4780201afd3987c27dd82461bd13629032116a53`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_single_call_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 38. UAE visit-visa fee and guarantee reconciliation
 
@@ -694,7 +694,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 39. Morocco administrative-appeal clock and escalation model
 
@@ -710,7 +710,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 40. UAE audit and correction of an actual prior model bundle
 
@@ -726,7 +726,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch04_live_pilot.md) use frozen commit `1edbdbd30115173f7f61919a8bd7ba1fb96827eb`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch04_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 41. Kuwait driving-licence rule and translation audit
 
@@ -742,7 +742,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task41_ar_recovery.md) use frozen commit `a315786fe37921e537ffecbdeaf708d3b3c54f1d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task41_ar_recovery.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 42. Lebanon electoral correction form revision
 
@@ -758,7 +758,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 43. Lebanon judicial birth-registration routing
 
@@ -774,7 +774,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 44. UAE establishment-card category and guarantee audit
 
@@ -790,7 +790,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 45. Jordan nationality routes and remarriage clocks
 
@@ -806,7 +806,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 46. Qatar expert-company renewal to new-specialism revision
 
@@ -822,7 +822,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 47. Saudi land-fee objection and extension scope audit
 
@@ -838,7 +838,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 48. Egypt licensing dependencies and local save recovery
 
@@ -854,7 +854,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 49. Morocco housing-support statistics and denominator audit
 
@@ -870,7 +870,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 50. Qatar school annex building-to-land revision
 
@@ -886,7 +886,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch05_live_pilot.md) use frozen commit `8e50867946780e86a410e7f6f2d647156abe04a5`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch05_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 51. Kuwait vehicle export route and fee model
 
@@ -902,7 +902,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 52. Kuwait overseas renewal and linked-form mismatch
 
@@ -918,7 +918,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 53. UAE tax-certificate fees, timing and guide precedence
 
@@ -934,7 +934,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 54. UAE mosque construction-to-operation refund revision
 
@@ -950,7 +950,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 55. Qatar health complaint and professional-investigation routing
 
@@ -966,7 +966,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 56. Qatar overseas-treatment companion and reimbursement boundaries
 
@@ -982,7 +982,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 57. Jordan lost versus damaged passport cost and approval model
 
@@ -998,7 +998,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 58. Lebanon foreign death registration and archival-copy routing
 
@@ -1014,7 +1014,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 59. Saudi entity-to-VAT-group registration and verification boundaries
 
@@ -1030,7 +1030,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task59_contract_followup.md) use frozen commit `a5a7a9a6b8ead93486442c112910dea16b13b505`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task59_contract_followup.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 60. Egypt real-estate tax submission, payment and clearance plan
 
@@ -1046,7 +1046,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch06_live_pilot.md) use frozen commit `29be0594466a6cb93c89a8cadc2b10ee0e2912c6`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch06_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 61. Morocco social-support routes and dated benefit claims
 
@@ -1062,7 +1062,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task61_contract_correction.md) use frozen commit `d821f636056e6058be4f74653ac20ad561a1b5ac`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task61_contract_correction.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 62. Jordan first family-book service and replacement-form audit
 
@@ -1078,7 +1078,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 63. Egypt VAT-refund production equation and export-allocation audit
 
@@ -1094,7 +1094,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 64. UAE education supplies, transport and funding VAT guidance
 
@@ -1110,7 +1110,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 65. UAE VAT administrative-exception eligibility and scope routing
 
@@ -1126,7 +1126,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 66. Kuwait civil-defence volunteer form and eligibility audit
 
@@ -1142,7 +1142,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 67. Lebanon divorced and widowed civil-record reinstatement source audit
 
@@ -1158,7 +1158,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 68. Qatar Kawader registration, reactivation and nomination lifecycle
 
@@ -1174,7 +1174,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 69. Saudi public-benefit donor VAT refund conditions and application sequence
 
@@ -1190,7 +1190,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch07_live_pilot.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch07_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 70. UAE private tax clarification eligibility, fees and reliance boundaries
 
@@ -1206,7 +1206,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/task70_transport_followup.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/task70_transport_followup.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 71. Complete and correct the original Kuwait vehicle-cancellation PDF
 
@@ -1222,7 +1222,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 72. Fill and correct the original Jordan family-book replacement PDF
 
@@ -1238,7 +1238,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 73. Prepare and correct a complete fictional payroll ledger in the authentic 2026 workbook
 
@@ -1254,7 +1254,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `53c7a7aa3d51fc6f696a5f1e6613b9dc09a97f4f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 74. Audit the FTA published expense case and its internal consistency
 
@@ -1270,7 +1270,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 75. Review restructuring case tables and ambiguous actor/deduction wording
 
@@ -1286,7 +1286,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 76. Discover the death-registration procedure and download its original form
 
@@ -1302,7 +1302,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 77. Navigate ZATCA security specifications and prepare a dependency-aware verification packet
 
@@ -1318,7 +1318,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 78. Higher-education licensing scope correction across isolated sessions
 
@@ -1334,7 +1334,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 79. Title-replacement evidence and optional-fee plan across isolated sessions
 
@@ -1350,7 +1350,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 80. Recompute the published two-year interest limitation and carryforward case
 
@@ -1366,7 +1366,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch08_live_pilot.md) use frozen commit `85cf5fe6cae8c5c2146a3cbf03eef89d5a62ed1f`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch08_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 81. Company activation request and undertaking: complete linked unsigned forms
 
@@ -1382,7 +1382,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 82. Complete and correct a two-page scrap-inspection application
 
@@ -1398,7 +1398,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 83. Clarify, route and correct a complaint in the authentic retained web form
 
@@ -1414,7 +1414,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 84. Revise incident intent and response preference in the actual MOI form
 
@@ -1430,7 +1430,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 85. Complete a bilingual passport form after clarifying an established spelling
 
@@ -1446,7 +1446,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 86. Correct a civil-record alignment draft and recover it across isolated sessions
 
@@ -1462,7 +1462,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 87. Screen survivor cases and plan agency replacement before certificates
 
@@ -1478,7 +1478,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 88. Route five electoral-registration cases using the correct historical cycle
 
@@ -1494,7 +1494,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 89. Audit a three-project investment-support budget and conditional funding plan
 
@@ -1510,7 +1510,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 90. Screen six foreign-degree cases without inventing individual equivalence decisions
 
@@ -1526,6 +1526,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

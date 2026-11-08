@@ -56,4 +56,8 @@ The original pilot exposed underspecified JSON types. [Tasks87–90 have explici
 
 ## Retained follow-up evidence
 
-The [clarified-contract and recovery report](batch09_contract_live_pilot.md) retains 9 fresh conditions under commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Original source material, case facts and private grading criteria remain unchanged. The [original report](batch09_live_pilot.md) preserves all39 original/repeat attempts. Current selected results contain 20/20 final answers and 3/20 conditions without automatic findings. These counts do not establish semantic success; all human reviews remain pending.
+The [clarified-contract and recovery report](batch09_contract_live_pilot.md) retains 9 fresh conditions under commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Original source material, case facts and private grading criteria remain unchanged. The [original report](batch09_live_pilot.md) preserves all 39 original/repeat attempts. Before the requested rerun series, selected results contained 20/20 final answers and 3/20 conditions without automatic findings. These counts do not establish semantic success; all human reviews remain pending.
+
+## Requested failed-condition reruns
+
+The [requested rerun report](batch09_failed_reruns.md) retains one fresh attempt for each of 17 outstanding failed API conditions, plus one recovery for a transient timeout, with unchanged task inputs, runtime, graders and inference settings. 16/18 retained API episodes produced final answers; 2/18 cleared every automatic check. Earlier attempts and the three untouched automatic-clean conditions remain linked. Latest review-navigation counts are 19/20 finals and 5/20 automatic-clean conditions; human semantic review remains pending.
