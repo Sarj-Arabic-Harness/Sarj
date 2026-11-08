@@ -13,4 +13,4 @@ Apply different ordinary-degree and engineering conditions across six contrastin
 
 One authentic complete ministry communiqué on the national portal supplies explicit screening conditions; the full gazette decisions are linked but not retained/read. Six applicant descriptions are clearly fictional and are not genuine degree/residence documents. The defined output is preliminary scope screening with evidence gaps, not legal equivalence or an independent source verification.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

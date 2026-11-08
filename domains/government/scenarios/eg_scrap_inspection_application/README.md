@@ -13,4 +13,4 @@ Distinguish importer, exporter and producer; transfer two sample rows with units
 
 Fictional shipment facts on an authentic form, not an actual dossier or inspection result. Complete unsigned applicant fields; supporting documents and signatures are absent. The official guide is retained in full, including its published examples; no rule or certificate is synthesized.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

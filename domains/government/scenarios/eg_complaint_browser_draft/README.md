@@ -13,4 +13,4 @@ Inspect the full native DOM, distinguish complaint from login/tracking/newslette
 
 Actual Chromium DOM edits over captured official HTML with retained official stylesheets; scripts, login, uploads and network submissions unavailable. This is a local correspondence draft, not a complete government transaction. Fictional case facts are labelled; semantic wording and route suitability need review.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

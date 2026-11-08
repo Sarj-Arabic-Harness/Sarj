@@ -13,4 +13,4 @@ Compare multiple official dated notices, distinguish new registration/transfer/i
 
 New authentic official notices, retained in full, used for a historical administrative exercise with fictional cases. No live voter record, identity evidence, rejection or actual filing exists. The notices describe selected requirements rather than every legal disqualification; source sufficiency and admission remain reviewed.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

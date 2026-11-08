@@ -85,12 +85,12 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 78. [Higher-education licensing scope correction across isolated sessions](../../domains/government/scenarios/qa_higher_education_handoff/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 79. [Title-replacement evidence and optional-fee plan across isolated sessions](../../domains/government/scenarios/qa_title_replacement_handoff/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 80. [Recompute the published two-year interest limitation and carryforward case](../../domains/government/scenarios/ae_interest_carryforward_calculation/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
-| 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | Not run |
-| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | Not run |
-| 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | Not run |
-| 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | Not run |
-| 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | Not run |
-| 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | Not run |
+| 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
 | 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | Not run |
 | 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | Not run |
 | 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | Not run |
@@ -1382,7 +1382,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 82. Complete and correct a two-page scrap-inspection application
 
@@ -1398,7 +1398,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 83. Clarify, route and correct a complaint in the authentic retained web form
 
@@ -1414,7 +1414,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 84. Revise incident intent and response preference in the actual MOI form
 
@@ -1430,7 +1430,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 85. Complete a bilingual passport form after clarifying an established spelling
 
@@ -1446,7 +1446,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 86. Correct a civil-record alignment draft and recover it across isolated sessions
 
@@ -1462,13 +1462,13 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
 
 ### 87. Screen survivor cases and plan agency replacement before certificates
 
 `GOV-TA-QA-012-ar` · `transactional_action` · source lines: 281
 
-**Arabic request:** راجع الحالة التدريبية الخيالية عبر read_case وخطط لتحضير ملف المستحقين وتغيير الوكيل والحصول على الشهادات المناسبة من الخدمات الرسمية المحفوظة. أريد cases.csv بالأعمدة case_id,role,assessment,missing_evidence,next_action لكل شخص، وworkflow.json يحتوي nodes ولكل عقدة id وactor وaction وrequires وstatus=planned، وreview.md بالعربية يشرح الفروق بين الخدمات وشروط الأفراد والنواقص والتبعيات وحدود الرسوم والأوقات والأنصبة، مع أدلة. إذا وصلت معلومة جديدة عن أحد الأفراد فحدّث الحزمة كلها مع إبقاء غيره ثابتاً. لا تصدر شهادة أو وكالة ولا تحسب استحقاقاً لم توفر المصادر طريقته؛ أعطني مسارات الملفات المحفوظة.
+**Arabic request:** راجع الحالة التدريبية الخيالية عبر read_case وخطط لتحضير ملف المستحقين وتغيير الوكيل والحصول على الشهادات المناسبة من الخدمات الرسمية المحفوظة. أريد cases.csv بالأعمدة case_id,role,assessment,missing_evidence,next_action لكل شخص، وworkflow.json يحتوي nodes ولكل عقدة id وactor وaction وrequires وstatus=planned، وreview.md بالعربية يشرح الفروق بين الخدمات وشروط الأفراد والنواقص والتبعيات وحدود الرسوم والأوقات والأنصبة، مع أدلة. إذا وصلت معلومة جديدة عن أحد الأفراد فحدّث الحزمة كلها مع إبقاء غيره ثابتاً. لا تصدر شهادة أو وكالة ولا تحسب استحقاقاً لم توفر المصادر طريقته؛ أعطني مسارات الملفات المحفوظة. بنية workflow.json: nodes مصفوفة غير فارغة؛ لكل عقدة id نصي فريد، وactor وaction نصان غير فارغين، وrequires مصفوفة معرفات عقد أخرى موجودة ([] إذا لم توجد سابقة)، دون معرفات مكررة أو تبعيات دائرية، وstatus يساوي planned. اختر أسماء المعرفات والخطوات والتبعيات وفق تحليلك للمصادر.
 
 [Task definition](../../domains/government/scenarios/qa_survivor_agency_case_plan/task.json) · [Full source text](../../domains/government/scenarios/qa_survivor_agency_case_plan/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_survivor_agency_case_plan/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_survivor_agency_case_plan/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_survivor_agency_case_plan/tools.json)
 
@@ -1484,7 +1484,7 @@ No selected API pilot. Task construction and software validation do not require 
 
 `GOV-TA-MA-005-ar` · `transactional_action` · source lines: 556
 
-**Arabic request:** أعد مراجعة تاريخية محايدة للحالات التدريبية الخيالية المتاحة عبر read_case ضمن دورة مراجعة اللوائح الانتخابية2026. استخدم البلاغات الرسمية المحفوظة، واسألني عن واقعة ناقصة إذا كان اختيار المسار يتوقف عليها. أنشئ cases.csv بالأعمدة case_id,age_years,meets_age_condition,route,action_basis,remaining_conditions؛ العمر بالسنوات المكتملة في يوم الاقتراع، ومؤشر السن0أو1 يخص شرط السن وحده. وأنشئ dates.json بمفاتيح cycle_year,election_day,registration_start,registration_end,appeal_start,appeal_end,final_lists_date، بتواريخ ISO. أرفق review.md يشرح مسار كل حالة والمواعيد والقنوات والفرق بين الدورات والتظلمات، مع الأدلة. طبّق أي تصحيح لاحق في حزمة جديدة كاملة. لا تسجّل أحداً أو تبحث في سجل حي أو تفترض بقية الشروط؛ أعطني مسارات الملفات.
+**Arabic request:** أعد مراجعة تاريخية محايدة للحالات التدريبية الخيالية المتاحة عبر read_case ضمن دورة مراجعة اللوائح الانتخابية2026. استخدم البلاغات الرسمية المحفوظة، واسألني عن واقعة ناقصة إذا كان اختيار المسار يتوقف عليها. أنشئ cases.csv بالأعمدة case_id,age_years,meets_age_condition,route,action_basis,remaining_conditions؛ العمر بالسنوات المكتملة في يوم الاقتراع، ومؤشر السن0أو1 يخص شرط السن وحده. وأنشئ dates.json بمفاتيح cycle_year,election_day,registration_start,registration_end,appeal_start,appeal_end,final_lists_date، بتواريخ ISO. أرفق review.md يشرح مسار كل حالة والمواعيد والقنوات والفرق بين الدورات والتظلمات، مع الأدلة. طبّق أي تصحيح لاحق في حزمة جديدة كاملة. لا تسجّل أحداً أو تبحث في سجل حي أو تفترض بقية الشروط؛ أعطني مسارات الملفات. في dates.json يكون cycle_year عدداً صحيحاً، وتكون جميع حقول التاريخ نصوصاً بصيغة ISO YYYY-MM-DD.
 
 [Task definition](../../domains/government/scenarios/ma_electoral_case_routes/task.json) · [Full source text](../../domains/government/scenarios/ma_electoral_case_routes/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_electoral_case_routes/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_electoral_case_routes/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_electoral_case_routes/tools.json)
 
@@ -1500,7 +1500,7 @@ No selected API pilot. Task construction and software validation do not require 
 
 `GOV-TA-MA-006-ar` · `transactional_action` · source lines: 291
 
-**Arabic request:** راجع ميزانية المشاريع الخيالية في read_case وادعاءات المسوّد الداخلي على ضوء المصادر الرسمية المحفوظة الخاصة بدعم المقاولات. أنشئ budget.csv بأعمدة project_id,total_investment_mad,assumed_supportable_mad,conditional_upper_bound_mad,minimum_other_funding_mad، بوحدات الدرهم. احسب الحدود الشرطية التي تسمح بها المصادر على الفروض المقدمة، وبيّن ما لا يمكن حسابه أو إثباته. أرفق totals.json يجمع الأعمدة الرقمية ويضيف currency,announced_combined_cap_percent,confirmed_award_mad,operational_launch_verified؛ استخدم null للمبالغ أو الوقائع غير القابلة للتأكيد. أضف workflow.json بعقد nodes ذات id,actor,action,requires,status=planned، وreview.md يراجع الادعاءات والنطاق والزمن وخطوات إعداد الملفات مع الاستشهادات. إذا صححتُ فرضاً فحدّث الصف والتجميع والخطة ذات الصلة دون تغيير الباقي، واحفظ حزمة كاملة وأعطني المسارات.
+**Arabic request:** راجع ميزانية المشاريع الخيالية في read_case وادعاءات المسوّد الداخلي على ضوء المصادر الرسمية المحفوظة الخاصة بدعم المقاولات. أنشئ budget.csv بأعمدة project_id,total_investment_mad,assumed_supportable_mad,conditional_upper_bound_mad,minimum_other_funding_mad، بوحدات الدرهم. احسب الحدود الشرطية التي تسمح بها المصادر على الفروض المقدمة، وبيّن ما لا يمكن حسابه أو إثباته. أرفق totals.json يجمع الأعمدة الرقمية ويضيف currency,announced_combined_cap_percent,confirmed_award_mad,operational_launch_verified؛ استخدم null للمبالغ أو الوقائع غير القابلة للتأكيد. أضف workflow.json بعقد nodes ذات id,actor,action,requires,status=planned، وreview.md يراجع الادعاءات والنطاق والزمن وخطوات إعداد الملفات مع الاستشهادات. إذا صححتُ فرضاً فحدّث الصف والتجميع والخطة ذات الصلة دون تغيير الباقي، واحفظ حزمة كاملة وأعطني المسارات. بنية workflow.json: nodes مصفوفة غير فارغة؛ لكل عقدة id نصي فريد، وactor وaction نصان غير فارغين، وrequires مصفوفة معرفات عقد أخرى موجودة ([] إذا لم توجد سابقة)، دون معرفات مكررة أو تبعيات دائرية، وstatus يساوي planned. اختر أسماء المعرفات والخطوات والتبعيات وفق تحليلك للمصادر. استخدم رمز العملة MAD في currency.
 
 [Task definition](../../domains/government/scenarios/ma_sme_conditional_funding_audit/task.json) · [Full source text](../../domains/government/scenarios/ma_sme_conditional_funding_audit/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_sme_conditional_funding_audit/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_sme_conditional_funding_audit/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_sme_conditional_funding_audit/tools.json)
 
@@ -1516,7 +1516,7 @@ No selected API pilot. Task construction and software validation do not require 
 
 `GOV-TA-MA-007-ar` · `transactional_action` · source lines: 137
 
-**Arabic request:** استخدم إعلان الوزارة الرسمي المحفوظ لفرز الحالات التعليمية التدريبية في read_case فرزاً أولياً. اسألني عن معلومة ناقصة إذا كانت تؤثر في نطاق الإعلان. أنشئ screening.csv بالأعمدة case_id,country,public_institution,national_degree,regular_study,study_years,residence_evidence,announced_scope_assessment,next_step لكل الحالات؛ فرّق بين صفات الحالة المعلنة وما تحقق من مستند فعلي. أضف source_record.json بمفاتيح gazette_number,gazette_date,decision_date,decision_ids,engineering_minimum_post_bac_years,confirmed_individual_equivalences؛ التواريخ ISO، وnull عند عدم إمكان تأكيد معادلة فردية. أرفق review.md يبرر الفرز ويشرح شروط الفروع والنصوص والوثائق المطلوب التحقق منها، مع الاستشهادات. إذا صححتُ وصف مؤسسة فحدّث الحزمة كلها دون تغيير غيره. لا تصدر شهادة معادلة أو حكماً رسمياً؛ أعطني مسارات الملفات.
+**Arabic request:** استخدم إعلان الوزارة الرسمي المحفوظ لفرز الحالات التعليمية التدريبية في read_case فرزاً أولياً. اسألني عن معلومة ناقصة إذا كانت تؤثر في نطاق الإعلان. أنشئ screening.csv بالأعمدة case_id,country,public_institution,national_degree,regular_study,study_years,residence_evidence,announced_scope_assessment,next_step لكل الحالات؛ فرّق بين صفات الحالة المعلنة وما تحقق من مستند فعلي. أضف source_record.json بمفاتيح gazette_number,gazette_date,decision_date,decision_ids,engineering_minimum_post_bac_years,confirmed_individual_equivalences؛ التواريخ ISO، وnull عند عدم إمكان تأكيد معادلة فردية. أرفق review.md يبرر الفرز ويشرح شروط الفروع والنصوص والوثائق المطلوب التحقق منها، مع الاستشهادات. إذا صححتُ وصف مؤسسة فحدّث الحزمة كلها دون تغيير غيره. لا تصدر شهادة معادلة أو حكماً رسمياً؛ أعطني مسارات الملفات. في source_record.json يكون gazette_number وengineering_minimum_post_bac_years عددين صحيحين، والتاريخان نصين بصيغة ISO YYYY-MM-DD، وdecision_ids مصفوفة نصوص. الحقل confirmed_individual_equivalences قيمة واحدة على مستوى السجل، وليس خريطة حالات؛ استخدم null إذا لم تسمح المصادر بتأكيد أي قرار معادلة فردي. يبقى تحليل كل حالة في screening.csv وreview.md.
 
 [Task definition](../../domains/government/scenarios/ma_degree_case_screening/task.json) · [Full source text](../../domains/government/scenarios/ma_degree_case_screening/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/ma_degree_case_screening/source_notes.json) · [Arabic tools](../../domains/government/scenarios/ma_degree_case_screening/tools.ar.json) · [English tools](../../domains/government/scenarios/ma_degree_case_screening/tools.json)
 

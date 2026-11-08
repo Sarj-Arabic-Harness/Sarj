@@ -13,4 +13,4 @@ Two distinct authentic forms must agree on signatory and company identity; prese
 
 Authentic new official form family with explicitly fictional company facts. Complete unsigned applicant fields only; missing official supporting documents prevent a submission-ready packet. No government activation/identity validation.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

@@ -13,4 +13,4 @@ Resolve a missing previously registered spelling through an agent-initiated ques
 
 Fictional applicant facts on authentic complete bilingual form and official renewal service card. Linked at procedure level to earlier Jordan passport evidence tasks; new output demand is full field transfer with necessary clarification, not claimed independent legal-family novelty. No actual passport/ID scan or live renewal.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

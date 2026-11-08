@@ -13,4 +13,4 @@ Use actual Arabic options and opaque native values, distinguish sender data from
 
 Retained static official HTML and available official CSS; clipped/internal fields remain part of the original DOM, not answer-selected candidates. External CDN CSS, scripts, government backend and submission are unavailable. Tests measure local native form interaction and intent correction; human complexity/admission review pending.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

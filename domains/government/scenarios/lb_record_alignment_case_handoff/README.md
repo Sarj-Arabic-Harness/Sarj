@@ -13,4 +13,4 @@ Separate wrong registry text from intended corrected text, populate an authentic
 
 Authentic official correction form with separately labelled fictional register/document facts; no actual citizen dossier is supplied. Two isolated API conversations persist only declared files and sources. Complete unsigned applicant-field draft; official supporting copies, signatures and admission review remain absent.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

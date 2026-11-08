@@ -44,8 +44,12 @@ All task-specific tool documentation/error prose has Arabic and English conditio
 
 Automatic checks cover actual artifacts and revisions, original integrity, numeric/date/schema requirements, source-address observation, genuine browser field state, multi-PDF field population and session recovery. Negative controls reject missing packet forms, stale contacts/totals, invented signatures or grants, guessed surname, skipped handoff recovery, wrong age boundaries, omitted cases, unobserved/invalid DOM edits and private-path/tool access. A numeric/schema pass does not judge a legal explanation. Private criteria require humans to assess source support, complete/accurate initial and revised outcomes, administrative boundaries, Arabic quality and valid alternatives. `task_success` stays null pending those reviews.
 
-Authored software controls use an explicitly mocked native transport and are not model results. Live pilots will use Claude Sonnet4.6 through Bedrock, paired AR/EN, with inputs frozen before inference. Every initial attempt and at most one unchanged repeat of each non-final/automatically failing condition is retained. Failures remain visible; retries do not manufacture a pass. No task is admitted solely because a pilot passes.
+Authored software controls use an explicitly mocked native transport and are not model results. The [original live campaign](batch09_live_pilot.md) used Claude Sonnet4.6 through Bedrock, paired AR/EN, with inputs frozen before inference. Every initial attempt and at most one unchanged repeat of each non-final/automatically failing condition is retained. Failures remain visible; retries do not manufacture a pass. No task is admitted solely because a pilot passes.
 
 ## Reviewer navigation
 
 Start with the [task catalog](tasks.md). In each package, read `task.json`, `case_fixture.json`, original sources/source manifests, `documents/complete_text.md`, both tool catalogs, `reference_answer.md`, `reference.json`, `expected_results.json` and `evaluation_protocol.md`. The API report will link literal answers, actual saved artifacts, native per-call requests/responses, frozen inputs and blank human-review forms. Keep task validation separate from grading a particular model answer.
+
+## Public output-contract review
+
+The original pilot exposed underspecified JSON types. [Tasks87–90 have explicit public formats](batch09_contract.md) and receive fresh paired tests. Official materials, case facts, hidden events, references and graders are unchanged. The original39 attempts remain archived, including one local500000-byte request-size rejection. Input integrity and source authenticity are separate from human semantic approval.

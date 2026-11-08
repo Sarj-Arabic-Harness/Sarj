@@ -13,4 +13,4 @@ Apply distinct widow/daughter/son/parent conditions, retain an unresolved statut
 
 Five authentic new service cards and explicitly fictional family facts. No actual civil, bank, student or agency documents are supplied. This is preliminary case screening and a planned dependency workflow, not pension computation or an official decision. Related to existing Qatar pension coverage only at authority level; statutory completeness and admission review pending.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

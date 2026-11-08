@@ -13,4 +13,4 @@ Reconcile three cumulative grant categories with an overall cap, compute source-
 
 Two complete authentic government-portal notices, not the full implementing decree or a current project call. Fictional budget inputs are explicitly conditional assumptions, never official cost qualification. The task is bounded budget/claim auditing and prerequisite planning; individual eligibility or a grant amount cannot be confirmed.
 
-Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API results will be reported separately.
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

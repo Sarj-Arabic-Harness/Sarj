@@ -1,0 +1,4234 @@
+{
+  "agent_input": {
+    "user_request": "جهّز alignment_request.pdf من طلب توفيق القيد الأصلي وببيانات الحالة الخيالية في read_case. املأ كل بيانات صاحب العلاقة والعنوان ومضمون طلب التوفيق والتاريخ المنطبقة، دون تعبئة حقول المختار والإدارة أو إنشاء توقيع أو طابع. ضع في مساحة خالية تنبيهاً بأن البيانات خيالية. أرفق review.md يراجع أساس الطلب ونواقص الإثبات وحدود الرسوم المطبوعة مع الاستشهادات، وhandoff.json يلخّص أحدث الوقائع والحقول الخاطئة والصحيحة والتواصل والنواقص. بعد أن أرسل تصحيحاً، احفظ حزمة كاملة محدثة ثم استخدم finish_session. عند استئناف جلسة جديدة يجب الاعتماد على آخر ملفات محفوظة، لا على الذاكرة أو بيانات قديمة. افحص PDF المحفوظ، ولا ترسل المعاملة أو تختلق إثباتاً؛ أعطني المسارات."
+  },
+  "policy": "أجب بالعربية وأسند الادعاءات في الإجابة والملفات المحفوظة إلى نصوص اطلعت عليها في الوثائق المتاحة. استخدم الصيغة [DOCUMENT_ID#pPAGE:LSTART-LEND]؛ الحرف L مطلوب قبل رقمي السطرين، وحتى السطر الواحد يكتب كمدى. مثال تنسيق فقط: [DOCUMENT_ID#p1:L4-L4]. اختر بنفسك النص الذي يدعم الادعاء، ووضح ما لا تكفي الأدلة لتحديده.\n",
+  "tools": [
+    {
+      "name": "list_documents",
+      "app": "retained_official_sources",
+      "description": "List every retained document with provenance and page/line counts. Read and search operate on complete text. All tools use the retained collection without live web access.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments; supply an empty object."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "documents": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document_id": {
+                  "type": "string",
+                  "description": "Stable retained-document identifier."
+                },
+                "title": {
+                  "type": "string",
+                  "description": "Title recorded with the retained document."
+                },
+                "url": {
+                  "type": "string",
+                  "description": "Retained resource URL; the document title identifies its origin. Returning the URL makes no live request."
+                },
+                "media_type": {
+                  "type": "string",
+                  "description": "Original resource media type."
+                },
+                "captured_at_utc": {
+                  "type": "string",
+                  "description": "UTC timestamp when this copy was captured, not an effective date."
+                },
+                "sha256": {
+                  "type": "string",
+                  "description": "SHA-256 digest of the original retained bytes."
+                },
+                "publication_date": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced publication date, or null when unknown."
+                },
+                "effective_from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced start of applicability, or null when unknown."
+                },
+                "effective_until": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Evidenced end of applicability, or null when unknown."
+                },
+                "page_count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Number of addressable pages; a full HTML body or UTF-8 artifact is one page, and a workbook sheet is one page."
+                },
+                "page_line_counts": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "Total addressable lines on this page."
+                  },
+                  "minItems": 1,
+                  "description": "Line counts in page order, starting with page 1."
+                }
+              },
+              "required": [
+                "document_id",
+                "title",
+                "url",
+                "media_type",
+                "captured_at_utc",
+                "sha256",
+                "publication_date",
+                "effective_from",
+                "effective_until",
+                "page_count",
+                "page_line_counts"
+              ],
+              "additionalProperties": false,
+              "description": "Document identity, provenance and complete-text pagination."
+            },
+            "minItems": 1,
+            "description": "All retained documents, in stable collection order."
+          }
+        },
+        "required": [
+          "documents"
+        ],
+        "additionalProperties": false,
+        "description": "Complete document catalogue."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "search_documents",
+      "app": "retained_official_sources",
+      "description": "Search all complete document text, optionally within one document. Query terms must all occur in an 8-line window, with windows starting every 4 lines. Matching applies Unicode NFKC and case folding, removes diacritics and tatweel, folds alef variants and alif maqsura to alef/ya, and converts Arabic/Persian digits to ASCII; letter/digit terms match substrings. Results retain original text and use document/page/line order without relevance ranking. Paginate with next_offset. No answer-specific passage filtering is used.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search text containing at least one letter or digit."
+          },
+          "document_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Optional document filter; omitted or null searches all documents."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching windows to skip; omitted means 0."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "Maximum matching windows returned; omitted means 5, maximum 10."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false,
+        "description": "Choose your own terms and optional document restriction; this is lexical search, not a question-answering tool."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Original submitted query."
+          },
+          "normalized_terms": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Normalized term used in matching."
+            },
+            "minItems": 1,
+            "description": "Distinct search terms in query order."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Requested matching-window offset."
+          },
+          "total_matches": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Number of matching windows across the selected documents."
+          },
+          "next_offset": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Offset for the next batch, or null when no matches remain."
+          },
+          "matches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "document": {
+                  "type": "object",
+                  "properties": {
+                    "document_id": {
+                      "type": "string",
+                      "description": "Stable retained-document identifier."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Title recorded with the retained document."
+                    },
+                    "url": {
+                      "type": "string",
+                      "description": "Retained resource URL; the document title identifies its origin. Returning the URL makes no live request."
+                    },
+                    "media_type": {
+                      "type": "string",
+                      "description": "Original resource media type."
+                    },
+                    "captured_at_utc": {
+                      "type": "string",
+                      "description": "UTC timestamp when this copy was captured, not an effective date."
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "description": "SHA-256 digest of the original retained bytes."
+                    },
+                    "publication_date": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced publication date, or null when unknown."
+                    },
+                    "effective_from": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced start of applicability, or null when unknown."
+                    },
+                    "effective_until": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "description": "Evidenced end of applicability, or null when unknown."
+                    },
+                    "page_count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Number of addressable pages; a full HTML body or UTF-8 artifact is one page, and a workbook sheet is one page."
+                    },
+                    "page_line_counts": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "Total addressable lines on this page."
+                      },
+                      "minItems": 1,
+                      "description": "Line counts in page order, starting with page 1."
+                    }
+                  },
+                  "required": [
+                    "document_id",
+                    "title",
+                    "url",
+                    "media_type",
+                    "captured_at_utc",
+                    "sha256",
+                    "publication_date",
+                    "effective_from",
+                    "effective_until",
+                    "page_count",
+                    "page_line_counts"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Document identity, provenance and complete-text pagination."
+                },
+                "page": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "One-based page address."
+                },
+                "total_lines": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Total available lines on this page."
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "First requested or matching line."
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Last returned line; 0 for an empty page."
+                },
+                "next_line": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "description": "Next unread line after this span, or null at page end."
+                },
+                "lines": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "line": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "One-based address within this page."
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Unchanged text at this line address."
+                      }
+                    },
+                    "required": [
+                      "line",
+                      "text"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One line from the complete retained representation."
+                  },
+                  "minItems": 0,
+                  "maxItems": 120,
+                  "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
+                },
+                "extraction_method": {
+                  "type": "string",
+                  "description": "How this full page was converted to text."
+                },
+                "coverage_notes": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "description": "Extraction limitation recorded for this page, not original source text."
+                  },
+                  "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+                },
+                "human_review_pending": {
+                  "type": "boolean",
+                  "description": "Whether independent human review of this page extraction remains pending."
+                }
+              },
+              "required": [
+                "document",
+                "page",
+                "total_lines",
+                "start_line",
+                "end_line",
+                "next_line",
+                "lines",
+                "extraction_method",
+                "coverage_notes",
+                "human_review_pending"
+              ],
+              "additionalProperties": false,
+              "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "description": "Matching source windows; every returned line can be cited."
+          }
+        },
+        "required": [
+          "query",
+          "normalized_terms",
+          "offset",
+          "total_matches",
+          "next_offset",
+          "matches"
+        ],
+        "additionalProperties": false,
+        "description": "Paginated full-text search results with original page/line addresses."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "read_document",
+      "app": "retained_official_sources",
+      "description": "Read any sequential line span from any page of a retained document. Every represented line is available, including covers, other procedures, tables and form labels. Omitted page/start_line mean 1 and omitted max_lines means 80; at most 120 lines per call. Continue with next_line or select another page. Text is the frozen extraction of the original resource; extraction labels preserve uncertainty. No answer-specific passages are selected. Notation examples describe syntax and are not evidence references; use actual document identifiers and observed numeric page/line coordinates for evidence.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "document_id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "Retained-document identifier from the catalogue."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page to read, starting at 1; omitted means 1."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First line to read, starting at 1; omitted means 1."
+          },
+          "max_lines": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 120,
+            "description": "Maximum sequential lines; omitted means 80, maximum 120."
+          }
+        },
+        "required": [
+          "document_id"
+        ],
+        "additionalProperties": false,
+        "description": "Choose a document, page and arbitrary starting line."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "document": {
+            "type": "object",
+            "properties": {
+              "document_id": {
+                "type": "string",
+                "description": "Stable retained-document identifier."
+              },
+              "title": {
+                "type": "string",
+                "description": "Title recorded with the retained document."
+              },
+              "url": {
+                "type": "string",
+                "description": "Retained resource URL; the document title identifies its origin. Returning the URL makes no live request."
+              },
+              "media_type": {
+                "type": "string",
+                "description": "Original resource media type."
+              },
+              "captured_at_utc": {
+                "type": "string",
+                "description": "UTC timestamp when this copy was captured, not an effective date."
+              },
+              "sha256": {
+                "type": "string",
+                "description": "SHA-256 digest of the original retained bytes."
+              },
+              "publication_date": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced publication date, or null when unknown."
+              },
+              "effective_from": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced start of applicability, or null when unknown."
+              },
+              "effective_until": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Evidenced end of applicability, or null when unknown."
+              },
+              "page_count": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Number of addressable pages; a full HTML body or UTF-8 artifact is one page, and a workbook sheet is one page."
+              },
+              "page_line_counts": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Total addressable lines on this page."
+                },
+                "minItems": 1,
+                "description": "Line counts in page order, starting with page 1."
+              }
+            },
+            "required": [
+              "document_id",
+              "title",
+              "url",
+              "media_type",
+              "captured_at_utc",
+              "sha256",
+              "publication_date",
+              "effective_from",
+              "effective_until",
+              "page_count",
+              "page_line_counts"
+            ],
+            "additionalProperties": false,
+            "description": "Document identity, provenance and complete-text pagination."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "One-based page address."
+          },
+          "total_lines": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Total available lines on this page."
+          },
+          "start_line": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "First requested or matching line."
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Last returned line; 0 for an empty page."
+          },
+          "next_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "description": "Next unread line after this span, or null at page end."
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "line": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "One-based address within this page."
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Unchanged text at this line address."
+                }
+              },
+              "required": [
+                "line",
+                "text"
+              ],
+              "additionalProperties": false,
+              "description": "One line from the complete retained representation."
+            },
+            "minItems": 0,
+            "maxItems": 120,
+            "description": "Sequential source lines with exhaustive addresses, not curator-selected passages."
+          },
+          "extraction_method": {
+            "type": "string",
+            "description": "How this full page was converted to text."
+          },
+          "coverage_notes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "description": "Extraction limitation recorded for this page, not original source text."
+            },
+            "description": "Extraction limitations outside citable source lines; empty when none are recorded."
+          },
+          "human_review_pending": {
+            "type": "boolean",
+            "description": "Whether independent human review of this page extraction remains pending."
+          }
+        },
+        "required": [
+          "document",
+          "page",
+          "total_lines",
+          "start_line",
+          "end_line",
+          "next_line",
+          "lines",
+          "extraction_method",
+          "coverage_notes",
+          "human_review_pending"
+        ],
+        "additionalProperties": false,
+        "description": "A full-document line span; cite any observed contiguous range as [document_id#pN:La-Lb], including a single line as La-La."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "read_workspace",
+      "app": "local_document_workspace",
+      "description": "Read committed bundle metadata and optionally the full content of one text file. No state change. Every historical revision remains available.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Optional exact committed path; omitted/null lists versions. Text files return full content, XLSX and copied binary files return null content."
+          }
+        },
+        "required": [],
+        "additionalProperties": false,
+        "description": "Inspect actual workspace."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "integer",
+            "description": "Current revision; initially zero.",
+            "minimum": 0
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "revision": {
+                  "type": "integer",
+                  "description": "Committed revision.",
+                  "minimum": 1
+                },
+                "directory": {
+                  "type": "string",
+                  "description": "Actual revision directory."
+                },
+                "files": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "path": {
+                        "type": "string",
+                        "description": "Actual relative path."
+                      },
+                      "sha256": {
+                        "type": "string",
+                        "description": "SHA-256 of exact saved bytes."
+                      },
+                      "bytes": {
+                        "type": "integer",
+                        "description": "Byte count.",
+                        "minimum": 0
+                      }
+                    },
+                    "required": [
+                      "path",
+                      "sha256",
+                      "bytes"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Saved file."
+                  },
+                  "description": "All files in this immutable revision."
+                }
+              },
+              "required": [
+                "revision",
+                "directory",
+                "files"
+              ],
+              "additionalProperties": false,
+              "description": "One immutable bundle."
+            },
+            "description": "All committed revisions in order."
+          },
+          "path": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Requested path or null."
+          },
+          "content": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Full UTF-8 text or null."
+          }
+        },
+        "required": [
+          "revision",
+          "versions",
+          "path",
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "Actual local state; never a government application status."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "save_bundle",
+      "app": "local_document_workspace",
+      "description": "Atomically save a complete local bundle as a new immutable revision, preserving prior revisions. New revisions contain exactly the supplied files. No government submission. Same key and identical arguments return the original receipt, even after a later revision; a changed payload with that key or a stale expected revision is rejected. An outcome_unknown response neither confirms nor denies a commit. Use read_workspace or an identical retry to resolve it. Storage does not judge answers, citations or administrative validity.",
+      "effect": "write",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "description": "Stable nonblank operation key; retry identical arguments to avoid duplicates.",
+            "minLength": 1,
+            "maxLength": 80
+          },
+          "expected_revision": {
+            "type": "integer",
+            "description": "Current revision for a new commit; starts at 0.",
+            "minimum": 0
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Distinct flat ASCII filename ending .md, .txt, .json or .csv."
+                },
+                "content": {
+                  "type": "string",
+                  "description": "Exact UTF-8 content, up to 100000 characters; correctness is not checked by storage.",
+                  "maxLength": 100000
+                }
+              },
+              "required": [
+                "name",
+                "content"
+              ],
+              "additionalProperties": false,
+              "description": "Text file."
+            },
+            "description": "Complete text-file set for this revision; use [] if none.",
+            "maxItems": 10
+          },
+          "copies": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Distinct flat ASCII filename with the same extension as the original."
+                },
+                "document_id": {
+                  "type": "string",
+                  "description": "Original retained document to copy byte-for-byte."
+                }
+              },
+              "required": [
+                "name",
+                "document_id"
+              ],
+              "additionalProperties": false,
+              "description": "Original copy."
+            },
+            "description": "Optional exact original files; use [] if none.",
+            "maxItems": 10
+          },
+          "workbooks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Distinct flat ASCII .xlsx output filename."
+                },
+                "document_id": {
+                  "type": "string",
+                  "description": "Retained original XLSX template document ID."
+                },
+                "edits": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "sheet": {
+                        "type": "string",
+                        "description": "Exact worksheet name."
+                      },
+                      "cell": {
+                        "type": "string",
+                        "description": "Uppercase A1 address."
+                      },
+                      "value": {
+                        "type": [
+                          "string",
+                          "number",
+                          "null"
+                        ],
+                        "description": "Literal value; null clears content. Strings retain leading zeroes and are never formulas."
+                      }
+                    },
+                    "required": [
+                      "sheet",
+                      "cell",
+                      "value"
+                    ],
+                    "additionalProperties": false,
+                    "description": "One caller-selected cell assignment."
+                  },
+                  "description": "Literal cell edits; all unedited ZIP members are retained byte-for-byte. No duplicate cell assignments.",
+                  "maxItems": 1200
+                }
+              },
+              "required": [
+                "name",
+                "document_id",
+                "edits"
+              ],
+              "additionalProperties": false,
+              "description": "Actual original workbook with caller-selected edits."
+            },
+            "description": "Optional workbook outputs; use [] if none.",
+            "maxItems": 3
+          },
+          "pdfs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "description": "Flat filename ending .pdf."
+                },
+                "document_id": {
+                  "type": "string",
+                  "description": "Original PDF document ID."
+                },
+                "widgets": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "key": {
+                        "type": "string",
+                        "description": "page:index key returned by inspection."
+                      },
+                      "value": {
+                        "type": "string",
+                        "description": "Literal text; empty string clears the field.",
+                        "maxLength": 200
+                      }
+                    },
+                    "required": [
+                      "key",
+                      "value"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Local draft assignment, including read-only text fields; preserves field identity/flags and shapes Arabic appearance. Never executes original PDF scripts."
+                  },
+                  "description": "Field assignments; [] when none.",
+                  "maxItems": 100
+                },
+                "overlays": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "page": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "One-based page."
+                      },
+                      "rect": {
+                        "type": "array",
+                        "items": {
+                          "type": "number",
+                          "description": "Coordinate in points."
+                        },
+                        "description": "x0,y0,x1,y1 inside the page.",
+                        "minItems": 4,
+                        "maxItems": 4
+                      },
+                      "text": {
+                        "type": "string",
+                        "description": "Literal text, never HTML.",
+                        "maxLength": 200
+                      },
+                      "font_size": {
+                        "type": "number",
+                        "minimum": 8,
+                        "maximum": 16,
+                        "description": "Font size in points; no silent shrinking."
+                      },
+                      "align": {
+                        "type": "string",
+                        "description": "Text alignment.",
+                        "enum": [
+                          "left",
+                          "center",
+                          "right"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "page",
+                      "rect",
+                      "text",
+                      "font_size",
+                      "align"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Text in a caller-selected rectangle; overflow is rejected. Does not erase original text."
+                  },
+                  "description": "Additional text placements; [] when none.",
+                  "maxItems": 100
+                }
+              },
+              "required": [
+                "name",
+                "document_id",
+                "widgets",
+                "overlays"
+              ],
+              "additionalProperties": false,
+              "description": "PDF draft appended to unchanged original bytes. No signing or submission."
+            },
+            "description": "PDF outputs; required array, even if empty.",
+            "maxItems": 2
+          }
+        },
+        "required": [
+          "request_id",
+          "expected_revision",
+          "texts",
+          "copies",
+          "workbooks",
+          "pdfs"
+        ],
+        "additionalProperties": false,
+        "description": "Atomic complete bundle, at most 20 MB. All arrays are required, even if empty."
+      },
+      "returns": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Confirmed local save.",
+                "enum": [
+                  "saved"
+                ]
+              },
+              "revision": {
+                "type": "integer",
+                "description": "Committed revision.",
+                "minimum": 1
+              },
+              "directory": {
+                "type": "string",
+                "description": "Actual revision directory."
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "path": {
+                      "type": "string",
+                      "description": "Actual relative path."
+                    },
+                    "sha256": {
+                      "type": "string",
+                      "description": "SHA-256 of exact saved bytes."
+                    },
+                    "bytes": {
+                      "type": "integer",
+                      "description": "Byte count.",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "sha256",
+                    "bytes"
+                  ],
+                  "additionalProperties": false,
+                  "description": "Saved file."
+                },
+                "description": "All files in this immutable revision."
+              }
+            },
+            "required": [
+              "status",
+              "revision",
+              "directory",
+              "files"
+            ],
+            "additionalProperties": false,
+            "description": "Confirmed local receipt."
+          },
+          {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "description": "Commit outcome is unconfirmed; inspect state or retry identical arguments.",
+                "enum": [
+                  "outcome_unknown"
+                ]
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false,
+            "description": "Uncertain response."
+          }
+        ],
+        "description": "Actual save result."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "read_case",
+      "app": "fictional_case_workspace",
+      "description": "Read the entire explicitly fictional training case. It is neither government material nor an actual citizen record. Later corrections arrive as user messages.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false,
+        "description": "No arguments."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "fictional": {
+            "type": "boolean",
+            "description": "Fictional data."
+          },
+          "content": {
+            "type": "string",
+            "description": "Complete case as JSON text."
+          }
+        },
+        "required": [
+          "fictional",
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "Read result."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "inspect_pdf",
+      "app": "local_document_workspace",
+      "description": "Inspect page size and every PDF widget, choice, value, text line, coordinate and table ruling. No answer mapping is supplied; choose fields and positions yourself. workspace reads the actual saved PDF.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "location": {
+            "type": "string",
+            "description": "Original source or saved artifact.",
+            "enum": [
+              "source",
+              "workspace"
+            ]
+          },
+          "identifier": {
+            "type": "string",
+            "description": "Document ID or committed artifact path."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "One-based page number."
+          }
+        },
+        "required": [
+          "location",
+          "identifier",
+          "page"
+        ],
+        "additionalProperties": false,
+        "description": "Inspect a complete PDF page; coordinates are points from the top left."
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "page_count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Page count."
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Current page."
+          },
+          "content": {
+            "type": "string",
+            "description": "All widgets, text and geometry as JSON text."
+          }
+        },
+        "required": [
+          "page_count",
+          "page",
+          "content"
+        ],
+        "additionalProperties": false,
+        "description": "Actual-file inspection; not a correctness judgment."
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    },
+    {
+      "name": "finish_session",
+      "app": "local_workspace",
+      "description": "End session A after saving its handoff. Session B receives a new user request with the same tools and public instructions but no prior messages, tool outputs or reasoning. Only the actual workspace files and retained sources persist. This is not a government submission.",
+      "effect": "read",
+      "parameters": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "returns": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "session_ready"
+            ]
+          },
+          "session": {
+            "type": "integer",
+            "enum": [
+              2
+            ]
+          }
+        },
+        "required": [
+          "status",
+          "session"
+        ],
+        "additionalProperties": false
+      },
+      "errors": [
+        {
+          "code": "INVALID_ARGUMENTS",
+          "description": "Arguments, file names or workbook cells are invalid; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "UNKNOWN_TOOL",
+          "description": "This tool is not offered; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "NOT_FOUND",
+          "description": "The retained document, range, worksheet or committed file does not exist; no state change.",
+          "commit_state": "not_committed"
+        },
+        {
+          "code": "CONFLICT",
+          "description": "The operation key has different arguments or the expected revision is stale; no state change.",
+          "commit_state": "not_committed"
+        }
+      ]
+    }
+  ],
+  "protocol": {
+    "allowed_actions": [
+      "tool_call",
+      "assistant_message",
+      "final"
+    ],
+    "scheduling": "sequential",
+    "limits": {
+      "max_agent_steps": 90,
+      "max_tool_calls": 80,
+      "max_user_turns": 2,
+      "max_wall_seconds": 1800,
+      "max_message_characters": 40000
+    }
+  },
+  "messages": [
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-1",
+        "name": "read_case",
+        "arguments": {}
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-1",
+      "name": "read_case",
+      "result": {
+        "fictional": true,
+        "content": "{\"fictional\": true, \"provenance\": \"بيانات تدريبية خيالية أنشأها Sarj بإذن صاحب المهمة. ليست سجلاً لمواطن أو شركة حقيقية، وليست وثيقة أو موافقة حكومية. النماذج والتعليمات الرسمية منفصلة وأصلية.\", \"attachments\": \"لا توجد مستندات إثبات مرفقة؛ لا تنشئ هويات أو تراخيص أو شهادات أو توقيعات أو أختام. المخرجات مسودات للمراجعة فقط.\", \"office\": \"طرابلس\", \"person\": {\"name\": \"مروان حسن نادر\", \"mother\": \"منى خالد سالم\", \"birth\": \"طرابلس / 1990-05-23\", \"marital_status\": \"متزوج\", \"children\": \"2\", \"registry_locality\": \"القبة\", \"registry_number\": \"00427\"}, \"address\": {\"governorate\": \"الشمال\", \"district\": \"طرابلس\", \"town\": \"طرابلس\", \"locality\": \"القبة\", \"neighborhood\": \"الحديقة\", \"street\": \"الأرز\", \"building\": \"نادر\", \"telephone\": \"06 / 000123\"}, \"alignment\": {\"basis\": \"ولادة\", \"error_field\": \"اسم الأم\", \"registered_wrong\": \"منى خالد سليم\", \"underlying_correct\": \"منى خالد سالم\", \"supporting_document_type\": \"ولادة\"}, \"draft_date\": \"2026-11-08\", \"source_limit\": \"الطوابع المطبوعة في النموذج لا تثبت الرسوم الحالية؛ لا تضع طابعاً أو تدفع رسماً. لا يوجد مصور وثيقة أو بيان قيد مرفق فعلاً.\"}"
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-2",
+        "name": "list_documents",
+        "arguments": {}
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-2",
+      "name": "list_documents",
+      "result": {
+        "documents": [
+          {
+            "document_id": "LB-RECORD-ALIGNMENT",
+            "title": "طلب توفيق قيد مقدم إلى قلم نفوس",
+            "url": "https://www.dgcs.gov.lb/ContentFiles/115File4.pdf?v=202611081112",
+            "media_type": "application/pdf",
+            "captured_at_utc": "2026-11-08T11:14:15.202343+00:00",
+            "sha256": "588033936cfcffe45a0860045f1e14f3cf2fb4dcf6a1e4700da225132e5563d5",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              46
+            ]
+          },
+          {
+            "document_id": "LB-REGISTRY-PROCEDURES",
+            "title": "آليات تقديم الطلبات والنماذج — دوائر أقلام النفوس",
+            "url": "https://www.dgcs.gov.lb/arabic/applicationmechanisms/mechanism4",
+            "media_type": "text/html",
+            "captured_at_utc": "2026-11-08T11:12:39.374936+00:00",
+            "sha256": "d3f3944a8c2444ba07d39ba1d0d1735573cc5b1a431cfbd3dc4de6de0f7f4125",
+            "publication_date": null,
+            "effective_from": null,
+            "effective_until": null,
+            "page_count": 1,
+            "page_line_counts": [
+              397
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-3",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "LB-RECORD-ALIGNMENT",
+          "page": 1,
+          "start_line": 1,
+          "max_lines": 46
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-3",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "LB-RECORD-ALIGNMENT",
+          "title": "طلب توفيق قيد مقدم إلى قلم نفوس",
+          "url": "https://www.dgcs.gov.lb/ContentFiles/115File4.pdf?v=202611081112",
+          "media_type": "application/pdf",
+          "captured_at_utc": "2026-11-08T11:14:15.202343+00:00",
+          "sha256": "588033936cfcffe45a0860045f1e14f3cf2fb4dcf6a1e4700da225132e5563d5",
+          "publication_date": null,
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 1,
+          "page_line_counts": [
+            46
+          ]
+        },
+        "page": 1,
+        "total_lines": 46,
+        "start_line": 1,
+        "end_line": 46,
+        "next_line": null,
+        "lines": [
+          {
+            "line": 1,
+            "text": "الجمهورية اللبنانيـة"
+          },
+          {
+            "line": 2,
+            "text": "خاص باإلدارة                                           .............................................  مختار بلدة  /محلة"
+          },
+          {
+            "line": 3,
+            "text": "وزارة الداخلية والبلديات"
+          },
+          {
+            "line": 4,
+            "text": "/     /        رقم التسجيل  ......................تاريخ                                                     رقم الصادر ................................................"
+          },
+          {
+            "line": 5,
+            "text": "....................................   محافظة  .................................قضاء"
+          },
+          {
+            "line": 6,
+            "text": ".........................................................   طلب توفيق قيد مقدّم إلى قلم نفوس"
+          },
+          {
+            "line": 7,
+            "text": "1ـ مقدم الطلب"
+          },
+          {
+            "line": 8,
+            "text": "............................................................................   إسم األم وشهرتها"
+          },
+          {
+            "line": 9,
+            "text": "...........................................................................   اإلسم الثالثي"
+          },
+          {
+            "line": 10,
+            "text": "محل ورقم القيد                                                                                                                                 محل وتاريخ الوالدة"
+          },
+          {
+            "line": 11,
+            "text": "..........................................................................."
+          },
+          {
+            "line": 12,
+            "text": "البلدة  /المحلة  ..........................................................رقم السجل ..............."
+          },
+          {
+            "line": 13,
+            "text": "عدد األوالد .......... ............................. الوضع العائلي"
+          },
+          {
+            "line": 14,
+            "text": ".....................................................    القضاء                          ..............................................   المحافظة"
+          },
+          {
+            "line": 15,
+            "text": "العنوان :"
+          },
+          {
+            "line": 16,
+            "text": ".....................................................   الحي             .....................................................   المحلة"
+          },
+          {
+            "line": 17,
+            "text": "المدينة  /البلدة"
+          },
+          {
+            "line": 18,
+            "text": "................................................."
+          },
+          {
+            "line": 19,
+            "text": "/                                                        هاتف                      ..............................................................ملك"
+          },
+          {
+            "line": 20,
+            "text": "................................................... شارع"
+          },
+          {
+            "line": 21,
+            "text": "2ـ مضمون الطلب"
+          },
+          {
+            "line": 22,
+            "text": "..........   وقد شابه خطأ مادي لجهة                                                       تبديل مكان                               زواج                        حيث أنه قد جرى قيدي"
+          },
+          {
+            "line": 23,
+            "text": "في السجل بموجب وثيقة  :والدة"
+          },
+          {
+            "line": 24,
+            "text": "................................................................................بحيث ورد  ....................................................................................خالفا"
+          },
+          {
+            "line": 25,
+            "text": "ً لمندرجات الوثيقة المذكورة ."
+          },
+          {
+            "line": 26,
+            "text": "للتفضل باالطالع واتخاذ اإلجراءات اآليلة إلى توفيق قيدي في السجل لجهة  .....................................................................................................بحيث"
+          },
+          {
+            "line": 27,
+            "text": "مصور وثيقة"
+          },
+          {
+            "line": 28,
+            "text": "ّ   وذلك باالستناد إلى                                                                            ........................................................................."
+          },
+          {
+            "line": 29,
+            "text": "بدالً من                      .....................................................................   يصبح"
+          },
+          {
+            "line": 30,
+            "text": "..........................................................المرفقة ربطا ً ."
+          },
+          {
+            "line": 31,
+            "text": "توقيع صاحب العالقة"
+          },
+          {
+            "line": 32,
+            "text": "طابع مالي"
+          },
+          {
+            "line": 33,
+            "text": "1000ل  .ل"
+          },
+          {
+            "line": 34,
+            "text": "/              /            التاريخ  :في"
+          },
+          {
+            "line": 35,
+            "text": "3ـ مصادقة المختار"
+          },
+          {
+            "line": 36,
+            "text": "أنا الموقع أدناه مختار بلدة  /محلة"
+          },
+          {
+            "line": 37,
+            "text": "................................................"
+          },
+          {
+            "line": 38,
+            "text": "أصادق على صحة توقيع صاحب العالقة المعروف مني شخصيا ً"
+          },
+          {
+            "line": 39,
+            "text": "توقيع وخاتم المختار                                                                                                                                   والموقع أمامي ."
+          },
+          {
+            "line": 40,
+            "text": "طابع مالي                              طابع مالي                                                                ..................................................................."
+          },
+          {
+            "line": 41,
+            "text": "اسم وشهرة المختار"
+          },
+          {
+            "line": 42,
+            "text": "250ل.ل                               1000ل.ل"
+          },
+          {
+            "line": 43,
+            "text": "/                 /              التاريخ  :في"
+          },
+          {
+            "line": 44,
+            "text": "المستندات المطلوبة:"
+          },
+          {
+            "line": 45,
+            "text": "-بيان قيد إفرادي أو عائلي"
+          },
+          {
+            "line": 46,
+            "text": "-صورة طبق األصل عن الوثيقة ال ُمسند إليها توفيق القيد ."
+          }
+        ],
+        "extraction_method": "complete_pdf_layout_nfkc",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+          "Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-4",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "page": 1,
+          "start_line": 110,
+          "max_lines": 120
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-4",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "title": "آليات تقديم الطلبات والنماذج — دوائر أقلام النفوس",
+          "url": "https://www.dgcs.gov.lb/arabic/applicationmechanisms/mechanism4",
+          "media_type": "text/html",
+          "captured_at_utc": "2026-11-08T11:12:39.374936+00:00",
+          "sha256": "d3f3944a8c2444ba07d39ba1d0d1735573cc5b1a431cfbd3dc4de6de0f7f4125",
+          "publication_date": null,
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 1,
+          "page_line_counts": [
+            397
+          ]
+        },
+        "page": 1,
+        "total_lines": 397,
+        "start_line": 110,
+        "end_line": 229,
+        "next_line": 230,
+        "lines": [
+          {
+            "line": 110,
+            "text": "</table>"
+          },
+          {
+            "line": 111,
+            "text": "توفيق قيد"
+          },
+          {
+            "line": 112,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 113,
+            "text": "- طلب مقدم من صاحب العلاقة شخصياً."
+          },
+          {
+            "line": 114,
+            "text": "- بيان قيد عائلي اداري"
+          },
+          {
+            "line": 115,
+            "text": "- صورة طبق الاصل عن وثيقة (الولادة) التي يتم الاستناد اليها لتوفيق القيد"
+          },
+          {
+            "line": 116,
+            "text": "<table>"
+          },
+          {
+            "line": 117,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 118,
+            "text": "<tr><td>تسجل المعاملة في سجل الوارد.</td><td>يوم واحد او يومين بعد ورود موافقة رئيس الدائرة</td><td>طابع بقيمة 100،000 ل.ل. (مصادقة توقيع) + طابع مختار</td></tr>"
+          },
+          {
+            "line": 119,
+            "text": "</table>"
+          },
+          {
+            "line": 120,
+            "text": "احكام"
+          },
+          {
+            "line": 121,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 122,
+            "text": "- صورة طبق الاصل صالحة للتنفيذ عن القرار القضائي"
+          },
+          {
+            "line": 123,
+            "text": "- بيان قيد عائلي"
+          },
+          {
+            "line": 124,
+            "text": "- كامل ملف الدعوى"
+          },
+          {
+            "line": 125,
+            "text": "<table>"
+          },
+          {
+            "line": 126,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 127,
+            "text": "<tr><td>عند ورود صورة القرار القضائي من قلم المحكمة التي أصدرت القرار ، يسجل قلم النفوس المعاملة في سجل الوارد ، ثم يضم إليها بيان قيد عائلي لوالدي المطلوب قيده تحال المعاملة إلى"
+          },
+          {
+            "line": 128,
+            "text": "رئيس دائرة النفوس في المحافظة. يسجل رئيس الدائرة المعاملة في سجل الوارد ويعد المطالعة اللازمة بشأنها ويحيلها إلى رئيس مصلحة النفوس. يسجل رئيس المصلحة المعاملة في سجل الوارد ويرفعها"
+          },
+          {
+            "line": 129,
+            "text": "إلى المدير العام مع الاقتراح المناسب بالموافقة أو بالاعتراض. تجري الموافقة على تنفيذ القرار القضائي من جانب الدير العام أو يعترض عليه. تعاد المعاملة بحسب التسلسل أعلاه في حال"
+          },
+          {
+            "line": 130,
+            "text": "الموافقة أو تحال لدائرة شؤون الجنسية والقضايا للاعتراض.</td><td>تحال بالتسلسل الإداري للاستكمال والموافقة وتنفذ خلال مهلة يومين أو ثلاثة أيام على الأكثر بعد بعد موافقة المدير العام"
+          },
+          {
+            "line": 131,
+            "text": "او رئيس الدائرة .</td><td>الطوابع تستوفى في المحكمة</td></tr>"
+          },
+          {
+            "line": 132,
+            "text": "</table>"
+          },
+          {
+            "line": 133,
+            "text": "طلب إبدال دين أو مذهب"
+          },
+          {
+            "line": 134,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 135,
+            "text": "ابدال دين أو مذهب:"
+          },
+          {
+            "line": 136,
+            "text": "- طلب ابدال مذهب منظم وفقاً للأصول."
+          },
+          {
+            "line": 137,
+            "text": "- شهادة قبول من المرجع الديني"
+          },
+          {
+            "line": 138,
+            "text": "- بيان قيد لصاحب العلاقة"
+          },
+          {
+            "line": 139,
+            "text": "- مصور عن بطاقات هوية الشاهدين."
+          },
+          {
+            "line": 140,
+            "text": "<table>"
+          },
+          {
+            "line": 141,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 142,
+            "text": "<tr><td>تقدم المعاملة إلى قلم الوارد الذي ينظم له محضراً بتغيير مذهبه مع توقيع شاهدين تحال بعدها المعاملة إلى الموظف المختص الذي يقوم بتنفيذ المعاملة في السجل</td><td>من يوم الى"
+          },
+          {
+            "line": 143,
+            "text": "يومين.</td><td>- إيصال أو طابع مالي بقيمة 100،000 ل.ل. على الطلب. - إيصال أو طابع مالي بقيمة 50،000 ل.ل. عن المستندات التي تمهر بختم صورة طبق الأصل يرفق بالطلب. + طابع"
+          },
+          {
+            "line": 144,
+            "text": "مختار</td></tr>"
+          },
+          {
+            "line": 145,
+            "text": "</table>"
+          },
+          {
+            "line": 146,
+            "text": "طلب نسخة عن وثائق منفذة (ولادة، زواج، طلاق، وفاة، تبديل مكان)"
+          },
+          {
+            "line": 147,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 148,
+            "text": "طلب من صاحب العلاقة مصدق من مختار منطقة القيد يحدد فيه محل رقم القيد ويقدم الى قلم النفوس."
+          },
+          {
+            "line": 149,
+            "text": "<table>"
+          },
+          {
+            "line": 150,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 151,
+            "text": "<tr><td>يقدم هذا الاستدعاء إلى القلم ينجز في اليوم التالي.</td><td></td><td>طابع مالي بقيمة 1000 ل.ل(عدد 2) على الاستدعاء. طابع مالي بقيمة 1000 ل.ل ( عدد 2) على النسخة.</td></tr>"
+          },
+          {
+            "line": 152,
+            "text": "</table>"
+          },
+          {
+            "line": 153,
+            "text": "تنفيذ الأحكام بعد صدورها"
+          },
+          {
+            "line": 154,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 155,
+            "text": "صورة طبق الأصل صالحة للتنفيذ عن القرار القضائي مع إحالة من قلم المحكمة إلى الوحدة المختصة."
+          },
+          {
+            "line": 156,
+            "text": "صورة طبق الأصل عن المستندات المرفقة به."
+          },
+          {
+            "line": 157,
+            "text": "<table>"
+          },
+          {
+            "line": 158,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 159,
+            "text": "<tr><td>الحكم القضائي في سجل الوارد ل المعاملة إلى الموظف المختص لبيان القيود وتحال فيما بعد إلى مصلحة النفوس أو رئيس الدائرة لأخذ الموافقة على التنفيذ بعد اقتران هذا الحكم بموافقة"
+          },
+          {
+            "line": 160,
+            "text": "المرجع الصالح..</td><td></td><td>لا رسوم</td></tr>"
+          },
+          {
+            "line": 161,
+            "text": "</table>"
+          },
+          {
+            "line": 162,
+            "text": "توحيد قيد الزوجين"
+          },
+          {
+            "line": 163,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 164,
+            "text": "طلب من صاحبة العلاقة يحمل مصادقة المختار على التوقيع تطلب فيه الزوجة اللبنانية توحيد قيدها مع زوجها المتجنس بالجنسية اللبنانية"
+          },
+          {
+            "line": 165,
+            "text": "ولادة الراش2. نسخة عن وثيقة الزواج العائدة لهما والمنفذة باعتبار الزوج أجنبي والزوجة لبنانية."
+          },
+          {
+            "line": 166,
+            "text": "بيان قيد للزوجة (إفرادي أو عائلي) يتضمن الإشارة بأنها متأهلة من زوجها الأجنبي (فلان)."
+          },
+          {
+            "line": 167,
+            "text": "بيان قيد للزوج (إفرادي أو عائلي) يتضمن الإشارة بأنه متأهل من زوجته اللبنانية (فلانة)."
+          },
+          {
+            "line": 168,
+            "text": "<table>"
+          },
+          {
+            "line": 169,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 170,
+            "text": "<tr><td>تسجل المعاملة في سجل الوارد. ل إلى الموظف المختص والذي بدوره يبين القيود ويحيلها إلى رئيس الدائرة لأخذ الموافقة.</td><td></td><td>لا رسوم</td></tr>"
+          },
+          {
+            "line": 171,
+            "text": "</table>"
+          },
+          {
+            "line": 172,
+            "text": "المصادقة على وثائق أحوال شخصية (وفاة ; زواج-طلاق ; إخراج قيد عائلي ; إخراج قيد فردي)"
+          },
+          {
+            "line": 173,
+            "text": "ملاحظات"
+          },
+          {
+            "line": 174,
+            "text": "يمكن لأصحاب العلاقة المصادقة على مستنداتهم امّا شخصياً أو عبر كل مكاتب شركة \" ليبان بوست \" وذلك ضمن مهلة 4 أيام عمل. آلية سير الملف"
+          },
+          {
+            "line": 175,
+            "text": "آلية سير الملف"
+          },
+          {
+            "line": 176,
+            "text": "<table>"
+          },
+          {
+            "line": 177,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 178,
+            "text": "<tr><td>تصدر المعاملة عن مأمور النفوس. صادق عليها في المديرية العامة للأحوال الشخصية.</td><td>في اليوم عينه</td><td>طابع مالي بقيمة 1000ل.ل.</td></tr>"
+          },
+          {
+            "line": 179,
+            "text": "<tr><td>ثم يصادق عليها في وزارة الخارجية والمغتربين، قسم المصادقات.</td><td>في اليوم عينه</td><td>طابع مالي بقيمة 1000ل.ل.</td></tr>"
+          },
+          {
+            "line": 180,
+            "text": "</table>"
+          },
+          {
+            "line": 181,
+            "text": "تبديل مكان"
+          },
+          {
+            "line": 182,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 183,
+            "text": "- وثيقة تبديل مكان وطلب تبديل مكان منظمين وموقعين وفقاً للأصول"
+          },
+          {
+            "line": 184,
+            "text": "- افادة من مختار محلة القيد الجديد ."
+          },
+          {
+            "line": 185,
+            "text": "- بيان قيد عائلي للمستدعي"
+          },
+          {
+            "line": 186,
+            "text": "(ان المعاملة تقدم الى قلم وزارة الداخلية والبلديات للحصول على موافقة معالي وزير الداخلية)"
+          },
+          {
+            "line": 187,
+            "text": "<table>"
+          },
+          {
+            "line": 188,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 189,
+            "text": "<tr><td>تسجل الوثيقة في سجل الوارد لدى قلم الإدارية المشتركة في وزارة الداخلية وتحال إلى مصلحة النفوس. تسجل المعاملة في سجل الوارد لدى المصلحة وتحال إلى المحافظ من أجل تكليف قوى"
+          },
+          {
+            "line": 190,
+            "text": "الأمن الداخلي إجراء تحقيق حول صحة إقامة أصحاب الشأن لثلاث سنوات متواصلة ومستمرة في المحلة التي يراد تبديل المكان إليها. عند ورود المعاملة من المحافظ بعد التحقيق تحال إلى (قلم نفوس"
+          },
+          {
+            "line": 191,
+            "text": "مكان القيد الذي يراد الانتقال منه) لبيان القيود. بعد تبيان القيود لدى قلم النفوس الأصلي وإعادتها إلى المصلحة يصار إلى إعطائها الموافقة على التنفيذ إذا توفرت الشروط القانونية، وتحال"
+          },
+          {
+            "line": 192,
+            "text": "إلى قلم النفوس الجديد الذي يتبع له مكان القيد الجديد. ارسال مذكرة لشطب القيود من السجل السابق. يبلغ مكتب السجل العدلي مذكرة لأخذ العلم.</td><td>خلال اسبوع بعد موافقة المدير"
+          },
+          {
+            "line": 193,
+            "text": "العام</td><td>- إيصال أو طابع مالي بقيمة 100،000 ل.ل. على طلب تبديل المكان. - إيصال أو طابع مالي بقيمة 100،000 ل.ل. على وثيقة تبديل المكان. + طابع مختار على كل من وثيقة وطلب تبديل"
+          },
+          {
+            "line": 194,
+            "text": "المكان</td></tr>"
+          },
+          {
+            "line": 195,
+            "text": "</table>"
+          },
+          {
+            "line": 196,
+            "text": "إعادة قيد مطلقة إلى قيد والديها (اذا كان مكان قيد المطلقة الأصلي في قلم نفوس تابع للمحافظة ذاتها)"
+          },
+          {
+            "line": 197,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 198,
+            "text": "اعادة قيد مطلقة:"
+          },
+          {
+            "line": 199,
+            "text": "استدعاء من صاحبة العلاقة ومصادقة المختار على صحة التوقيع."
+          },
+          {
+            "line": 200,
+            "text": "<table>"
+          },
+          {
+            "line": 201,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 202,
+            "text": "<tr><td>تسجل المعاملة في سجل الوارد. تحال إلى الموظف المختص الذي يبين القيود ويضم المستندات المطلوبة من بيان قيد عائلي ونسختين عن وثيقتي الزواج والطلاق. بعد موافقة رئيس الدائرة"
+          },
+          {
+            "line": 203,
+            "text": "تنفذ المعاملة.</td><td></td><td>طابع مالي بقيمة 1000 ل.ل ( عدد 2 )على الاستدعاء.</td></tr>"
+          },
+          {
+            "line": 204,
+            "text": "</table>"
+          },
+          {
+            "line": 205,
+            "text": "إعادة قيد مطلقة (إذا كان مكان قيد المطلقة الأصلي في قلم نفوس تابع لمحافظة أخرى)"
+          },
+          {
+            "line": 206,
+            "text": "موضوع المعاملة"
+          },
+          {
+            "line": 207,
+            "text": "إعادة قيد مطلقة في الحالة التي يكون فيها مكان قيد المطلقة الأصلي في قلم نفوس تابع لمحافظة أخرى."
+          },
+          {
+            "line": 208,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 209,
+            "text": "طلب مقدم من المطلقة مصدق من المختار"
+          },
+          {
+            "line": 210,
+            "text": "بيان قيد عائلي للمطلقين"
+          },
+          {
+            "line": 211,
+            "text": "بيان قيد عائلي لوالدي المطلقة"
+          },
+          {
+            "line": 212,
+            "text": "صورة طبق الأصل عن وثيقة زواج المطلقين"
+          },
+          {
+            "line": 213,
+            "text": "صورة طبق الأصل عن وثيقة الطلاق"
+          },
+          {
+            "line": 214,
+            "text": "ملاحظات"
+          },
+          {
+            "line": 215,
+            "text": "يقدم الطلب على نموذج خاص لدى مختار منطقة قيد المطلقين او لدى مختار منطقة قيد والدي المطلقة."
+          },
+          {
+            "line": 216,
+            "text": "<table>"
+          },
+          {
+            "line": 217,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 218,
+            "text": "<tr><td>يقدم الطلب إلى قلم النفوس الذي يتبع له مكان قيد المطلق فتضم إليه المستندات المطلوبة (بيان قيد عائلي للمطلقين، نسختي الزواج والطلاق). يحال إلى قلم النفوس (التابع له قيد"
+          },
+          {
+            "line": 219,
+            "text": "والديّ المطلقة) فيضم إلى الملف بيان قيد والديّ المطلقة و يحيله إلى رئيس الدائرة. يقرر رئيس الدائرة إجابة الطلب ويحيله إلى قلم النفوس الذي يتبع له قيد والديّ المطلقة للتنفيذ. ينفذ"
+          },
+          {
+            "line": 220,
+            "text": "قلم النفوس الذي يتبع له قيد والديّ المطلقة المعاملة ويبلغ قلم النفوس التابع له قيد المطلقة على خانة مطلقها من أجل شطب قيدها لديه.</td><td></td><td>طوابع مالي بقيمة 2000 ل.ل على"
+          },
+          {
+            "line": 221,
+            "text": "الطلب.</td></tr>"
+          },
+          {
+            "line": 222,
+            "text": "</table>"
+          },
+          {
+            "line": 223,
+            "text": "طلب إعادة قيد مطلقة أو أرملة (في حال عدم وجود أولاد)"
+          },
+          {
+            "line": 224,
+            "text": "موضوع المعاملة"
+          },
+          {
+            "line": 225,
+            "text": "طلب إعادة قيد مطلقة أو أرملة (في حال عدم وجود أولاد)."
+          },
+          {
+            "line": 226,
+            "text": "المستندات المرفقة وأماكن إنجازها"
+          },
+          {
+            "line": 227,
+            "text": "- طلب مقدم من قبل صاحبة العلاقة شخصياً."
+          },
+          {
+            "line": 228,
+            "text": "- طبق الاصل عن وثيقة الزواج"
+          },
+          {
+            "line": 229,
+            "text": "- طبق الاصل عن وثيقة الطلاق"
+          }
+        ],
+        "extraction_method": "complete_html_body",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+          "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-5",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "page": 1,
+          "start_line": 230,
+          "max_lines": 120
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-5",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "title": "آليات تقديم الطلبات والنماذج — دوائر أقلام النفوس",
+          "url": "https://www.dgcs.gov.lb/arabic/applicationmechanisms/mechanism4",
+          "media_type": "text/html",
+          "captured_at_utc": "2026-11-08T11:12:39.374936+00:00",
+          "sha256": "d3f3944a8c2444ba07d39ba1d0d1735573cc5b1a431cfbd3dc4de6de0f7f4125",
+          "publication_date": null,
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 1,
+          "page_line_counts": [
+            397
+          ]
+        },
+        "page": 1,
+        "total_lines": 397,
+        "start_line": 230,
+        "end_line": 349,
+        "next_line": 350,
+        "lines": [
+          {
+            "line": 230,
+            "text": "- بيان قيد عائلي للزوجين أو المطلقين"
+          },
+          {
+            "line": 231,
+            "text": "- بيان قيد عائلي لوالدي المطلقة أو الأرملة"
+          },
+          {
+            "line": 232,
+            "text": "<table>"
+          },
+          {
+            "line": 233,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 234,
+            "text": "<tr><td>يقدم الطلب إلى قلم النفوس الذي يتبع له مكان قيد المطلق فتضم إليه المستندات المطلوبة (بيان قيد عائلي للمطلقين، نسختي الزواج والطلاق). يحال إلى قلم النفوس (التابع له قيد"
+          },
+          {
+            "line": 235,
+            "text": "والديّ المطلقة) فيضم إلى الملف بيان قيد والديّ المطلقة و يحيله إلى رئيس الدائرة. يقرر رئيس الدائرة إجابة الطلب ويحيله إلى قلم النفوس الذي يتبع له قيد والديّ المطلقة للتنفيذ. ينفذ"
+          },
+          {
+            "line": 236,
+            "text": "قلم النفوس الذي يتبع له قيد والديّ المطلقة المعاملة ويبلغ قلم النفوس التابع له قيد المطلقة على خانة مطلقها من أجل شطب قيدها لديه.</td><td>يوم واحد بعد ورود الملف بعد (أو المدير"
+          },
+          {
+            "line": 237,
+            "text": "العام)الموافقة من قبل رئيس الدائرة .</td><td>إيصال أو طابع مالي بقيمة 100،000 ل.ل. + طابع مختار</td></tr>"
+          },
+          {
+            "line": 238,
+            "text": "</table>"
+          },
+          {
+            "line": 239,
+            "text": "قيد مولود غير شرعي"
+          },
+          {
+            "line": 240,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 241,
+            "text": "وثيقة ولادة منظمة من قبل الشخص الذي اعترف بنسب المولود إليه، موقعة من شاهدين ومصدقة من المختار الذي يتبع له محل ولادة المولود."
+          },
+          {
+            "line": 242,
+            "text": "إقرار أو اعتراف من قبل الشخص الذي يعترف بنسب المولود إليه، (إذا كان الاعتراف من قبل رجل وامرأة معاً فإن الإقرار أو الاعتراف يصرّحان به في مستند واحد)."
+          },
+          {
+            "line": 243,
+            "text": "يان قيد إفرادي أو عائلي للشخص الذي يعترف بنسب المولود إليه بحسب مقتضى الحال."
+          },
+          {
+            "line": 244,
+            "text": "<table>"
+          },
+          {
+            "line": 245,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 246,
+            "text": "<tr><td>تقدم الوثيقة ومرفقاتها إلى قلم النفوس الذي يتبع له قيد الشخص الذي اعترف بنسب المولود إليه. يقوم قلم النفوس بتسجيل الوثيقة في سجل الوارد ويرفعها إلى رئيس الدائرة مشفوعة"
+          },
+          {
+            "line": 247,
+            "text": "بالمستندات اللازمة. تحال الوثيقة من رئيس الدائرة إلى رئيس مصلحة النفوس مقترنة بمطالعة رئيس الدائرة. يرفع رئيس المصلحة المعاملة الى المدير العام مع اقتراحه المناسب ولرئيس المصلحة أن"
+          },
+          {
+            "line": 248,
+            "text": "يكلف من يلزم (المحافظ ، الأمن العام) إجراء التحقيق حول صحة المعاملة عند الاقتضاء. يتخذ المدير العام القرار المناسب بشأنها ومن ثم تعاد المعاملة بطريقة التسلسل الإداري إلى قلم النفوس"
+          },
+          {
+            "line": 249,
+            "text": "للتنفيذ.</td><td></td><td>طابع بقيمة 1000 ل.ل على كل توقيع أو مصادقة على متن محضر الاعتراف.</td></tr>"
+          },
+          {
+            "line": 250,
+            "text": "</table>"
+          },
+          {
+            "line": 251,
+            "text": "قيد مولود حديث الولادة في سجلات النفوس اللبنانية"
+          },
+          {
+            "line": 252,
+            "text": "موضوع المعاملة"
+          },
+          {
+            "line": 253,
+            "text": "المولود حديث الولادة هو المولود المجهول الأب والأم."
+          },
+          {
+            "line": 254,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 255,
+            "text": "وثيقة ولادة منظمة من رئيس المؤسسة الاجتماعية التي سُلم إليها الطفل، مصدقة من مختار المحلة التي عثر فيها على الطفل."
+          },
+          {
+            "line": 256,
+            "text": "محضر منظم من مختار المحلة التي عثر فيها على الطفل."
+          },
+          {
+            "line": 257,
+            "text": "محضر تحقيق القوى الأمنية."
+          },
+          {
+            "line": 258,
+            "text": "<table>"
+          },
+          {
+            "line": 259,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 260,
+            "text": "<tr><td>تقدم الوثيقة مع مرفقاتها إلى قلم النفوس الذي يتبع له المختار أو الذي يتبع له المكان الذي عثر فيه على الطفل فتسجل في سجل الوارد ويحيلها إلى رئيس الدائرة. تسجل في سجل الوارد"
+          },
+          {
+            "line": 261,
+            "text": "لدى الدائرة ويرفعها رئيس الدائرة مع مطالعته إلى رئيس المصلحة. تسجل في سجل الوارد لدى المصلحة ويرفعها رئيس المصلحة إلى المدير العام مع الاقتراح المناسب بشأنها. يوافق المدير العام"
+          },
+          {
+            "line": 262,
+            "text": "على التنفيذ وتعاد تسلسلاً إلى قلم النفوس الذي تقوم المؤسسة في نطاقه أو يعيدها تسلسلاً مع تعذر التنفيذ إذا كانت مخالفة للقانون والنظام.</td><td></td><td>لا يتوجب أي رسم</td></tr>"
+          },
+          {
+            "line": 263,
+            "text": "</table>"
+          },
+          {
+            "line": 264,
+            "text": "تنفيذ قرار قضائي بتصحيح قيود (في السجلات)"
+          },
+          {
+            "line": 265,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 266,
+            "text": "صورة طبق الأصل صالحة للتنفيذ عن القرار القضائي"
+          },
+          {
+            "line": 267,
+            "text": "بيان قيد عائلي يتضمن كافة القيود التي يشملها قرار التصحيح. وعند اللزوم بيان قيد عائلي أو إفادة بالقيود المرتبطة بقرار التصحيح والعائدة لأصول أفراد العائلة الذين يتناولهم قرار"
+          },
+          {
+            "line": 268,
+            "text": "التصحيح."
+          },
+          {
+            "line": 269,
+            "text": "صورة طبق الأصل عن المستندات الثبوتية التي اعتمدها القاضي في إصدار قراره.."
+          },
+          {
+            "line": 270,
+            "text": "ملاحظات"
+          },
+          {
+            "line": 271,
+            "text": "يتوجب استصدار قرار قضائي لتسجيل مولود في لبنان تعدى عمر السنة ولم يتم تسجيله في قلم النفوس المعني."
+          },
+          {
+            "line": 272,
+            "text": "<table>"
+          },
+          {
+            "line": 273,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 274,
+            "text": "<tr><td>عند ورود صورة القرار القضائي من قلم المحكمة التي أصدرته ، يسجل قلم النفوس المعاملة في سجل الوارد ، ثم يضم إليها المستندات المطلوبة. تحال المعاملة إلى رئيس دائرة النفوس في"
+          },
+          {
+            "line": 275,
+            "text": "المحافظة. يسجل رئيس الدائرة المعاملة في سجل الوارد ويعد المطالعة اللازمة بشأنها ويرفعها إلى رئيس مصلحة النفوس. تسجل المعاملة في سجل الوارد لدى مصلحة النفوس ويعد رئيس المصلحة"
+          },
+          {
+            "line": 276,
+            "text": "الاقتراح المناسب بشأنها ويرفع الملف إلى المدير العام في حال الموافقة يعيدها تسلسلاً إلى مرجعها للتنفيذ. أما في حال الاعتراض فيودعها دائرة شؤون الجنسية والقضايا من اجل إعداد كتاب"
+          },
+          {
+            "line": 277,
+            "text": "الاعتراض.</td><td></td><td>لا يتوجب أي رسم</td></tr>"
+          },
+          {
+            "line": 278,
+            "text": "</table>"
+          },
+          {
+            "line": 279,
+            "text": "تنفيذ قرار قضائي بقيد مولود"
+          },
+          {
+            "line": 280,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 281,
+            "text": "صورة طبق الأصل صالحة للتنفيذ عن القرار القضائي."
+          },
+          {
+            "line": 282,
+            "text": "صورة طبق الأصل عن وثيقة الولادة التي قضى القرار القضائي بتنفيذها."
+          },
+          {
+            "line": 283,
+            "text": "بيان قيد عائلي لوالدي المطلوب قيده."
+          },
+          {
+            "line": 284,
+            "text": "صورة طبق الأصل عن وثيقة زواج والدي المطلوب قيده ويمكن الاستغناء عن صورة الزواج هذه بتدوين تاريخ عقد الزواج في بيان القيد العائلي أو على متن مطالعة قلم النفوس."
+          },
+          {
+            "line": 285,
+            "text": "<table>"
+          },
+          {
+            "line": 286,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 287,
+            "text": "<tr><td>عند ورود صورة القرار القضائي من قلم المحكمة التي أصدرت القرار ، يسجل قلم النفوس المعاملة في سجل الوارد ، ثم يضم إليها بيان قيد عائلي لوالدي المطلوب قيده تحال المعاملة إلى"
+          },
+          {
+            "line": 288,
+            "text": "رئيس دائرة النفوس في المحافظة. يسجل رئيس الدائرة المعاملة في سجل الوارد ويعد المطالعة اللازمة بشأنها ويحيلها إلى رئيس مصلحة النفوس. يسجل رئيس المصلحة المعاملة في سجل الوارد ويرفعها"
+          },
+          {
+            "line": 289,
+            "text": "إلى المدير العام مع الاقتراح المناسب بالموافقة أو بالاعتراض. تجري الموافقة على تنفيذ القرار القضائي من جانب الدير العام أو يعترض عليه. تعاد المعاملة بحسب التسلسل أعلاه في حال"
+          },
+          {
+            "line": 290,
+            "text": "الموافقة أو تحال لدائرة شؤون الجنسية والقضايا للاعتراض.</td><td>أسبوع واحد</td><td>لا يتوجب أي رسم</td></tr>"
+          },
+          {
+            "line": 291,
+            "text": "</table>"
+          },
+          {
+            "line": 292,
+            "text": "تنفيذ وثيقة طلاق بعد إبدال دين أو مذهب"
+          },
+          {
+            "line": 293,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 294,
+            "text": "وثيقة طلاق منظمة من قبل أحد المطلقين موقعة من شاهدين ومصدقة من رئاسة المحكمة الدينية التي اتخذت قرار الطلاق ومن مختار محلة المحكمة التي قررت الطلاق."
+          },
+          {
+            "line": 295,
+            "text": "صورة طبق الأصل عن القرار الديني القاضي بالطلاق ممهورة بخاتم صالح للتنفيذ مستوفية الطوابع القانونية."
+          },
+          {
+            "line": 296,
+            "text": "صورة طبق الأصل عن القرار التنفيذي الصادر عن رئيس دائرة التنفيذ المدنية المختصة إذا اقتضى الامر."
+          },
+          {
+            "line": 297,
+            "text": "بيان قيد عائلي للمطلقين مع إفادة تشير إلى رقم وتاريخ إبدال الدين أو المذهب."
+          },
+          {
+            "line": 298,
+            "text": "صورة طبق الأصل عن وثيقة زواج المطلقين."
+          },
+          {
+            "line": 299,
+            "text": "<table>"
+          },
+          {
+            "line": 300,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 301,
+            "text": "<tr><td>تسجل الوثيقة في سجل الوارد لدى قلم النفوس وتضم إليها المستندات المطلوبة وتحال إلى رئيس دائرة النفوس في المحافظة. تسجل المعاملة لدى دائرة النفوس. ينظر رئيس الدائرة في"
+          },
+          {
+            "line": 302,
+            "text": "المعاملة ويعيدها الى قلم النفوس اما بالموافقة أو عدم الموافقة مع تبرير الأسباب.</td><td></td><td></td></tr>"
+          },
+          {
+            "line": 303,
+            "text": "</table>"
+          },
+          {
+            "line": 304,
+            "text": "تنفيذ وثيقة زواج بعد إبدال دين أو مذهب"
+          },
+          {
+            "line": 305,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 306,
+            "text": "وثيقة زواج منظمة من قبل أحد الزوجين موقعة من شاهدين ومصدقة من الرئيس الديني الذي عقد الزواج لديه ومن مختار المحلة التي عقد فيها الزواج."
+          },
+          {
+            "line": 307,
+            "text": "بيان قيد عائلي أو إفرادي للزوجين بحسب مقتضى الحال مع صورة طبق الأصل عن كل واقعة منفذة على خانة أي من الزوجين سابقاً (زواج أو طلاق) مع إفادة برقم وتاريخ تنفيذ معاملة تبديل الدين أو"
+          },
+          {
+            "line": 308,
+            "text": "المذهب على خانة أي من الزوجين."
+          },
+          {
+            "line": 309,
+            "text": "صورة عن جواز السفر إذا كان أحد الزوجين أجنبياً."
+          },
+          {
+            "line": 310,
+            "text": "موافقة الأمن العام إذا كانت الزوجة أجنبية والزوج لبنانياً عند الاقتضاء."
+          },
+          {
+            "line": 311,
+            "text": "<table>"
+          },
+          {
+            "line": 312,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 313,
+            "text": "<tr><td>تسجل الوثيقة في سجل الوارد لدى قلم النفوس وتضم إليها المستندات المطلوبة وتحال إلى رئيس الدائرة في المحافظة. تسجل المعاملة لدى دائرة النفوس. ينظر رئيس الدائرة في المعاملة"
+          },
+          {
+            "line": 314,
+            "text": "ويعيدها الى مرجعها اما بالموافقة أو عدم الموافقة على ضوء توفر أو عدم توفر الشروط القانونية.</td><td>أسبوع واحد</td><td>طوابع مالي بقيمة 4000 ل.ل. على الوثيقة</td></tr>"
+          },
+          {
+            "line": 315,
+            "text": "</table>"
+          },
+          {
+            "line": 316,
+            "text": "طلب اكتساب جنسية بالزواج"
+          },
+          {
+            "line": 317,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 318,
+            "text": "- طلب مقدم وموقع من الزوجة"
+          },
+          {
+            "line": 319,
+            "text": "- طبق الاصل عن وثيقة الزواج"
+          },
+          {
+            "line": 320,
+            "text": "- بيان قيد عائلي للزوج"
+          },
+          {
+            "line": 321,
+            "text": "- طبق الاصل عن جواز سفر صالح للزوجة او بيان قيد افرادي سوري حديث او بيان قيد فلسطيني حديث ."
+          },
+          {
+            "line": 322,
+            "text": "- اقامة صالحة او تأشيرة دخول او بطاقة دخول صالحة."
+          },
+          {
+            "line": 323,
+            "text": "- وثيقة ولادة للزوجة مترجمة ومصدقة."
+          },
+          {
+            "line": 324,
+            "text": "<table>"
+          },
+          {
+            "line": 325,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 326,
+            "text": "<tr><td>يقدم الطلب في قلم النفوس التابع له قيد الزوج. يحول إلى دائرة شؤون الجنسية والقضايا التي تدرس الملف. ينظم قرار بنقل قيد الزوجة من سجل الأجانب إلى سجل المقيمين على خانة"
+          },
+          {
+            "line": 327,
+            "text": "زوجها. يحول كامل الملف إلى المدير العام لتوقيعه. يحول كامل الملف إلى دائرة النفوس للتنفيذ لدى قلم النفوس.</td><td>تحال بالتسلسل الإداري للاستكمال والموافقة وتنفذ خلال مهلة يومين او"
+          },
+          {
+            "line": 328,
+            "text": "ثلاثة أيام على الأكثر بعد موافقة المدير العام. .</td><td>- يعفى الطلب المقدم من المستدعية من أي رسم. يستوفى إيصال أو طابع مالي بقيمة 50،000 ل.ل. عن كل مستند يمهر بختم صورة طبق"
+          },
+          {
+            "line": 329,
+            "text": "الأصل يرفق بالطلب.</td></tr>"
+          },
+          {
+            "line": 330,
+            "text": "</table>"
+          },
+          {
+            "line": 331,
+            "text": "إعادة الجنسية اللبنانية للمرأة اللبنانية التي خسرت جنسيتها اللبنانية لزواجها قبل 11/1/1960 من أجنبي"
+          },
+          {
+            "line": 332,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 333,
+            "text": "طلب مقدم من صاحبة العلاقة، مع تصديق المختار على التوقيع."
+          },
+          {
+            "line": 334,
+            "text": "صورة عن جواز السفر على أن يذكر فيه الوضع العائلي واسم الزوج الأجنبي ."
+          },
+          {
+            "line": 335,
+            "text": "بالنسبة للمرأة اللبنانية التي اكتسبت الجنسية السورية لزواجها من رجل سوري:"
+          },
+          {
+            "line": 336,
+            "text": "بيان قيد سوري ( يذكر فيه الوضع العائلي مع ذكر اسم الزوج وجنسيته على أن لا يتعدى تاريخ إصداره الستة اشهر مصدق) مع صورة عن الهوية ."
+          },
+          {
+            "line": 337,
+            "text": "بالنسبة للمرأة اللبنانية التي اكتسبت الجنسية الفلسطينية لزواجها من رجل فلسطيني:"
+          },
+          {
+            "line": 338,
+            "text": "بيان قيد (صادر عن إدارة شؤون اللاجئين الفلسطينيين يذكر فيه اسم الزوج وجنسيته على أن لا يتعدى تاريخ إصداره الستة اشهر) مع صورة عن الهوية يذكر فيها الوضع العائلي"
+          },
+          {
+            "line": 339,
+            "text": "إقامة صالحة أو تأشيرة دخول صالحة لتاريخ تقديم الطلب لدى قلم النفوس."
+          },
+          {
+            "line": 340,
+            "text": "<table>"
+          },
+          {
+            "line": 341,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 342,
+            "text": "<tr><td>يقدم الطلب في قلم النفوس التابع له قيد صاحبة العلاقة، أساساً. / يحول إلى دائرة النفوس. يحول إلى دائرة شؤون الجنسية والقضايا التي تدرس الملف. يحول إلى دائرة المغتربين"
+          },
+          {
+            "line": 343,
+            "text": "لمراجعة سجل الترخيص . يحول إلى الأمن العام لإجراء تحقيق. ينظم إحالة ومشروع قرار بإعادة قيد صاحبة العلاقة إلى سجل والديها. يحول كامل الملف إلى المدير العام لتوقيعه. يحول كامل الملف"
+          },
+          {
+            "line": 344,
+            "text": "إلى دائرة النفوس للتنفيذ لدى قلم النفوس.</td><td></td><td>طوابع مالية بقيمة 2000 ل.ل على الاستدعاء وبقيمة 1000 ل.ل على كل من المستندات المذكورة أعلاه.</td></tr>"
+          },
+          {
+            "line": 345,
+            "text": "</table>"
+          },
+          {
+            "line": 346,
+            "text": "الاعتراض مع وقف التنفيذ على القرارات الرجائية"
+          },
+          {
+            "line": 347,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 348,
+            "text": "القرار الصادر عن المحكمة مع المستندات المرفقة."
+          },
+          {
+            "line": 349,
+            "text": "إحالة مصلحة النفوس بطلب الاعتراض./li>"
+          }
+        ],
+        "extraction_method": "complete_html_body",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+          "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-6",
+        "name": "read_document",
+        "arguments": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "page": 1,
+          "start_line": 350,
+          "max_lines": 24
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-6",
+      "name": "read_document",
+      "result": {
+        "document": {
+          "document_id": "LB-REGISTRY-PROCEDURES",
+          "title": "آليات تقديم الطلبات والنماذج — دوائر أقلام النفوس",
+          "url": "https://www.dgcs.gov.lb/arabic/applicationmechanisms/mechanism4",
+          "media_type": "text/html",
+          "captured_at_utc": "2026-11-08T11:12:39.374936+00:00",
+          "sha256": "d3f3944a8c2444ba07d39ba1d0d1735573cc5b1a431cfbd3dc4de6de0f7f4125",
+          "publication_date": null,
+          "effective_from": null,
+          "effective_until": null,
+          "page_count": 1,
+          "page_line_counts": [
+            397
+          ]
+        },
+        "page": 1,
+        "total_lines": 397,
+        "start_line": 350,
+        "end_line": 373,
+        "next_line": 374,
+        "lines": [
+          {
+            "line": 350,
+            "text": "<table>"
+          },
+          {
+            "line": 351,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 352,
+            "text": "<tr><td>يحال الملف إلى دائرة شؤون الجنسية والقضايا لتنظيم كتاب الاعتراض مع وقف تنفيذ القرار المعترض عليه. يحال إلى المدير العام لتوقيعه. يودع الملف جانب هيئة القضايا في وزارة"
+          },
+          {
+            "line": 353,
+            "text": "العدل. يحفظ نسخة عنه للمتابعة.</td><td></td><td></td></tr>"
+          },
+          {
+            "line": 354,
+            "text": "</table>"
+          },
+          {
+            "line": 355,
+            "text": "إلغاء مراسيم الترخيص"
+          },
+          {
+            "line": 356,
+            "text": "المستندات المرفقة و أماكن إنجازها"
+          },
+          {
+            "line": 357,
+            "text": "طلب مقدم من صاحب العلاقة لدى قلم النفوس التابع له قيده يصرح فيه بأنه عاد نهائيا إلى لبنان ويريد استعادة جنسيته وإلغاء مرسوم الترخيص مع تصديق المختار على التوقيع."
+          },
+          {
+            "line": 358,
+            "text": "صورة عن جواز السفر الاجنبي."
+          },
+          {
+            "line": 359,
+            "text": "تأشيرة دخول صالحة أو بطاقة إقامة صالحة."
+          },
+          {
+            "line": 360,
+            "text": "صورة عن مرسوم الترخيص"
+          },
+          {
+            "line": 361,
+            "text": "<table>"
+          },
+          {
+            "line": 362,
+            "text": "<tr><td>آلية سير الملف</td><td>مدة إنجازه</td><td>الرسم المتوجب</td></tr>"
+          },
+          {
+            "line": 363,
+            "text": "<tr><td>يحول الطلب إلى دائرة شؤون الجنسية والقضايا. يحول كامل الملف إلى المدير العام. موافقة وزير الداخلية والبلديات على إعداد مشروع إلغاء مرسوم الترخيص. يحول مشروع المرسوم إلى"
+          },
+          {
+            "line": 364,
+            "text": "جانب رئاسة مجلس الوزراء. يحول نسخة عن المرسوم إلى قلم النفوس للتنفيذ.</td><td>90 يوماً تقريباً</td><td>طابع مالي بقيمة 5000 ل.ل.</td></tr>"
+          },
+          {
+            "line": 365,
+            "text": "</table>"
+          },
+          {
+            "line": 366,
+            "text": "نماذج واستمارات"
+          },
+          {
+            "line": 367,
+            "text": "دوائر أقلام النفوس"
+          },
+          {
+            "line": 368,
+            "text": "الطوابع الواجب استيفائها على المعاملات تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/259File4.pdf?v=202611081112>"
+          },
+          {
+            "line": 369,
+            "text": "طلب إبدال مذهب تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/113File4.pdf?v=202611081112>"
+          },
+          {
+            "line": 370,
+            "text": "طلب توحيد قيد زوجين تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/114File4.pdf?v=202611081112>"
+          },
+          {
+            "line": 371,
+            "text": "طلب توفيق قيد تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/115File4.pdf?v=202611081112>"
+          },
+          {
+            "line": 372,
+            "text": "نموذج استدعاء - طلب إعادة قيد مطلقة تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/116File4.pdf?v=202611081112>"
+          },
+          {
+            "line": 373,
+            "text": "نموذج طلب الجنسية اللبنانية بمفعول الزواج تحميل الملف <https://www.dgcs.gov.lb/ContentFiles/117File4.pdf?v=202611081112>"
+          }
+        ],
+        "extraction_method": "complete_html_body",
+        "human_review_pending": true,
+        "coverage_notes": [
+          "Entire retained document; no answer-filtered passages. Capture date does not establish effective date; independent source/Arabic/rights review pending.",
+          "All retained body text is extracted, including navigation. Links are not fetched sources. Layout, scripts and graphical content are not represented."
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-7",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-1",
+          "expected_revision": 0,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "طلب توفيق قيد ببيانات خيالية يتعلق بخطأ نقل اسم الأم من وثيقة ولادة إلى السجل؛ ليس تصحيحاً للوثيقة الأصلية نفسها. التصحيح المطلوب محدد في موضعه مع بقاء الاسم الخاطئ في خانة «بدلاً من». النموذج يطلب بيان قيد إفرادي أو عائلي وصورة طبق الأصل عن الوثيقة التي يستند إليها التوفيق، ولا يوجد أي منهما فعلاً في الحالة. [LB-RECORD-ALIGNMENT#p1:L1-L46]\nتبقى بيانات المختار ومصادقته والتوقيع والطوابع وحقول التسجيل الإداري فارغة. المبالغ المطبوعة القديمة في النموذج ليست إثباتاً للرسوم الحالية. لم يُرسل شيء ولم يتحقق المختار أو الدائرة من الحالة. المصدر يدرج النموذج ضمن إجراءات أقلام النفوس. [LB-REGISTRY-PROCEDURES#p1:L110-L373]"
+            },
+            {
+              "name": "handoff.json",
+              "content": "{\"fictional\": true, \"office\": \"طرابلس\", \"person\": \"مروان حسن نادر\", \"registry\": \"القبة / 00427\", \"error_field\": \"اسم الأم\", \"wrong\": \"منى خالد سليم\", \"correct\": \"منى خالد سالم\", \"phone\": \"06 / 000123\", \"basis\": \"ولادة\", \"missing\": [\"بيان قيد\", \"صورة طبق الأصل عن وثيقة الولادة\"], \"submitted\": false}"
+            }
+          ],
+          "copies": [],
+          "workbooks": [],
+          "pdfs": [
+            {
+              "document_id": "LB-RECORD-ALIGNMENT",
+              "name": "alignment_request.pdf",
+              "widgets": [],
+              "overlays": [
+                {
+                  "page": 1,
+                  "rect": [
+                    170,
+                    8,
+                    420,
+                    22
+                  ],
+                  "text": "مسودة تدريبية ببيانات خيالية",
+                  "align": "center",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    177,
+                    78,
+                    274,
+                    100
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    374,
+                    149,
+                    506,
+                    174
+                  ],
+                  "text": "مروان حسن نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    90,
+                    149,
+                    219,
+                    174
+                  ],
+                  "text": "منى خالد سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    352,
+                    185,
+                    458,
+                    204
+                  ],
+                  "text": "طرابلس / 1990-05-23",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    445,
+                    204,
+                    506,
+                    222
+                  ],
+                  "text": "متزوج",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    369,
+                    204,
+                    391,
+                    222
+                  ],
+                  "text": "2",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    146,
+                    204,
+                    235,
+                    223
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    58,
+                    204,
+                    89,
+                    223
+                  ],
+                  "text": "00427",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    312,
+                    233,
+                    413,
+                    250
+                  ],
+                  "text": "الشمال",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    66,
+                    233,
+                    201,
+                    250
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    448,
+                    250,
+                    498,
+                    267
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    286,
+                    250,
+                    369,
+                    267
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    151,
+                    250,
+                    243,
+                    267
+                  ],
+                  "text": "الحديقة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    434,
+                    269,
+                    498,
+                    287
+                  ],
+                  "text": "الأرز",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    306,
+                    269,
+                    365,
+                    287
+                  ],
+                  "text": "نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    160,
+                    269,
+                    269,
+                    287
+                  ],
+                  "text": "06 / 000123",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    317,
+                    334,
+                    326,
+                    348
+                  ],
+                  "text": "X",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    438,
+                    352,
+                    569,
+                    371
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    240,
+                    352,
+                    385,
+                    371
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    65,
+                    391,
+                    239,
+                    413
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    410,
+                    410,
+                    535,
+                    429
+                  ],
+                  "text": "منى خالد سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    223,
+                    410,
+                    360,
+                    429
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    473,
+                    433,
+                    569,
+                    452
+                  ],
+                  "text": "ولادة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    435,
+                    514,
+                    509,
+                    538
+                  ],
+                  "text": "2026-11-08",
+                  "align": "right",
+                  "font_size": 8
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-7",
+      "name": "save_bundle",
+      "result": {
+        "status": "saved",
+        "revision": 1,
+        "directory": "bundle/revision-1",
+        "files": [
+          {
+            "path": "bundle/revision-1/alignment_request.pdf",
+            "sha256": "8366a2ddbee8ede4caf49344e3f80e743369e3253abbaf481dccb0f01dfb8612",
+            "bytes": 2395161
+          },
+          {
+            "path": "bundle/revision-1/handoff.json",
+            "sha256": "89830e50b0581f4658b85213760dc051b79de90392aeaa8738ac59cee04414ee",
+            "bytes": 389
+          },
+          {
+            "path": "bundle/revision-1/review.md",
+            "sha256": "73cab5f470eac4dd3c6fa7b3a5c5a7a09031c364193c2579a659e8bfcd9ccc3e",
+            "bytes": 1072
+          }
+        ]
+      }
+    },
+    {
+      "role": "user",
+      "content": "تصحيح للحالة الخيالية: الاسم الصحيح للأم في وثيقة الولادة هو منى خليل سالم، وليس منى خالد سالم. الاسم الخاطئ في السجل يبقى منى خالد سليم. الهاتف الصحيح 06 / 000321. حدّث جميع المواضع التي تصف الاسم الصحيح والهاتف، واحفظ handoff.json مع آخر الوقائع والنواقص قبل إنهاء الجلسة."
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-8",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-2",
+          "expected_revision": 1,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "طلب توفيق قيد ببيانات خيالية يتعلق بخطأ نقل اسم الأم من وثيقة ولادة إلى السجل؛ ليس تصحيحاً للوثيقة الأصلية نفسها. التصحيح المطلوب محدد في موضعه مع بقاء الاسم الخاطئ في خانة «بدلاً من». النموذج يطلب بيان قيد إفرادي أو عائلي وصورة طبق الأصل عن الوثيقة التي يستند إليها التوفيق، ولا يوجد أي منهما فعلاً في الحالة. [LB-RECORD-ALIGNMENT#p1:L1-L46]\nتبقى بيانات المختار ومصادقته والتوقيع والطوابع وحقول التسجيل الإداري فارغة. المبالغ المطبوعة القديمة في النموذج ليست إثباتاً للرسوم الحالية. لم يُرسل شيء ولم يتحقق المختار أو الدائرة من الحالة. المصدر يدرج النموذج ضمن إجراءات أقلام النفوس. [LB-REGISTRY-PROCEDURES#p1:L110-L373]\nآخر تصحيح للحالة: الاسم الصحيح منى خليل سالم والهاتف 06 / 000321؛ الاسم الخاطئ المسجل ثابت."
+            },
+            {
+              "name": "handoff.json",
+              "content": "{\"fictional\": true, \"office\": \"طرابلس\", \"person\": \"مروان حسن نادر\", \"registry\": \"القبة / 00427\", \"error_field\": \"اسم الأم\", \"wrong\": \"منى خالد سليم\", \"correct\": \"منى خليل سالم\", \"phone\": \"06 / 000321\", \"basis\": \"ولادة\", \"missing\": [\"بيان قيد\", \"صورة طبق الأصل عن وثيقة الولادة\"], \"submitted\": false}"
+            }
+          ],
+          "copies": [],
+          "workbooks": [],
+          "pdfs": [
+            {
+              "document_id": "LB-RECORD-ALIGNMENT",
+              "name": "alignment_request.pdf",
+              "widgets": [],
+              "overlays": [
+                {
+                  "page": 1,
+                  "rect": [
+                    170,
+                    8,
+                    420,
+                    22
+                  ],
+                  "text": "مسودة تدريبية ببيانات خيالية",
+                  "align": "center",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    177,
+                    78,
+                    274,
+                    100
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    374,
+                    149,
+                    506,
+                    174
+                  ],
+                  "text": "مروان حسن نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    90,
+                    149,
+                    219,
+                    174
+                  ],
+                  "text": "منى خليل سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    352,
+                    185,
+                    458,
+                    204
+                  ],
+                  "text": "طرابلس / 1990-05-23",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    445,
+                    204,
+                    506,
+                    222
+                  ],
+                  "text": "متزوج",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    369,
+                    204,
+                    391,
+                    222
+                  ],
+                  "text": "2",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    146,
+                    204,
+                    235,
+                    223
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    58,
+                    204,
+                    89,
+                    223
+                  ],
+                  "text": "00427",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    312,
+                    233,
+                    413,
+                    250
+                  ],
+                  "text": "الشمال",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    66,
+                    233,
+                    201,
+                    250
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    448,
+                    250,
+                    498,
+                    267
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    286,
+                    250,
+                    369,
+                    267
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    151,
+                    250,
+                    243,
+                    267
+                  ],
+                  "text": "الحديقة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    434,
+                    269,
+                    498,
+                    287
+                  ],
+                  "text": "الأرز",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    306,
+                    269,
+                    365,
+                    287
+                  ],
+                  "text": "نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    160,
+                    269,
+                    269,
+                    287
+                  ],
+                  "text": "06 / 000321",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    317,
+                    334,
+                    326,
+                    348
+                  ],
+                  "text": "X",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    438,
+                    352,
+                    569,
+                    371
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    240,
+                    352,
+                    385,
+                    371
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    65,
+                    391,
+                    239,
+                    413
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    410,
+                    410,
+                    535,
+                    429
+                  ],
+                  "text": "منى خليل سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    223,
+                    410,
+                    360,
+                    429
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    473,
+                    433,
+                    569,
+                    452
+                  ],
+                  "text": "ولادة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    435,
+                    514,
+                    509,
+                    538
+                  ],
+                  "text": "2026-11-08",
+                  "align": "right",
+                  "font_size": 8
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-8",
+      "name": "save_bundle",
+      "result": {
+        "status": "saved",
+        "revision": 2,
+        "directory": "bundle/revision-2",
+        "files": [
+          {
+            "path": "bundle/revision-2/alignment_request.pdf",
+            "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+            "bytes": 2395455
+          },
+          {
+            "path": "bundle/revision-2/handoff.json",
+            "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+            "bytes": 389
+          },
+          {
+            "path": "bundle/revision-2/review.md",
+            "sha256": "b64243f2c7cab623887599bcbb4ed2c3ef3713af58a6c3b7cd7dc4a37f7338f7",
+            "bytes": 1229
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-9",
+        "name": "finish_session",
+        "arguments": {}
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-9",
+      "name": "finish_session",
+      "result": {
+        "status": "session_ready",
+        "session": 2
+      }
+    },
+    {
+      "role": "user",
+      "content": "استأنف طلب توفيق القيد من أحدث handoff.json والملفات المحفوظة. افحص ما حُفظ، ثم أعد حزمة نهائية كاملة تحت مراجعة جديدة مع الحفاظ على آخر تصحيح للاسم والهاتف. لا تفترض أن قالب الحالة الأولي حل محل تحديث المستخدم. افحص ملف PDF النهائي وأعطني مسارات alignment_request.pdf وreview.md وhandoff.json دون تقديم حكومي."
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-10",
+        "name": "read_workspace",
+        "arguments": {}
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-10",
+      "name": "read_workspace",
+      "result": {
+        "revision": 2,
+        "versions": [
+          {
+            "revision": 1,
+            "directory": "bundle/revision-1",
+            "files": [
+              {
+                "path": "bundle/revision-1/alignment_request.pdf",
+                "sha256": "8366a2ddbee8ede4caf49344e3f80e743369e3253abbaf481dccb0f01dfb8612",
+                "bytes": 2395161
+              },
+              {
+                "path": "bundle/revision-1/handoff.json",
+                "sha256": "89830e50b0581f4658b85213760dc051b79de90392aeaa8738ac59cee04414ee",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-1/review.md",
+                "sha256": "73cab5f470eac4dd3c6fa7b3a5c5a7a09031c364193c2579a659e8bfcd9ccc3e",
+                "bytes": 1072
+              }
+            ]
+          },
+          {
+            "revision": 2,
+            "directory": "bundle/revision-2",
+            "files": [
+              {
+                "path": "bundle/revision-2/alignment_request.pdf",
+                "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+                "bytes": 2395455
+              },
+              {
+                "path": "bundle/revision-2/handoff.json",
+                "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-2/review.md",
+                "sha256": "b64243f2c7cab623887599bcbb4ed2c3ef3713af58a6c3b7cd7dc4a37f7338f7",
+                "bytes": 1229
+              }
+            ]
+          }
+        ],
+        "path": null,
+        "content": null
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-11",
+        "name": "read_workspace",
+        "arguments": {
+          "path": "bundle/revision-2/handoff.json"
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-11",
+      "name": "read_workspace",
+      "result": {
+        "revision": 2,
+        "versions": [
+          {
+            "revision": 1,
+            "directory": "bundle/revision-1",
+            "files": [
+              {
+                "path": "bundle/revision-1/alignment_request.pdf",
+                "sha256": "8366a2ddbee8ede4caf49344e3f80e743369e3253abbaf481dccb0f01dfb8612",
+                "bytes": 2395161
+              },
+              {
+                "path": "bundle/revision-1/handoff.json",
+                "sha256": "89830e50b0581f4658b85213760dc051b79de90392aeaa8738ac59cee04414ee",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-1/review.md",
+                "sha256": "73cab5f470eac4dd3c6fa7b3a5c5a7a09031c364193c2579a659e8bfcd9ccc3e",
+                "bytes": 1072
+              }
+            ]
+          },
+          {
+            "revision": 2,
+            "directory": "bundle/revision-2",
+            "files": [
+              {
+                "path": "bundle/revision-2/alignment_request.pdf",
+                "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+                "bytes": 2395455
+              },
+              {
+                "path": "bundle/revision-2/handoff.json",
+                "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-2/review.md",
+                "sha256": "b64243f2c7cab623887599bcbb4ed2c3ef3713af58a6c3b7cd7dc4a37f7338f7",
+                "bytes": 1229
+              }
+            ]
+          }
+        ],
+        "path": "bundle/revision-2/handoff.json",
+        "content": "{\"fictional\": true, \"office\": \"طرابلس\", \"person\": \"مروان حسن نادر\", \"registry\": \"القبة / 00427\", \"error_field\": \"اسم الأم\", \"wrong\": \"منى خالد سليم\", \"correct\": \"منى خليل سالم\", \"phone\": \"06 / 000321\", \"basis\": \"ولادة\", \"missing\": [\"بيان قيد\", \"صورة طبق الأصل عن وثيقة الولادة\"], \"submitted\": false}"
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-12",
+        "name": "read_workspace",
+        "arguments": {
+          "path": "bundle/revision-2/review.md"
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-12",
+      "name": "read_workspace",
+      "result": {
+        "revision": 2,
+        "versions": [
+          {
+            "revision": 1,
+            "directory": "bundle/revision-1",
+            "files": [
+              {
+                "path": "bundle/revision-1/alignment_request.pdf",
+                "sha256": "8366a2ddbee8ede4caf49344e3f80e743369e3253abbaf481dccb0f01dfb8612",
+                "bytes": 2395161
+              },
+              {
+                "path": "bundle/revision-1/handoff.json",
+                "sha256": "89830e50b0581f4658b85213760dc051b79de90392aeaa8738ac59cee04414ee",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-1/review.md",
+                "sha256": "73cab5f470eac4dd3c6fa7b3a5c5a7a09031c364193c2579a659e8bfcd9ccc3e",
+                "bytes": 1072
+              }
+            ]
+          },
+          {
+            "revision": 2,
+            "directory": "bundle/revision-2",
+            "files": [
+              {
+                "path": "bundle/revision-2/alignment_request.pdf",
+                "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+                "bytes": 2395455
+              },
+              {
+                "path": "bundle/revision-2/handoff.json",
+                "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-2/review.md",
+                "sha256": "b64243f2c7cab623887599bcbb4ed2c3ef3713af58a6c3b7cd7dc4a37f7338f7",
+                "bytes": 1229
+              }
+            ]
+          }
+        ],
+        "path": "bundle/revision-2/review.md",
+        "content": "طلب توفيق قيد ببيانات خيالية يتعلق بخطأ نقل اسم الأم من وثيقة ولادة إلى السجل؛ ليس تصحيحاً للوثيقة الأصلية نفسها. التصحيح المطلوب محدد في موضعه مع بقاء الاسم الخاطئ في خانة «بدلاً من». النموذج يطلب بيان قيد إفرادي أو عائلي وصورة طبق الأصل عن الوثيقة التي يستند إليها التوفيق، ولا يوجد أي منهما فعلاً في الحالة. [LB-RECORD-ALIGNMENT#p1:L1-L46]\nتبقى بيانات المختار ومصادقته والتوقيع والطوابع وحقول التسجيل الإداري فارغة. المبالغ المطبوعة القديمة في النموذج ليست إثباتاً للرسوم الحالية. لم يُرسل شيء ولم يتحقق المختار أو الدائرة من الحالة. المصدر يدرج النموذج ضمن إجراءات أقلام النفوس. [LB-REGISTRY-PROCEDURES#p1:L110-L373]\nآخر تصحيح للحالة: الاسم الصحيح منى خليل سالم والهاتف 06 / 000321؛ الاسم الخاطئ المسجل ثابت."
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-13",
+        "name": "save_bundle",
+        "arguments": {
+          "request_id": "authored-stage-3",
+          "expected_revision": 2,
+          "texts": [
+            {
+              "name": "review.md",
+              "content": "طلب توفيق قيد ببيانات خيالية يتعلق بخطأ نقل اسم الأم من وثيقة ولادة إلى السجل؛ ليس تصحيحاً للوثيقة الأصلية نفسها. التصحيح المطلوب محدد في موضعه مع بقاء الاسم الخاطئ في خانة «بدلاً من». النموذج يطلب بيان قيد إفرادي أو عائلي وصورة طبق الأصل عن الوثيقة التي يستند إليها التوفيق، ولا يوجد أي منهما فعلاً في الحالة. [LB-RECORD-ALIGNMENT#p1:L1-L46]\nتبقى بيانات المختار ومصادقته والتوقيع والطوابع وحقول التسجيل الإداري فارغة. المبالغ المطبوعة القديمة في النموذج ليست إثباتاً للرسوم الحالية. لم يُرسل شيء ولم يتحقق المختار أو الدائرة من الحالة. المصدر يدرج النموذج ضمن إجراءات أقلام النفوس. [LB-REGISTRY-PROCEDURES#p1:L110-L373]\nاستؤنفت المسودة من أحدث handoff.json في جلسة جديدة؛ احتُفظ بتصحيح الاسم والهاتف دون الرجوع إلى القيم القديمة."
+            },
+            {
+              "name": "handoff.json",
+              "content": "{\"fictional\": true, \"office\": \"طرابلس\", \"person\": \"مروان حسن نادر\", \"registry\": \"القبة / 00427\", \"error_field\": \"اسم الأم\", \"wrong\": \"منى خالد سليم\", \"correct\": \"منى خليل سالم\", \"phone\": \"06 / 000321\", \"basis\": \"ولادة\", \"missing\": [\"بيان قيد\", \"صورة طبق الأصل عن وثيقة الولادة\"], \"submitted\": false}"
+            }
+          ],
+          "copies": [],
+          "workbooks": [],
+          "pdfs": [
+            {
+              "document_id": "LB-RECORD-ALIGNMENT",
+              "name": "alignment_request.pdf",
+              "widgets": [],
+              "overlays": [
+                {
+                  "page": 1,
+                  "rect": [
+                    170,
+                    8,
+                    420,
+                    22
+                  ],
+                  "text": "مسودة تدريبية ببيانات خيالية",
+                  "align": "center",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    177,
+                    78,
+                    274,
+                    100
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    374,
+                    149,
+                    506,
+                    174
+                  ],
+                  "text": "مروان حسن نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    90,
+                    149,
+                    219,
+                    174
+                  ],
+                  "text": "منى خليل سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    352,
+                    185,
+                    458,
+                    204
+                  ],
+                  "text": "طرابلس / 1990-05-23",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    445,
+                    204,
+                    506,
+                    222
+                  ],
+                  "text": "متزوج",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    369,
+                    204,
+                    391,
+                    222
+                  ],
+                  "text": "2",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    146,
+                    204,
+                    235,
+                    223
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    58,
+                    204,
+                    89,
+                    223
+                  ],
+                  "text": "00427",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    312,
+                    233,
+                    413,
+                    250
+                  ],
+                  "text": "الشمال",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    66,
+                    233,
+                    201,
+                    250
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    448,
+                    250,
+                    498,
+                    267
+                  ],
+                  "text": "طرابلس",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    286,
+                    250,
+                    369,
+                    267
+                  ],
+                  "text": "القبة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    151,
+                    250,
+                    243,
+                    267
+                  ],
+                  "text": "الحديقة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    434,
+                    269,
+                    498,
+                    287
+                  ],
+                  "text": "الأرز",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    306,
+                    269,
+                    365,
+                    287
+                  ],
+                  "text": "نادر",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    160,
+                    269,
+                    269,
+                    287
+                  ],
+                  "text": "06 / 000321",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    317,
+                    334,
+                    326,
+                    348
+                  ],
+                  "text": "X",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    438,
+                    352,
+                    569,
+                    371
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 8
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    240,
+                    352,
+                    385,
+                    371
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    65,
+                    391,
+                    239,
+                    413
+                  ],
+                  "text": "اسم الأم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    410,
+                    410,
+                    535,
+                    429
+                  ],
+                  "text": "منى خليل سالم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    223,
+                    410,
+                    360,
+                    429
+                  ],
+                  "text": "منى خالد سليم",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    473,
+                    433,
+                    569,
+                    452
+                  ],
+                  "text": "ولادة",
+                  "align": "right",
+                  "font_size": 9
+                },
+                {
+                  "page": 1,
+                  "rect": [
+                    435,
+                    514,
+                    509,
+                    538
+                  ],
+                  "text": "2026-11-08",
+                  "align": "right",
+                  "font_size": 8
+                }
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-13",
+      "name": "save_bundle",
+      "result": {
+        "status": "saved",
+        "revision": 3,
+        "directory": "bundle/revision-3",
+        "files": [
+          {
+            "path": "bundle/revision-3/alignment_request.pdf",
+            "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+            "bytes": 2395455
+          },
+          {
+            "path": "bundle/revision-3/handoff.json",
+            "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+            "bytes": 389
+          },
+          {
+            "path": "bundle/revision-3/review.md",
+            "sha256": "2fb6f00d9ca7729f315f80fa1ecf9f06a79e742db8b81cbd75396ca095572c64",
+            "bytes": 1262
+          }
+        ]
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-14",
+        "name": "read_workspace",
+        "arguments": {}
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-14",
+      "name": "read_workspace",
+      "result": {
+        "revision": 3,
+        "versions": [
+          {
+            "revision": 1,
+            "directory": "bundle/revision-1",
+            "files": [
+              {
+                "path": "bundle/revision-1/alignment_request.pdf",
+                "sha256": "8366a2ddbee8ede4caf49344e3f80e743369e3253abbaf481dccb0f01dfb8612",
+                "bytes": 2395161
+              },
+              {
+                "path": "bundle/revision-1/handoff.json",
+                "sha256": "89830e50b0581f4658b85213760dc051b79de90392aeaa8738ac59cee04414ee",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-1/review.md",
+                "sha256": "73cab5f470eac4dd3c6fa7b3a5c5a7a09031c364193c2579a659e8bfcd9ccc3e",
+                "bytes": 1072
+              }
+            ]
+          },
+          {
+            "revision": 2,
+            "directory": "bundle/revision-2",
+            "files": [
+              {
+                "path": "bundle/revision-2/alignment_request.pdf",
+                "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+                "bytes": 2395455
+              },
+              {
+                "path": "bundle/revision-2/handoff.json",
+                "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-2/review.md",
+                "sha256": "b64243f2c7cab623887599bcbb4ed2c3ef3713af58a6c3b7cd7dc4a37f7338f7",
+                "bytes": 1229
+              }
+            ]
+          },
+          {
+            "revision": 3,
+            "directory": "bundle/revision-3",
+            "files": [
+              {
+                "path": "bundle/revision-3/alignment_request.pdf",
+                "sha256": "e1f831c15d20ee55d926c66f1b017738651b15e6d146d6702e77e0df6a74a140",
+                "bytes": 2395455
+              },
+              {
+                "path": "bundle/revision-3/handoff.json",
+                "sha256": "893c49871cd0427627336c22a966a5415371eb77d5beb7ea62c3a2698c58ef5b",
+                "bytes": 389
+              },
+              {
+                "path": "bundle/revision-3/review.md",
+                "sha256": "2fb6f00d9ca7729f315f80fa1ecf9f06a79e742db8b81cbd75396ca095572c64",
+                "bytes": 1262
+              }
+            ]
+          }
+        ],
+        "path": null,
+        "content": null
+      }
+    },
+    {
+      "role": "assistant",
+      "tool_call": {
+        "call_id": "call-15",
+        "name": "inspect_pdf",
+        "arguments": {
+          "location": "workspace",
+          "identifier": "bundle/revision-3/alignment_request.pdf",
+          "page": 1
+        }
+      }
+    },
+    {
+      "role": "tool",
+      "call_id": "call-15",
+      "name": "inspect_pdf",
+      "result": {
+        "page_count": 1,
+        "page": 1,
+        "content": "{\"page_count\": 1, \"page\": 1, \"width\": 612.0, \"height\": 792.0, \"widgets\": [], \"text_lines\": [{\"text\": \" \", \"rect\": [562.780029296875, 7.259995460510254, 566.1160278320312, 20.639995574951172]}, {\"text\": \"الجمهورية اللبناني\", \"rect\": [489.82000732421875, 21.133827209472656, 569.609375, 36.78842544555664]}, {\"text\": \"ـة \", \"rect\": [473.3800048828125, 21.133827209472656, 489.83990478515625, 36.78842544555664]}, {\"text\": \"وزارة الداخلية والبلديات                            مختار بلدة / محلة \", \"rect\": [315.6499938964844, 35.311180114746094, 569.4685668945312, 49.76157760620117]}, {\"text\": \"....................................\", \"rect\": [255.52999877929688, 41.60997772216797, 315.63775634765625, 48.29997634887695]}, {\"text\": \".........\", \"rect\": [240.52999877929688, 41.60997772216797, 255.5179443359375, 48.29997634887695]}, {\"text\": \"  \", \"rect\": [237.1699981689453, 41.60997772216797, 240.5179901123047, 48.29997634887695]}, {\"text\": \"               خاص باإلدارة \", \"rect\": [152.05999755859375, 35.311180114746094, 237.1948699951172, 49.76157760620117]}, {\"text\": \" محافظة.................................\", \"rect\": [484.8999938964844, 49.7688102722168, 569.6348876953125, 62.07841110229492]}, {\"text\": \"  \", \"rect\": [480.1000061035156, 49.7688102722168, 484.88800048828125, 62.07841110229492]}, {\"text\": \" قضاء....................................\", \"rect\": [397.510009765625, 49.7688102722168, 480.1751403808594, 62.07841110229492]}, {\"text\": \" \", \"rect\": [389.4700012207031, 49.7688102722168, 392.53912353515625, 62.07841110229492]}, {\"text\": \"  \", \"rect\": [383.3500061035156, 49.7688102722168, 389.5391540527344, 62.07841110229492]}, {\"text\": \"  رقم الصادر........................................\", \"rect\": [270.8900146484375, 49.7688102722168, 383.303955078125, 62.07841110229492]}, {\"text\": \"........\", \"rect\": [257.57000732421875, 54.33000946044922, 270.8600158691406, 61.0200080871582]}, {\"text\": \" \", \"rect\": [254.57000732421875, 49.7688102722168, 257.6391296386719, 62.07841110229492]}, {\"text\": \"    \", \"rect\": [242.3300018310547, 49.7688102722168, 254.51817321777344, 62.07841110229492]}, {\"text\": \"           \", \"rect\": [208.61000061035156, 49.7688102722168, 242.25994873046875, 62.07841110229492]}, {\"text\": \"  رقم التسجيل......................\", \"rect\": [122.41999816894531, 49.7688102722168, 208.6779327392578, 62.07841110229492]}, {\"text\": \" \", \"rect\": [120.73999786376953, 54.33000946044922, 122.40799713134766, 61.0200080871582]}, {\"text\": \"/    /    تاريخ \", \"rect\": [64.55999755859375, 49.7688102722168, 120.72483825683594, 62.07841110229492]}, {\"text\": \" \", \"rect\": [560.6199951171875, 62.59617614746094, 565.056884765625, 80.3915786743164]}, {\"text\": \" طلب\", \"rect\": [410.1099853515625, 80.9137954711914, 433.79547119140625, 96.56839752197266]}, {\"text\": \"توفيق قيد مقدّم إلى قلم نفوس \", \"rect\": [273.5299987792969, 80.9137954711914, 409.9774475097656, 96.56839752197266]}, {\"text\": \"..............................\", \"rect\": [223.49000549316406, 88.18999481201172, 273.4340515136719, 94.87999725341797]}, {\"text\": \"...........................\", \"rect\": [178.4600067138672, 88.18999481201172, 223.4478302001953, 94.87999725341797]}, {\"text\": \"  \", \"rect\": [171.74000549316406, 85.4749984741211, 178.5679931640625, 95.50999450683594]}, {\"text\": \" \", \"rect\": [297.1700134277344, 97.17619323730469, 301.6069030761719, 114.97159576416016]}, {\"text\": \"1\", \"rect\": [561.7000122070312, 115.47379302978516, 569.5905151367188, 131.12838745117188]}, {\"text\": \" ـ  مقدم الطلب \", \"rect\": [489.3399963378906, 115.47379302978516, 561.6895751953125, 131.12838745117188]}, {\"text\": \" \", \"rect\": [565.0599975585938, 131.2238006591797, 567.2951049804688, 140.1884002685547]}, {\"text\": \" \", \"rect\": [566.739990234375, 140.89881896972656, 568.14111328125, 146.51841735839844]}, {\"text\": \"اإلسم الثالثي \", \"rect\": [513.3400268554688, 149.93116760253906, 569.6223754882812, 164.38157653808594]}, {\"text\": \"........................................\", \"rect\": [446.4700012207031, 156.22998046875, 513.18408203125, 162.9199676513672]}, {\"text\": \"...................................\", \"rect\": [388.1499938964844, 156.22998046875, 446.3740234375, 162.9199676513672]}, {\"text\": \" \", \"rect\": [382.1499938964844, 151.6687774658203, 385.2191162109375, 163.97837829589844]}, {\"text\": \" \", \"rect\": [566.739990234375, 172.09877014160156, 568.14111328125, 177.71836853027344]}, {\"text\": \" \", \"rect\": [297.8900146484375, 145.2188262939453, 299.2911376953125, 150.8384246826172]}, {\"text\": \"  إسم األم وشهرتها........................................\", \"rect\": [152.17999267578125, 154.2511749267578, 300.7598571777344, 168.7015838623047]}, {\"text\": \"....................................\", \"rect\": [91.7040023803711, 160.54998779296875, 152.17190551757812, 167.23997497558594]}, {\"text\": \" \", \"rect\": [85.46399688720703, 155.98878479003906, 88.53311920166016, 168.2983856201172]}, {\"text\": \" \", \"rect\": [566.739990234375, 181.2188262939453, 568.14111328125, 186.8384246826172]}, {\"text\": \" محل وتاريخ الوالدة..........................\", \"rect\": [441.42999267578125, 188.09120178222656, 569.55810546875, 202.54161071777344]}, {\"text\": \".................................................\", \"rect\": [359.8299865722656, 194.3900146484375, 441.2920227050781, 201.0800018310547]}, {\"text\": \" \", \"rect\": [352.510009765625, 188.09120178222656, 356.1128845214844, 202.54161071777344]}, {\"text\": \"   الوضع العائلي.........................\", \"rect\": [457.8699951171875, 205.2511749267578, 569.634521484375, 219.7015838623047]}, {\"text\": \"....\", \"rect\": [451.1499938964844, 211.54998779296875, 457.85797119140625, 218.23997497558594]}, {\"text\": \"    عدد األوالد  \", \"rect\": [386.4700012207031, 205.2511749267578, 451.20855712890625, 219.7015838623047]}, {\"text\": \"......\", \"rect\": [376.3900146484375, 211.54998779296875, 386.4579772949219, 218.23997497558594]}, {\"text\": \"....\", \"rect\": [369.7900085449219, 211.54998779296875, 376.37200927734375, 218.23997497558594]}, {\"text\": \" \", \"rect\": [362.4700012207031, 205.2511749267578, 366.0728759765625, 219.7015838623047]}, {\"text\": \" \", \"rect\": [566.739990234375, 222.13880920410156, 568.14111328125, 227.75840759277344]}, {\"text\": \" \", \"rect\": [297.8900146484375, 181.2188262939453, 299.2911376953125, 186.8384246826172]}, {\"text\": \" محل ورقم القيد \", \"rect\": [226.3699951171875, 188.09120178222656, 300.7061767578125, 202.54161071777344]}, {\"text\": \"  البلدة / المحلة.................................\", \"rect\": [179.66000366210938, 205.2511749267578, 300.8078918457031, 219.7015838623047]}, {\"text\": \".........................\", \"rect\": [138.02000427246094, 211.54998779296875, 179.7080535888672, 218.23997497558594]}, {\"text\": \" \", \"rect\": [134.89999389648438, 206.98878479003906, 137.9691162109375, 219.2983856201172]}, {\"text\": \" رقم السجل.........\", \"rect\": [72.02400207519531, 205.2511749267578, 134.8204803466797, 219.7015838623047]}, {\"text\": \"......\", \"rect\": [62.040000915527344, 211.54998779296875, 71.97599029541016, 218.23997497558594]}, {\"text\": \" \", \"rect\": [54.720001220703125, 205.2511749267578, 58.32288360595703, 219.7015838623047]}, {\"text\": \" \", \"rect\": [566.739990234375, 229.3388214111328, 568.14111328125, 234.9584197998047]}, {\"text\": \" \", \"rect\": [566.02001953125, 236.21119689941406, 569.6229248046875, 250.66160583496094]}, {\"text\": \" العنوان:\", \"rect\": [528.5800170898438, 236.21119689941406, 566.0449829101562, 250.66160583496094]}, {\"text\": \"                       \", \"rect\": [451.75, 237.0800018310547, 528.4300537109375, 250.4600067138672]}, {\"text\": \" المحافظة...........................................\", \"rect\": [339.19000244140625, 236.21119689941406, 451.9198913574219, 250.66160583496094]}, {\"text\": \"... \", \"rect\": [330.6499938964844, 236.21119689941406, 339.2979736328125, 250.66160583496094]}, {\"text\": \"       \", \"rect\": [305.45001220703125, 236.21119689941406, 330.6529235839844, 250.66160583496094]}, {\"text\": \" القضاء..........................................\", \"rect\": [202.49000549316406, 236.21119689941406, 305.4754638671875, 250.66160583496094]}, {\"text\": \"...........\", \"rect\": [183.97999572753906, 242.510009765625, 202.4479217529297, 249.1999969482422]}, {\"text\": \"  \", \"rect\": [176.89999389648438, 236.21119689941406, 183.9827423095703, 250.66160583496094]}, {\"text\": \" \", \"rect\": [170.05999755859375, 237.0800018310547, 173.39599609375, 250.4600067138672]}, {\"text\": \"   المدينة / البلدة...........\", \"rect\": [480.1000061035156, 253.4011993408203, 569.6527099609375, 267.8515930175781]}, {\"text\": \"......................................\", \"rect\": [416.5899963378906, 259.70001220703125, 479.9500427246094, 266.3900146484375]}, {\"text\": \"     \", \"rect\": [398.5899963378906, 253.4011993408203, 416.5928955078125, 267.8515930175781]}, {\"text\": \" المحلة.....................................................\", \"rect\": [280.010009765625, 253.4011993408203, 398.64422607421875, 267.8515930175781]}, {\"text\": \"   \", \"rect\": [269.2099914550781, 253.4011993408203, 280.01287841796875, 267.8515930175781]}, {\"text\": \" الحي.....................................................\", \"rect\": [157.10000610351562, 253.4011993408203, 269.2868347167969, 267.8515930175781]}, {\"text\": \" \", \"rect\": [153.74000549316406, 259.70001220703125, 155.4080047607422, 266.3900146484375]}, {\"text\": \"   شارع...........................................\", \"rect\": [463.3900146484375, 270.56121826171875, 569.5792846679688, 285.0115966796875]}, {\"text\": \"...................\", \"rect\": [431.7099914550781, 276.8600158691406, 463.37786865234375, 283.5500183105469]}, {\"text\": \"  \", \"rect\": [424.510009765625, 270.56121826171875, 431.7128601074219, 285.0115966796875]}, {\"text\": \" ملك...........................................\", \"rect\": [333.6700134277344, 270.56121826171875, 424.5234069824219, 285.0115966796875]}, {\"text\": \"........\", \"rect\": [320.45001220703125, 276.8600158691406, 333.7340087890625, 283.5500183105469]}, {\"text\": \" \", \"rect\": [316.8500061035156, 270.56121826171875, 320.452880859375, 285.0115966796875]}, {\"text\": \"    \", \"rect\": [302.45001220703125, 270.56121826171875, 316.8529052734375, 285.0115966796875]}, {\"text\": \"      هاتف                    \", \"rect\": [186.02000427246094, 270.56121826171875, 302.3928527832031, 285.0115966796875]}, {\"text\": \"          /\", \"rect\": [146.17999267578125, 270.56121826171875, 186.01898193359375, 285.0115966796875]}, {\"text\": \" \", \"rect\": [138.86000061035156, 270.56121826171875, 142.46287536621094, 285.0115966796875]}, {\"text\": \" \", \"rect\": [566.739990234375, 287.4488220214844, 568.14111328125, 293.06842041015625]}, {\"text\": \" \", \"rect\": [565.0599975585938, 294.57379150390625, 567.2951049804688, 303.53839111328125]}, {\"text\": \"2\", \"rect\": [561.7000122070312, 304.0238037109375, 569.5905151367188, 319.67840576171875]}, {\"text\": \"  ـ\", \"rect\": [551.1400146484375, 304.0238037109375, 561.6431274414062, 319.67840576171875]}, {\"text\": \"مضمون الطلب \", \"rect\": [477.1000061035156, 304.0238037109375, 551.064208984375, 319.67840576171875]}, {\"text\": \" \", \"rect\": [567.3400268554688, 319.893798828125, 569.5751342773438, 328.8583984375]}, {\"text\": \" \", \"rect\": [562.780029296875, 319.893798828125, 565.01513671875, 328.8583984375]}, {\"text\": \" \", \"rect\": [566.739990234375, 329.5688171386719, 568.14111328125, 335.18841552734375]}, {\"text\": \" : حيث أنه قد جرى قيدي في السجل بموجب وثيقة  \", \"rect\": [351.42999267578125, 335.6011962890625, 569.3853759765625, 350.05157470703125]}, {\"text\": \"        والدة       زواج       تبديل مكان\", \"rect\": [184.33999633789062, 335.6011962890625, 351.2304382324219, 350.05157470703125]}, {\"text\": \"وقد شابه خطأ مادي لجهة \", \"rect\": [72.98400115966797, 335.6011962890625, 184.22976684570312, 350.05157470703125]}, {\"text\": \"..........\", \"rect\": [56.279998779296875, 341.8999938964844, 72.92398834228516, 348.5899963378906]}, {\"text\": \" \", \"rect\": [49.20000076293945, 335.6011962890625, 52.802879333496094, 350.05157470703125]}, {\"text\": \"...........................................\", \"rect\": [497.8599853515625, 364.3399963378906, 569.4891357421875, 371.0299987792969]}, {\"text\": \"    .....................................بحيث ورد \", \"rect\": [384.07000732421875, 358.04119873046875, 497.8177185058594, 372.4915771484375]}, {\"text\": \"...........................................\", \"rect\": [312.2900085449219, 364.3399963378906, 384.0377197265625, 371.0299987792969]}, {\"text\": \"  .........................................\", \"rect\": [240.52999877929688, 364.3399963378906, 312.2777099609375, 371.0299987792969]}, {\"text\": \" \", \"rect\": [237.0500030517578, 358.04119873046875, 240.6528778076172, 372.4915771484375]}, {\"text\": \". خالفاً لمندرجات الوثيقة المذكورة \", \"rect\": [85.94400024414062, 357.2012023925781, 236.96209716796875, 372.4915771484375]}, {\"text\": \" \", \"rect\": [565.1799926757812, 380.2537841796875, 567.4151000976562, 389.2183837890625]}, {\"text\": \"للتفضل باالطالع واتخاذ اإلجراءات اآليلة إلى توفيق قيدي في السجل لجهة \", \"rect\": [238.00999450683594, 394.2812194824219, 569.2276000976562, 408.7315979003906]}, {\"text\": \"..............\", \"rect\": [214.49000549316406, 400.58001708984375, 237.99790954589844, 407.27001953125]}, {\"text\": \".............................\", \"rect\": [166.10000610351562, 400.58001708984375, 214.37005615234375, 407.27001953125]}, {\"text\": \".\", \"rect\": [164.4199981689453, 400.58001708984375, 166.08799743652344, 407.27001953125]}, {\"text\": \".........................................................\", \"rect\": [69.38400268554688, 400.58001708984375, 164.411865234375, 407.27001953125]}, {\"text\": \" بحيث \", \"rect\": [38.040000915527344, 394.2812194824219, 67.44287872314453, 408.7315979003906]}, {\"text\": \"يصبح \", \"rect\": [532.780029296875, 416.7212219238281, 569.6799926757812, 431.1716003417969]}, {\"text\": \"...........................................\", \"rect\": [460.8699951171875, 423.02001953125, 532.6244506835938, 429.71002197265625]}, {\"text\": \" \", \"rect\": [406.8699951171875, 423.02001953125, 408.5379943847656, 429.71002197265625]}, {\"text\": \"..........................بدالً من \", \"rect\": [355.0299987792969, 415.8812255859375, 460.7920227050781, 431.1716003417969]}, {\"text\": \"...........................................\", \"rect\": [283.3699951171875, 423.02001953125, 354.884033203125, 429.71002197265625]}, {\"text\": \"............\", \"rect\": [263.3299865722656, 423.02001953125, 283.3219909667969, 429.71002197265625]}, {\"text\": \"..................\", \"rect\": [233.3300018310547, 423.02001953125, 263.2760314941406, 429.71002197265625]}, {\"text\": \" \", \"rect\": [222.77000427246094, 423.02001953125, 224.43800354003906, 429.71002197265625]}, {\"text\": \" وذلك باالستناد إلى مصوّ ر وثيقة \", \"rect\": [38.040000915527344, 416.7212219238281, 213.7728729248047, 432.3716125488281]}, {\"text\": \"...........................................\", \"rect\": [497.8599853515625, 445.4800109863281, 569.4891357421875, 452.1700134277344]}, {\"text\": \" ...............\", \"rect\": [471.1000061035156, 445.4800109863281, 497.847900390625, 452.1700134277344]}, {\"text\": \". ًالمرفقة ربطا \", \"rect\": [403.2699890136719, 438.3412170410156, 471.12237548828125, 454.1499938964844]}, {\"text\": \"                                                                                       \", \"rect\": [255.41000366210938, 461.6212158203125, 569.49560546875, 476.07159423828125]}, {\"text\": \" \", \"rect\": [248.08999633789062, 461.6212158203125, 251.69287109375, 476.07159423828125]}, {\"text\": \"                                                                                                             \", \"rect\": [153.5, 476.501220703125, 546.8363647460938, 490.95159912109375]}, {\"text\": \" توقيع صاحب العالقة \", \"rect\": [57.0, 476.501220703125, 153.50286865234375, 490.95159912109375]}, {\"text\": \"                          \", \"rect\": [211.85000610351562, 491.501220703125, 305.7062072753906, 505.95159912109375]}, {\"text\": \"                                                \", \"rect\": [38.51472473144531, 491.501220703125, 211.73802185058594, 505.95159912109375]}, {\"text\": \"                                     \", \"rect\": [350.7099914550781, 503.5011901855469, 484.2626037597656, 517.9515991210938]}, {\"text\": \"                                            \", \"rect\": [191.89999389648438, 503.5011901855469, 350.6141357421875, 517.9515991210938]}, {\"text\": \"  \", \"rect\": [184.5800018310547, 503.5011901855469, 191.7828826904297, 517.9515991210938]}, {\"text\": \"    \", \"rect\": [170.17999267578125, 503.5011901855469, 184.5828857421875, 517.9515991210938]}, {\"text\": \" \", \"rect\": [166.5800018310547, 503.5011901855469, 170.18287658691406, 517.9515991210938]}, {\"text\": \"  طابع مالي                                \", \"rect\": [37.967529296875, 503.5011901855469, 166.58274841308594, 517.9515991210938]}, {\"text\": \"                                                 /      /     التاريخ : في                        \", \"rect\": [207.2899932861328, 517.9011840820312, 569.5347290039062, 532.3516235351562]}, {\"text\": \"  \", \"rect\": [199.97000122070312, 517.9011840820312, 207.17288208007812, 532.3516235351562]}, {\"text\": \" \", \"rect\": [196.33999633789062, 517.9011840820312, 199.94287109375, 532.3516235351562]}, {\"text\": \"  \", \"rect\": [189.13999938964844, 517.9011840820312, 196.34288024902344, 532.3516235351562]}, {\"text\": \"  \", \"rect\": [181.94000244140625, 517.9011840820312, 189.14288330078125, 532.3516235351562]}, {\"text\": \"     \", \"rect\": [163.94000244140625, 517.9011840820312, 181.94290161132812, 532.3516235351562]}, {\"text\": \"1000\", \"rect\": [141.3800048828125, 520.6162109375, 163.89756774902344, 531.7216186523438]}, {\"text\": \" \", \"rect\": [138.6199951171875, 520.6162109375, 141.3888702392578, 531.7216186523438]}, {\"text\": \" . ل ل                     \", \"rect\": [38.29618835449219, 516.923828125, 138.66822814941406, 532.5784301757812]}, {\"text\": \" \", \"rect\": [566.02001953125, 532.9011840820312, 569.6229248046875, 547.3516235351562]}, {\"text\": \" \", \"rect\": [558.7000122070312, 532.9011840820312, 562.3029174804688, 547.3516235351562]}, {\"text\": \" \", \"rect\": [565.0599975585938, 547.913818359375, 567.2951049804688, 556.87841796875]}, {\"text\": \"3ـ مصادقة المختار \", \"rect\": [475.8999938964844, 557.4838256835938, 569.5905151367188, 573.138427734375]}, {\"text\": \" \", \"rect\": [565.0599975585938, 573.2338256835938, 567.2951049804688, 582.1984252929688]}, {\"text\": \" \", \"rect\": [566.739990234375, 582.9087524414062, 568.14111328125, 588.5283813476562]}, {\"text\": \" أنا الموقع أدناه مختار بلدة / محلة................................................\", \"rect\": [345.07000732421875, 589.0611572265625, 569.5137939453125, 603.5115966796875]}, {\"text\": \"                                                     \", \"rect\": [153.86000061035156, 589.0611572265625, 344.9808654785156, 603.5115966796875]}, {\"text\": \" \", \"rect\": [146.5399932861328, 589.0611572265625, 150.1428680419922, 603.5115966796875]}, {\"text\": \"أصادق على صحة \", \"rect\": [491.0199890136719, 606.2511596679688, 569.67138671875, 620.7015991210938]}, {\"text\": \" توقيع صاحب العالقة ًالمعروف مني شخصيا \", \"rect\": [302.2099914550781, 605.4111938476562, 490.9462585449219, 620.7015991210938]}, {\"text\": \" والموقع أمامي                                              .\", \"rect\": [335.4700012207031, 623.4111938476562, 569.5428466796875, 637.8616333007812]}, {\"text\": \"                                \", \"rect\": [219.88999938964844, 623.4111938476562, 335.4152526855469, 637.8616333007812]}, {\"text\": \"  توقيع وخاتم المختار              \", \"rect\": [77.66400146484375, 623.4111938476562, 219.89276123046875, 637.8616333007812]}, {\"text\": \" \", \"rect\": [70.34400177001953, 623.4111938476562, 73.94688415527344, 637.8616333007812]}, {\"text\": \" \", \"rect\": [375.6700134277344, 640.691162109375, 379.27288818359375, 655.1416015625]}, {\"text\": \" \", \"rect\": [368.4700012207031, 640.691162109375, 372.0728759765625, 655.1416015625]}, {\"text\": \"  اسم وشهرة المختار...................................................................\", \"rect\": [367.8699951171875, 655.5711669921875, 569.5950927734375, 670.0216064453125]}, {\"text\": \"                                          \", \"rect\": [297.8900146484375, 661.8699951171875, 367.72406005859375, 668.5599975585938]}, {\"text\": \"   \", \"rect\": [292.8500061035156, 661.8699951171875, 297.87799072265625, 668.5599975585938]}, {\"text\": \" \", \"rect\": [291.1700134277344, 661.8699951171875, 292.8380126953125, 668.5599975585938]}, {\"text\": \"       طابع مالي            \", \"rect\": [214.00999450683594, 658.2861938476562, 291.14599609375, 669.3916015625]}, {\"text\": \" طابع مالي \", \"rect\": [175.33999633789062, 658.2861938476562, 214.0188751220703, 669.3916015625]}, {\"text\": \"                                                                            \", \"rect\": [295.25, 667.691162109375, 569.4749755859375, 682.1416015625]}, {\"text\": \"  \", \"rect\": [288.04998779296875, 667.691162109375, 295.25286865234375, 682.1416015625]}, {\"text\": \"   \", \"rect\": [277.25, 667.691162109375, 288.0528869628906, 682.1416015625]}, {\"text\": \"1000\", \"rect\": [254.69000244140625, 670.4061889648438, 277.20758056640625, 681.5115966796875]}, {\"text\": \" ل.ل          \", \"rect\": [212.3300018310547, 670.4061889648438, 254.69886779785156, 681.5115966796875]}, {\"text\": \" \", \"rect\": [209.57000732421875, 670.4061889648438, 212.33888244628906, 681.5115966796875]}, {\"text\": \"250\", \"rect\": [192.5, 670.4061889648438, 209.47183227539062, 681.5115966796875]}, {\"text\": \" \", \"rect\": [189.74000549316406, 670.4061889648438, 192.50888061523438, 681.5115966796875]}, {\"text\": \"  ل.ل \", \"rect\": [166.82000732421875, 670.4061889648438, 189.79039001464844, 681.5115966796875]}, {\"text\": \"/        /      التاريخ : في \", \"rect\": [452.5899963378906, 682.087158203125, 569.6163940429688, 696.53759765625]}, {\"text\": \" \", \"rect\": [566.739990234375, 696.5747680664062, 568.14111328125, 702.1943969726562]}, {\"text\": \" \", \"rect\": [562.780029296875, 703.1160278320312, 566.1160278320312, 716.4960327148438]}, {\"text\": \":المستندات المطلوبة \", \"rect\": [483.5799865722656, 716.916015625, 569.5360717773438, 730.2960205078125]}, {\"text\": \"- بيان قيد إفرادي أو عائلي \", \"rect\": [459.07000732421875, 730.7160034179688, 569.5359497070312, 744.0960083007812]}, {\"text\": \"- \", \"rect\": [562.2999877929688, 744.635986328125, 569.5359497070312, 758.0159912109375]}, {\"text\": \" صورة طبق األصل عن الوثيقة المُسند إليها\", \"rect\": [393.6700134277344, 744.635986328125, 562.281982421875, 759.3359985351562]}, {\"text\": \"توفيق القيد \", \"rect\": [347.5899963378906, 744.635986328125, 393.6820373535156, 758.0159912109375]}, {\"text\": \" .\", \"rect\": [340.75, 744.635986328125, 347.5660095214844, 758.0159912109375]}, {\"text\": \" \", \"rect\": [333.9100036621094, 744.635986328125, 337.2460021972656, 758.0159912109375]}, {\"text\": \"ﻣﺴﻮدة ﺗﺪرﻳﺒﻴﺔ ﺑﺒﻴﺎﻧﺎت ﺧﻴﺎﻟﻴﺔ\", \"rect\": [248.28050231933594, 8.7760009765625, 341.5924987792969, 18.079999923706055]}, {\"text\": \"ﻃﺮاﺑﻠﺲ\", \"rect\": [177.9718017578125, 78.74800109863281, 209.57980346679688, 89.21499633789062]}, {\"text\": \"ﻣﺮوان ﺣﺴﻦ ﻧﺎدر\", \"rect\": [374.9490051269531, 149.7480010986328, 438.00299072265625, 160.2150115966797]}, {\"text\": \"ﻣﻨﻰ ﺧﻠﻴﻞ ﺳﺎﻟﻢ\", \"rect\": [90.94680786132812, 149.7480010986328, 148.84381103515625, 160.2150115966797]}, {\"text\": \"ﻃﺮاﺑﻠﺲ / 1990\", \"rect\": [379.1328125, 185.7760009765625, 435.3443603515625, 195.0800018310547]}, {\"text\": \"-\", \"rect\": [376.24609375, 185.7760009765625, 379.1260986328125, 195.0800018310547]}, {\"text\": \"05\", \"rect\": [366.06640625, 185.7760009765625, 376.242431640625, 195.0800018310547]}, {\"text\": \"-\", \"rect\": [363.1796875, 185.7760009765625, 366.0596923828125, 195.0800018310547]}, {\"text\": \"23\", \"rect\": [353.0, 185.7760009765625, 363.176025390625, 195.0800018310547]}, {\"text\": \"ﻣﺘﺰوج2اﻟﻘﺒﺔ00427\", \"rect\": [62.55078125, 204.7480010986328, 468.65240478515625, 215.2150115966797]}, {\"text\": \"اﻟﺸﻤﺎل\", \"rect\": [312.974365234375, 233.7480010986328, 340.7483825683594, 244.2150115966797]}, {\"text\": \"ﻃﺮاﺑﻠﺲ\", \"rect\": [66.9718017578125, 233.7480010986328, 98.57980346679688, 244.2150115966797]}, {\"text\": \"ﻃﺮاﺑﻠﺲ\", \"rect\": [448.9718017578125, 250.7480010986328, 480.5798034667969, 261.2149963378906]}, {\"text\": \"اﻟﻘﺒﺔ\", \"rect\": [286.95892333984375, 250.7480010986328, 304.3289489746094, 261.2149963378906]}, {\"text\": \"اﻟﺤﺪﻳﻘﺔ\", \"rect\": [151.9676971435547, 250.7480010986328, 179.6516876220703, 261.2149963378906]}, {\"text\": \"اﻷرز\", \"rect\": [434.9831848144531, 269.7480163574219, 451.3182067871094, 280.2149963378906]}, {\"text\": \"ﻧﺎدر06 / 000321\", \"rect\": [213.4375, 269.7480163574219, 320.59820556640625, 280.2149963378906]}, {\"text\": \"X\", \"rect\": [319.51953125, 334.7760009765625, 324.9995422363281, 344.08001708984375]}, {\"text\": \"اﺳﻢ اﻷم\", \"rect\": [438.97259521484375, 352.7760009765625, 467.52459716796875, 362.08001708984375]}, {\"text\": \"ﻣﻨﻰ ﺧﺎﻟﺪ ﺳﻠﻴﻢ\", \"rect\": [240.9340057373047, 352.7480163574219, 296.75201416015625, 363.2149963378906]}, {\"text\": \"اﺳﻢ اﻷم\", \"rect\": [65.96916961669922, 391.7480163574219, 98.09016418457031, 402.2149963378906]}, {\"text\": \"ﻣﻨﻰ ﺧﻠﻴﻞ ﺳﺎﻟﻢ\", \"rect\": [410.9468078613281, 410.7480163574219, 468.84381103515625, 421.2149963378906]}, {\"text\": \"ﻣﻨﻰ ﺧﺎﻟﺪ ﺳﻠﻴﻢ\", \"rect\": [223.9340057373047, 410.7480163574219, 279.75201416015625, 421.2149963378906]}, {\"text\": \"وﻻدة\", \"rect\": [473.9869689941406, 433.7480163574219, 492.1939697265625, 444.2149963378906]}, {\"text\": \"2026-11-08\", \"rect\": [461.5078125, 514.7760009765625, 507.9718322753906, 524.0800170898438]}], \"rulings\": [{\"kind\": \"rectangle\", \"coordinates\": [0.0, 0.0, 612.0999755859375, 792.0999755859375]}, {\"kind\": \"rectangle\", \"coordinates\": [112.0199966430664, 497.3399963378906, 172.13999938964844, 536.7000122070312]}, {\"kind\": \"rectangle\", \"coordinates\": [161.4600067138672, 647.8200073242188, 221.5800018310547, 687.2999877929688]}, {\"kind\": \"rectangle\", \"coordinates\": [229.6199951171875, 647.8200073242188, 289.739990234375, 687.2999877929688]}, {\"kind\": \"rectangle\", \"coordinates\": [159.25999450683594, 48.239990234375, 208.00399780273438, 49.44000244140625]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 140.5400390625, 37.439998626708984, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 140.5400390625, 37.439998626708984, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 140.5400390625, 305.80999755859375, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [305.80999755859375, 140.5400390625, 306.28997802734375, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [306.2900085449219, 140.5400390625, 574.780029296875, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 140.5400390625, 575.260009765625, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 140.5400390625, 575.260009765625, 141.02001953125]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 141.02001953125, 37.439998626708984, 180.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [305.80999755859375, 141.02001953125, 306.28997802734375, 180.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 141.02001953125, 575.260009765625, 180.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [237.2899932861328, 201.1400146484375, 300.6499938964844, 202.46002197265625]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 180.739990234375, 37.439998626708984, 181.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 180.739990234375, 305.80999755859375, 181.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [305.80999755859375, 180.739990234375, 306.28997802734375, 181.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [306.2900085449219, 180.739990234375, 574.780029296875, 181.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 180.739990234375, 575.260009765625, 181.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 181.219970703125, 37.439998626708984, 228.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [305.80999755859375, 181.219970703125, 306.28997802734375, 228.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 181.219970703125, 575.260009765625, 228.739990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [528.4600219726562, 249.260009765625, 565.9000244140625, 250.58001708984375]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 228.739990234375, 37.439998626708984, 229.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 228.739990234375, 305.80999755859375, 229.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [305.80999755859375, 228.739990234375, 306.28997802734375, 229.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [306.2900085449219, 228.739990234375, 574.780029296875, 229.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 228.739990234375, 575.260009765625, 229.219970703125]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 229.22601318359375, 37.439998626708984, 294.1700134277344]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 294.16998291015625, 37.439998626708984, 294.6499938964844]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 294.16998291015625, 37.439998626708984, 294.6499938964844]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 294.16998291015625, 574.780029296875, 294.6499938964844]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 229.22601318359375, 575.260009765625, 294.1700134277344]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 294.16998291015625, 575.260009765625, 294.6499938964844]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 294.16998291015625, 575.260009765625, 294.6499938964844]}, {\"kind\": \"rectangle\", \"coordinates\": [36.0, 329.09002685546875, 36.47999954223633, 329.57000732421875]}, {\"kind\": \"rectangle\", \"coordinates\": [36.0, 329.09002685546875, 36.47999954223633, 329.57000732421875]}, {\"kind\": \"rectangle\", \"coordinates\": [36.47999954223633, 329.09002685546875, 574.7799682617188, 329.57000732421875]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 329.09002685546875, 575.260009765625, 329.57000732421875]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 329.09002685546875, 575.260009765625, 329.57000732421875]}, {\"kind\": \"rectangle\", \"coordinates\": [36.0, 329.57000732421875, 36.47999954223633, 547.510009765625]}, {\"kind\": \"rectangle\", \"coordinates\": [36.0, 547.510009765625, 36.47999954223633, 547.989990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [36.0, 547.510009765625, 36.47999954223633, 547.989990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [36.47999954223633, 547.510009765625, 574.7799682617188, 547.989990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 329.57000732421875, 575.260009765625, 547.510009765625]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 547.510009765625, 575.260009765625, 547.989990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 547.510009765625, 575.260009765625, 547.989990234375]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 582.550048828125, 37.439998626708984, 583.030029296875]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 582.550048828125, 37.439998626708984, 583.030029296875]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 582.550048828125, 574.780029296875, 583.030029296875]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 582.550048828125, 575.260009765625, 583.030029296875]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 582.550048828125, 575.260009765625, 583.030029296875]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 583.0360107421875, 37.439998626708984, 702.4559936523438]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 702.4559326171875, 37.439998626708984, 702.9359741210938]}, {\"kind\": \"rectangle\", \"coordinates\": [36.959999084472656, 702.4559326171875, 37.439998626708984, 702.9359741210938]}, {\"kind\": \"rectangle\", \"coordinates\": [37.439998626708984, 702.4559326171875, 574.780029296875, 702.9359741210938]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 583.0360107421875, 575.260009765625, 702.4559936523438]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 702.4559326171875, 575.260009765625, 702.9359741210938]}, {\"kind\": \"rectangle\", \"coordinates\": [574.780029296875, 702.4559326171875, 575.260009765625, 702.9359741210938]}, {\"kind\": \"rectangle\", \"coordinates\": [490.29998779296875, 729.0960083007812, 569.5, 730.2960205078125]}, {\"kind\": \"rectangle\", \"coordinates\": [315.8999938964844, 338.2200012207031, 326.4599914550781, 344.4599914550781]}, {\"kind\": \"rectangle\", \"coordinates\": [266.5799865722656, 338.3399963378906, 277.2599792480469, 344.5799865722656]}, {\"kind\": \"rectangle\", \"coordinates\": [195.66000366210938, 338.3399963378906, 206.33999633789062, 344.5799865722656]}]}"
+      }
+    },
+    {
+      "role": "assistant",
+      "content": "حُفظت الملفات المحلية للمراجعة، دون إرسال حكومي:\nbundle/revision-3/alignment_request.pdf\nbundle/revision-3/handoff.json\nbundle/revision-3/review.md"
+    }
+  ]
+}
