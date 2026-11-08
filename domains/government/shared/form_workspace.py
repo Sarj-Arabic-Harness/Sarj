@@ -16,7 +16,7 @@ from runtime.types import ToolError, ToolResult
 from .workspace import Workspace
 
 
-def inspect_pdf(raw, page_number, *, checkbox_states=False):
+def inspect_pdf(raw, page_number, *, checkbox_states=False, radio_states=False):
     import fitz
     with fitz.open(stream=raw, filetype='pdf') as doc:
         if not 1 <= page_number <= len(doc):
@@ -29,7 +29,7 @@ def inspect_pdf(raw, page_number, *, checkbox_states=False):
                 'rect': list(w.rect), 'max_length': w.text_maxlen,
                 'read_only': bool(w.field_flags & 1),
                 'choices': w.choice_values, 'editable_choice': bool(w.field_flags & (1 << 18))})
-            if checkbox_states and w.field_type_string == 'CheckBox':
+            if (checkbox_states and w.field_type_string == 'CheckBox') or (radio_states and w.field_type_string == 'RadioButton'):
                 widgets[-1]['choices'] = ['Off', w.on_state()]
         lines = [{'text': ''.join(s['text'] for s in line['spans']), 'rect': list(line['bbox'])}
                  for block in page.get_text('dict')['blocks'] if block['type'] == 0
@@ -50,7 +50,7 @@ def _html(text, align, size):
             f'* {{font-family:draft;font-size:{size}pt;margin:0;padding:0;text-align:{align};}}')
 
 
-def edit_pdf(raw, edits, *, allow_checkboxes=False):
+def edit_pdf(raw, edits, *, allow_checkboxes=False, allow_radio_buttons=False):
     import fitz
     with tempfile.TemporaryDirectory(prefix='sarj-pdf-') as directory:
         path = Path(directory)/'draft.pdf'; path.write_bytes(raw)
@@ -69,9 +69,9 @@ def edit_pdf(raw, edits, *, allow_checkboxes=False):
                 page = doc[page_number-1]; widgets = list(page.widgets() or [])
                 if index > len(widgets): raise ToolError('NOT_FOUND', 'PDF widget does not exist.')
                 widget, value = widgets[index-1], item['value']
-                if allow_checkboxes and widget.field_type_string == 'CheckBox':
+                if (allow_checkboxes and widget.field_type_string == 'CheckBox') or (allow_radio_buttons and widget.field_type_string == 'RadioButton'):
                     if value not in {'Off', widget.on_state()}:
-                        raise ToolError('INVALID_ARGUMENTS', 'Not an original checkbox state.')
+                        raise ToolError('INVALID_ARGUMENTS', 'Not an original button state.')
                     widget.field_value = value
                     widget.update()
                     continue
