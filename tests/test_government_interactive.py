@@ -138,11 +138,17 @@ class InteractiveTests(unittest.TestCase):
             self.assertEqual(len(trial.state['versions']),3)
         finally:trial.handler.close()
 
-    def test_no_unqualified_complete_forms_are_registered(self):
+    def test_form_slots_require_explicit_case_provenance_after_owner_clarification(self):
         reserved={e['number']:e for e in MANIFEST['reserved_tasks']}
         for number in [71,72,73]:
-            self.assertFalse(reserved[number]['registered'])
-            self.assertNotIn(number,[e['number'] for e in MANIFEST['tasks']])
+            self.assertNotIn(number,reserved)
+            e=next(e for e in MANIFEST['tasks'] if e['number']==number)
+            self.assertEqual(e['runtime_profile'],'form_workspace')
+            package=ROOT/e['path']
+            self.assertIs(json.loads((package/'case_fixture.json').read_text())['fictional'],True)
+            task=json.loads((package/'task.json').read_text())
+            self.assertEqual(task['construction']['case_origin'],'explicitly_fictional_user_authorized')
+            self.assertIn('form_completion',[c['id'] for c in task['evaluation']['checks']])
 
     def test_technical_identifier_equivalents_do_not_accept_a_different_algorithm(self):
         entry,_=binding(77)

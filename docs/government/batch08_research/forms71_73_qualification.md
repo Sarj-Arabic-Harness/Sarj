@@ -1,0 +1,21 @@
+# Tasks71–73: source qualification and case provenance
+
+On 2026-11-08 the task owner clarified: **“Allow clearly labelled fictional applicant data; keep all official materials authentic.”** This resolves the earlier interpretation that applicant facts also had to come from real or officially published cases. It does not authorize invented government forms, rules, signatures, official responses or transactions.
+
+The cloud network update allowed access to the Egyptian Tax Authority SDK and GOEIC. [The capture log](discovery_forms_followup.json) retains 26 complete responses with URLs, timestamps, sizes and hashes. A redirected FTA homepage is not a tax-form source. The GOEIC inspection PDF is authentic but blank. ETA's receipt JSON is an official technical demonstration, with such source values as gross weight 6.43 and net weight 6.89; it was not silently repaired or converted into a citizen application. These research materials are not registered task inputs.
+
+The selected forms already have retained official provenance:
+
+| Task | Authentic form and instructions | Separately labelled fictional input | Actual outcome |
+|---|---|---|---|
+| [71](../../../domains/government/scenarios/kw_vehicle_cancellation_form/README.md) | Kuwait MOI cancellation form and export-cancellation service page | Owner, older vehicle, insurance and a later insurance correction | Filled native PDF fields, preserved original, Arabic appearance, corrected saved file. Official inspection, signatures, stamps and export assignment remain blank. |
+| [72](../../../domains/government/scenarios/jo_family_replacement_form/README.md) | Jordan CSPD Civile-FX-10, including its foreign-spouse personal-number instruction | Damaged family book, head, registered family members, address and a later address/phone correction | Filled flat PDF with caller-selected positions, correct family identifiers, corrected saved file. Office-only fields and signatures remain blank. |
+| [73](../../../domains/government/scenarios/eg_payroll_complete_workbook/README.md) | ETA's 2026 workbook, earlier workbook, payroll forms page and dated SDK V.5 | Two complete fictional accountant ledger records and a correction confined to the second employee | Both original workbook rows populated by field code, types/zeros/blanks preserved, final cells reread. Supplied accounting figures are not an authority response or proof of tax correctness. |
+
+[The unfiltered PDF inventory](forms71_73_inventory.json) records original page geometry, text and every widget for the investigated Kuwait, Jordan and GOEIC forms. It is research evidence, not an answer-selected citation index. The Kuwait file has 41 widgets; eight initial values are template defaults, not applicant facts. Its original chassis field has a 15-character maximum, so the explicitly fictional case uses an older vehicle with a shorter supplied chassis identifier. The read-only date field can be updated programmatically in the local draft while retaining its original flags; no PDF JavaScript is executed. Runtime geometry is available for every source/output page.
+
+All three packages retain complete official sources and source-selected citations remain the model's responsibility. `read_case` exposes the entire fictional case separately, with an explicit provenance flag. The source lock and run snapshots bind both material types without labelling the case as official evidence. Private references never enter the model context.
+
+The PDF renderer preserves original bytes as an incremental prefix, preserves native widget identities, shapes Arabic with the retained licensed DejaVu font and rejects overflowing placements. For flat PDFs the model chooses coordinates from complete page geometry. The model receives text/geometry, not rendered screenshots; independent visual review remains required. Workbook edits retain original non-worksheet ZIP members and all unedited cells.
+
+These are complete local drafts within their stated scope. They do not prove government acceptance, identity validity or statutory tax calculation. The source/Arabic/rights, language-equivalence, visual and semantic admission reviews remain pending. Related prior source families remain linked; three new output contracts are not automatically three independent administrative families.

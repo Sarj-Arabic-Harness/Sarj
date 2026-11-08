@@ -86,3 +86,5 @@ missing credentials, source snapshots and separate usage accounting using canned
 meanings. Only `scripts/test_package_arabic_simulator.py --live` measures the actual
 interpreter on this corpus. Actual answer semantics and Quality remain pending;
 see [recorded extension validation](../docs/interpreter_extension.json).
+
+`test_government_forms.py` verifies both tool languages for Tasks71–73, actual Arabic PDF appearance/extraction and deterministic bytes, original-form preservation, atomic rejection/idempotent saves, private-path isolation, and negative controls for missing/wrong-position fields, stale corrections, lost identifier zeros and wrong numeric types. These are authored software controls, not live API or human semantic grades.

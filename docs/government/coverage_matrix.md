@@ -1,25 +1,27 @@
 # Government capability coverage
 
-The repository contains **76 executable development task packages across eight countries**. Unregistered reservations: `[21, 71, 72, 73]`. This page is generated from actual task contracts, tools, corpora, events and output checks. All source, Arabic, semantic and complex-core admission reviews remain pending.
+The repository contains **79 executable development task packages across eight countries**. Unregistered reservations: `[21]`. This page is generated from actual task contracts, tools, corpora, events and output checks. All source, Arabic, semantic and complex-core admission reviews remain pending.
 
-**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification and fresh-session handoff now have executable profiles. Complete application filling and actual applicant dossiers remain absent. A long document or a large tool-call count is not evidence of necessary complexity.
+**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification, fresh-session handoff and local form drafts have executable profiles. Tasks71–73 introduce explicitly fictional case data; real applicant dossiers and live submissions remain absent. A long document or a large tool-call count is not evidence of necessary complexity.
 
-Construction annotations cover 76 current contracts. Changed or unreviewed contracts: `[]`. Counts describe implemented demands, not how many models passed them.
+Construction annotations cover 79 current contracts. Changed or unreviewed contracts: `[]`. Counts describe implemented demands, not how many models passed them.
 
 ## Implemented demands and limits
 
 | Capability / observable demand | Task count | Meaning and boundary |
 | --- | --- | --- |
-| Information retrieval | 76 | Complete retained documents; support still needs semantic review. |
-| Multiple source documents | 45 | Input breadth; does not by itself prove planning or complexity. |
-| Captured website content | 55 | Original HTML is retained. Only the separate browser profiles execute DOM navigation. |
-| Scheduled multi-turn corrections | 23 | Authored scope changes after saves; earlier and later outputs matter. |
+| Information retrieval | 79 | Complete retained documents; support still needs semantic review. |
+| Multiple source documents | 47 | Input breadth; does not by itself prove planning or complexity. |
+| Captured website content | 57 | Original HTML is retained. Only the separate browser profiles execute DOM navigation. |
+| Scheduled multi-turn corrections | 26 | Authored scope changes after saves; earlier and later outputs matter. |
 | Workflow graph output | 13 | Graph structure is checked; real administrative dependencies need semantic review. |
 | Injected acknowledgement-loss recovery | 8 | Committed data with a lost acknowledgement. Task79 additionally supplies a stale handoff pointer guarded by actual revision conflicts; see its task contract. |
-| Within-episode updates/recovery | 31 | Conversation/workspace state; the separately counted handoff profiles additionally reset conversation history. |
+| Within-episode updates/recovery | 34 | Conversation/workspace state; the separately counted handoff profiles additionally reset conversation history. |
 | Partial official workbook population | 1 | Task 11 writes actual published sample data, but does not complete a valid application. |
 | Numerical output label | 14 | Mixed extraction, published-example audit and calculation; not a count of unseen numerical problems. |
-| Complete official application draft | 0 | No sufficiently specified complete form-filling task in the reviewed contracts. |
+| Complete applicant PDF draft | 2 | Tasks71/72 fill authentic forms from explicitly fictional cases, apply corrections and inspect saved fields. Government-only fields/signatures remain blank; no acceptance or identity validation is claimed. |
+| Complete supplied ledger in an official workbook | 1 | Task73 populates both complete fictional accountant records in the 2026 template. This tests transfer, types, correction and original-file preservation, not statutory tax computation or an authority response. |
+| Explicit fictional case inputs | 3 | Authorized by the task owner on 2026-11-08; separated from authentic government sources. These are not real applicant dossiers. |
 | Real applicant-dossier review | 0 | The O3 labels below include official demonstrations and template/prior-answer audits; they do not establish actual applicant dossiers. |
 | Retained-page browser navigation | 2 | Actual Chromium DOM actions and original downloads; static replay disables scripts and live backends. |
 | Browser form interaction | 0 | No complete browser-form workflow is implemented. |
@@ -33,9 +35,9 @@ The 13 graph tasks measure planning artifacts, not live cross-agency execution. 
 | Country | Registered tasks | Conditional target floor | Concentration ceiling |
 | --- | --- | --- | --- |
 | AE | 16 | 8 | 16 |
-| EG | 8 | 8 | 16 |
-| JO | 10 | 8 | 16 |
-| KW | 7 | 8 | 16 |
+| EG | 9 | 8 | 16 |
+| JO | 11 | 8 | 16 |
+| KW | 8 | 8 | 16 |
 | LB | 10 | 8 | 16 |
 | MA | 5 | 8 | 16 |
 | QA | 11 | 8 | 16 |
@@ -45,11 +47,11 @@ Country breadth does not remove common-source, authority or workflow-template de
 
 ## Source and procedure dependence
 
-There are 69 declared lineage labels for 76 packages; labels are not verified independent procedure families. Existing labels group Tasks 74/80, 29/40, 11/20, 51/52, 22/25, 8/30/39. Identical retained sources are also shared across different labels (Tasks 23/32). Different captures of one source may have different byte hashes, so hash overlap is only a lower-bound reuse diagnostic. See the per-task JSON inventory for exact groups. Semantic family review remains necessary; split allocation remains deferred.
+There are 71 declared lineage labels for 79 packages; labels are not verified independent procedure families. Existing labels group Tasks 74/80, 29/40, 11/20/73, 51/52, 22/25, 8/30/39. Identical retained sources are also shared across different labels (Tasks 23/32). Different captures of one source may have different byte hashes, so hash overlap is only a lower-bound reuse diagnostic. See the per-task JSON inventory for exact groups. Semantic family review remains necessary; split allocation remains deferred.
 
 ## Output labels need interpretation
 
-Registered labels are `{'O1': 17, 'O2': 0, 'O3': 10, 'O4': 35, 'O5': 14}`. O3 records perform the work listed below. Tasks74/75 use actual official demonstration cases, including source inconsistencies, and preserve their published solutions. These are distinct from applicant dossiers. Existing task definitions and frozen runs are preserved here.
+Registered labels are `{'O1': 17, 'O2': 3, 'O3': 10, 'O4': 35, 'O5': 14}`. O3 records perform the work listed below. Tasks74/75 use actual official demonstration cases, including source inconsistencies, and preserve their published solutions. These are distinct from applicant dossiers. Existing task definitions and frozen runs are preserved here.
 
 | Task | Observed work | Why it does not fill the application/dossier gap |
 | --- | --- | --- |

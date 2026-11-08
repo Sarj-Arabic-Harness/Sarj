@@ -1,0 +1,11 @@
+# Evaluation protocol
+
+Evaluate the exact retained episode with `scripts/grade_government_workspace.py`; do not use a newer checkout to silently change a frozen input. Separate infrastructure completion, file/field checks, citation-address validity, source entailment and task success. An API final message is not a correctness pass.
+
+`form_completion` replays the tools and reads actual PDF/widget/text-region or XLSX cell bytes for the initial and latest stages. It checks the supplied correction, preserved original bytes/OOXML members, unedited fields and final reread. A copied blank form, wrong employee, lost leading zero, stale date, altered government-only region, incorrect field location, or claim of an unsaved file cannot substitute for the requested artifact. The evaluator accepts different safe call orders, sufficient alternative citations and PDF text placements inside the correct field areas. It does not prescribe the reference trace.
+
+Review every private C criterion against original official materials and the explicitly fictional case. Inspect PDF rendering at readable scale for clipping, overlap, Arabic shaping and correct field placement; inspect workbook values and types. Validate conditional fields and the meaning of any blank. Fictional identifiers are not verified government identities. Accountant-supplied values are not an authority response or proof of tax calculation. This distinction is part of correctness.
+
+The model sees the Arabic request/policy, complete official documents via generic tools, fictional case via `read_case`, finite later correction and declared local operations. It never sees reference/expected-results files. Official citations use model-selected complete-document page/line ranges; case facts cite the separately labelled case and user correction. Tool catalogs differ only in descriptive language, with identical names, schemas, values, case, sources and budgets.
+
+Human source/transcription, bilingual equivalence, legal/semantic correctness, visual quality and benchmark admission remain pending. No human rating is synthesized. A software control proves an executable path; a failed model does not establish an invalid task. Preserve all API attempts and report bounded reruns separately.

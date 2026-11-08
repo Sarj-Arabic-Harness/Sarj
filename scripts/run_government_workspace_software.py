@@ -45,6 +45,8 @@ def run_control(task_id,directory,language='ar',*,snapshot=True,mutate=None):
         return result
     try:
         call('list_documents',{})
+        if 'read_case' in profile['task']['environment']['allowed_tools']:
+            call('read_case',{})
         observed={}
         for stage in stages:
             for f in stage['texts']:
@@ -64,8 +66,14 @@ def run_control(task_id,directory,language='ar',*,snapshot=True,mutate=None):
         latest=current['versions'][-1]
         for workbook in stages[-1]['workbooks']:
             sheet=workbook['edits'][0]['sheet']
+            from openpyxl.utils.cell import coordinate_to_tuple
+            last_row=max(coordinate_to_tuple(e['cell'])[0] for e in workbook['edits'])
             call('inspect_workbook',{'location':'workspace','identifier':latest['directory']+'/'+workbook['name'],
-                 'sheet':sheet,'start_row':3,'row_count':1,'start_column':1,'column_count':120})
+                 'sheet':sheet,'start_row':3,'row_count':last_row-2,'start_column':1,'column_count':120})
+        for pdf in stages[-1].get('pdfs', []):
+            first=call('inspect_pdf',{'location':'workspace','identifier':latest['directory']+'/'+pdf['name'],'page':1})
+            for page in range(2,first['page_count']+1):
+                call('inspect_pdf',{'location':'workspace','identifier':latest['directory']+'/'+pdf['name'],'page':page})
         trial.finish('حُفظت الملفات محلياً، دون إرسال حكومي:\n'+'\n'.join(f['path'] for f in latest['files']))
         record=trial.record();record['condition']=binding.condition_metadata(language)
         record['run_type']='authored_software_control_no_model'
@@ -96,7 +104,7 @@ def main(argv=None):
     parser.add_argument('--tool-language',choices=['ar','en','both'],default='both')
     args=parser.parse_args(argv)
     entries=json.loads((ROOT/'domains/government/scenarios/manifest.json').read_text())['tasks']
-    entries=[e for e in entries if e.get('runtime_profile')=='document_workspace' and (args.task_id is None or e['task_id']==args.task_id)]
+    entries=[e for e in entries if e.get('runtime_profile') in {'document_workspace','form_workspace'} and (args.task_id is None or e['task_id']==args.task_id)]
     if not entries:parser.error('No registered workspace task selected')
     stamp=datetime.now(timezone.utc).strftime('%Y%m%dT%H%M%S.%fZ')
     out=args.output or ROOT/'runs'/('government-workspace-software-'+stamp)

@@ -246,6 +246,7 @@ class Workspace:
             if Path(doc['original']['path']).suffix != '.xlsx':
                 raise ToolError('INVALID_ARGUMENTS','Workbook source must be XLSX.')
             add(item['name'],edit_workbook(raw,item['edits']),{'.xlsx'})
+        self.add_outputs(arguments, add)
         if not files or sum(map(len,files.values())) > 20_000_000:
             raise ToolError('INVALID_ARGUMENTS','Bundle must contain files and stay within 20 MB.')
         revision = self._state['revision']+1
@@ -269,6 +270,9 @@ class Workspace:
         state.clear()
         state.update(deepcopy(self._state))
         return ToolResult(self.receipt(version),committed=True)
+
+    def add_outputs(self, arguments, add):
+        """Opt-in file formats participate in the same atomic commit."""
 
     def export_artifacts(self, destination):
         files = self.verify_files()

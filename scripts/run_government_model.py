@@ -67,12 +67,12 @@ def _register_workspaces():
     from runtime.catalog import get_profile
     from domains.government.shared.workspace import TOOL_NAMES
     for entry in manifest['tasks']:
-        if entry.get('runtime_profile') not in {'document_workspace', 'interactive_workspace'}:
+        if entry.get('runtime_profile') not in {'document_workspace', 'interactive_workspace', 'form_workspace'}:
             continue
         profile = get_profile(entry['task_id'])
         module = profile['package'].replace('/', '.') + '.conditions'
         names = (set(profile['task']['environment']['allowed_tools'])
-                 if entry.get('runtime_profile') == 'interactive_workspace' else TOOL_NAMES)
+                 if entry.get('runtime_profile') != 'document_workspace' else TOOL_NAMES)
         TASK_BINDINGS[entry['task_id']] = (importlib.import_module(module), names)
 
 

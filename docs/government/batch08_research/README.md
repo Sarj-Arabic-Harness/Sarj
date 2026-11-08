@@ -1,7 +1,7 @@
 # Batch08 source qualification
 
-Actual capture attempts, including failures and HTTP200 error pages, are retained in discovery*.json. HTTP success alone never establishes a usable source. Only reviewed originals listed in a registered task source_manifest.json enter that task.
+Actual capture attempts, including failures and HTTP200 fallback pages, are retained in discovery*.json. HTTP success alone does not establish a usable source. Registered task manifests identify the admitted originals.
 
-Slots71–73 remain unregistered: blank official forms do not supply legitimate complete applicant cases. No identity, identifier, date, signature or missing amount has been fabricated. Additional Egyptian/Qatari sample sources require the pending environment network update; access is not evidence of a suitable case.
+The [Tasks71–73 qualification record](forms71_73_qualification.md) documents the additional 26 responses, original form inventories and the user's 2026-11-08 clarification allowing explicitly fictional applicant data while keeping every official material authentic. Tasks71–73 now have registered form packages; case data is separated from government sources. Research responses that did not qualify were not promoted into model inputs.
 
-Tasks74–80 use published UAE demonstration cases, original Jordan/Saudi browser routes and Qatar service cards. Published financial solutions remain exposed; official demonstration cases are not real applicant dossiers. Human source/Arabic/rights review remains pending. The batch is not yet ten completed tasks.
+Tasks74–80 use published UAE demonstration cases, original Jordan/Saudi browser routes and Qatar service cards. Published financial solutions remain exposed; these demonstrations are not real applicant dossiers. Human source, Arabic, rights and benchmark admission reviews remain pending for the whole batch.

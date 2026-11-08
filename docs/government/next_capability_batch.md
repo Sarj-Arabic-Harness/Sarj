@@ -1,6 +1,6 @@
 # Capability requirements before the next government batch
 
-Implementation status: [Batch08](batch08.md) implements seven packages (74–80) under these gates. Complete-form slots 71–73 remain unregistered because sufficient legitimate case inputs have not been obtained. The [current audit](coverage_matrix.md) covers 76 packages. The prospective selection requirements below remain visible so the missing outcomes and implementation limits can be assessed against the original plan.
+Implementation status (2026-11-08): [Batch08](batch08.md) now registers all ten packages71–80; the [current audit](coverage_matrix.md) covers79 packages. The user explicitly permitted labelled fictional applicant data while keeping government materials authentic. [Tasks71–73](batch08_research/forms71_73_qualification.md) therefore use separate fictional cases: two complete applicant PDF drafts and one complete supplied-ledger workbook. The original prospective requirements below remain as the historical selection baseline. Human admission is pending; local completion does not establish government acceptance or legal tax correctness.
 
 Before this batch, the user requested a rerun of failed Tasks 61–70 conditions and a diversity review. At that point, the 69 packages were concentrated in retained-document reasoning and local preparation artifacts. This plan reserved new outcomes without claiming that their sources, case inputs or runtime capabilities already existed. Baseline counts below describe that pre-batch assessment; use the current audit for updated counts.
 

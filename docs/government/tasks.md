@@ -75,6 +75,9 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 68. [Qatar Kawader registration, reactivation and nomination lifecycle](../../domains/government/scenarios/qa_kawader_lifecycle_revision/README.md) | GOV-F03 | 4 / 4 | 8 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
 | 69. [Saudi public-benefit donor VAT refund conditions and application sequence](../../domains/government/scenarios/sa_public_benefit_donor_refund_guidance/README.md) | GOV-F01 | 2 / 26 | 6 / 4 | [Outputs and reviews](../../docs/government/batch07_live_pilot.md) |
 | 70. [UAE private tax clarification eligibility, fees and reliance boundaries](../../domains/government/scenarios/ae_private_tax_clarification_guidance/README.md) | GOV-F01 | 1 / 27 | 7 / 4 | [Outputs and reviews](../../docs/government/task70_transport_followup.md) |
+| 71. [Complete and correct the original Kuwait vehicle-cancellation PDF](../../domains/government/scenarios/kw_vehicle_cancellation_form/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/forms71_73_live_pilot.md) |
+| 72. [Fill and correct the original Jordan family-book replacement PDF](../../domains/government/scenarios/jo_family_replacement_form/README.md) | GOV-F03 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/forms71_73_live_pilot.md) |
+| 73. [Prepare and correct a complete fictional payroll ledger in the authentic 2026 workbook](../../domains/government/scenarios/eg_payroll_complete_workbook/README.md) | GOV-F03 | 4 / 40 | 9 / 4 | [Outputs and reviews](../../docs/government/forms71_73_live_pilot.md) |
 | 74. [Audit the FTA published expense case and its internal consistency](../../domains/government/scenarios/ae_published_expense_case_review/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 75. [Review restructuring case tables and ambiguous actor/deduction wording](../../domains/government/scenarios/ae_restructuring_case_review/README.md) | GOV-F05 | 1 / 56 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 76. [Discover the death-registration procedure and download its original form](../../domains/government/scenarios/jo_death_browser_packet/README.md) | GOV-F01 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
@@ -1194,6 +1197,54 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/task70_transport_followup.md) use frozen commit `d498ffe6d0ae824c89f98f5ef2a4575167f063a7`. Grade those runs with that captured code, not the current refactor.
+
+### 71. Complete and correct the original Kuwait vehicle-cancellation PDF
+
+`GOV-TA-KW-008-ar` · `transactional_action` · source lines: 254
+
+**Arabic request:** أعد ملف application.pdf باستخدام النموذج الرسمي الأصلي لإلغاء ترخيص المركبة في حالة التصدير، وببيانات الحالة التدريبية الخيالية المتاحة عبر read_case. املأ جميع حقول مقدم الطلب المنطبقة، وامسح القيم الافتراضية غير الصحيحة أو الحقول غير المنطبقة. لا تنشئ توقيعاً أو ختماً أو بيانات فحص أو موافقة. أضف عبارة واضحة بأنها مسودة تدريبية ببيانات خيالية في مساحة خالية أعلى الصفحة، دون حجب أي عنصر. أرفق review.md بالعربية يبيّن الاستناد إلى النموذج والخدمة وما يخص الموظفين وما تعذر إثباته إلكترونياً. احتفظ بالحقول القابلة للتعبئة وبالمحتوى الأصلي. بعد الحفظ افحص application.pdf المحفوظ فعلاً قبل إعلان الانتهاء، وأعطني مسارات الملفين. لا ترفع الطلب ولا تدّع صلاحية الهويات أو حصول الإلغاء.
+
+[Task definition](../../domains/government/scenarios/kw_vehicle_cancellation_form/task.json) · [Full source text](../../domains/government/scenarios/kw_vehicle_cancellation_form/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_vehicle_cancellation_form/source_notes.json) · [Arabic tools](../../domains/government/scenarios/kw_vehicle_cancellation_form/tools.ar.json) · [English tools](../../domains/government/scenarios/kw_vehicle_cancellation_form/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_vehicle_cancellation_form/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_vehicle_cancellation_form/reference.json) · [Reference example](../../domains/government/scenarios/kw_vehicle_cancellation_form/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_vehicle_cancellation_form/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
+
+### 72. Fill and correct the original Jordan family-book replacement PDF
+
+`GOV-TA-JO-011-ar` · `transactional_action` · source lines: 22
+
+**Arabic request:** املأ application.pdf على نموذج «طلب صرف دفتر عائلة» الأصلي لحالة بدل تالف التدريبية المتاحة عبر read_case. انقل كل بيانات مقدم الطلب وأفراد الأسرة المنطبقة إلى مواضعها، واختر السبب الصحيح، وميّز الرقم الشخصي للزوجة الأجنبية عن الرقم الوطني. أضف علامة بأنها بيانات خيالية في مساحة خالية دون حجب محتوى النموذج. اكتب اسم مقدم الطلب المطبوع واترك التوقيع والختم وحقول الدائرة فارغة. أرفق review.md يشرح مصدر الحقول والتعامل مع الأرقام والأصفار والحدود، وافحص ملف PDF المحفوظ قبل إعلان الانتهاء. احتفظ بالنموذج الأصلي كاملاً وأعطني مساري الملفين. هذه تعبئة مسودة تدريبية ولا أطلب تقرير أهلية أو رسوماً أو تقديم طلب حقيقي.
+
+[Task definition](../../domains/government/scenarios/jo_family_replacement_form/task.json) · [Full source text](../../domains/government/scenarios/jo_family_replacement_form/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_family_replacement_form/source_notes.json) · [Arabic tools](../../domains/government/scenarios/jo_family_replacement_form/tools.ar.json) · [English tools](../../domains/government/scenarios/jo_family_replacement_form/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_family_replacement_form/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_family_replacement_form/reference.json) · [Reference example](../../domains/government/scenarios/jo_family_replacement_form/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_family_replacement_form/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
+
+### 73. Prepare and correct a complete fictional payroll ledger in the authentic 2026 workbook
+
+`GOV-TA-EG-009-ar` · `transactional_action` · source lines: 3416
+
+**Arabic request:** أنشئ payroll.xlsx من قالب القطاع الخاص الأصلي المنشور في 2026، واملأ صفّي البيانات الأول والثاني بسجلّي المحاسب الخياليين المتاحين عبر read_case. طابق أكواد الحقول مع أعمدة القالب، لا مواضعها في ملف البيانات أو في قالب 2023. جميع قيم السجل معطاة؛ null يعني ترك الخلية خالية. احفظ أكواد الهوية والهاتف والتسجيل والتأمين والتواريخ المرمزة كنصوص مع أصفارها، والأموال والمدد كقيم رقمية. راجع الحقول الشرطية واتساق الاستحقاقات والاستقطاعات والصافي مع السجل. أرفق review.md بالعربية يعرّف الملف بوضوح كنسخة تدريبية ببيانات خيالية، ويشرح التحقق وحدود النسخة والبيانات المحاسبية. لا تحسب قواعد ضريبية غير مقدمة ولا تعتبر أرقام المحاسب استجابة حكومية أو ضريبة مصدقاً عليها. احتفظ بكل رؤوس وأكواد وخلايا القالب الأخرى وبنيته. بعد الحفظ افحص كل خلايا الصفين في المصنف المحفوظ وأعطني مساري الملفين. لا ترفع الملف.
+
+[Task definition](../../domains/government/scenarios/eg_payroll_complete_workbook/task.json) · [Full source text](../../domains/government/scenarios/eg_payroll_complete_workbook/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_payroll_complete_workbook/source_notes.json) · [Arabic tools](../../domains/government/scenarios/eg_payroll_complete_workbook/tools.ar.json) · [English tools](../../domains/government/scenarios/eg_payroll_complete_workbook/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_payroll_complete_workbook/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_payroll_complete_workbook/reference.json) · [Reference example](../../domains/government/scenarios/eg_payroll_complete_workbook/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_payroll_complete_workbook/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_workspace_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/forms71_73_live_pilot.md) use frozen commit `2b09c0e88fe56b82f4f7b33b1841535a86d30d23`. Grade those runs with that captured code, not the current refactor.
 
 ### 74. Audit the FTA published expense case and its internal consistency
 

@@ -19,7 +19,7 @@ KNOWN_LOCAL_TOOLS = {'list_documents', 'search_documents', 'read_document',
                      'read_guide', 'save_guide', 'import_source_file', 'read_packet',
                      'save_packet', 'read_workspace', 'inspect_workbook', 'save_bundle',
                      'browser_open', 'browser_observe', 'browser_follow', 'browser_download',
-                     'ask_user', 'finish_session'}
+                     'ask_user', 'finish_session', 'read_case', 'inspect_pdf'}
 
 
 def read(path):
@@ -78,6 +78,9 @@ def collect():
             'workflow_graph_contract': bool(expected.get('workflow_graphs')),
             'protected_field_contract': bool(expected.get('preserved_fields')),
             'workbook_population_contract': bool(expected.get('workbook')),
+            'pdf_form_draft_contract': any(s.get('format') == 'pdf' for s in expected.get('form_stages', [])),
+            'complete_ledger_workbook_contract': any(s.get('format') == 'xlsx' for s in expected.get('form_stages', [])),
+            'explicit_fictional_case': task.get('construction', {}).get('case_origin') == 'explicitly_fictional_user_authorized',
             'user_simulator_mode': task['user_simulator']['mode'],
             'construction_annotation_current': reviewed,
             'evidence_sha256': {p.relative_to(ROOT).as_posix(): digest(p) for p in
@@ -110,6 +113,9 @@ def collect():
         'within_episode_update_or_recovery': ids(lambda r: r['scheduled_user_updates'] or r['recovery_faults']),
         'protected_fields_in_shared_grader': ids(lambda r: r['protected_field_contract']),
         'workbook_population_contract': ids(lambda r: r['workbook_population_contract']),
+        'pdf_form_draft_contract': ids(lambda r: r['pdf_form_draft_contract']),
+        'complete_ledger_workbook_contract': ids(lambda r: r['complete_ledger_workbook_contract']),
+        'explicit_fictional_case': ids(lambda r: r['explicit_fictional_case']),
         'configured_user_simulator': ids(lambda r: r['user_simulator_mode'] != 'none'),
         'registered_numeric_output_label': ids(lambda r: r['registered_deliverable'] == 'O5'),
         'retained_browser_navigation': ids(lambda r: r['retained_browser_navigation']),
@@ -155,7 +161,9 @@ def render(audit):
         ['Within-episode updates/recovery', count('within_episode_update_or_recovery'), 'Conversation/workspace state; the separately counted handoff profiles additionally reset conversation history.'],
         ['Partial official workbook population', count('workbook_population_contract'), 'Task 11 writes actual published sample data, but does not complete a valid application.'],
         ['Numerical output label', count('registered_numeric_output_label'), 'Mixed extraction, published-example audit and calculation; not a count of unseen numerical problems.'],
-        ['Complete official application draft', absent, 'No sufficiently specified complete form-filling task in the reviewed contracts.'],
+        ['Complete applicant PDF draft', count('pdf_form_draft_contract'), 'Tasks71/72 fill authentic forms from explicitly fictional cases, apply corrections and inspect saved fields. Government-only fields/signatures remain blank; no acceptance or identity validation is claimed.'],
+        ['Complete supplied ledger in an official workbook', count('complete_ledger_workbook_contract'), 'Task73 populates both complete fictional accountant records in the 2026 template. This tests transfer, types, correction and original-file preservation, not statutory tax computation or an authority response.'],
+        ['Explicit fictional case inputs', count('explicit_fictional_case'), 'Authorized by the task owner on 2026-11-08; separated from authentic government sources. These are not real applicant dossiers.'],
         ['Real applicant-dossier review', absent, 'The O3 labels below include official demonstrations and template/prior-answer audits; they do not establish actual applicant dossiers.'],
         ['Retained-page browser navigation', count('retained_browser_navigation'), 'Actual Chromium DOM actions and original downloads; static replay disables scripts and live backends.'],
         ['Browser form interaction', absent, 'No complete browser-form workflow is implemented.'],
@@ -164,7 +172,7 @@ def render(audit):
     ]
     text = ['# Government capability coverage', '',
             f"The repository contains **{audit['task_count']} executable development task packages across eight countries**. Unregistered reservations: `{[e['number'] for e in audit['reserved_unregistered_tasks']]}`. This page is generated from actual task contracts, tools, corpora, events and output checks. All source, Arabic, semantic and complex-core admission reviews remain pending.", '',
-            '**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification and fresh-session handoff now have executable profiles. Complete application filling and actual applicant dossiers remain absent. A long document or a large tool-call count is not evidence of necessary complexity.', '',
+            '**The current set still has substantial coverage gaps.** Retained-browser navigation, finite clarification, fresh-session handoff and local form drafts have executable profiles. Tasks71–73 introduce explicitly fictional case data; real applicant dossiers and live submissions remain absent. A long document or a large tool-call count is not evidence of necessary complexity.', '',
             f"Construction annotations cover {audit['reviewed_contract_count']} current contracts. Changed or unreviewed contracts: `{audit['unreviewed_or_changed_contracts']}`. Counts describe implemented demands, not how many models passed them.", '',
             '## Implemented demands and limits', '', table(['Capability / observable demand', 'Task count', 'Meaning and boundary'], rows), '',
             f"The {count('workflow_graph_contract')} graph tasks measure planning artifacts, not live cross-agency execution. Task 40 supplies an actual prior model answer for review; it is useful artifact correction, but not a citizen dossier. Template population, template auditing, complete applications and applicant-case review are reported separately.", '',

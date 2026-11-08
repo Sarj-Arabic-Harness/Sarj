@@ -12,6 +12,7 @@ ERROR_CODES = {'INVALID_ARGUMENTS', 'UNKNOWN_TOOL', 'NOT_FOUND', 'CONFLICT'}
 
 
 class Conditions:
+    interface_id = 'government-interactive-workspace'
     def __init__(self, package):
         self.package = Path(package)
         relative = self.package.relative_to(ROOT).as_posix()
@@ -24,7 +25,7 @@ class Conditions:
         if language not in self.refs:
             raise ConstructionError('Select ar or en')
         spec, task = self.read('conditions.json'), self.read('task.json')
-        if spec['task_id'] != task['task_id'] or spec['interface_id'] != 'government-interactive-workspace':
+        if spec['task_id'] != task['task_id'] or spec['interface_id'] != self.interface_id:
             raise ConstructionError('Interactive condition identity mismatch')
         catalogs = validate_catalogs(spec, root=ROOT, expected_refs=self.refs,
             tool_names=set(task['environment']['allowed_tools']), error_codes=ERROR_CODES)
