@@ -1,5 +1,7 @@
 # Run outputs
 
+For **Tasks91–100**, use the [batch10 report](../docs/government/batch10_live_pilot.md) for actual answers, all API attempts, saved artifacts and blank reviews.
+
 [Tasks 31/33/37: six fresh trials](../docs/government/batch04_single_call_reruns.md) follow a provider tool-call repair; original trials remain separate.
 
 For **government Tasks 31–40**, use the [current Bedrock pilot](../docs/government/batch04_live_pilot.md) for full actual outputs, exact calls and blank review templates. [Checksums](../docs/government/batch04_archive.json) preserve the frozen inputs, all attempts and the separate Task 32 correction. Task 21 and Task 30 Arabic validation remain deferred.

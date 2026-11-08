@@ -6,7 +6,8 @@ source/Arabic review, formal model grading and admission remain pending.
 
 | Start here | Purpose |
 |---|---|
-| **[Task catalog](tasks.md)** | All 89 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Task catalog](tasks.md)** | All 99 Arabic requests, full sources, tools, references, evaluation protocols and selected model outputs. |
+| **[Tasks 91–100](batch10.md)** | Supplied fictional files, defective draft repair, authentic PDF/HTML forms, calculation, corrections and fresh-session handoff. [Pilots and reviews](batch10_live_pilot.md). |
 | **[Tasks 81–90](batch09.md)** | Authentic multi-PDF packets, native browser form drafts, clarification, isolated-session recovery and fictional cases. [Original pilots](batch09_live_pilot.md), [clarified-contract/recovery pilots](batch09_contract_live_pilot.md), [requested failed-condition reruns](batch09_failed_reruns.md) and blank reviews are retained. |
 | **[Tasks 71–80](batch08.md)** | Ten implemented packages: [Tasks71–73](forms71_73_live_pilot.md), with [requested failed-condition reruns](forms71_73_failed_reruns.md), add authentic PDF/workbook drafts with explicitly fictional cases, corrections and saved-file checks; [Tasks74–80](batch08_live_pilot.md) cover published cases, browser navigation, handoffs and calculation. Every API attempt is retained. |
 | **[Tasks 61–70](batch07.md)** | Ten packages across eight countries; [all original API trials](batch07_live_pilot.md), [requested failed-condition reruns](batch07_failed_reruns.md), the [Task 61 contract correction](task61_contract_correction.md), [Task 70 transport follow-up](task70_transport_followup.md), full official sources, evaluation and blank review forms. |
@@ -23,7 +24,7 @@ source/Arabic review, formal model grading and admission remain pending.
 | [Expansion research](expansion_research/README.md) | Ten-task deliverable audit, actual form constraints, benchmark-method inspection and Qatar/Kuwait access evidence. |
 | **[Qatar/Kuwait source retry](qa_kw_source_audit/README.md)** | Retrieved official cards/forms, remaining access failures, ranked candidates and evidence gaps after the environment update. Historical research; qualified sources are now reused by Tasks 22–30. |
 | **[Deferred Task 21 source resolution](qa_school_qualification/post_publication_access.md)** | Qatar school-premises candidate; network update applied, remaining website-access failures, actual sources retained and public document links/originals needed. Deferred by the user on 2026-11-06; not a registered task. |
-| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 89 tasks; implemented browser, clarification and session-handoff capabilities, and remaining form/case coverage gaps. |
+| **[Capability coverage audit](coverage_matrix.md)** | Observable demands across all 99 tasks; implemented browser, clarification and session-handoff capabilities, and remaining form/case coverage gaps. |
 | **[Batch08 capability gates](next_capability_batch.md)** | The prospective selection requirements and the documented case-data clarification for the ten implemented packages. |
 | [Construction decisions](construction_batch.md) | Why these procedures and task structures were selected. |
 | [Candidate shortlist](candidate_shortlist.md) | Selected candidates and remaining reserves. |
@@ -46,4 +47,4 @@ For local maintenance, run `python scripts/audit_government_tasks.py --check-ind
 `python scripts/validate.py`. These make no model calls and do not supply human
 ratings. Exact API instructions and results remain linked from each task.
 
-The 89 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch09](batch09.md) describes the ten latest packages and the distinction between local form drafts, ledger transfer and actual government acceptance; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.
+The 99 registered tasks remain development drafts, with source/Arabic review and semantic admission pending. [Batch10](batch10.md) describes the ten latest packages and the distinction between local form drafts, ledger transfer and actual government acceptance; earlier batch reports preserve their own evidence. Split allocation is deferred; the [100-task plan](expansion_plan.md) remains a quality-gated construction target, not a completed or representative benchmark. Historical design packets and experiments remain available for provenance.

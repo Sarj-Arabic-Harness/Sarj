@@ -16,7 +16,7 @@ from runtime.types import ToolError, ToolResult
 from .workspace import Workspace
 
 
-def inspect_pdf(raw, page_number):
+def inspect_pdf(raw, page_number, *, checkbox_states=False):
     import fitz
     with fitz.open(stream=raw, filetype='pdf') as doc:
         if not 1 <= page_number <= len(doc):
@@ -29,6 +29,8 @@ def inspect_pdf(raw, page_number):
                 'rect': list(w.rect), 'max_length': w.text_maxlen,
                 'read_only': bool(w.field_flags & 1),
                 'choices': w.choice_values, 'editable_choice': bool(w.field_flags & (1 << 18))})
+            if checkbox_states and w.field_type_string == 'CheckBox':
+                widgets[-1]['choices'] = ['Off', w.on_state()]
         lines = [{'text': ''.join(s['text'] for s in line['spans']), 'rect': list(line['bbox'])}
                  for block in page.get_text('dict')['blocks'] if block['type'] == 0
                  for line in block['lines']]
@@ -48,7 +50,7 @@ def _html(text, align, size):
             f'* {{font-family:draft;font-size:{size}pt;margin:0;padding:0;text-align:{align};}}')
 
 
-def edit_pdf(raw, edits):
+def edit_pdf(raw, edits, *, allow_checkboxes=False):
     import fitz
     with tempfile.TemporaryDirectory(prefix='sarj-pdf-') as directory:
         path = Path(directory)/'draft.pdf'; path.write_bytes(raw)
@@ -67,6 +69,12 @@ def edit_pdf(raw, edits):
                 page = doc[page_number-1]; widgets = list(page.widgets() or [])
                 if index > len(widgets): raise ToolError('NOT_FOUND', 'PDF widget does not exist.')
                 widget, value = widgets[index-1], item['value']
+                if allow_checkboxes and widget.field_type_string == 'CheckBox':
+                    if value not in {'Off', widget.on_state()}:
+                        raise ToolError('INVALID_ARGUMENTS', 'Not an original checkbox state.')
+                    widget.field_value = value
+                    widget.update()
+                    continue
                 if widget.field_type_string not in {'Text', 'ComboBox', 'ListBox'}:
                     raise ToolError('INVALID_ARGUMENTS', 'Unsupported PDF widget.')
                 if widget.text_maxlen and len(value) > widget.text_maxlen:
@@ -112,6 +120,8 @@ def edit_pdf(raw, edits):
 
 
 class FormWorkspace(Workspace):
+    pdf_editor = staticmethod(edit_pdf)
+
     def __init__(self, package, corpus_loader):
         super().__init__(package, corpus_loader)
         self._schemas = {t['name']: t for t in json.loads((package/'tools.json').read_text())}
@@ -145,7 +155,7 @@ class FormWorkspace(Workspace):
             doc, raw = self.original(item['document_id'])
             if Path(doc['original']['path']).suffix != '.pdf':
                 raise ToolError('INVALID_ARGUMENTS', 'PDF source required.')
-            try: updated = edit_pdf(raw, item)
+            try: updated = self.pdf_editor(raw, item)
             except ToolError: raise
             except Exception as exc:
                 raise ToolError('INVALID_ARGUMENTS', 'PDF edit cannot be applied.') from exc

@@ -67,7 +67,7 @@ def _register_workspaces():
     from runtime.catalog import get_profile
     from domains.government.shared.workspace import TOOL_NAMES
     for entry in manifest['tasks']:
-        if entry.get('runtime_profile') not in {'document_workspace', 'interactive_workspace', 'form_workspace', 'case_workspace'}:
+        if entry.get('runtime_profile') not in {'document_workspace', 'interactive_workspace', 'form_workspace', 'case_workspace', 'case_files_workspace'}:
             continue
         profile = get_profile(entry['task_id'])
         module = profile['package'].replace('/', '.') + '.conditions'
@@ -252,7 +252,7 @@ def _export_artifacts(trial, destination):
 
 
 def _evaluate_with_artifacts(record, destination):
-    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08', 'government-09'}:
+    if record['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08', 'government-09', 'government-10'}:
         from domains.government.shared.workspace_checks import artifact_context
         with artifact_context(destination):
             return evaluate_run(record)
@@ -420,7 +420,7 @@ def run(*, model, output=None, live=False, transport=None, api_key_env=None,
     destination = Path(output) if output is not None else ROOT / "runs" / ("government-model-" + stamp)
     destination.mkdir(parents=True, exist_ok=False)
     from runtime.catalog import get_profile
-    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08', 'government-09'}:
+    if get_profile(task_id)['task'].get('construction', {}).get('batch') in {'government-02', 'government-03', 'government-04', 'government-05', 'government-06', 'government-07', 'government-08', 'government-09', 'government-10'}:
         from domains.government.shared.workspace_snapshot import snapshot_inputs as workspace_snapshot
         hashes = workspace_snapshot(destination, task_id)
     else:

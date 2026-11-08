@@ -23,6 +23,8 @@ def control_actions(package, stages, control, *, recover_workspace=True):
     """Yield a call; receive its actual runtime observation before choosing next."""
     if control.get('case'):
         yield 'read_case', {}
+    for action in control.get('case_files', []):
+        yield action['name'], action['arguments']
     if control.get('browser'):
         for action in control['browser']:
             if 'name' in action:

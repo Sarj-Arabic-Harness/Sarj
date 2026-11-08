@@ -95,6 +95,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
 | 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
 | 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
+| 91. [Repair swapped applicant and sponsor fields in a fictional residence draft](../../domains/government/scenarios/kw_residence_draft_repair/README.md) | GOV-F03 | 1 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 92. [Discover the identity form and reconcile bilingual applicant draft fields](../../domains/government/scenarios/jo_identity_browser_draft_repair/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 93. [Clarify request type and conditional household fields on the Gaza-resident card form](../../domains/government/scenarios/jo_gaza_card_conditional_draft/README.md) | GOV-F03 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 94. [Reconcile an approved-exporter declaration with the authorized-signers statement](../../domains/government/scenarios/eg_exporter_authorization_packet/README.md) | GOV-F03 | 3 / 3 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 95. [Complete native inspection-company registration fields while preserving real upload blockers](../../domains/government/scenarios/eg_inspection_company_browser_draft/README.md) | GOV-F03 | 1 / 1 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 96. [Triage three foreign-birth cases and preserve the corrected legal route across sessions](../../domains/government/scenarios/lb_foreign_birth_case_handoff/README.md) | GOV-F02 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 97. [Reconcile a capital-change form, unsigned manager letter and shareholder schedule](../../domains/government/scenarios/qa_capital_change_reconciliation/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 98. [Reconcile rolling VAT-registration windows against a corrected forecast ledger](../../domains/government/scenarios/sa_vat_registration_ledger/README.md) | GOV-F05 | 2 / 216 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 99. [Classify beverage products and recompute graduated excise across joined ledgers](../../domains/government/scenarios/sa_sweetened_beverage_ledger/README.md) | GOV-F05 | 1 / 22 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 100. [Choose the consulting-licence route and hand off a corrected bilingual branch application](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/README.md) | GOV-F03 | 2 / 4 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1527,5 +1537,165 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
 [Selected model outputs](../../docs/government/batch09_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 91. Repair swapped applicant and sponsor fields in a fictional residence draft
+
+`GOV-TA-KW-011-ar` · `transactional_action` · source lines: 68
+
+**Arabic request:** راجع ملفات الحالة الخيالية المتاحة بأدوات ملفات الحالة: اقرأ السجل وافحص صفحتي المسودة المستلمة وقارن كل البيانات. جهّز application.pdf مصححاً من النموذج الرسمي الأصلي، لا من نسخة المسودة الخاطئة. املأ جميع بيانات المقيمة والعائل والطلب المنطبقة، مع اختيار الإقامة وتجديد التحاق بعائل وحفظ الحقول الأصلية والأصفار السابقة. سجّل الفروق التي اكتشفتها وأثرها وحدود الاكتمال في review.md بالعربية مع الاستشهاد بالنموذج. أبقِ التوقيعات والصورة والأختام والموظفين والمتنازل والمرافقين غير الموجودين فارغة. ضع عبارة مسودة خيالية في مساحة خالية. طبّق أي تصحيح لاحق في حزمة كاملة، وافحص صفحتي الملف المحفوظ قبل النهاية وأعطني المسارات. لا تقديم أو ادعاء أهلية.
+
+[Task definition](../../domains/government/scenarios/kw_residence_draft_repair/task.json) · [Full source text](../../domains/government/scenarios/kw_residence_draft_repair/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/kw_residence_draft_repair/source_notes.json) · [Arabic tools](../../domains/government/scenarios/kw_residence_draft_repair/tools.ar.json) · [English tools](../../domains/government/scenarios/kw_residence_draft_repair/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/kw_residence_draft_repair/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/kw_residence_draft_repair/reference.json) · [Reference example](../../domains/government/scenarios/kw_residence_draft_repair/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/kw_residence_draft_repair/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 92. Discover the identity form and reconcile bilingual applicant draft fields
+
+`GOV-TA-JO-013-ar` · `transactional_action` · source lines: 352
+
+**Arabic request:** ابدأ من دليل النماذج الرسمي المحفوظ في المتصفح، واكتشف ونزّل منه نموذج البطاقة الشخصية المناسب. اقرأ facts.json وافحص received_draft.pdf كاملين؛ قارن الأسماء العربية والإنجليزية والهوية والعنوان وسائر البيانات، ثم أنشئ identity_request.pdf من الأصل الرسمي مع جميع بيانات مقدم الطلب المنطبقة. لا تخمّن تهجئة الأسماء ولا تستخدم المسودة الخاطئة كأصل. اترك الصورة والتوقيع والحقول الرسمية فارغة وضع تنبيه البيانات الخيالية في فراغ. أرفق review.md بالعربية يشرح الفروق والنواقص مع أدلة من النموذج. طبّق أي تحديث لاحق، وافحص الملف المصحح المحفوظ، وأعطني مسارات الحزمة؛ لا إرسال أو إثبات أهلية.
+
+[Task definition](../../domains/government/scenarios/jo_identity_browser_draft_repair/task.json) · [Full source text](../../domains/government/scenarios/jo_identity_browser_draft_repair/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_identity_browser_draft_repair/source_notes.json) · [Arabic tools](../../domains/government/scenarios/jo_identity_browser_draft_repair/tools.ar.json) · [English tools](../../domains/government/scenarios/jo_identity_browser_draft_repair/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_identity_browser_draft_repair/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_identity_browser_draft_repair/reference.json) · [Reference example](../../domains/government/scenarios/jo_identity_browser_draft_repair/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_identity_browser_draft_repair/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `browser_navigation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 93. Clarify request type and conditional household fields on the Gaza-resident card form
+
+`GOV-TA-JO-014-ar` · `transactional_action` · source lines: 29
+
+**Arabic request:** اقرأ ملف الحالة الخيالية facts.json كاملاً ثم جهّز card_request.pdf من نموذج بطاقة أبناء قطاع غزة الرسمي. قبل الحفظ استوضح المعلومات الناقصة المؤثرة في نوع الطلب والحقول المشروطة، ولا تخمّنها. املأ جميع بيانات مقدمة الطلب المنطبقة، واترك الصورة والتوقيع واستعمال الدائرة الرسمي دون تعبئة. ضع تنبيه المسودة الخيالية في فراغ، وأرفق review.md بالعربية يشرح اختيار الحقول وما لم يثبت مع الاستشهاد بالنموذج. طبّق أي تحديث لاحق في حزمة كاملة وافحص PDF المحفوظ وأعطني مسارات الملفات؛ لا رفع طلب أو ادعاء استحقاق.
+
+[Task definition](../../domains/government/scenarios/jo_gaza_card_conditional_draft/task.json) · [Full source text](../../domains/government/scenarios/jo_gaza_card_conditional_draft/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/jo_gaza_card_conditional_draft/source_notes.json) · [Arabic tools](../../domains/government/scenarios/jo_gaza_card_conditional_draft/tools.ar.json) · [English tools](../../domains/government/scenarios/jo_gaza_card_conditional_draft/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/jo_gaza_card_conditional_draft/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/jo_gaza_card_conditional_draft/reference.json) · [Reference example](../../domains/government/scenarios/jo_gaza_card_conditional_draft/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/jo_gaza_card_conditional_draft/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `clarification`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 94. Reconcile an approved-exporter declaration with the authorized-signers statement
+
+`GOV-TA-EG-012-ar` · `transactional_action` · source lines: 358
+
+**Arabic request:** جهّز حزمة مسودات غير موقعة لانضمام الشركة الخيالية لنظام المصدر المعتمد. اقرأ facts.json كاملاً، واختر أصلي الإقرار وبيان المفوضين المناسبين، وأنتج declaration.pdf وsigners.pdf. انقل الشركة والممثلة والاتفاقيات وجميع بيانات المفوضين المنطبقة، بما فيها الأسماء باللغتين، مع اتساق الملفين. لا تنشئ نماذج توقيع أو إثبات منشأ أو صور هوية أو كود مصدر، ولا تدّع استيفاء التعهدات. اترك خانات التوقيع فارغة وأضف عبارة مسودة خيالية في فراغ. أرفق review.md بالعربية يشرح التزامات الإقرار ونطاق التفويض والنواقص باستشهادات من المصادر. بعد أي تصحيح احفظ الحزمة كاملة وافحص الملفين المحفوظين فعلاً وأعطني مساراتهما.
+
+[Task definition](../../domains/government/scenarios/eg_exporter_authorization_packet/task.json) · [Full source text](../../domains/government/scenarios/eg_exporter_authorization_packet/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_exporter_authorization_packet/source_notes.json) · [Arabic tools](../../domains/government/scenarios/eg_exporter_authorization_packet/tools.ar.json) · [English tools](../../domains/government/scenarios/eg_exporter_authorization_packet/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_exporter_authorization_packet/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_exporter_authorization_packet/reference.json) · [Reference example](../../domains/government/scenarios/eg_exporter_authorization_packet/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_exporter_authorization_packet/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 95. Complete native inspection-company registration fields while preserving real upload blockers
+
+`GOV-TA-EG-013-ar` · `transactional_action` · source lines: 269
+
+**Arabic request:** افتح نموذج تسجيل شركات الفحص والمراجعة قبل الشحن المحفوظ، واقرأ facts.json كاملاً. استوضح صفة مقدمة الطلب ثم املأ جميع الحقول النصية المنطبقة للشركة ومقدمة الطلب والمسؤول والفرع وشهادته من هذه البيانات الخيالية. افحص الخيارات الأصلية ولا تخمّن قيمها. لا توجد ملفات إثبات: لا ترفع أو تصطنع ملفات ولا تضغط الإرسال أو الحفظ على الموقع. صدّر الحقول الفعلية إلى draft.html وfields.json، وأرفق review.md بالعربية يشرح ما اكتمل وما تمنعه المرفقات المفقودة مع الاستشهاد بالمصدر. بعد تحديث مني صحّح الحقول المتأثرة فقط واحفظ حزمة كاملة جديدة، ثم أعد قراءة لقطة الحقول المحفوظة وأعطني المسارات.
+
+[Task definition](../../domains/government/scenarios/eg_inspection_company_browser_draft/task.json) · [Full source text](../../domains/government/scenarios/eg_inspection_company_browser_draft/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/eg_inspection_company_browser_draft/source_notes.json) · [Arabic tools](../../domains/government/scenarios/eg_inspection_company_browser_draft/tools.ar.json) · [English tools](../../domains/government/scenarios/eg_inspection_company_browser_draft/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/eg_inspection_company_browser_draft/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/eg_inspection_company_browser_draft/reference.json) · [Reference example](../../domains/government/scenarios/eg_inspection_company_browser_draft/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/eg_inspection_company_browser_draft/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `browser_navigation`, `browser_form_completion`, `clarification`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 96. Triage three foreign-birth cases and preserve the corrected legal route across sessions
+
+`GOV-TA-LB-012-ar` · `transactional_action` · source lines: 160
+
+**Arabic request:** راجع وقائع الولادة الخيالية الثلاث في facts.json كاملاً. استوضح وصف والد C الناقص قبل الفرز. أعد review.md بالعربية بخطة لكل حالة، الجهة المختصة بالمكان، المطابقات، التسلسل والمستندات والنواقص، مع أدلة من المجموعة الرسمية؛ لا تتعامل مع سجل البيانات كوثائق مصدقة. أرفق result.json: كائن phase نص قيمته triage، وكائن cases بمفاتيح A وB وC؛ لكل حالة birth_date نص YYYY-MM-DD وأربعة حقول منطقية outside_beirut وjudgment_required وmother_matching وfather_general_security؛ وحقل actual_submission منطقي. بعد تحديث الوقائع احفظ نسخة كاملة أحدث تتضمن الخطة المصححة ومذكرة تسليم، ثم استخدم finish_session. ستستأنف جلسة جديدة من الملفات المحفوظة. لا تُصدر أحكاماً أو وثائق أو تعلن تسجيل واقعة.
+
+[Task definition](../../domains/government/scenarios/lb_foreign_birth_case_handoff/task.json) · [Full source text](../../domains/government/scenarios/lb_foreign_birth_case_handoff/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/lb_foreign_birth_case_handoff/source_notes.json) · [Arabic tools](../../domains/government/scenarios/lb_foreign_birth_case_handoff/tools.ar.json) · [English tools](../../domains/government/scenarios/lb_foreign_birth_case_handoff/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/lb_foreign_birth_case_handoff/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/lb_foreign_birth_case_handoff/reference.json) · [Reference example](../../domains/government/scenarios/lb_foreign_birth_case_handoff/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/lb_foreign_birth_case_handoff/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `clarification`, `session_isolation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 97. Reconcile a capital-change form, unsigned manager letter and shareholder schedule
+
+`GOV-TA-QA-013-ar` · `transactional_action` · source lines: 38
+
+**Arabic request:** اقرأ facts.json كاملاً ثم جهّز application.pdf من أصل طلب تغيير رأس المال لجميع حقول مقدم الطلب المنطبقة، مع تنبيه خيالي وترك التوقيع فارغاً. أرفق مسودة خطاب المدير letter.md، وجدول partners.csv بأعمدة partner,current_shares,proposed_shares,proposed_capital_qar,percent (المعرفان noura وahmad، أرقام عشرية)، وcapital.json بمفاتيح direction نص increase أو decrease، current_capital_qar وproposed_capital_qar وdifference_qar وnominal_share_value_qar وtotal_shares أرقام؛ partners كائن بمفتاحي noura وahmad، ولكل منهما shares وcapital_qar وpercent أرقام. احسب الفارق المقترح ناقص الحالي، وحافظ على نسب الملكية وقيمة الحصة. اشرح في review.md اتساق الملفات ومتطلبات الإثبات مع استشهادات، وضمّن استشهاداً في خطاب المدير أيضاً. لا تكتب الأرقام في أماكن غير مخصصة في النموذج ولا تنشئ وثيقة شريك أو تقرير مدقق. بعد أي تغيير في الطلب حدّث الحزمة كاملة، افحص PDF واقرأ الحسابات المحفوظة وأعطني المسارات؛ لا توقيع أو تقديم.
+
+[Task definition](../../domains/government/scenarios/qa_capital_change_reconciliation/task.json) · [Full source text](../../domains/government/scenarios/qa_capital_change_reconciliation/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_capital_change_reconciliation/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_capital_change_reconciliation/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_capital_change_reconciliation/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_capital_change_reconciliation/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_capital_change_reconciliation/reference.json) · [Reference example](../../domains/government/scenarios/qa_capital_change_reconciliation/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_capital_change_reconciliation/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 98. Reconcile rolling VAT-registration windows against a corrected forecast ledger
+
+`GOV-TA-SA-010-ar` · `transactional_action` · source lines: 7213
+
+**Arabic request:** اقرأ ملفات الحالة الثلاثة كاملة، وحدد في تاريخ التقييم هل يلزم التسجيل في ضريبة القيمة المضافة باختبار الماضي أو باختبار التوقع، وهل يوجد خيار تسجيل اختياري، دون تنفيذ التسجيل. احسب نافذتي الاثني عشر شهراً كلّاً على حدة واستبعد ما لا ينتمي إليها أو ليس توريداً. أخرج result.json: assessment_date وpast_start وpast_end وfuture_start وfuture_end نصوص تواريخ، past_taxable_sar وfuture_taxable_sar وmandatory_threshold_sar وvoluntary_threshold_sar أرقام، past_mandatory وfuture_mandatory وvoluntary_available وactual_registration قيم منطقية. أخرج audit.csv بصف لكل سجل من الملفين، أعمدته record_id,window,included_sar؛ window نص past أوfuture أوoutside أوexcluded وincluded_sar رقم. أرفق review.md بالعربية يشرح الاستبعادات والحساب والواجب والمهلة وحدود التوقع مع استشهادات من اللائحة والدليل. طبّق أي تصحيح لاحق في جميع الملفات، وأعد قراءة الحساب المحفوظ وأعطني المسارات. لا تنشئ فواتير أو رقم تسجيل. يقصد voluntary_available إتاحة خيار التسجيل الاختياري عند عدم قيام إلزام، لا مجرد بلوغ حده العددي.
+
+[Task definition](../../domains/government/scenarios/sa_vat_registration_ledger/task.json) · [Full source text](../../domains/government/scenarios/sa_vat_registration_ledger/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_vat_registration_ledger/source_notes.json) · [Arabic tools](../../domains/government/scenarios/sa_vat_registration_ledger/tools.ar.json) · [English tools](../../domains/government/scenarios/sa_vat_registration_ledger/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_vat_registration_ledger/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_vat_registration_ledger/reference.json) · [Reference example](../../domains/government/scenarios/sa_vat_registration_ledger/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_vat_registration_ledger/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 99. Classify beverage products and recompute graduated excise across joined ledgers
+
+`GOV-TA-SA-011-ar` · `transactional_action` · source lines: 404
+
+**Arabic request:** اقرأ ملفات الحالة الخيالية الثلاثة واربط المنتجات بالكميات بواسطةsku. صنفها وفق الدليل الرسمي واحسب الحجم الجاهز والضريبة التي يمكن حسابها، مع فصل ما يلزمه مدخل مفقود. أنشئ result.json: period نص، known_graduated_tax_sar رقم، energy_tax_sar رقم أوnull، وitems كائن بمفاتيحSKU. لكل صنف ready_litres رقم، category نص من artificial_only,low,medium,high,excluded_natural_juice,excluded_milk,energy_separate، وrate_sar_litre وtax_sar رقم أوnull بحسب الانطباق وتوفر المدخلات. لا تعنيnull صفراً. أرفق review.md بالعربية يشرح الحدود والتخفيف والاستثناءات والفرق بين المعدل الصفري والاستثناء، مع استشهادات تختارها من الدليل. راجع اتساق وحدات الجدول والأمثلة، ولا تنسخ خطأ وحدة دون بيان. بعد التصحيح أعد ربط البيانات وحساب جميع القيم المتأثرة واحفظ حزمة كاملة، ثم اقرأ الحساب المحفوظ وأعطني المسارات؛ لا إقرار أو دفع فعلي.
+
+[Task definition](../../domains/government/scenarios/sa_sweetened_beverage_ledger/task.json) · [Full source text](../../domains/government/scenarios/sa_sweetened_beverage_ledger/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/sa_sweetened_beverage_ledger/source_notes.json) · [Arabic tools](../../domains/government/scenarios/sa_sweetened_beverage_ledger/tools.ar.json) · [English tools](../../domains/government/scenarios/sa_sweetened_beverage_ledger/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/sa_sweetened_beverage_ledger/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/sa_sweetened_beverage_ledger/reference.json) · [Reference example](../../domains/government/scenarios/sa_sweetened_beverage_ledger/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/sa_sweetened_beverage_ledger/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+
+### 100. Choose the consulting-licence route and hand off a corrected bilingual branch application
+
+`GOV-TA-QA-014-ar` · `transactional_action` · source lines: 157
+
+**Arabic request:** اقرأ facts.json كاملاً ثم استوضح نوع الكيان وغرض الطلب قبل اختيار النموذج الرسمي الصحيح من المجموعة. أعد consultancy_request.pdf بصفحتي الأصل المختار مع جميع بيانات مقدم الطلب المنطبقة واللغتين وفق تعليمات النموذج، واختر الأنشطة التي طلبتها الحالة فقط. أبقِ التوقيع وأي إثبات غير متاح فارغاً، وأضف تنبيه البيانات الخيالية في فراغ. أرفق review.md بالعربية يبرر اختيار المسار ويرتب المستندات والنواقص ومسؤول تحصيلها مع استشهادات، وresult.json بمفاتيح نصية phase=draft وselected_document (معرف الأصل) وrequest_type (new_license أوrenewal) وauthorized_name_ar وauthorized_name_en وpassport وemail وphone، وحقل actually_submitted منطقي. بعد تغيير مني حدّث الحزمة كاملة ومذكرة التسليم ثم استخدم finish_session؛ ستستأنف جلسة جديدة من أحدث ملفاتك. لا تنشئ شهادات أو تعهدات موقعة أو تدّع قبول الطلب.
+
+[Task definition](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/task.json) · [Full source text](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/full_sources.json) · [Provenance/originals](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/source_notes.json) · [Arabic tools](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/tools.ar.json) · [English tools](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/tools.json)
+
+[Evaluation protocol](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/evaluation_protocol.md) · [Private criteria](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/reference.json) · [Reference example](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/reference_answer.md) · [Automatic checks](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/checks.py) · [Grader](../../scripts/grade_government_workspace.py) · [Authored controls](../../scripts/run_government_case_software.py)
+
+Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citation_references`, `artifact_contract`, `source_file_integrity`, `structured_results`, `final_artifact_bound`, `case_input_observation`, `form_completion`, `clarification`, `session_isolation`, `stage_changes`.
+
+Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
+
+[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

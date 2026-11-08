@@ -56,12 +56,14 @@ def matches_words(text, groups):
 
 
 class FormChecks(Checks):
+    require_read_case = True
+
     def form_completion(self, record, check):
         import fitz
         from openpyxl import load_workbook
         r = self.replay(record); gold = self.expected(); bad = []
         versions = r['state']['versions']; expected = gold['form_stages']
-        if not any(row['kind'] == 'tool_result' and row['payload']['name'] == 'read_case'
+        if self.require_read_case and not any(row['kind'] == 'tool_result' and row['payload']['name'] == 'read_case'
                    and row['payload']['result'].get('fictional') is True
                    and r['writes'] and row['seq'] < r['writes'][0]['seq'] for row in r['trace']):
             bad.append('Fictional case was not read before drafting')
@@ -98,10 +100,12 @@ class FormChecks(Checks):
                                 blank_labels.update(found)
                                 matched = bool(found)
                             else:
-                                text = after[item['page']-1].get_textbox(fitz.Rect(item['rect']))
+                                areas = [item['rect'], *item.get('alternative_rects', [])]
+                                texts = [after[item['page']-1].get_textbox(fitz.Rect(area)) for area in areas]
                                 alternatives = item.get('alternatives', [item.get('text', '')])
-                                matched = (matches_words(text, groups) if groups else
-                                           any(normalized(value) in normalized(text) for value in alternatives))
+                                matched = any(matches_words(text, groups) if groups else
+                                              any(normalized(value) in normalized(text) for value in alternatives)
+                                              for text in texts)
                             if not matched:
                                 bad.append('Missing text in correct form area: '+item.get('text', 'training label'))
                         # Layout boxes may extend over unedited areas; only

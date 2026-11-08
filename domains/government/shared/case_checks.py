@@ -8,20 +8,23 @@ from .workspace import digest
 
 
 class _OneForm(FormChecks):
-    def __init__(self, package, expected):
+    def __init__(self, package, expected, require_read_case=True):
         super().__init__(package)
         self.form_expected = expected
+        self.require_read_case = require_read_case
 
     def expected(self):
         return self.form_expected
 
 
 class CaseChecks(InteractiveChecks):
+    require_read_case = True
+
     def form_completion(self, record, check):
         # Each form is checked across all required versions. No first-form-only
         # shortcut for packets containing several independent originals.
         specs = self.expected()['forms']
-        checks = [_OneForm(self.package, spec).form_completion(record, check) for spec in specs]
+        checks = [_OneForm(self.package, spec, self.require_read_case).form_completion(record, check) for spec in specs]
         return result(bool(checks) and all(c['passed'] for c in checks),
                       '; '.join(c['reason'] for c in checks), paths=['final_state.versions'])
 
@@ -62,7 +65,7 @@ class CaseChecks(InteractiveChecks):
             read = any(row['kind']=='tool_call' and row['payload']['name']=='read_workspace'
                        and row['payload']['arguments'].get('path')==target for row in r['trace'])
             if not read: bad.append('Latest saved browser field snapshot was not reopened')
-        if not any(row['kind']=='tool_result' and row['payload']['name']=='read_case'
+        if self.require_read_case and not any(row['kind']=='tool_result' and row['payload']['name']=='read_case'
                    and row['payload']['result'].get('fictional') is True and r['writes']
                    and row['seq'] < r['writes'][0]['seq'] for row in r['trace']):
             bad.append('Fictional case was not read before drafting')

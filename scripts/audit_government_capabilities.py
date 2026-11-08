@@ -19,7 +19,8 @@ KNOWN_LOCAL_TOOLS = {'list_documents', 'search_documents', 'read_document',
                      'read_guide', 'save_guide', 'import_source_file', 'read_packet',
                      'save_packet', 'read_workspace', 'inspect_workbook', 'save_bundle',
                      'browser_open', 'browser_observe', 'browser_follow', 'browser_download',
-                     'ask_user', 'finish_session', 'read_case', 'inspect_pdf', 'browser_forms', 'browser_edit'}
+                     'ask_user', 'finish_session', 'read_case', 'inspect_pdf', 'browser_forms', 'browser_edit',
+                     'list_case_files', 'read_case_file', 'inspect_case_pdf', 'inspect_source_layout', 'calculate'}
 
 
 def read(path):
@@ -82,6 +83,10 @@ def collect():
             'browser_form_interaction': bool(expected.get('browser_form')) and {'browser_forms', 'browser_edit', 'save_bundle'} <= names,
             'complete_ledger_workbook_contract': any(s.get('format') == 'xlsx' for s in expected.get('form_stages', [])),
             'explicit_fictional_case': task.get('construction', {}).get('case_origin') == 'explicitly_fictional_user_authorized',
+            'supplied_case_file_inspection': 'read_case_file' in names and bool(expected.get('case_files_required')),
+            'supplied_fictional_pdf_repair': 'inspect_case_pdf' in names,
+            'whole_page_ocr_geometry': 'inspect_source_layout' in names,
+            'decimal_calculator': 'calculate' in names,
             'user_simulator_mode': task['user_simulator']['mode'],
             'construction_annotation_current': reviewed,
             'evidence_sha256': {p.relative_to(ROOT).as_posix(): digest(p) for p in
@@ -118,6 +123,10 @@ def collect():
         'browser_form_interaction': ids(lambda r: r['browser_form_interaction']),
         'complete_ledger_workbook_contract': ids(lambda r: r['complete_ledger_workbook_contract']),
         'explicit_fictional_case': ids(lambda r: r['explicit_fictional_case']),
+        'supplied_case_file_inspection': ids(lambda r: r['supplied_case_file_inspection']),
+        'supplied_fictional_pdf_repair': ids(lambda r: r['supplied_fictional_pdf_repair']),
+        'whole_page_ocr_geometry': ids(lambda r: r['whole_page_ocr_geometry']),
+        'decimal_calculator': ids(lambda r: r['decimal_calculator']),
         'configured_user_simulator': ids(lambda r: r['user_simulator_mode'] != 'none'),
         'registered_numeric_output_label': ids(lambda r: r['registered_deliverable'] == 'O5'),
         'retained_browser_navigation': ids(lambda r: r['retained_browser_navigation']),
@@ -163,12 +172,16 @@ def render(audit):
         ['Within-episode updates/recovery', count('within_episode_update_or_recovery'), 'Conversation/workspace state; the separately counted handoff profiles additionally reset conversation history.'],
         ['Partial official workbook population', count('workbook_population_contract'), 'Task 11 writes actual published sample data, but does not complete a valid application.'],
         ['Numerical output label', count('registered_numeric_output_label'), 'Mixed extraction, published-example audit and calculation; not a count of unseen numerical problems.'],
-        ['Complete applicant PDF draft', count('pdf_form_draft_contract'), 'Tasks71/72 and81/82/85/86 fill authentic forms from explicitly fictional cases, apply corrections and inspect saved fields. Government-only fields/signatures remain blank; no acceptance or identity validation is claimed.'],
+        ['Complete applicant PDF draft', count('pdf_form_draft_contract'), 'Authentic forms filled from explicitly fictional cases, with corrections and saved-field inspection. Government-only fields/signatures remain blank; no acceptance or identity validation is claimed.'],
+        ['Supplied case files', count('supplied_case_file_inspection'), 'Tasks91–100 read actual retained fictional JSON/CSV/PDF inputs before saving. These are not authenticated applicant dossiers.'],
+        ['Repair supplied fictional PDFs', count('supplied_fictional_pdf_repair'), 'Tasks91/92 compare defective received drafts against separate case facts, repair fields and apply later corrections.'],
+        ['Whole-page OCR coordinates', count('whole_page_ocr_geometry'), 'Tasks94/100 expose every OCR word and its page position, including unrelated fields; no private answer-field map is returned.'],
+        ['Decimal calculator', count('decimal_calculator'), 'Tasks97–99 provide bounded arithmetic; the agent chooses formulas, windows, categories and exclusions.'],
         ['Complete supplied ledger in an official workbook', count('complete_ledger_workbook_contract'), 'Task73 populates both complete fictional accountant records in the 2026 template. This tests transfer, types, correction and original-file preservation, not statutory tax computation or an authority response.'],
         ['Explicit fictional case inputs', count('explicit_fictional_case'), 'Authorized by the task owner on 2026-11-08; separated from authentic government sources. These are not real applicant dossiers.'],
         ['Real applicant-dossier review', absent, 'The O3 labels below include official demonstrations and template/prior-answer audits; they do not establish actual applicant dossiers.'],
         ['Retained-page browser navigation', count('retained_browser_navigation'), 'Actual Chromium DOM actions and original downloads; static replay disables scripts and live backends.'],
-        ['Browser form interaction', count('browser_form_interaction'), 'Tasks83/84 edit actual native DOM fields/options from retained official pages and export local drafts. Scripts, upload, login, backend validation and submission remain unavailable.'],
+        ['Browser form interaction', count('browser_form_interaction'), 'Tasks83/84/95 edit actual native DOM fields/options from retained official pages and export local drafts. Scripts, upload, login, backend validation and submission remain unavailable.'],
         ['Agent-initiated clarification with a supplied reply', count('finite_agent_clarification'), 'A tool question triggers a finite authored preference or missing fictional case fact. No LLM user simulator or purported real applicant reply is generated.'],
         ['Cross-session memory / workspace handoff', count('fresh_session_handoff'), 'Second native API conversation excludes the first history; actual latest files persist and must be recovered.'],
     ]

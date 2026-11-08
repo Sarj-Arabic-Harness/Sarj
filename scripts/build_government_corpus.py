@@ -70,7 +70,10 @@ def extract(spec):
             b=(ROOT/transcription['path']).read_bytes()
             if sha(b)!=transcription['sha256']:raise ValueError('Page transcription hash differs')
             pages[number-1]=lines(b.decode('utf-8'));seen.add(number)
-            retained_pages[number]={'coverage_notes':['Entire page visually transcribed; graphical/QR content is described without inferring rules. Independent human review pending.']}
+            note = ('Entire page mechanically OCRed, including screenshot text; small text may be noisy. Original images retained. Independent human verification pending.'
+                    if transcription.get('method') == 'complete_page_ocr' else
+                    'Entire page visually transcribed; graphical/QR content is described without inferring rules. Independent human review pending.')
+            retained_pages[number]={'coverage_notes':[note]}
         if any(not p for p in pages):
             raise ValueError('Incomplete PDF layout extraction; require retained full-page transcription')
         notes.append('Poppler pdftotext -layout -enc UTF-8; all pages retained. NFKC and bidi formatting controls normalized. Reading order and graphical information require original-page review; images are not transcribed by this method.')
