@@ -1,5 +1,7 @@
 # Tasks 71–73: completed development pilots
 
+**Latest requested reruns:** [all six failed conditions rerun separately](forms71_73_failed_reruns.md). The original campaign and its separate evaluator correction below remain preserved.
+
 The three task packages, runtimes, private checks and paired Arabic/English tool tests are implemented. The actual API runs below include every attempt and one prospectively selected repeat per initially failing condition. **Human review and benchmark admission remain pending; no semantic success is claimed.**
 
 | Task | Actual work | Boundary |
