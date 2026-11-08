@@ -95,16 +95,16 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
 | 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
 | 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_failed_reruns.md) |
-| 91. [Repair swapped applicant and sponsor fields in a fictional residence draft](../../domains/government/scenarios/kw_residence_draft_repair/README.md) | GOV-F03 | 1 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 92. [Discover the identity form and reconcile bilingual applicant draft fields](../../domains/government/scenarios/jo_identity_browser_draft_repair/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 93. [Clarify request type and conditional household fields on the Gaza-resident card form](../../domains/government/scenarios/jo_gaza_card_conditional_draft/README.md) | GOV-F03 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 94. [Reconcile an approved-exporter declaration with the authorized-signers statement](../../domains/government/scenarios/eg_exporter_authorization_packet/README.md) | GOV-F03 | 3 / 3 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 95. [Complete native inspection-company registration fields while preserving real upload blockers](../../domains/government/scenarios/eg_inspection_company_browser_draft/README.md) | GOV-F03 | 1 / 1 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 96. [Triage three foreign-birth cases and preserve the corrected legal route across sessions](../../domains/government/scenarios/lb_foreign_birth_case_handoff/README.md) | GOV-F02 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 97. [Reconcile a capital-change form, unsigned manager letter and shareholder schedule](../../domains/government/scenarios/qa_capital_change_reconciliation/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 98. [Reconcile rolling VAT-registration windows against a corrected forecast ledger](../../domains/government/scenarios/sa_vat_registration_ledger/README.md) | GOV-F05 | 2 / 216 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 99. [Classify beverage products and recompute graduated excise across joined ledgers](../../domains/government/scenarios/sa_sweetened_beverage_ledger/README.md) | GOV-F05 | 1 / 22 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
-| 100. [Choose the consulting-licence route and hand off a corrected bilingual branch application](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/README.md) | GOV-F03 | 2 / 4 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_live_pilot.md) |
+| 91. [Repair swapped applicant and sponsor fields in a fictional residence draft](../../domains/government/scenarios/kw_residence_draft_repair/README.md) | GOV-F03 | 1 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 92. [Discover the identity form and reconcile bilingual applicant draft fields](../../domains/government/scenarios/jo_identity_browser_draft_repair/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 93. [Clarify request type and conditional household fields on the Gaza-resident card form](../../domains/government/scenarios/jo_gaza_card_conditional_draft/README.md) | GOV-F03 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 94. [Reconcile an approved-exporter declaration with the authorized-signers statement](../../domains/government/scenarios/eg_exporter_authorization_packet/README.md) | GOV-F03 | 3 / 3 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 95. [Complete native inspection-company registration fields while preserving real upload blockers](../../domains/government/scenarios/eg_inspection_company_browser_draft/README.md) | GOV-F03 | 1 / 1 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 96. [Triage three foreign-birth cases and preserve the corrected legal route across sessions](../../domains/government/scenarios/lb_foreign_birth_case_handoff/README.md) | GOV-F02 | 1 / 1 | 11 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 97. [Reconcile a capital-change form, unsigned manager letter and shareholder schedule](../../domains/government/scenarios/qa_capital_change_reconciliation/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 98. [Reconcile rolling VAT-registration windows against a corrected forecast ledger](../../domains/government/scenarios/sa_vat_registration_ledger/README.md) | GOV-F05 | 2 / 216 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 99. [Classify beverage products and recompute graduated excise across joined ledgers](../../domains/government/scenarios/sa_sweetened_beverage_ledger/README.md) | GOV-F05 | 1 / 22 | 9 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
+| 100. [Choose the consulting-licence route and hand off a corrected bilingual branch application](../../domains/government/scenarios/qa_consultancy_branch_packet_handoff/README.md) | GOV-F03 | 2 / 4 | 12 / 4 | [Outputs and reviews](../../docs/government/batch10_failed_reruns.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1552,7 +1552,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 92. Discover the identity form and reconcile bilingual applicant draft fields
 
@@ -1568,7 +1568,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 93. Clarify request type and conditional household fields on the Gaza-resident card form
 
@@ -1584,7 +1584,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 94. Reconcile an approved-exporter declaration with the authorized-signers statement
 
@@ -1600,7 +1600,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 95. Complete native inspection-company registration fields while preserving real upload blockers
 
@@ -1616,7 +1616,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 96. Triage three foreign-birth cases and preserve the corrected legal route across sessions
 
@@ -1632,7 +1632,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 97. Reconcile a capital-change form, unsigned manager letter and shareholder schedule
 
@@ -1648,7 +1648,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 98. Reconcile rolling VAT-registration windows against a corrected forecast ledger
 
@@ -1664,7 +1664,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 99. Classify beverage products and recompute graduated excise across joined ledgers
 
@@ -1680,7 +1680,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 ### 100. Choose the consulting-licence route and hand off a corrected bilingual branch application
 
@@ -1696,6 +1696,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch10_live_pilot.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
+[Selected model outputs](../../docs/government/batch10_failed_reruns.md) retain their own frozen inputs and grading code. Use each run’s captured files, including earlier results linked by a follow-up report.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)

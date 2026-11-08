@@ -1,6 +1,6 @@
 # Run outputs
 
-For **Tasks91–100**, use the [batch10 report](../docs/government/batch10_live_pilot.md) for actual answers, all API attempts, saved artifacts and blank reviews.
+For **Tasks91–100**, use the [requested rerun report](../docs/government/batch10_failed_reruns.md) and [construction pilots](../docs/government/batch10_live_pilot.md) for actual answers, all API attempts, saved artifacts and blank reviews.
 
 [Tasks 31/33/37: six fresh trials](../docs/government/batch04_single_call_reruns.md) follow a provider tool-call repair; original trials remain separate.
 

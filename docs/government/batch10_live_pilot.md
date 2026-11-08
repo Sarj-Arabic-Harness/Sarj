@@ -1,5 +1,7 @@
 # Tasks91–100: implementation and live validation
 
+The later [user-requested reruns](batch10_failed_reruns.md) provide current review navigation. Original construction pilots and their evaluations remain separately retained.
+
 **Task90 is preserved; Tasks91–100 are implemented. The registry contains99 tasks numbered through100 because Task21 remains deferred. Human benchmark admission remains pending.** Task30’s Arabic follow-up is a separate previously deferred item.
 
 Every new task has authentic retained official materials, separately labelled fictional case files, Arabic/English tool conditions, executable interaction and artifact handling, private reference outputs, automatic checks and a blank human review protocol. No government submission is made.

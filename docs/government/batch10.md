@@ -1,5 +1,7 @@
 # Tasks91–100: final construction batch
 
+The later [user-requested reruns](batch10_failed_reruns.md) provide current review navigation. Original construction pilots and their evaluations remain separately retained.
+
 Task90 is preserved. This batch adds ten development tasks, bringing the executable registry to **99 tasks numbered through100**. Task21 remains unregistered at the user's request; Task30's Arabic live-validation follow-up remains separately deferred. No task is admitted as an independently reviewed benchmark item merely because construction or an automatic check passes.
 
 ## Selection and demands
