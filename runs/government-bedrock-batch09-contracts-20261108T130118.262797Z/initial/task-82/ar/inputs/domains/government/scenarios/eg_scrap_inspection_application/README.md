@@ -1,0 +1,16 @@
+# Task 82: Complete and correct a two-page scrap-inspection application
+
+Distinguish importer, exporter and producer; transfer two sample rows with units and leading-zero identifiers across two pages; reconcile invoice/quantity correction while protecting treasury, manager and attachment assertions.
+
+## Review map
+
+- `task.json`: exact user request, limits, events and check definitions.
+- `case_fixture.json`: explicitly fictional applicant facts, separate from sources.
+- `source_manifest.json`, `source_lock.json`, `documents/complete_text.md`: original provenance, hashes and complete extraction.
+- `tools.json` / `tools.ar.json`, `conditions.json`: matched tool conditions.
+- `reference_answer.md`, `reference_bundle.json`, `expected_results.json`, `reference.json`: private authored reference and rubric.
+- `evaluation_protocol.md`: what is checked automatically and what needs review.
+
+Fictional shipment facts on an authentic form, not an actual dossier or inspection result. Complete unsigned applicant fields; supporting documents and signatures are absent. The official guide is retained in full, including its published examples; no rule or certificate is synthesized.
+
+Status: development draft; source, equivalence, visual/semantic and admission reviews pending. API evidence is linked from the [task catalog](../../../../docs/government/tasks.md); frozen inputs and current task definitions are distinguished there.

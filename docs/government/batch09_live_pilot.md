@@ -1,6 +1,6 @@
 # Tasks81–90 live development pilots
 
-**Historical public contracts for Tasks87–90:** the [format clarification](batch09_contract.md) makes previously underspecified JSON types explicit. Original graph/type findings are preserved and must not alone be interpreted as administrative reasoning errors. Fresh tests of the clarified contracts are recorded separately. Task82's local transport rejection is also retained; a selected fresh attempt is planned.
+**Historical public contracts for Tasks87–90:** the [format clarification](batch09_contract.md) makes previously underspecified JSON types explicit. Original graph/type findings are preserved and must not alone be interpreted as administrative reasoning errors. [Fresh tests of the clarified contracts and the Task82 Arabic recovery](batch09_contract_live_pilot.md) are retained separately. The recovery reached a final answer; the original local transport rejection remains visible below.
 
 Frozen commit: `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Model: `us.anthropic.claude-sonnet-4-6` through Bedrock in `us-east-1`. Inputs and prospective selection are retained in [the campaign plan](../../runs/government-bedrock-tasks81-90-20261108T115137.986536Z/plan.json).
 

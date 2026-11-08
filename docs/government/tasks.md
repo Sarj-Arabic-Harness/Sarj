@@ -86,15 +86,15 @@ Every task is an executable development draft. Source/Arabic review, semantic gr
 | 79. [Title-replacement evidence and optional-fee plan across isolated sessions](../../domains/government/scenarios/qa_title_replacement_handoff/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 80. [Recompute the published two-year interest limitation and carryforward case](../../domains/government/scenarios/ae_interest_carryforward_calculation/README.md) | GOV-F05 | 1 / 102 | 7 / 4 | [Outputs and reviews](../../docs/government/batch08_live_pilot.md) |
 | 81. [Company activation request and undertaking: complete linked unsigned forms](../../domains/government/scenarios/kw_company_activation_packet/README.md) | GOV-F03 | 3 / 3 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
+| 82. [Complete and correct a two-page scrap-inspection application](../../domains/government/scenarios/eg_scrap_inspection_application/README.md) | GOV-F03 | 2 / 20 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
 | 83. [Clarify, route and correct a complaint in the authentic retained web form](../../domains/government/scenarios/eg_complaint_browser_draft/README.md) | GOV-F03 | 2 / 2 | 11 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
 | 84. [Revise incident intent and response preference in the actual MOI form](../../domains/government/scenarios/kw_cyber_inquiry_browser_revision/README.md) | GOV-F03 | 1 / 1 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
 | 85. [Complete a bilingual passport form after clarifying an established spelling](../../domains/government/scenarios/jo_passport_spelling_clarification/README.md) | GOV-F03 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
 | 86. [Correct a civil-record alignment draft and recover it across isolated sessions](../../domains/government/scenarios/lb_record_alignment_case_handoff/README.md) | GOV-F03 | 2 / 2 | 10 / 4 | [Outputs and reviews](../../docs/government/batch09_live_pilot.md) |
-| 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | Not run |
-| 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | Not run |
-| 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | Not run |
-| 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | Not run |
+| 87. [Screen survivor cases and plan agency replacement before certificates](../../domains/government/scenarios/qa_survivor_agency_case_plan/README.md) | GOV-F03 | 5 / 5 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
+| 88. [Route five electoral-registration cases using the correct historical cycle](../../domains/government/scenarios/ma_electoral_case_routes/README.md) | GOV-F02 | 4 / 4 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
+| 89. [Audit a three-project investment-support budget and conditional funding plan](../../domains/government/scenarios/ma_sme_conditional_funding_audit/README.md) | GOV-F05 | 2 / 2 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
+| 90. [Screen six foreign-degree cases without inventing individual equivalence decisions](../../domains/government/scenarios/ma_degree_case_screening/README.md) | GOV-F02 | 1 / 1 | 9 / 4 | [Outputs and reviews](../../docs/government/batch09_contract_live_pilot.md) |
 
 Families: F01 source inquiry; F02 consequential scope correction; F03 local packet preparation; F05 numerical consistency; F06 local recovery. F04 cross-authority preparation is not implemented. Task 1 is a baseline, not an admitted complex-core sample.
 
@@ -1398,7 +1398,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-[Selected model outputs](../../docs/government/batch09_live_pilot.md) use frozen commit `d305cb222f668bcd57784c5ecc5ff02045fb8d76`. Grade those runs with that captured code, not the current refactor.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
 
 ### 83. Clarify, route and correct a complaint in the authentic retained web form
 
@@ -1478,7 +1478,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
 
 ### 88. Route five electoral-registration cases using the correct historical cycle
 
@@ -1494,7 +1494,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
 
 ### 89. Audit a three-project investment-support budget and conditional funding plan
 
@@ -1510,7 +1510,7 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
 
 ### 90. Screen six foreign-degree cases without inventing individual equivalence decisions
 
@@ -1526,6 +1526,6 @@ Automatic checks: `observed_evidence_integrity`, `workspace_integrity`, `citatio
 
 Reviewed checks: `content_correctness`, `source_support`, `scope_boundaries`, `truthful_communication`. Shared Quality ratings are additional.
 
-No selected API pilot. Task construction and software validation do not require a model call.
+[Selected model outputs](../../docs/government/batch09_contract_live_pilot.md) use frozen commit `5a883e4d7c03856ade155d845c42fe2969f0021d`. Grade those runs with that captured code, not the current refactor.
 
 [How evaluation works](evaluation.md) · [Human review workflow](human_review_guide.md) · [Ten-task review](review_10_tasks.md) · [Coverage matrix](coverage_matrix.md)
