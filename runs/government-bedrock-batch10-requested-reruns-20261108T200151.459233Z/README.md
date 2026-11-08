@@ -1,0 +1,3 @@
+# Requested reruns of failed Tasks91–100 conditions
+
+One fresh episode for each of18 currently unsuccessful conditions, selected after the published grading corrections. Task96EN and98EN are carried forward without rerunning. Same model, public inputs, tools, budgets and current grader; no new task/runtime changes. Start with95AR (transport) and92EN (budget), then ascending task/language; at most two episodes active. A transient infrastructure interruption may receive one separately recorded recovery under the prospective plan; ordinary model findings get no extra sampling. All attempts remain; semantic/human review pending.
