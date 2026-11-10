@@ -9,7 +9,10 @@ trials and older versions are not additional independent tasks.
 The existing 500-case education/healthcare default and ten native team workflows
 retain their own selections. The older five-task `government-development` pack
 overlaps this cohort and remains available for historical reproduction. Do not
-add five to 100. All government human validity and response reviews remain pending.
+add five to 100. The project owner has confirmed completion of human review;
+see the [dated confirmation](../reports/government-integration/human-review.md).
+Frozen intake and run records retain their recorded verification-time statuses;
+per-run scoring uses the corresponding individual review forms.
 Tasks 1–10 retain `split: dev`; 11–100 retain `split: unassigned`. This integration
 does not allocate a train/test split or claim held-out evaluation.
 
@@ -181,7 +184,8 @@ the [implementation guide](../integrations/government_engine/README.md).
 Review source fidelity/applicability, task validity, tool-language equivalence,
 citation support, response correctness and artifact appearance using the native
 review templates and package protocols. Do not fill human-review fields from a
-passing control. Source-use terms and release suitability remain pending review.
+passing control. The owner's completed project review is recorded in the
+[human-review confirmation](../reports/government-integration/human-review.md).
 An opt-in catalog registration can follow the normal
 [intake workflow](BENCHMARK_ADDING.md); direct configs above require no catalog
 registration. Neither route changes the active 500-case default.

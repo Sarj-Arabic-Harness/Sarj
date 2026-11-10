@@ -2,8 +2,10 @@
 
 The `integration/government-100` branch adds the completed government development
 cohort to the collaborators' shared lifecycle and Inspect adapters. It is based
-on main commit `abf770213e3aa2982c88f9fbc92e556ac6fabb02`. No PR, merge, default
-population change or human approval is part of this integration.
+on main commit `abf770213e3aa2982c88f9fbc92e556ac6fabb02`. This report records the
+engineering verification at revision `d90a9cd243e46365b20f94238821d3a0fcc0275c`.
+The owner subsequently [confirmed completion of human review and authorized the PR](human-review.md).
+Verification-time statuses below remain part of the original test evidence.
 
 ## Preserved inputs and declared interface changes
 

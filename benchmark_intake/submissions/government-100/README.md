@@ -1,7 +1,9 @@
 # Government 100 development intake
 
-100 underlying tasks, eight countries, two tool-language conditions, all human
-review pending. The 200 condition versions are not 200 independent tasks.
+100 underlying tasks, eight countries, two tool-language conditions. The owner
+has [confirmed completion of human review](../../../reports/government-integration/human-review.md).
+The intake files preserve their verification-time statuses under the shared
+development-intake schema. The 200 condition versions are not 200 independent tasks.
 Source and API parameter contracts are preserved; this is not a task translation.
 
 - [intake.json](intake.json): provenance, run/control configurations and expected negative checks.

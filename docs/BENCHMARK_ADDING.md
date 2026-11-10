@@ -77,7 +77,7 @@ A registration cannot silently replace another ID. Use a new revision ID for cha
 | `paired-500` | Same 500 | 1,000 EN/AR | Preserved paired reference; not additional active cases |
 | `native-team` | 10 | 10 Arabic | Existing active native workflows |
 | `native-government` | 5 | 5 Arabic | Existing active native workflows |
-| [government-100-development](GOVERNMENT_BENCHMARK.md) | 100 | 200 tool-language conditions, Arabic requests | Opt-in successor overlapping the old five; human review pending |
+| [government-100-development](GOVERNMENT_BENCHMARK.md) | 100 | 200 tool-language conditions, Arabic requests | Opt-in successor overlapping the old five; owner review completed ([confirmation](../reports/government-integration/human-review.md)) |
 
 The 190 additional team candidates remain in their original curation directories, with original content reviews intact and integration/admission pending. They are not discovered or registered by this migration. `scripts/migrate_benchmark_intake.py` is a one-time capture helper; it reads explicit active configs, creates dossiers without overwriting them, and performs no registration or activation. Source importers, translators, task-specific tools and graders remain backend-owned; the intake and admission sequence is shared.
 
