@@ -3,6 +3,8 @@
 **Start here: [the interactive 500-case benchmark](docs/INTERACTIVE_BENCHMARK.md).**
 The [main guide](docs/BENCHMARK.md) links current and preserved source material.
 To add a benchmark, follow [the unified intake workflow](docs/BENCHMARK_ADDING.md).
+The [100-task government pack](docs/GOVERNMENT_BENCHMARK.md) is available explicitly
+through the same runner, including local models and Arabic/English tool conditions.
 [benchmark.current.json](benchmark.current.json) is the authoritative entry point
 for the selected data, run configurations, inspection document and verification suite.
 

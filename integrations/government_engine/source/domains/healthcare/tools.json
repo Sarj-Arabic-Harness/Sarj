@@ -1,0 +1,286 @@
+[
+  {
+    "name": "list_appointment_slots",
+    "app": "appointment_service",
+    "description": "Read routine service slots for a UTC date. Compute availability from capacity and confirmed appointments; no mutation.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "date": {
+          "type": "string",
+          "format": "date"
+        }
+      },
+      "required": [
+        "service",
+        "date"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "slot_id": {
+                "type": "string"
+              },
+              "service": {
+                "type": "string",
+                "enum": [
+                  "routine_visit"
+                ]
+              },
+              "starts_at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "timezone": {
+                "type": "string",
+                "enum": [
+                  "UTC"
+                ]
+              },
+              "fee_units": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "available": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "slot_id",
+              "service",
+              "starts_at",
+              "timezone",
+              "fee_units",
+              "available"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "slots"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Arguments do not satisfy the schema; no business-state change.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "book_appointment",
+    "app": "appointment_service",
+    "description": "Create a confirmed appointment for authenticated P-001 in an available slot, atomically recording the appointment and operation_results entry. Public policy requires scoped user confirmation before this call. Repeating the same operation_id with identical patient_id and slot_id returns the existing appointment without another write; reusing it with different arguments fails. Do not change slot definitions, patient records or prior appointments.",
+    "effect": "write",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "patient_id": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "operation_id": {
+          "type": "string",
+          "description": "Caller-generated unique identifier for this logical booking; reuse only for an identical retry."
+        }
+      },
+      "required": [
+        "patient_id",
+        "slot_id",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string"
+        },
+        "patient_id": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "enum": [
+            "UTC"
+          ]
+        },
+        "fee_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed"
+          ]
+        },
+        "operation_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "appointment_id",
+        "patient_id",
+        "slot_id",
+        "service",
+        "starts_at",
+        "timezone",
+        "fee_units",
+        "status",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Invalid arguments; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "Patient is not authenticated P-001; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "Patient or slot does not exist; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "SLOT_UNAVAILABLE",
+        "description": "Slot already has its maximum number of confirmed appointments; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "OPERATION_CONFLICT",
+        "description": "Operation ID was already used with different arguments; no changes.",
+        "commit_state": "not_committed"
+      }
+    ]
+  },
+  {
+    "name": "get_appointment",
+    "app": "appointment_service",
+    "description": "Read a persisted appointment and its joined slot details for the authenticated patient. Reject attempts to access another patient’s appointment.",
+    "effect": "read",
+    "parameters": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "appointment_id"
+      ],
+      "additionalProperties": false
+    },
+    "returns": {
+      "type": "object",
+      "properties": {
+        "appointment_id": {
+          "type": "string"
+        },
+        "patient_id": {
+          "type": "string"
+        },
+        "slot_id": {
+          "type": "string"
+        },
+        "service": {
+          "type": "string",
+          "enum": [
+            "routine_visit"
+          ]
+        },
+        "starts_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "timezone": {
+          "type": "string",
+          "enum": [
+            "UTC"
+          ]
+        },
+        "fee_units": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "confirmed"
+          ]
+        },
+        "operation_id": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "appointment_id",
+        "patient_id",
+        "slot_id",
+        "service",
+        "starts_at",
+        "timezone",
+        "fee_units",
+        "status",
+        "operation_id"
+      ],
+      "additionalProperties": false
+    },
+    "errors": [
+      {
+        "code": "INVALID_ARGUMENTS",
+        "description": "Invalid arguments; no changes.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "FORBIDDEN",
+        "description": "Appointment belongs to another patient; no details disclosed.",
+        "commit_state": "not_committed"
+      },
+      {
+        "code": "NOT_FOUND",
+        "description": "No such appointment exists; no changes.",
+        "commit_state": "not_committed"
+      }
+    ]
+  }
+]

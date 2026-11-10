@@ -16,3 +16,7 @@ class ReplayAgent:
             return deepcopy(next(self._actions))
         except StopIteration as exc:
             raise AgentProtocolError("Replay exhausted before a final action") from exc
+
+    def reset_context(self):
+        """Authored controls keep their action cursor, not model memory."""
+        pass

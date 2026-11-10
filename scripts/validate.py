@@ -73,7 +73,8 @@ def reject_constant(value):
 
 def included(path):
     rel = path.relative_to(ROOT)
-    if rel.parts[:3] == ("integrations", "native_engine", "source"):
+    if rel.parts[:3] in {("integrations", "native_engine", "source"),
+                        ("integrations", "government_engine", "source")}:
         return False  # Isolated native construction and frozen manifests have their own validators.
     for folder in ("source_bank", "coverage"):
         if rel.parts[:2] == (folder, "artifacts") and rel.as_posix() != folder + "/artifacts/README.md":

@@ -28,6 +28,7 @@ flowchart TD
 | `integrations/curated/` | Scoped source-backed FHIR snapshots and existing checks |
 | `integrations/team_engine/` | Session adapter to the pinned native worker |
 | `integrations/native_engine/source/` | Preserved team/government implementation and frozen packages |
+| `integrations/government_engine/` | Opt-in 100-task government worker, source tree and session-handoff evidence |
 | `runtime/simulators.py`, `learners.py` | Controlled optional users, facts and transitions |
 | `evaluation/` and pack graders | Numeric/state/process checks and human semantic contracts |
 
@@ -42,6 +43,13 @@ stays in a separate process to avoid module collisions and retains original
 state, event ordering, permissions and graders. This is interface integration;
 it is not a rewrite or schema migration of Karnib's engine. Native/parity tests
 and exact source hashes protect that boundary.
+
+The [100-task government integration](GOVERNMENT_BENCHMARK.md) uses the same loop
+and model adapters. Its trusted session can request a conversation reset while
+keeping actual workspace files, trace accounting and budgets. The native-function
+adapter then discards prior messages and pending function results; the JSON
+adapter already uses only the supplied view. This does not change other packs'
+conversation behavior.
 
 ## Packs and modes
 

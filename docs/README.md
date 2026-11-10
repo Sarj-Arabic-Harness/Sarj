@@ -11,6 +11,7 @@ Start with [the current 500-case benchmark](BENCHMARK.md), selected by
 | [Architecture](RUNTIME_AND_BENCHMARKS.md) | Shared lifecycle and local/native boundaries |
 | [Hosted execution](HOSTED_BENCHMARK.md) | API-only runner and explicit cost cap |
 | [Tool contract](TOOL_INTERFACE.md) | Names, schemas, receipts and errors |
+| [Government 100](GOVERNMENT_BENCHMARK.md) | Opt-in government tasks, retained websites/forms and local models |
 | [Extending](guides/extending.md) | Models, packs, simulators and backend interfaces |
 | [Authoring](authoring.md), [grading](evaluation.md) | Task schema and evaluation contracts |
 | [Source selection](../expansion/100/README.md) | Exact imports, translations and adaptations |
