@@ -8,6 +8,9 @@ files are deliberately ignored. Git alone does not provide the clinical payloads
 The runtime bundle closes the missing-file dependency chain without copying
 historical run logs or requiring new translation/model calls.
 
+See the [executed fresh-GitHub-clone verification](../../reports/data_delivery/2026-11-11/REPORT.md)
+for the tested commit, exact population, checksums and results.
+
 ## Runtime setup
 
 The exact `sarj-agent500-ar-data-v1.tar.gz` is distributed through the private

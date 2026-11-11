@@ -44,6 +44,7 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 - [Review samples and executed responses](docs/guides/reviewing.md)
 - [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
 - [Current agent execution results and remaining review](reports/education_workflows/2026-11-04/REPORT.md)
+- [Fresh GitHub clone and private data delivery verification](reports/data_delivery/2026-11-11/REPORT.md)
 - [Preserved interaction rework report](reports/interaction/2026-11-04/REPORT.md)
 - [Education-workflow preflight API outputs and actual grading](runs/education-model-smoke-20261104-v5/inspection-classified/REVIEW.html)
 - [Execution and verification reports](reports/README.md)
