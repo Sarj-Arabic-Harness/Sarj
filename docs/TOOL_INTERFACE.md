@@ -33,8 +33,8 @@ schemas. Controller versions and argument encoding are in each agent receipt.
 
 The pinned Inspect SDK's nested schema representation previously dropped
 `oneOf`, affecting 181 offered tool instances. The native parameter class now
-preserves nested schemas as raw JSON. The current audit checks 1,453 offered tool instances across
-1,015 inspected versions (500 active Arabic, 500 preserved English reference versions and 15 native workflows) through Inspect's actual OpenAI serializer. The audit
+preserves nested schemas as raw JSON. The current audit checks 2,553 offered tool instances across
+1015 inspected versions (500 active Arabic, 500 preserved English reference versions and 15 native workflows) through Inspect's actual OpenAI serializer. The audit
 compares the unwrapped source schema exactly and records hashes; it does not
 claim that the provider implements every JSON Schema keyword identically.
 Host validation stays authoritative.
@@ -72,3 +72,5 @@ uv run python -m unittest discover -s tests -p test_native_integration.py -v
 
 These verify software contracts, not task validity, translation meaning or
 model quality. The original paired cases and owner review notes remain intact.
+
+LMS source methods retain their names and argument schemas; list/scalar results are reversibly placed in `result.data`. Arabic natural-language projection and the documented oracle-field omission do not change source business state. See [the capability pack](CAPABILITY_WORKFLOWS.md).

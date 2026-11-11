@@ -66,7 +66,7 @@ class ToolNormalizationTests(unittest.TestCase):
         result = audit()
         self.assertEqual(result["task_versions"], 1015)
         self.assertEqual(result['populations']['sarj-expanded100-en'], 500)
-        self.assertEqual(result['populations']['sarj-interactive500-ar'], 500)
+        self.assertEqual(result['populations']['sarj-agent500-ar'], 500)
         self.assertGreater(result["offered_tool_versions"], 0)
         self.assertEqual(result["schema_differences"], 0)
 

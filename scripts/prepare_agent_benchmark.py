@@ -1,0 +1,9 @@
+"""Prepare the current balanced 500-case agent benchmark."""
+import json
+from pathlib import Path
+import sys
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from scripts.prepare_agent500 import prepare
+
+if __name__=="__main__": print(json.dumps(prepare(),indent=2))

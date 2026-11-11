@@ -16,7 +16,7 @@ from scripts.verify_system import load_plan
 
 
 class RepositoryLayoutTests(unittest.TestCase):
-    def test_default_cli_discovers_only_500_arabic_versions_without_credentials(self):
+    def test_default_cli_discovers_only_selected_arabic_versions_without_credentials(self):
         out=StringIO()
         with patch.dict('os.environ',{},clear=True),redirect_stdout(out):
             self.assertEqual(main(['tasks']),0)
@@ -36,7 +36,7 @@ class RepositoryLayoutTests(unittest.TestCase):
         from scripts.run_hosted_benchmark import configurations,smoke_selection
         inventory=current_inventory()
         self.assertEqual(inventory['language_versions'],500)
-        for family in inventory['families'].values():
+        for name,family in inventory['families'].items():
             self.assertEqual(family['versions'],{'ar':100})
             self.assertEqual(set(family['configs']),{'ar'})
             self.assertTrue(all(set(c['task_ids'])=={'ar'} for c in family['cases']))
@@ -46,7 +46,7 @@ class RepositoryLayoutTests(unittest.TestCase):
         config['agent']={'type':'reference'}
         self.assertEqual(len(select_tasks(config,registry_for(resolve_config(config)))),500)
         selected=smoke_selection(config,'arabic-ar',new_cases_only=True)
-        self.assertEqual(len(selected),5)
+        self.assertEqual(len(selected),11)
         self.assertTrue(all(t.endswith('-ar') for t in selected))
 
     def test_archived_config_payloads_are_exact_and_old_baseline_is_not_upgraded(self):
@@ -69,7 +69,7 @@ class RepositoryLayoutTests(unittest.TestCase):
 
     def test_current_and_historical_suites_have_distinct_exact_populations(self):
         current=load_plan();old=load_plan('verification/pre_review.suite.json')
-        self.assertEqual(current['expected_trials'],2641)
+        self.assertEqual(current['expected_trials'],1515)
         self.assertEqual(old['expected_trials'],1026)
         active=[g for g in current['groups'] if g['population']=='active_benchmark']
         self.assertEqual(sum(g['expected_trials'] for g in active),500)

@@ -77,11 +77,13 @@ def main(argv=None):
         registry = registry_for(resolve_config(discovery))
         if args.command == "packs":
             visible=registry.packs() if args.all else [registry.get(p) for p in config['packs']]
-            print(json.dumps([p.validate() for p in visible], ensure_ascii=False, indent=2))
+            selected=select_tasks(discovery,registry)
+            print(json.dumps([{**p.validate(),'selected_tasks':sum(pack.id==p.id for pack,_ in selected)} for p in visible], ensure_ascii=False, indent=2))
             return 0
-        selected = [registry.get(p) for p in (args.pack or config["packs"])]
+        if args.pack:discovery['packs']=args.pack
+        selected = select_tasks(discovery,registry)
         print(json.dumps([{"pack": p.id, "task_id": t["task_id"], "mode": p.mode(t), "status": p.manifest["status"]}
-                          for p in selected for t in p.tasks()], ensure_ascii=False, indent=2))
+                          for p,t in selected], ensure_ascii=False, indent=2))
         return 0
     config = read_config(config_path)
     if args.command == "grade":
