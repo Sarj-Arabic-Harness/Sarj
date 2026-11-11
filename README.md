@@ -17,19 +17,16 @@ Tools, process, state and permissions are verified. Semantic correctness and hum
 
 ```sh
 uv sync --locked
-uv run python scripts/build_interactive500.py build
-uv run python scripts/build_teaching_workflows.py build
-uv run python scripts/build_capabilities.py
-uv run python scripts/build_education_workflows.py
-uv run python scripts/prepare_agent_benchmark.py
+# Use the exact data bundle obtained from an authorized data custodian:
+uv run --locked python scripts/setup_agent500.py --bundle /path/to/sarj-agent500-ar-data-v1.tar.gz
 uv run python scripts/sarj.py tasks
-uv run python scripts/sarj.py check --control positive
 uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
 uv run python scripts/sarj.py run --control negative --output runs/my-negative-ar
 ```
 
-These commands require the prepared local data; a fresh clone must follow the
-[data preparation guide](docs/guides/cloning.md). Controls test engineering behavior,
+The [data setup guide](docs/guides/cloning.md) documents bundle checksums, import,
+the full 1,000-control setup command and the clinical distribution boundary.
+Git alone does not include the clinical payloads. Controls test engineering behavior,
 not model performance. The CLI defaults to the current Arabic benchmark. For hosted
 model execution, configure provider credentials outside files and use
 `uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar`.
