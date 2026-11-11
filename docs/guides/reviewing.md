@@ -1,6 +1,6 @@
 # Human review
 
-The [active sample inspection](../../runs/interactive-500-20261104/inspection/INDEX.html) contains all 500 Arabic cases inline, with policies/tools, source-bound private user facts, separately labelled grading criteria and saved engineering dialogues. New interaction-wrapper/simulator review is pending; earlier source-pair review does not approve the new workflow. The [preserved bilingual review view](../../runs/translation-final-500-20261102/INDEX.html) remains available for translation checks against English; English is outside active evaluation. Structural checks and successful execution approve no meaning.
+The [active sample inspection](../../runs/education-workflows-20261104/inspection/INDEX.html) contains all 500 Arabic agent cases inline, with policies/tools, source-bound private user facts, separately labelled grading criteria/outcomes and saved engineering dialogues. New interaction-wrapper/simulator review is pending; earlier source-pair review does not approve the new workflow. The [preserved bilingual review view](../../runs/translation-final-500-20261102/INDEX.html) remains available for translation checks against English; English is outside active evaluation. Structural checks and successful execution approve no meaning.
 
 - The original 150 forms remain in `curated/reviews/`, untouched.
 - The 350 added forms are in `runs/expansion-100-20261031/inspection/reviews/`.
@@ -11,9 +11,7 @@ The [active sample inspection](../../runs/interactive-500-20261104/inspection/IN
 Record terminology, mathematical/clinical meaning, factual values, instructions,
 permission boundaries and equivalent success criteria. Do not manufacture reviewer
 identities or approvals. Original notes remain authoritative; inspect before editing.
-[Actual recent model outputs](../../runs/expansion-100-20261031/MODEL_SMOKE.html)
-cover only five new pairs, not a full cohort model run. Historical 150-pair model
-outputs and review queues remain preserved in older reports/runs.
+[Earlier 330-selection model evidence](../../reports/agents/2026-11-04/REPORT.md) covers ten distinct Arabic cases in ten API trials. [Current education-workflow execution](../../reports/education_workflows/2026-11-04/REPORT.md) reports the new 500-case revision separately. The earlier five-pair smoke and historical 150-pair model outputs remain preserved in older reports/runs. New LMS draft translations, source content and simulator semantics require human validation.
 
 Use `scripts/sarj.py grade --record PATH --reviews PATH --output NEW_PATH`.
 For English records pass `--config configs/benchmark/en.json`; for other backends
@@ -54,3 +52,5 @@ The [2 November follow-up](../../reports/translation/2026-11-02/REPORT.md) recor
 additional corrections and a secondary-audit limitation. Current human forms also
 bind policy/tool content hashes; current grading prose is paired directly in the
 inspection, while original private gold annotations stay labelled historical.
+
+The [200 original education conversation versions](../../runs/education-workflows-20261104/original-education/INDEX.html) are preserved for comparison; all 200 underlying identities are included as workflows in the active 500. Model benchmark scores require complete reviewed outcomes; known failures and pending cases are reported separately.

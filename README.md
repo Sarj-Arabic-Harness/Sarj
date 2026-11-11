@@ -1,34 +1,32 @@
 # Sarj
 
-**Start here: [the interactive 500-case benchmark](docs/INTERACTIVE_BENCHMARK.md).**
-The [main guide](docs/BENCHMARK.md) links current and preserved source material.
-To add a benchmark, follow [the unified intake workflow](docs/BENCHMARK_ADDING.md).
-[benchmark.current.json](benchmark.current.json) is the authoritative entry point
-for the selected data, run configurations, inspection document and verification suite.
+**Start here: [the Arabic agent benchmark](docs/AGENT_BENCHMARK.md).**
+[benchmark.current.json](benchmark.current.json) selects the original **500 Arabic cases as agent workflows**, 100 per family. All 200 education identities are active workflows. Original conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 
-The active benchmark evaluates **500 interactive Arabic cases, 100 per family**. ES2/ET6 use source-evidence conversations; HC1–HC3 combine user clarification with EHR tools, and HC3 requires scoped confirmation before a write. English versions are preserved as source and translation-review references outside the active evaluation. Arabic has a versioned AI editorial revision; human semantic/domain review remains pending. This is a runnable public development draft.
+| Active family | Actual workflow | Cases |
+|---|---|---:|
+| ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 100 |
+| ET6 | Source learner evidence → justified teaching actions → permission → saved teacher plan | 100 |
+| HC1 | Verify patient and retrieve latest measurement | 100 |
+| HC2 | Retrieve records and calculate a specified-window mean | 100 |
+| HC3 | Verify details, obtain consent and save one BP record | 100 |
 
-| Family | Capability | Underlying cases |
-| --- | --- | ---: |
-| ES2 | Diagnose supplied mathematical work and give a bounded hint | 100 |
-| ET6 | Make pedagogical judgments from supplied learner evidence | 100 |
-| HC1 | Retrieve the correct patient's latest glucose reading | 100 |
-| HC2 | Calculate glucose average within the specified 24-hour window | 100 |
-| HC3 | Save the explicitly supplied blood-pressure measurement once | 100 |
+Tools, process, state and permissions are verified. Semantic correctness and human approvals remain pending. [Education source/adaptation contracts](docs/EDUCATION_WORKFLOWS.md) describe exactly what is reused and what Sarj adds. Reports weight families/domains explicitly and leave incomplete results unscored.
 
 ## Run from the repository root
 
 ```sh
 uv sync --locked
-uv run python scripts/build_interactive500.py build
+# Requires gh authenticated with access to this private repository:
+uv run --locked python scripts/setup_agent500.py --github-release
 uv run python scripts/sarj.py tasks
-uv run python scripts/sarj.py check --control positive
 uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
 uv run python scripts/sarj.py run --control negative --output runs/my-negative-ar
 ```
 
-These commands require the prepared local data; a fresh clone must follow the
-[data preparation guide](docs/guides/cloning.md). Controls test engineering behavior,
+The [data setup guide](docs/guides/cloning.md) documents bundle checksums, import,
+the full 1,000-control setup command and the clinical distribution boundary.
+Git alone does not include the clinical payloads. Controls test engineering behavior,
 not model performance. The CLI defaults to the current Arabic benchmark. For hosted
 model execution, configure provider credentials outside files and use
 `uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar`.
@@ -36,7 +34,8 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 
 ## Inspect and verify
 
-- [All 500 active Arabic samples and engineering dialogues](runs/interactive-500-20261104/inspection/INDEX.html)
+- [All 500 active samples, source text and engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
+- [The 200 original education conversation versions](runs/education-workflows-20261104/original-education/INDEX.html)
 - [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)
 - [Compact comparison with Karnib’s cohort](docs/COHORT_COMPARISON.md)
 - [Exact Arabic before/after and original translation methods](runs/translation-review-20261101/REVIEW.html)
@@ -44,8 +43,10 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 - [Source selection, adaptations and preparation](expansion/100/README.md)
 - [Review samples and executed responses](docs/guides/reviewing.md)
 - [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
-- [Interactive rework: execution results and remaining review](reports/interaction/2026-11-04/REPORT.md)
-- [Five real hosted API dialogues and outputs](runs/interactive-model-smoke-20261104-v2/inspection/REVIEW.html)
+- [Current agent execution results and remaining review](reports/education_workflows/2026-11-04/REPORT.md)
+- [Fresh GitHub clone and private data delivery verification](reports/data_delivery/2026-11-11/REPORT.md)
+- [Preserved interaction rework report](reports/interaction/2026-11-04/REPORT.md)
+- [Education-workflow preflight API outputs and actual grading](runs/education-model-smoke-20261104-v5/inspection-classified/REVIEW.html)
 - [Execution and verification reports](reports/README.md)
 
 ```sh
@@ -54,8 +55,7 @@ uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The offline suite runs software tests and 2,077 trials: 1,000 Arabic benchmark controls, 1,000 English source-reference controls,
-60 legacy regressions, two learner fixtures and 15 native team/government controls.
+The focused offline suite runs software tests and 1,015 trials: 1,000 Arabic agent controls and 15 native compatibility controls. The prior full framework suite is retained at `verification/archive/capabilities530.suite.json`.
 These populations are reported separately. No model inference occurs in this phase.
 
 ## Repository map

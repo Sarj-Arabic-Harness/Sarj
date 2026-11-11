@@ -2,6 +2,10 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [4 November: original 500 restored as agent workflows](education_workflows/2026-11-04/REPORT.md) — 200 source-backed education workspaces, original data preserved, real state/permission grading and actual execution.
+
+- [4 November: focused Arabic agent assessment](agents/2026-11-04/REPORT.md) — current 330-case agent selection, preserved 200 conversation diagnostics, actual hosted smoke and engineering evidence.
+- [4 November: preserved 530-case capability revision](capabilities/2026-11-04/REPORT.md) — education LMS tools, source selection, hybrid interactions and compatibility results before the agent-only selection.
 - [3 November: unified benchmark intake](intake/2026-11-03/REPORT.md) — shared schema, gates, actual controls and explicit opt-in registration across all current backends.
 - [3 November: current branch and benchmark alignment](alignment/2026-11-03/REPORT.md) — latest upstream sources, 500 pairs, native integration, tool contracts and actual verification.
 - [2 November: source-fidelity follow-up](translation/2026-11-02/REPORT.md) — terminology, source meaning and editing-rule regressions, with exact correction history.
