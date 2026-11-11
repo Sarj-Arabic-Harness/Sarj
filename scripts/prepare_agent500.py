@@ -35,7 +35,7 @@ def prepare():
     save(CONFIG + '/ar.json', cfg)
     for role in ['positive', 'negative']:
         ctrl = deepcopy(cfg); ctrl.update(execution_purpose='engineering_control', user_simulator={'mode': 'scripted'},
-            agent={'type': 'command', 'command': ['.venv/bin/python', '-m', 'examples.agent_control', role]})
+            agent={'type': 'command', 'command': ['.venv/bin/python', '-m', 'examples.agent_control', role, 'packs/agent500/ar/tasks.json']})
         save(CONFIG + '/controls/ar.' + role + '.json', ctrl)
     for f in families: save(CONFIG + '/families/' + f.lower() + '.ar.json', {**cfg, 'families': [f]})
     prior = load('benchmark_intake/submissions/arabic-capabilities/intake.json')
