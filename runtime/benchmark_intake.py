@@ -184,10 +184,13 @@ def validate(ref, root=ROOT):
                     raise ValueError('A case needs actual request text')
                 gid = next(c['group_id'] for c in cases if c['case_id'] == expected[label][name])
                 split = task['split']
-                if gid in groups and groups[gid] != split:
+                # Public construction cases may deliberately have no assigned
+                # split yet. Preserve that label; it is not a held-out claim.
+                if split != 'unassigned' and gid in groups and groups[gid] != split:
                     raise ValueError('Related cases/languages cannot cross splits')
-                groups[gid] = split
-                if task.get('split') not in {'dev', 'development'} and spec['kind'] == 'development_benchmark':
+                if split != 'unassigned':
+                    groups[gid] = split
+                if split not in {'dev', 'development', 'unassigned'} and spec['kind'] == 'development_benchmark':
                     raise ValueError('Public intake does not admit protected held-out claims')
             if role == 'run':
                 state[label] = actual
@@ -208,7 +211,8 @@ def validate(ref, root=ROOT):
     host = {}
     for folder in ('runtime', 'evaluation', 'domains', 'examples', 'scripts', 'integrations'):
         for p in (root / folder).rglob('*.py'):
-            if 'source' in p.relative_to(root).parts[:3] and p.relative_to(root).parts[:2] == ('integrations', 'native_engine'):
+            if p.relative_to(root).parts[:3] in {('integrations', 'native_engine', 'source'),
+                                                ('integrations', 'government_engine', 'source')}:
                 continue  # Native execution blobs are already bound by pack provenance.
             host[p.relative_to(root).as_posix()] = hashlib.sha256(p.read_bytes()).hexdigest()
     for ref_schema in ('configs/run.schema.json', 'packs/pack.schema.json', 'benchmark_intake/intake.schema.json', 'benchmark_intake/cases.schema.json'):

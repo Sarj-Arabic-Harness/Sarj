@@ -69,6 +69,19 @@ class BenchmarkIntakeTests(unittest.TestCase):
         spec['human_validation']='pending';spec['kind']='development_benchmark';self.write('intake.json',spec)
         with self.assertRaisesRegex(ValueError,'fixtures'):intake.validate(self.ref)
 
+    def test_public_unassigned_tasks_preserve_label_without_held_out_claims(self):
+        # Isolated intake fixture, not a promotion of this fixture into a dataset.
+        pack=self.read('pack.json');pack['status']='development_benchmark';self.write('pack.json',pack)
+        spec=self.read('intake.json');spec['kind']='development_benchmark'
+        spec['sources'][0]['origin']='sarj_adaptation';self.write('intake.json',spec)
+        tasks=self.read('tasks.json');tasks[0]['split']='unassigned';self.write('tasks.json',tasks)
+        intake.validate(self.ref)
+        self.assertEqual(self.read('tasks.json')[0]['split'],'unassigned')
+        for split in ('test','train'):
+            tasks[0]['split']=split;self.write('tasks.json',tasks)
+            with self.assertRaisesRegex(ValueError,'held-out'):
+                intake.validate(self.ref)
+
     def test_mismatched_population_missing_negative_checks_and_source_changes_rejected(self):
         spec=self.read('intake.json');original=deepcopy(spec)
         spec['variants']['ar']['negative_checks']={};self.write('intake.json',spec)

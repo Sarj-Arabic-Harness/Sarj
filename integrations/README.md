@@ -9,6 +9,7 @@ none defines a separate outer model-driving loop.
 | [expanded100/](expanded100/README.md) | Current 500-case aggregate and family views |
 | [curated/](curated/README.md) | Original source-backed checks and scoped FHIR snapshot handler |
 | [native_engine/](native_engine/README.md) | Preserved current team/government source tree |
+| [government_engine/](government_engine/README.md) | 100 government tasks, both tool languages and retained artifacts |
 | [team_engine/](team_engine/README.md) | Shared session bridge and isolated native worker |
 | [tutoring/](tutoring/README.md) | Authored controlled-learner engineering fixture |
 | [inspect_ai/](inspect_ai/README.md) | Inspect solver/scorer integration |

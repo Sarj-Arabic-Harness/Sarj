@@ -2,6 +2,8 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [10 November: government 100 integration](government-integration/README.md) — shared runner, local-model interface, both tool languages and explicit baseline blockers.
+
 - [4 November: original 500 restored as agent workflows](education_workflows/2026-11-04/REPORT.md) — 200 source-backed education workspaces, original data preserved, real state/permission grading and actual execution.
 
 - [4 November: focused Arabic agent assessment](agents/2026-11-04/REPORT.md) — current 330-case agent selection, preserved 200 conversation diagnostics, actual hosted smoke and engineering evidence.

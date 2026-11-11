@@ -3,6 +3,9 @@
 **Start here: [the Arabic agent benchmark](docs/AGENT_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects the original **500 Arabic cases as agent workflows**, 100 per family. All 200 education identities are active workflows. Original conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 
+The [100-task government pack](docs/GOVERNMENT_BENCHMARK.md) is available explicitly
+through the same runner, including local models and Arabic/English tool conditions.
+
 | Active family | Actual workflow | Cases |
 |---|---|---:|
 | ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 100 |

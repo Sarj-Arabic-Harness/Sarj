@@ -78,14 +78,15 @@ def snapshot(root, source_ref=COMMIT):
 
 
 class Worker:
-    def __init__(self, root, *, request_timeout=30, source_ref=COMMIT):
+    def __init__(self, root, *, request_timeout=30, source_ref=COMMIT,
+                 worker_script=None, worker_arguments=(), artifact_subdirectory="native-artifacts"):
         self.request_timeout = request_timeout
         self.temp = tempfile.TemporaryDirectory(prefix="sarj-team-worker-")
         source, _ = snapshot(root, source_ref)
-        artifacts = Path(root).resolve() / "runs/native-artifacts"
+        artifacts = Path(root).resolve() / "runs" / artifact_subdirectory
         artifacts.mkdir(parents=True, exist_ok=True)
-        self.agent = CommandAgent([sys.executable, "-u", str(Path(__file__).with_name("worker.py")), "--root", str(source), "--artifact-root", str(artifacts)],
-                                  cwd=source, stderr_path=Path(self.temp.name) / "stderr.txt", request_timeout=30)
+        self.agent = CommandAgent([sys.executable, "-u", str(worker_script or Path(__file__).with_name("worker.py")), "--root", str(source), "--artifact-root", str(artifacts), *worker_arguments],
+                                  cwd=source, stderr_path=Path(self.temp.name) / "stderr.txt", request_timeout=request_timeout)
 
     def request(self, **value):
         # Reuse bounded line transport; its envelope is unpacked only by our worker.

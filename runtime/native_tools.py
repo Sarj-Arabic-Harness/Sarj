@@ -117,6 +117,14 @@ class NativeToolAgent(ModelAgent):
         self.seen_public = []
         self.pending_call = None
 
+    def reset_context(self):
+        """Discard all model conversation state at a trusted task handoff."""
+        self.history = []
+        self.seen_public = []
+        self.pending_call = None
+        self.current_mapping = {}
+        self.local_schemas = {}
+
     def _messages(self, view):
         public=view.get("conversation",[])
         if public[:len(self.seen_public)]!=self.seen_public:
@@ -169,6 +177,9 @@ class NativeToolAgent(ModelAgent):
         self.aliases.update(mapping)
         self.current_mapping = mapping
         messages=self._messages(view)
+        self.calls[-1]['request'] = {'interface':'inspect-native-v1',
+            'messages':[message.model_dump(mode='json',exclude_none=True) for message in messages],
+            'tools':[tool.model_dump(mode='json',exclude_none=True) for tool in tools]}
         return self.transport.generate_tools(messages, tools, timeout)
 
     def _decode(self, output, view, entry):
@@ -216,7 +227,7 @@ class NativeToolAgent(ModelAgent):
 
     def metadata(self):
         value = super().metadata()
-        value.update(adapter="inspect-native-functions-v6", controller="sarj-native-functions-v6", tool_interface=TOOL_INTERFACE_VERSION, native_tool_calling=True, business_argument_encoding="sarj-arguments-wrapper-v1",
+        value.update(adapter="inspect-native-functions-v7", controller="sarj-native-functions-v6", tool_interface=TOOL_INTERFACE_VERSION, native_tool_calling=True, business_argument_encoding="sarj-arguments-wrapper-v1",
                      final_delivery="Direct schema-valid native answer or sarj_final; no Markdown stripping, coercion or invalid-JSON repair.",
                      history_delivery="One normalized result per native tool message; original provider call IDs; subsequent user events are separate messages, with original public messages retained as metadata.",
                      wire_alias_to_canonical=dict(sorted(self.aliases.items())), correlation_ids="Host turn IDs; original provider IDs retained per inference call.")

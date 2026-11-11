@@ -13,7 +13,7 @@ from runtime.contracts import (
 )
 
 
-DRIVER_VERSION = "sarj-sequential-session-v1"
+DRIVER_VERSION = "sarj-sequential-session-v2"
 
 
 def run_session(session: TrialSession, agent):
@@ -23,7 +23,7 @@ def run_session(session: TrialSession, agent):
     or replayed here. Native sessions remain responsible for post-inference and
     pre-dispatch budget checks, including committed-but-unobserved writes.
     """
-    calls, record = 0, None
+    calls, record, epoch = 0, None, None
     try:
         if not callable(agent):
             raise TaskDefinitionError("agent must be callable")
@@ -32,6 +32,15 @@ def run_session(session: TrialSession, agent):
                 if not session.advance():
                     break
                 view = session.public_view()
+                # A trusted backend, never model text, declares a fresh model
+                # conversation. Budgets and audit accounting span the reset.
+                current = getattr(session, "model_context_epoch", lambda: 1)()
+                if epoch is not None and current != epoch:
+                    reset = getattr(agent, "reset_context", None)
+                    if not callable(reset):
+                        raise TaskDefinitionError("Agent adapter cannot honor a fresh-session handoff")
+                    reset()
+                epoch = current
             except Exception as exc:
                 session.stop(
                     "infrastructure_error",
@@ -61,6 +70,9 @@ def run_session(session: TrialSession, agent):
                     origin="backend",
                 )
                 break
+        retain = getattr(session, 'retain_agent_evidence', None)
+        if callable(retain):
+            retain(agent)
         record = session.record()
         metrics = record.setdefault("metrics", {})
         metrics["agent_calls"] = calls
