@@ -9,7 +9,7 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.benchmark_bundle import MANIFEST, download, install, read, save, sha, verify
+from scripts.benchmark_bundle import MANIFEST, download, download_github, install, read, save, sha, verify
 
 
 def main():
@@ -17,16 +17,20 @@ def main():
     source = parser.add_mutually_exclusive_group()
     source.add_argument('--bundle', type=Path, help='Exact bundle obtained from an authorized data custodian')
     source.add_argument('--url', help='Authorized HTTPS download URL; never recorded in receipts')
+    source.add_argument('--github-release', action='store_true', help='Download the private release using existing gh authentication')
     parser.add_argument('--verify-controls', action='store_true', help='Actually execute 500 positive + 500 negative trials')
     parser.add_argument('--output', type=Path, default=Path('runs/agent500-setup-verification'))
     args = parser.parse_args()
     manifest = read(ROOT / MANIFEST)
     if args.bundle:
         installed = install(ROOT, args.bundle, manifest)
-    elif args.url:
+    elif args.url or args.github_release:
         with tempfile.TemporaryDirectory(prefix='sarj-bundle-download-') as directory:
             path = Path(directory) / manifest['archive']['filename']
-            download(args.url, path, manifest)
+            if args.github_release:
+                download_github(path, manifest)
+            else:
+                download(args.url, path, manifest)
             installed = install(ROOT, path, manifest)
     else:
         installed = verify(ROOT, manifest)

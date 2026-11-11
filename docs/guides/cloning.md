@@ -10,17 +10,17 @@ historical run logs or requiring new translation/model calls.
 
 ## Runtime setup
 
-Obtain `sarj-agent500-ar-data-v1.tar.gz` from a data custodian authorized to share
-the clinical source material with you. The bundle is not publicly hosted by this
-PR: the upstream authors' [documented Docker distribution](https://github.com/stanfordmlgroup/MedAgentBench#quick-start)
-is a source acquisition route, not an established blanket redistribution grant.
-Do not infer external EHR rights from the repository's code license.
+The exact `sarj-agent500-ar-data-v1.tar.gz` is distributed through the private
+repository's `sarj-agent500-data-v1` release. Existing authorized collaborators
+can download it with `gh` authentication; no data token or API key is written
+into the project. The installer checks that the repository is still private.
+Install `uv` and the GitHub CLI (`gh`) and authenticate your own authorized account.
 
 After cloning the PR branch (or `main` after merging), run from the repository root:
 
 ```sh
 uv run --locked python scripts/setup_agent500.py \
-  --bundle /path/to/sarj-agent500-ar-data-v1.tar.gz \
+  --github-release \
   --verify-controls --output runs/my-agent500-setup
 ```
 
@@ -39,14 +39,22 @@ initial states, and the frozen source observation/patient caches and manifests.
 The 200 education states, tools, policies and evaluators come from Git.
 
 For import/validation without running the controls, omit `--verify-controls`.
-To recheck an installed copy, omit `--bundle`. Identical imports are idempotent;
+To recheck an installed copy, omit `--github-release`. Identical imports are idempotent;
 different existing data is rejected and preserved. Paths outside the allow-list,
 symlinks, duplicate/missing members and corrupt files are rejected before install.
 No historical receipt is reconstructed or silently re-certified.
 
-An authorized HTTPS hosting location can be supplied with `--url` instead of
-`--bundle`. URLs and responses are omitted from receipts/errors. This is a
-supported download input, not a claim that a hosted clinical bundle exists.
+Offline copies obtained from an authorized data custodian can use
+`--bundle /path/to/sarj-agent500-ar-data-v1.tar.gz` instead of `--github-release`.
+An authorized HTTPS hosting location can alternatively use `--url`. URLs and
+responses are omitted from receipts/errors; no alternate HTTPS host is claimed.
+
+The owner requested this internal team delivery. The release is private and does
+not establish a public EHR redistribution license. The upstream authors'
+[Docker distribution](https://github.com/stanfordmlgroup/MedAgentBench#quick-start)
+remains the source acquisition route. Repository code terms and external patient
+data terms remain distinct. Preserve restricted access when moving data elsewhere;
+this setup does not alter the source's terms or pending clinical validity reviews.
 
 After setup:
 

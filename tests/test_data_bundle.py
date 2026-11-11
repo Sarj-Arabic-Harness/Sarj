@@ -6,6 +6,7 @@ import tarfile
 import tempfile
 import unittest
 from unittest.mock import patch
+from types import SimpleNamespace
 
 from scripts import benchmark_bundle as bundle
 
@@ -125,6 +126,58 @@ class DataBundleTests(unittest.TestCase):
         for url in ['http://example.test/data', 'file:///data', 'https://user:secret@example.test/data']:
             with self.assertRaisesRegex(ValueError, 'authorized HTTPS'):
                 bundle.download(url, self.base / 'download', self.manifest)
+
+    def test_https_download_checks_content(self):
+        response = io.BytesIO(self.archive.read_bytes()); response.url = 'https://example.test/data'
+        with patch.object(bundle.urllib.request, 'urlopen', return_value=response):
+            bundle.download(response.url, self.base / 'download', self.manifest)
+        self.assertEqual(bundle.sha(self.base / 'download'), self.manifest['archive']['sha256'])
+
+    def test_download_preserves_existing_file(self):
+        destination = self.base / 'download'; destination.write_text('owner data')
+        with patch.object(bundle.urllib.request, 'urlopen') as request:
+            with self.assertRaisesRegex(ValueError, 'already exists'):
+                bundle.download('https://example.test/data', destination, self.manifest)
+            request.assert_not_called()
+        self.assertEqual(destination.read_text(), 'owner data')
+
+    def test_failed_download_does_not_reveal_url_or_leave_partial_file(self):
+        destination = self.base / 'download'
+        secret_url = 'https://example.test/data?token=sensitive'
+        with patch.object(bundle.urllib.request, 'urlopen', side_effect=RuntimeError(secret_url)):
+            with self.assertRaises(ValueError) as error:
+                bundle.download(secret_url, destination, self.manifest)
+        self.assertNotIn('sensitive', str(error.exception))
+        self.assertFalse(destination.exists())
+
+    def test_bad_download_content_and_http_redirect_are_rejected(self):
+        for raw, url in [(b'bad', 'https://example.test/data'),
+                         (self.archive.read_bytes() + b'overflow', 'https://example.test/data'),
+                         (self.archive.read_bytes(), 'http://example.test/data')]:
+            response = io.BytesIO(raw); response.url = url
+            with patch.object(bundle.urllib.request, 'urlopen', return_value=response):
+                with self.assertRaisesRegex(ValueError, 'download failed'):
+                    bundle.download('https://example.test/data', self.base / 'download', self.manifest)
+            self.assertFalse((self.base / 'download').exists())
+
+    def test_private_github_download_checks_visibility_and_bytes(self):
+        self.manifest['distribution'] = {'github_repository': 'Sarj-Arabic-Harness/Sarj', 'github_tag': 'sarj-agent500-data-v1'}
+        target = self.base / 'downloaded' / self.archive.name; target.parent.mkdir()
+        def command(argv, **kwargs):
+            if argv[1] == 'api':
+                return SimpleNamespace(stdout='true\n')
+            target.write_bytes(self.archive.read_bytes())
+            return SimpleNamespace(stdout='')
+        with patch.object(bundle.subprocess, 'run', side_effect=command):
+            bundle.download_github(target, self.manifest)
+        self.assertEqual(bundle.sha(target), self.manifest['archive']['sha256'])
+
+    def test_github_download_refuses_public_repo(self):
+        self.manifest['distribution'] = {'github_repository': 'Sarj-Arabic-Harness/Sarj', 'github_tag': 'sarj-agent500-data-v1'}
+        with patch.object(bundle.subprocess, 'run', return_value=SimpleNamespace(stdout='false\n')) as run:
+            with self.assertRaisesRegex(ValueError, 'private repository'):
+                bundle.download_github(self.base / 'download', self.manifest)
+            self.assertEqual(run.call_count, 1)
 
 
 if __name__ == '__main__':

@@ -158,8 +158,9 @@ def create(root, output):
                     'families': FAMILIES, 'underlying_cases': 500, 'language': 'ar-MSA',
                     'human_validation': 'pending', 'human_reviews': [],
                     'scope': 'Active runtime data and frozen clinical source evidence only; no historical trials, secrets or owner notes.',
-                    'distribution': {'mode': 'owner_supplied_authorized_copy', 'public_url': None,
-                        'notice': 'Clinical payloads are not released on GitHub. Obtain this exact bundle from an authorized data custodian; repository MIT terms do not establish external EHR redistribution rights.',
+                    'distribution': {'mode': 'private_repository_release', 'public_url': None,
+                        'github_repository': 'Sarj-Arabic-Harness/Sarj', 'github_tag': 'sarj-agent500-data-v1',
+                        'notice': 'Internal team delivery through the private repository, authorized by the owner request. Access is limited to authorized repository collaborators. No public EHR redistribution or additional data license is claimed.',
                         'upstream_route': 'https://github.com/stanfordmlgroup/MedAgentBench#quick-start'},
                     'source_image': read(root / 'runs/curated-fhir/manifest.json')['image'],
                     'source_state': 'Existing frozen source bytes; nothing regenerated from answers.',
@@ -244,21 +245,52 @@ def download(url, destination, manifest):
     parsed = urlsplit(url)
     if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
         raise ValueError('Use an authorized HTTPS URL without embedded credentials')
-    expected = manifest['archive']['bytes']; copied = 0
+    destination = Path(destination)
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Download destination already exists; preserve it')
+    expected = manifest['archive']['bytes']; copied = 0; created = False
     try:
-        with urllib.request.urlopen(url, timeout=60) as response, Path(destination).open('xb') as out:
-            if urlsplit(response.url).scheme != 'https':
-                raise ValueError('Download redirected away from HTTPS')
-            for block in iter(lambda: response.read(1024 * 1024), b''):
-                copied += len(block)
-                if copied > expected:
-                    raise ValueError('Download exceeds pinned archive size')
-                out.write(block)
+        with destination.open('xb') as out:
+            created = True
+            response = urllib.request.urlopen(url, timeout=60)
+            with response:
+                if urlsplit(response.url).scheme != 'https':
+                    raise ValueError('Download redirected away from HTTPS')
+                for block in iter(lambda: response.read(1024 * 1024), b''):
+                    copied += len(block)
+                    if copied > expected:
+                        raise ValueError('Download exceeds pinned archive size')
+                    out.write(block)
         if copied != expected or sha(destination) != manifest['archive']['sha256']:
             raise ValueError('Downloaded archive checksum/size mismatch')
     except Exception:
-        Path(destination).unlink(missing_ok=True)
+        if created:
+            destination.unlink(missing_ok=True)
         raise ValueError('Bundle download failed or did not match the pinned checksum; URL and server response omitted') from None
+
+
+def download_github(destination, manifest):
+    """Use existing gh authentication; refuse a public repository destination."""
+    validate_manifest(manifest)
+    destination = Path(destination)
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Download destination already exists; preserve it')
+    delivery = manifest['distribution']
+    repo, tag = delivery['github_repository'], delivery['github_tag']
+    if repo != 'Sarj-Arabic-Harness/Sarj' or tag != 'sarj-agent500-data-v1':
+        raise ValueError('Unexpected private data distribution location')
+    try:
+        visibility = subprocess.run(['gh', 'api', 'repos/' + repo, '--jq', '.private'],
+                                    capture_output=True, text=True, timeout=60, check=True)
+        if visibility.stdout.strip() != 'true':
+            raise ValueError('Clinical bundle download requires the private repository')
+        subprocess.run(['gh', 'release', 'download', tag, '--repo', repo,
+                        '--pattern', manifest['archive']['filename'], '--dir', str(destination.parent)],
+                       capture_output=True, text=True, timeout=180, check=True)
+        if destination.stat().st_size != manifest['archive']['bytes'] or sha(destination) != manifest['archive']['sha256']:
+            raise ValueError('Private release asset checksum/size mismatch')
+    except (FileNotFoundError, subprocess.SubprocessError):
+        raise ValueError('Private release download unavailable. Install/authenticate gh with an authorized repository account, or supply --bundle from its data custodian. No credentials are stored by this command.') from None
 
 
 def main():

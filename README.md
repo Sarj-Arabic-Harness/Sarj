@@ -17,8 +17,8 @@ Tools, process, state and permissions are verified. Semantic correctness and hum
 
 ```sh
 uv sync --locked
-# Use the exact data bundle obtained from an authorized data custodian:
-uv run --locked python scripts/setup_agent500.py --bundle /path/to/sarj-agent500-ar-data-v1.tar.gz
+# Requires gh authenticated with access to this private repository:
+uv run --locked python scripts/setup_agent500.py --github-release
 uv run python scripts/sarj.py tasks
 uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
 uv run python scripts/sarj.py run --control negative --output runs/my-negative-ar
