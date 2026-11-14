@@ -37,6 +37,7 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 
 ## Inspect and verify
 
+- [100-task pilot report and offline results explorer (12 November 2026)](reports/pilot-sol61-01/README.md)
 - [All 500 active samples, source text and engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
 - [The 200 original education conversation versions](runs/education-workflows-20261104/original-education/INDEX.html)
 - [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)

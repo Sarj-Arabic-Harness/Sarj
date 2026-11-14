@@ -2,6 +2,8 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [12 November: 100-task pilot report and results explorer](pilot-sol61-01/README.md) — saved model/tool evidence, 69 pending reviews, 9 recorded failures, 22 unscored simulator interruptions, and a private offline website bundle.
+
 - [10 November: government 100 integration](government-integration/README.md) — shared runner, local-model interface, both tool languages and explicit baseline blockers.
 
 - [4 November: original 500 restored as agent workflows](education_workflows/2026-11-04/REPORT.md) — 200 source-backed education workspaces, original data preserved, real state/permission grading and actual execution.
