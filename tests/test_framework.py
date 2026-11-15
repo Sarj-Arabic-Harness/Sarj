@@ -93,11 +93,27 @@ class FrameworkTests(unittest.TestCase):
     def test_cli_discovers_selected_plugin_packs_without_model_credentials(self):
         from scripts.sarj import main
         out = StringIO()
-        with redirect_stdout(out):
-            self.assertEqual(main(["tasks", "--config", "configs/archive/team-reviewed/run.team.json", "--pack", "team-reviewed"]), 0)
+        # Discovery must work in a portable export, without historical Git
+        # objects or configured model providers. Exercise the real plugin.
+        config = {
+            "schema_version": "sarj-run-v1",
+            "packs": ["sarj-pilot-native-ar"],
+            "plugins": ["integrations.pilot_native.pack:register"],
+            "agent": {"type": "inspect", "model": "$SARJ_DISCOVERY_AGENT_UNSET"},
+            "user_simulator": {"mode": "hybrid", "model": "$SARJ_DISCOVERY_USER_UNSET"},
+            "trials_per_task": 1, "infrastructure_retries": 0,
+        }
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / "discovery.json"
+            path.write_text(json.dumps(config), encoding="utf-8")
+            with patch.dict("os.environ", {}, clear=True), redirect_stdout(out), \
+                    patch("integrations.team_engine.bridge.snapshot", side_effect=AssertionError("Discovery must not use Git history")), \
+                    patch("runtime.experiments.InspectTransport", side_effect=AssertionError("Discovery must not initialize a model")):
+                self.assertEqual(main(["tasks", "--config", str(path), "--pack", "sarj-pilot-native-ar"]), 0)
         rows = json.loads(out.getvalue())
         self.assertEqual(len(rows), 10)
-        self.assertEqual({r["pack"] for r in rows}, {"team-reviewed"})
+        self.assertEqual(len({r["task_id"] for r in rows}), 10)
+        self.assertEqual({r["pack"] for r in rows}, {"sarj-pilot-native-ar"})
         with patch.dict("os.environ", {}, clear=True), redirect_stdout(StringIO()):
             self.assertEqual(main(["packs", "--config", "configs/archive/framework/run.model.json"]), 0)
 

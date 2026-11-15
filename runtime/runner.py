@@ -451,11 +451,18 @@ class LocalTrial:
             "elapsed_seconds": self.elapsed(),
             **event,
         }
+        if getattr(self.custom_user, 'mode', None) == 'conversational':
+            event['real_elapsed_seconds'] = time.monotonic() - self.started
+            event['elapsed_clock'] = 'sarj-agent-wall-excluding-conversational-user-v1'
         self.trace.append(event)
         return event
 
     def elapsed(self):
-        return time.monotonic() - self.started
+        elapsed = time.monotonic() - self.started
+        if getattr(self.custom_user, 'mode', None) == 'conversational':
+            elapsed -= self.custom_user.wall_seconds
+            return max(0.0, elapsed)
+        return elapsed
 
     def advance(self):
         if self.termination is None and (
@@ -832,7 +839,9 @@ class LocalTrial:
                         "infrastructure_error",
                         "Simulator cleanup failed",
                     )
-        wall_seconds = self.elapsed()
+        budget_wall_seconds = self.elapsed()
+        conversational = getattr(self.custom_user, 'mode', None) == 'conversational'
+        wall_seconds = time.monotonic() - self.started if conversational else budget_wall_seconds
         record = {
             "run_id": str(uuid.uuid4()),
             "task_id": self.task["task_id"],
@@ -869,6 +878,13 @@ class LocalTrial:
         }
         if simulator_metadata is not None:
             record["user_simulator"] = simulator_metadata
+        if conversational:
+            record['metrics'].update(
+                budget_wall_seconds=budget_wall_seconds,
+                simulator_wall_seconds=self.custom_user.wall_seconds,
+                budget_clock_policy='sarj-agent-wall-excluding-conversational-user-v1',
+            )
+            record['budget_clock_policy'] = 'sarj-agent-wall-excluding-conversational-user-v1'
         self._record = record
         self._closed = True
         return record

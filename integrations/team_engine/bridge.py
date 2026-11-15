@@ -331,7 +331,7 @@ class TeamPack(EvaluationPack):
                                        "total": axes["quality"]["total"] if axes["quality"] else None},
                            "efficiency": axes["efficiency"], "robustness": axes["robustness"]}}
         for key in ("utility", "safety"):
-            value = axes[key]["passed"]
+            value = axes[key]["passed"] if isinstance(axes.get(key), dict) else None
             result["axes"][key] = {"status": "scored" if type(value) is bool else "pending_review", "value": value}
         # Keep the original evaluator result, while applying the common strict rule:
         # a known required failure cannot become unknown merely because prose review is pending.

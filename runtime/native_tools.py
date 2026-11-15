@@ -109,8 +109,11 @@ def functions(view, language="en"):
 
 
 class NativeToolAgent(ModelAgent):
-    def __init__(self, transport, *, request_timeout=60, controller_language="en"):
+    def __init__(self, transport, *, request_timeout=60, controller_language="en", user_reply_delivery="tool_result"):
         super().__init__(transport, request_timeout=request_timeout, controller_language=controller_language)
+        if user_reply_delivery not in {"tool_result", "user_message"}:
+            raise ValueError("Unsupported user reply delivery")
+        self.user_reply_delivery = user_reply_delivery
         self.system_prompt = PROMPTS[controller_language]
         self.aliases = {}
         self.history = []
@@ -146,6 +149,18 @@ class NativeToolAgent(ModelAgent):
                 content = added[index]["content"]
                 delivered = added[:index + 1]
                 trailing = added[index + 1:]
+            elif action["type"] == "ask_user" and self.user_reply_delivery == "user_message":
+                question = added[0]
+                if (question.get("role") != "assistant" or question.get("content") != action["question"]
+                        or set(question) - {"role", "content", "proposal"}
+                        or ("proposal" in question and question["proposal"] != action.get("proposal"))
+                        or not any(item.get("role") == "user" for item in added[1:])):
+                    raise AgentProtocolError("A user question requires its actual delivered reply")
+                # Complete the native function protocol before delivering the
+                # simulator's genuine utterance as a top-level user message.
+                # The question is already present in the function arguments.
+                content = {"status": "delivered", "user_response_follows": True}
+                delivered, trailing = added[:1], added[1:]
             else:
                 content, delivered, trailing = {"conversation": added}, added, []
             self.history.append(ChatMessageTool(content=json.dumps(content,ensure_ascii=False,allow_nan=False),tool_call_id=call_id,function=function,
@@ -177,9 +192,7 @@ class NativeToolAgent(ModelAgent):
         self.aliases.update(mapping)
         self.current_mapping = mapping
         messages=self._messages(view)
-        self.calls[-1]['request'] = {'interface':'inspect-native-v1',
-            'messages':[message.model_dump(mode='json',exclude_none=True) for message in messages],
-            'tools':[tool.model_dump(mode='json',exclude_none=True) for tool in tools]}
+        self._capture_request(messages, tools, interface="inspect-native-v1")
         return self.transport.generate_tools(messages, tools, timeout)
 
     def _decode(self, output, view, entry):
@@ -231,4 +244,8 @@ class NativeToolAgent(ModelAgent):
                      final_delivery="Direct schema-valid native answer or sarj_final; no Markdown stripping, coercion or invalid-JSON repair.",
                      history_delivery="One normalized result per native tool message; original provider call IDs; subsequent user events are separate messages, with original public messages retained as metadata.",
                      wire_alias_to_canonical=dict(sorted(self.aliases.items())), correlation_ids="Host turn IDs; original provider IDs retained per inference call.")
+        value["user_reply_delivery"] = self.user_reply_delivery
+        if self.user_reply_delivery == "user_message":
+            value.update(adapter="inspect-native-functions-v8", controller="sarj-native-functions-v6",
+                         history_delivery="Business results remain tool messages. sarj_ask_user receives a protocol acknowledgment followed by the actual user reply as a separate user message; public message metadata is retained once.")
         return value

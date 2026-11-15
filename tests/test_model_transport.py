@@ -75,6 +75,11 @@ class LocalProviderTests(unittest.TestCase):
         self.assertEqual(len(self.requests), 1)
         self.assertTrue(self.requests[0][0].endswith("chat/completions"))
         self.assertNotIn("SECRET-GOLD-NOT-PUBLIC", json.dumps(self.requests))
+        evidence = record["agent"]["inference_calls"][0]
+        self.assertEqual(evidence["provider_receipt"]["capture_level"], "inspect_provider_call")
+        self.assertEqual(evidence["provider_receipt"]["request"]["messages"], self.requests[0][1]["messages"])
+        self.assertEqual(evidence["provider_receipt"]["request"]["max_tokens"], self.requests[0][1]["max_tokens"])
+        self.assertNotIn("local-test-key", json.dumps(evidence))
 
     def test_hosted_anthropic_adapter_against_local_http_fixture(self):
         record = self.run_provider("anthropic")

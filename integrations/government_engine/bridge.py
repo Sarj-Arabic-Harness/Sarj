@@ -3,10 +3,47 @@ from copy import deepcopy
 import hashlib
 import json
 from pathlib import Path
+import sys
+import tempfile
 
 from integrations.team_engine.bridge import TeamPack, TeamSession, Worker, public_projection
 from runtime.replay import ReplayAgent
-from runtime.adapters import ModelAgent
+from runtime.adapters import ModelAgent, CommandAgent
+
+
+def verified_source(root, manifest):
+    """Verify the retained import directly; execution never requires Git objects."""
+    root = Path(root).resolve(strict=True)
+    prefix = root / manifest['source_prefix']
+    if prefix.is_symlink() or not prefix.resolve(strict=True).is_relative_to(root):
+        raise ValueError('Unsafe government source directory')
+    actual = {p.relative_to(prefix).as_posix() for p in prefix.rglob('*')
+              if p.is_file() and '__pycache__' not in p.parts and p.suffix not in {'.pyc','.pyo'}}
+    if actual != set(manifest['files']):
+        raise ValueError('Government imported source file set changed')
+    for name, info in manifest['files'].items():
+        path = prefix/name
+        if (path.is_symlink() or not path.resolve().is_relative_to(prefix.resolve())
+                or hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']):
+            raise ValueError('Government imported source differs: '+name)
+    return prefix
+
+
+class PortableGovernmentWorker(Worker):
+    """Use the current government backend with hash-verified local source."""
+    def __init__(self, root, source_root, source_manifest, *, language, request_timeout=180):
+        self.request_timeout = request_timeout
+        source = verified_source(source_root, source_manifest)
+        self.temp = tempfile.TemporaryDirectory(prefix='sarj-government-worker-')
+        artifacts = Path(root).resolve()/'runs/government-artifacts'
+        artifacts.mkdir(parents=True, exist_ok=True)
+        try:
+            self.agent = CommandAgent([sys.executable, '-u', str(Path(__file__).with_name('worker.py')),
+                '--root', str(source), '--artifact-root', str(artifacts), '--tool-language', language],
+                cwd=source, stderr_path=Path(self.temp.name)/'stderr.txt', request_timeout=request_timeout)
+        except Exception:
+            self.temp.cleanup()
+            raise
 
 
 class GovernmentSession(TeamSession):
@@ -54,9 +91,10 @@ class GovernmentPack(TeamPack):
     expected_task_count = 100
     supported_user_modes = frozenset({'scripted'})
 
-    def __init__(self, root, manifest, source, language):
+    def __init__(self, root, manifest, source, language, *, source_root=None):
         super().__init__(root, manifest)
         self.source, self.language = source, language
+        self.source_root = Path(source_root or root).resolve()
         self.native_ref = source['git_tree']
 
     def configure_user(self, settings):
@@ -66,32 +104,28 @@ class GovernmentPack(TeamPack):
 
     def worker(self, **options):
         options['request_timeout'] = max(180, options.get('request_timeout', 180))
-        return Worker(self.root, source_ref=self.native_ref,
-            worker_script=Path(__file__).with_name('worker.py'),
-            worker_arguments=('--tool-language',self.language),
-            artifact_subdirectory='government-artifacts', **options)
+        return PortableGovernmentWorker(self.root, self.source_root, self.source,
+            language=self.language, **options)
 
     def validate(self):
         result = super().validate()
-        prefix = self.root/self.source['source_prefix']
-        actual = {p.relative_to(prefix).as_posix() for p in prefix.rglob('*')
-                  if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
-        if actual != set(self.source['files']):
-            raise ValueError('Government imported source file set changed')
-        for name, info in self.source['files'].items():
-            path = prefix/name
-            if path.is_symlink() or hashlib.sha256(path.read_bytes()).hexdigest() != info['sha256']:
-                raise ValueError('Government imported source differs: '+name)
+        verified_source(self.source_root, self.source)
         with self.worker() as worker:
-            result.update(worker.request(op='validate'))
+            native = worker.request(op='validate')
+        # A subset wrapper validates against the complete trusted source, but
+        # its reported task count remains the selected execution population.
+        result.update(source_tasks=native.pop('tasks'), **native)
         return result
 
     def provenance(self):
-        result = super().provenance()
-        result.pop('git_commit')
-        return {**result, 'upstream_commit':self.source['upstream_commit'],
+        verified_source(self.source_root, self.source)
+        prefix = self.source['source_prefix']
+        files = {prefix+'/'+name: info['sha256'] for name,info in self.source['files'].items()}
+        return {'pack_id':self.id, 'upstream_commit':self.source['upstream_commit'],
                 'git_tree':self.native_ref, 'tool_language':self.language,
-                'source_manifest_sha256':hashlib.sha256((self.root/'integrations/government_engine/manifest.json').read_bytes()).hexdigest()}
+                'files':files, 'manifest':deepcopy(self.manifest),
+                'engine':'original isolated government engine; hash-verified retained source',
+                'source_manifest_sha256':hashlib.sha256((self.source_root/'integrations/government_engine/manifest.json').read_bytes()).hexdigest()}
 
     def open_session(self, task):
         return GovernmentSession(self, task)

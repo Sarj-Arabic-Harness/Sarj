@@ -1,5 +1,16 @@
 # Sarj
 
+**Conversational follow-up (52 tasks):** use [the setup guide](docs/CONVERSATIONAL_PILOT52.md)
+and [Colab notebook](notebooks/pilot52.ipynb). This separate experiment retains
+all 22 earlier simulator interruptions: 12 Islamic tasks and 10 in each other
+domain. Offline validation precedes a required five-task live smoke test.
+
+**Local 100-task pilot:** see [portable setup and runner](docs/PORTABLE_PILOT.md)
+for the selected 20 Arabic tasks per domain, software checks, external model
+servers, saved inputs/outputs, local OpenTelemetry traces, and continuation after
+interruption. This pilot
+is local work in progress; source-data prerequisites are checked explicitly.
+
 **Start here: [the Arabic agent benchmark](docs/AGENT_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects the original **500 Arabic cases as agent workflows**, 100 per family. All 200 education identities are active workflows. Original conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 

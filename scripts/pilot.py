@@ -96,7 +96,7 @@ def evaluate_record(task, record):
         }
 
 
-def main(argv=None, *, corpus="pilot"):
+def legacy_main(argv=None, *, corpus="pilot"):
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     listing = sub.add_parser("list")
@@ -185,6 +185,206 @@ def main(argv=None, *, corpus="pilot"):
     write_json(output / "summary.json", summary)
     print(json.dumps({"output": str(output.resolve()), **summary}, indent=2))
     return 0
+
+
+PILOT_PLUGINS = {
+    "sarj-pilot-native-ar": "integrations.pilot_native.pack:register",
+    "sarj-pilot-curation-ar": "integrations.pilot_curation.pack:register",
+    "sarj-pilot-government-ar": "integrations.pilot_government.bridge:register",
+    "sarj-pilot-agent40-ar": "integrations.pilot_data.pack:register",
+}
+PILOT_DOMAINS = {"education", "healthcare", "islamic", "commercial", "government"}
+
+
+def pilot_catalog(root=ROOT):
+    """List selected identities without loading missing clinical/private state."""
+    from collections import Counter
+    selection = load_json(Path(root) / "configs/pilot100/selection.json")
+    rows = selection["tasks"]
+    counts = Counter(row["domain"] for row in rows)
+    if (len(rows) != 100 or len({row["task_id"] for row in rows}) != 100
+            or counts != Counter({domain: 20 for domain in PILOT_DOMAINS})):
+        raise ValueError("Pilot selection must preserve 100 unique tasks, 20 per domain")
+    return rows
+
+
+def pilot_pack_id(row):
+    if row["domain"] in {"education", "healthcare"}:
+        return "sarj-pilot-agent40-ar"
+    if row["domain"] == "government":
+        return "sarj-pilot-government-ar"
+    if row["source_path"].startswith("curation/"):
+        return "sarj-pilot-curation-ar"
+    return "sarj-pilot-native-ar"
+
+
+def pilot_config(path, *, root=ROOT, available=False, task_ids=None, domains=None,
+                 engineering=False):
+    """Select explicitly; an absent source pack never silently shrinks a run."""
+    config = load_json(path)
+    rows = pilot_catalog(root)
+    known = {row["task_id"] for row in rows}
+    if task_ids and set(task_ids) - known:
+        raise ValueError("Requested task ID is outside the frozen 100-task pilot")
+    if available:
+        rows = [row for row in rows if row["domain"] not in {"education", "healthcare"}]
+    if domains:
+        rows = [row for row in rows if row["domain"] in domains]
+    if task_ids:
+        rows = [row for row in rows if row["task_id"] in task_ids]
+    if not rows or (task_ids and set(task_ids) != {row["task_id"] for row in rows}):
+        raise ValueError("Requested task filters conflict with the explicit run scope")
+    if set(config.get("packs", [])) != set(PILOT_PLUGINS):
+        raise ValueError("Portable config must declare the four frozen pilot packs before filtering")
+    if set(config.get("plugins", [])) != set(PILOT_PLUGINS.values()):
+        raise ValueError("Portable config must declare the matching trusted pilot plugins")
+    if config.get("infrastructure_retries") != 0:
+        raise ValueError("Portable pilot keeps infrastructure_retries=0; retain failed attempts without automatic replay")
+    if engineering:
+        if config.get("execution_purpose") != "engineering_control" or config["agent"]["type"] != "reference":
+            raise ValueError("Control requires an authored engineering reference config")
+        if config.get("user_simulator", {}).get("mode") != "scripted":
+            raise ValueError("Engineering controls use scripted users and make no model calls")
+    else:
+        if config.get("execution_purpose") != "model_evaluation" or config["agent"]["type"] != "inspect":
+            raise ValueError("Model runs require an explicit model-evaluation config")
+        user = config.get("user_simulator", {})
+        if user.get("mode") != "hybrid" or not user.get("model"):
+            raise ValueError("Model runs need an explicit hybrid user-interpreter model")
+    packs = [key for key in PILOT_PLUGINS if key in {pilot_pack_id(row) for row in rows}]
+    config.update(packs=packs, plugins=[PILOT_PLUGINS[key] for key in packs],
+                  task_ids=[row["task_id"] for row in rows])
+    return config, rows
+
+
+def pilot_doctor(root=ROOT):
+    """Offline readiness only: no provider object or model request is created."""
+    import importlib.metadata
+    from integrations.pilot_data import inspect_data
+    from runtime.experiments import resolve_config, registry_for, select_tasks
+    rows = pilot_catalog(root)
+    dependencies, issues = {}, []
+    for name in ("inspect-ai", "jsonschema", "openai", "openpyxl", "lxml", "PyMuPDF", "playwright",
+                 "opentelemetry-sdk", "opentelemetry-exporter-otlp-proto-http"):
+        try:
+            dependencies[name] = importlib.metadata.version(name)
+        except importlib.metadata.PackageNotFoundError:
+            dependencies[name] = None
+            issues.append("Missing installed dependency: " + name)
+    try:
+        data = inspect_data(root)
+    except (ValueError, OSError, KeyError) as exc:
+        data = {"status": "data_error", "error": str(exc)}
+    try:
+        from integrations.pilot_government.bridge import dependency_status
+        browser = dependency_status(browser=True)
+    except (ValueError, OSError, ImportError) as exc:
+        browser = {"status": "missing", "error": str(exc)}
+        issues.append(str(exc))
+    checked = []
+    config, _ = pilot_config(Path(root) / "configs/pilot100/reference.json", root=root,
+                             available=True, engineering=True)
+    # Validate each source adapter separately so one blocker cannot conceal another.
+    for pack_id in config["packs"]:
+        single = deepcopy(config)
+        single.update(packs=[pack_id], plugins=[PILOT_PLUGINS[pack_id]],
+                      task_ids=[row["task_id"] for row in rows if pilot_pack_id(row) == pack_id])
+        try:
+            registry = registry_for(resolve_config(single, root), root)
+            selected = select_tasks(single, registry)
+            validation = registry.get(pack_id).validate()
+            checked.append({"pack_id": pack_id, "status": "ready", "tasks": len(selected), "validation": validation})
+        except Exception as exc:
+            checked.append({"pack_id": pack_id, "status": "blocked", "error_type": type(exc).__name__, "error": str(exc)})
+            issues.append("Pack not ready: " + pack_id)
+    if data.get("status") != "ready":
+        issues.append("Selected education/healthcare source data is not ready")
+    elif not (Path(root) / "runs/pilot100-data/manifest.json").is_file():
+        issues.append("Source data is verified but subset is not prepared; run prepare_pilot_data.py --prepare")
+    else:
+        try:
+            from runtime.packs import PackRegistry
+            from integrations.pilot_data.pack import register
+            registry = PackRegistry(); register(registry, root)
+            subset = registry.get("sarj-pilot-agent40-ar")
+            expected = {r["task_id"] for r in rows if pilot_pack_id(r) == subset.id}
+            actual = {t["task_id"] for t in subset.tasks()}
+            if actual != expected:
+                raise ValueError("Prepared subset does not match the selected pilot task IDs")
+            checked.append({"pack_id": subset.id, "status": "ready", "tasks": len(actual),
+                            "validation": subset.validate()})
+        except Exception as exc:
+            issues.append("Prepared education/healthcare pack failed validation: " + str(exc))
+    return {"status": "ready" if not issues else "blocked", "selected_tasks": len(rows),
+            "dependencies": dependencies, "browser": browser, "packs": checked,
+            "source_data": data, "issues": issues, "model_requests_made": 0,
+            "notice": "Readiness checks do not establish task success or human content approval."}
+
+
+def portable_main(argv=None):
+    from runtime.experiments import resolve_config, registry_for, run_experiment
+    parser = argparse.ArgumentParser(description="Portable 100-task pilot using the shared Sarj lifecycle")
+    sub = parser.add_subparsers(dest="command", required=True)
+    listing = sub.add_parser("list", help="Show frozen pilot IDs without loading private state")
+    listing.add_argument("--json", action="store_true")
+    sub.add_parser("doctor", help="Offline dependencies, source hashes, and pack readiness")
+    for name in ("control", "run"):
+        command = sub.add_parser(name)
+        command.add_argument("--config", type=Path, default=ROOT / "configs/pilot100/reference.json" if name == "control" else None,
+                             required=name == "run")
+        command.add_argument("--output", type=Path, required=True)
+        command.add_argument("--resume", action="store_true", help="Continue untouched tasks; never replay retained attempts")
+        command.add_argument("--task", action="append")
+        command.add_argument("--domain", choices=sorted(PILOT_DOMAINS), action="append")
+        if name == "control":
+            command.add_argument("--available", action="store_true", help="Explicitly run the 60 Islamic/commercial/government controls only")
+    args = parser.parse_args(argv)
+    if args.command == "list":
+        rows = pilot_catalog()
+        data = [{"task_id": row["task_id"], "domain": row["domain"], "pack": pilot_pack_id(row),
+                 "task_type": row.get("display_type", row.get("task_type_summary")),
+                 "abilities": row.get("pilot_abilities", row.get("abilities")),
+                 "review_status": row.get("review_status")} for row in rows]
+        if args.json:
+            print(json.dumps(data, ensure_ascii=False, indent=2))
+        else:
+            print("Task ID | Domain | Task type | Ability codes")
+            for row in rows:
+                print(" | ".join(str(x) for x in (row["task_id"], row["domain"], row.get("display_type", ""), row.get("ability_codes", ""))))
+            print("100 selected tasks; 20 per domain. Listing does not imply data availability or review approval.")
+        return 0
+    if args.command == "doctor":
+        report = pilot_doctor()
+        print(json.dumps(report, ensure_ascii=False, indent=2))
+        return 0 if report["status"] == "ready" else 2
+    # Inspect's token-counting fallback needs its public vocabulary even for
+    # mock providers. Use the bundled, verified cache, not a hidden download.
+    from scripts.prepare_offline_deps import prepare_offline_deps
+    prepare_offline_deps(ROOT)
+    config, rows = pilot_config(args.config, available=getattr(args, "available", False),
+                               task_ids=args.task, domains=args.domain, engineering=args.command == "control")
+    print(json.dumps({"scope": "engineering_control" if args.command == "control" else "model_evaluation",
+                      "selected_tasks": len(rows), "task_ids": [row["task_id"] for row in rows],
+                      "resume": args.resume, "output": str(args.output.resolve())}, ensure_ascii=False, indent=2), flush=True)
+    config = resolve_config(config)
+    if (config["agent"].get("base_url")
+            and not config["agent"].get("model", "").startswith("vllm/")):
+        raise ValueError("Portable external-server runs require vllm/<served-name>, which uses VLLM_API_KEY separately")
+    registry = registry_for(config)
+    summary = run_experiment(config, args.output, registry=registry, resume=args.resume)
+    print(json.dumps({"output": str(args.output.resolve()), "trials": summary["trials"],
+                      "planned_trials": summary["planned_trials"], "pending_review": summary["pending_review"],
+                      "infrastructure_attempts": summary["infrastructure_attempts"],
+                      "notice": "Check evaluation files and review requirements; reaching final is not a pass."}, indent=2))
+    return 1 if summary["infrastructure_attempts"] or summary["unscored"] else 0
+
+
+def main(argv=None, *, corpus=None):
+    values = list(sys.argv[1:] if argv is None else argv)
+    if corpus is not None or (values and values[0] in {
+            "replay", "interactive", "grade", "review-template", "translation-export", "translation-check"}):
+        return legacy_main(values, corpus=corpus or "pilot")
+    return portable_main(values)
 
 
 if __name__ == "__main__":

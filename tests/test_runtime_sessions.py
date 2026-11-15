@@ -355,7 +355,7 @@ class LearnerContractTests(unittest.TestCase):
             outputs.append(
                 ModelOutput(
                     model="mockllm/native-tutor",
-                    choices=[ChatCompletionChoice(message=message)],
+                    choices=[ChatCompletionChoice(message=message, stop_reason="tool_calls")],
                 )
             )
         outputs.append(
