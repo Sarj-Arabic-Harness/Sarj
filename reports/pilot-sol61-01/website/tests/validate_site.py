@@ -124,7 +124,7 @@ def read_script_json(path, kind):
     allowed_suffixes = (");})();",) if shared is not None else (")", ");")
     if text[end:].strip() not in allowed_suffixes:
         raise AssertionError(f"Executable content after task JSON: {path}")
-    if payload.get("task_id", payload.get("id")) != task_id:
+    if payload.get("task_key", payload.get("task_id", payload.get("id"))) != task_id:
         raise AssertionError(f"Task ID differs from registration: {path}")
     return payload
 

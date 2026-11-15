@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="An offline explorer for Sarj benchmark traces, model responses, tool results and evaluations.">
-  <title>Sarj · Results explorer</title>
+  <meta name="description" content="Compare 100 reviewed Sarj tasks for Sol and Luna, with local benchmark traces, model responses, tool results and evaluations.">
+  <title>Sarj · Sol and Luna results</title>
   <link rel="stylesheet" href="styles.css">
   <script src="data/manifest.js" defer></script>
   <script src="app.js" defer></script>
@@ -16,17 +16,25 @@
     <div class="header-actions"><span class="offline-badge"><span aria-hidden="true"></span> Local · offline</span><button id="help-button" class="button quiet" type="button">How to use</button></div>
   </header>
   <main>
+    <section class="comparison" aria-labelledby="comparison-heading">
+      <div class="comparison-heading"><div><div class="eyebrow">LATEST REVIEWED RESULTS</div><h2 id="comparison-heading">Sol vs Luna</h2></div><span class="offline-badge">100 tasks per model · 5 domains</span></div>
+      <p id="scoring-policy" class="comparison-note">All 100 tasks count toward each score. Unresolved attempts count as failures under the requested scoring policy; their recorded causes remain visible.</p>
+      <div id="model-scorecards" class="model-scorecards"></div>
+      <details class="domain-comparison"><summary>Compare results by domain</summary><div id="domain-comparison" class="comparison-table-wrap"></div></details>
+      <p class="comparison-footnote">Strict requires every required check. Adjusted functional scores accept documented equivalent evidence. AI-reviewed results combine saved runs from different runner versions.</p>
+    </section>
     <section class="metrics" aria-label="Current view measurements">
       <article class="metric"><span id="metric-time-label">Run duration</span><strong id="metric-time">—</strong><small id="metric-time-note">Observed elapsed time</small></article>
-      <article class="metric"><span>Agent tokens</span><strong id="metric-tokens">—</strong><small id="metric-token-note">Input and output</small></article>
+      <article class="metric"><span>Reported agent tokens</span><strong id="metric-tokens">—</strong><small id="metric-token-note">Input and output</small></article>
       <article class="metric"><span>Model calls</span><strong id="metric-calls">—</strong><small id="metric-call-note">Evaluated agent</small></article>
       <article class="metric"><span id="metric-status-label">Task attempts</span><strong id="metric-status">—</strong><small id="metric-status-note">Saved evaluation status</small></article>
     </section>
     <section class="selection" aria-label="Choose task trace">
       <div class="filter-fields">
+        <label>Model<select id="model-select" aria-label="Select evaluated model"></select></label>
         <label>Find task<input id="task-search" type="search" placeholder="Task ID or failure reason…" autocomplete="off"></label>
         <label>Domain<select id="domain-filter"><option value="all">All domains</option></select></label>
-        <label>Evaluation<select id="status-filter"><option value="all">All outcomes</option><option value="pending_review">Awaiting review</option><option value="scored">Recorded failure</option><option value="unscored">Unscored error</option></select></label>
+        <label>Strict outcome<select id="status-filter"><option value="all">All outcomes</option><option value="pass">Pass</option><option value="fail">Failure</option><option value="override">Counted failure · originally unresolved</option></select></label>
       </div>
       <label class="task-selector">Trace <select id="task-select" aria-describedby="selection-count"><option value="all">Entire run</option></select></label>
       <div class="selection-bottom"><span id="selection-count">100 tasks</span><button id="overview-button" class="button quiet" type="button">← Entire run</button></div>
@@ -54,13 +62,13 @@
       <div class="legend" aria-label="Operation colors"><span><i class="agent"></i>Agent decision</span><span><i class="model"></i>Model call</span><span><i class="tool"></i>Tool</span><span><i class="user"></i>User simulator</span><span><i class="evaluation"></i>Evaluation</span><span><i class="action"></i>Action</span></div>
     </section>
     <section class="task-evidence" id="task-evidence" hidden>
-      <div class="section-label"><h2>Task evidence</h2><span>Original saved outputs</span></div>
+      <div class="section-label"><h2>Task evidence</h2><span>Reviewed scores and original saved outputs</span></div>
       <div class="evidence-actions"><button id="open-conversation" class="button" type="button">Conversation</button><button id="open-final" class="button" type="button">Final response</button><button id="open-evaluation" class="button" type="button">Evaluation checks</button><button id="open-files" class="button" type="button">Files & raw evidence</button></div>
       <div id="task-evidence-body" hidden></div>
     </section>
-    <footer class="site-footer"><span id="source-summary">Saved Sarj results</span><span>Nested times overlap. Awaiting review is not a pass. Unrecorded cost is unknown.</span></footer>
+    <footer class="site-footer"><span id="source-summary">Saved Sarj results</span><span>Nested times overlap. Token totals include reported usage only; unreported call usage is unknown. Failure counts preserve the recorded cause. Unrecorded cost is unknown.</span></footer>
   </main>
-  <dialog id="help-dialog"><div class="dialog-heading"><h2>Explore the saved run</h2><button id="close-help" class="button square" aria-label="Close help" type="button">×</button></div><ol><li>Select a task, or choose <strong>Entire run</strong> for all 100 attempts.</li><li>Click a row to inspect its inputs, model response, returned values and original evidence.</li><li>Expand parent rows to see their child operations. <strong>Direct</strong> time excludes time covered by child spans.</li><li>Use <strong>Zoom to span</strong>, the zoom buttons, or Ctrl + scroll to inspect short operations.</li><li>Raw evidence and generated artifacts are downloadable. They are not executed by this viewer.</li></ol><p>The results are a saved snapshot. Pending reviews and infrastructure errors remain distinct from recorded failures. All data stays in this local folder; no service or API is contacted.</p></dialog>
+  <dialog id="help-dialog"><div class="dialog-heading"><h2>Explore both models</h2><button id="close-help" class="button square" aria-label="Close help" type="button">×</button></div><ol><li>Choose <strong>Sol</strong> or <strong>Luna</strong>, then select a task or <strong>Entire run</strong> for that model's 100 attempts. Switching models keeps the same task selected when available.</li><li>Click a row to inspect its inputs, model response, returned values and original evidence.</li><li>Expand parent rows to see their child operations. <strong>Direct</strong> time excludes time covered by child spans.</li><li>Use <strong>Zoom to span</strong>, the zoom buttons, or Ctrl + scroll to inspect short operations.</li><li>Evaluation details show the reviewed strict and adjusted scores, any scoring override, and the original evaluator output.</li><li>Raw evidence and generated artifacts are downloadable. They are not executed by this viewer.</li></ol><p>Every task is included in the 100-task denominator. Unresolved attempts count as failures under the requested policy; this does not change the evidence of API, simulator, or model errors. All data stays in this local folder; no service or API is contacted.</p></dialog>
   <noscript><p class="error-message">Enable JavaScript to explore the local trace data.</p></noscript>
 </body>
 </html>

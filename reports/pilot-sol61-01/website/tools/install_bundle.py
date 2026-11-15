@@ -3,6 +3,7 @@
 
 Only data/ and raw/ are restored. Tracked website code is never replaced.
 Run: python3 tools/install_bundle.py --archive /path/to/Sarj_Results_Explorer_Local.zip
+Add --replace-old to back up and replace an earlier data/raw snapshot.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import json
 import os
 from pathlib import Path, PurePosixPath
 import re
+import shutil
 import stat
 import sys
 import tempfile
@@ -56,7 +58,92 @@ def same_file(target: Path, size: int, digest: str) -> bool:
     return target.stat().st_size == size and digest_file(target) == digest
 
 
-def install(archive: Path, website: Path) -> tuple[int, int]:
+def exact_evidence_tree(website: Path, plan) -> bool:
+    """Allow an identical replacement to be a no-op, but detect stale files."""
+    expected = {target.relative_to(website) for _, target, _ in plan}
+    for member, target, expected_digest in plan:
+        if not target.exists() or not same_file(target, member.file_size, expected_digest):
+            return False
+    for name in ("data", "raw"):
+        for directory, directories, files in os.walk(website / name, followlinks=False):
+            for child in directories:
+                if (Path(directory) / child).is_symlink():
+                    return False
+            for child in files:
+                if (Path(directory) / child).relative_to(website) not in expected:
+                    return False
+    return True
+
+
+def replace_evidence(bundle, website: Path, plan) -> tuple[int, int]:
+    """Stage verified trees, retain old trees, and roll back a failed publish.
+
+    Each directory rename is atomic. This is not a transactional swap for a
+    concurrently serving web server: close the local viewer while upgrading.
+    A rollback also retains any partially published new tree in the backup.
+    """
+    if exact_evidence_tree(website, plan):
+        return 0, len(plan)
+    backup_root = website.parent / ".evidence-backups"
+    if backup_root.is_symlink() or (backup_root.exists() and not backup_root.is_dir()):
+        raise ValueError("Evidence backup location must be a real directory")
+    with tempfile.TemporaryDirectory(prefix=".evidence-stage-", dir=website.parent) as staging_name:
+        staging = Path(staging_name)
+        for member, target, expected_digest in plan:
+            staged = staging / target.relative_to(website)
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            with bundle.open(member) as source, staged.open("xb") as output:
+                shutil.copyfileobj(source, output, length=CHUNK)
+            if not same_file(staged, member.file_size, expected_digest):
+                raise ValueError("Archive content changed during staged extraction")
+            staged.chmod(0o644)
+
+        # Staging has finished before the currently installed evidence moves.
+        for name in ("data", "raw"):
+            current = website / name
+            if current.is_symlink() or (current.exists() and not current.is_dir()):
+                raise ValueError("Existing evidence root must be a real directory: " + name)
+        backup_root.mkdir(exist_ok=True)
+        if backup_root.is_symlink() or not backup_root.is_dir():
+            raise ValueError("Evidence backup location changed during staging")
+        backup = Path(tempfile.mkdtemp(prefix="bundle-", dir=backup_root))
+        moved, published = [], []
+        try:
+            for name in ("data", "raw"):
+                current = website / name
+                if current.exists():
+                    current.rename(backup / name)
+                    moved.append(name)
+            for name in ("data", "raw"):
+                (staging / name).rename(website / name)
+                published.append(name)
+        except BaseException as error:
+            rollback_errors = []
+            for name in reversed(published):
+                try:
+                    (website / name).rename(backup / ("failed-new-" + name))
+                except OSError as rollback_error:
+                    rollback_errors.append(str(rollback_error))
+            for name in reversed(moved):
+                try:
+                    current = website / name
+                    if current.exists() or current.is_symlink():
+                        raise OSError("Destination appeared during rollback: " + str(current))
+                    (backup / name).rename(current)
+                except OSError as rollback_error:
+                    rollback_errors.append(str(rollback_error))
+            if rollback_errors:
+                raise RuntimeError("Upgrade stopped; previous evidence remains in " + str(backup)
+                    + ". Rollback could not complete: " + "; ".join(rollback_errors)) from error
+            raise
+        if moved:
+            print("Previous evidence retained at " + str(backup))
+        else:
+            backup.rmdir()
+        return len(plan), 0
+
+
+def install(archive: Path, website: Path, *, replace_old: bool = False) -> tuple[int, int]:
     metadata = json.loads((website.parent / "bundle.json").read_text(encoding="utf-8"))
     size = metadata.get("file_size_bytes")
     digest = metadata.get("sha256")
@@ -115,12 +202,23 @@ def install(archive: Path, website: Path) -> tuple[int, int]:
                 with bundle.open(member) as stream:
                     expected_digest = digest_stream(stream)  # Also checks the member CRC.
                 exists = target.exists()
-                if exists and not same_file(target, member.file_size, expected_digest):
-                    raise ValueError(f"Existing evidence differs; preserved without changes: {relative}")
+                if exists and not same_file(target, member.file_size, expected_digest) and not replace_old:
+                    raise ValueError(f"Existing evidence differs; preserved without changes: {relative}. "
+                                     "Use --replace-old to back up and replace the earlier snapshot.")
                 plan.append((member, target, expected_digest))
                 selected_roots.add(parts[1])
             if selected_roots != {"data", "raw"}:
                 raise ValueError("The pinned archive is missing data/ or raw/ evidence")
+
+            # An open file descriptor does not prevent another process from
+            # changing the archive during the verification pass. Bind the
+            # extracted-member digests to the pinned archive again before writes.
+            source.seek(0)
+            if digest_stream(source) != digest:
+                raise ValueError("Archive changed during verification; existing evidence preserved")
+
+            if replace_old:
+                return replace_evidence(bundle, website, plan)
 
             # Every member and existing destination has passed before any write.
             installed = skipped = 0
@@ -160,10 +258,12 @@ def install(archive: Path, website: Path) -> tuple[int, int]:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--archive", required=True, type=Path, help="The downloaded, pinned website ZIP")
+    parser.add_argument("--replace-old", action="store_true",
+                        help="Back up existing data/raw outside website, then install the pinned snapshot")
     args = parser.parse_args()
     website = Path(__file__).absolute().parents[1]
     try:
-        installed, skipped = install(args.archive.expanduser(), website)
+        installed, skipped = install(args.archive.expanduser(), website, replace_old=args.replace_old)
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, RuntimeError) as error:
         print(f"Evidence bundle not installed completely: {error}", file=sys.stderr)
         return 1

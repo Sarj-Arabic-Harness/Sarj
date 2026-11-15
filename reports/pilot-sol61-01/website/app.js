@@ -25,7 +25,9 @@
     return (ms / 60000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + ' min';
   };
   const titleCase = (s) => String(s || '').replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
-  const manifest = window.SARJ_MANIFEST;
+  const catalog = window.SARJ_MANIFEST;
+  const models = catalog && Array.isArray(catalog.models) ? catalog.models : catalog ? [{ id: 'sol', label: 'Sol', ...catalog }] : [];
+  let manifest = models[0];
   const cache = new Map();
   const pending = new Map();
   let requestNumber = 0;
@@ -34,7 +36,7 @@
     selectedSpan: null, collapsed: new Set(), mode: 'total', query: '', service: 'all',
     sort: 'time', descending: false, zoomStart: 0, zoomEnd: 1, extent: 1,
     detailTab: 'overview', taskPanel: null, visibleCount: 0,
-    taskQuery: '', domain: 'all', status: 'all'
+    taskQuery: '', domain: 'all', status: 'all', modelId: manifest && manifest.id
   };
 
   window.SarjData = window.SarjData || {};
@@ -51,7 +53,7 @@
     return path.split('/').map(encodeURIComponent).join('/');
   }
   function loadTask(summary) {
-    const id = summary.task_id;
+    const id = summary.task_key || summary.task_id;
     if (cache.has(id)) return Promise.resolve(cache.get(id));
     if (pending.has(id)) return pending.get(id).promise;
     const path = safeLocalPath(summary.dataPath, 'data/tasks/');
@@ -71,13 +73,76 @@
   }
 
   function evaluationLabel(value) {
+    if (value === 'pass') return 'Pass';
+    if (value === 'fail') return 'Failure';
     if (value === 'pending_review') return 'Awaiting review';
     if (value === 'scored') return 'Recorded failure';
     if (value === 'unscored') return 'Unscored error';
     return titleCase(value || 'Not recorded');
   }
   function evaluationClass(value) {
-    return value === 'pending_review' ? 'pending' : value === 'scored' ? 'failed' : value === 'unscored' ? 'unscored' : 'all';
+    return value === 'pass' ? 'passed' : value === 'fail' || value === 'scored' ? 'failed' : value === 'pending_review' ? 'pending' : value === 'unscored' ? 'unscored' : 'all';
+  }
+  function scoreSummary(tasks) {
+    return { total: tasks.length,
+      strict: tasks.filter((task) => task.scoring ? task.scoring.strict_pass === true : task.evaluation_status === 'pass').length,
+      adjusted: tasks.filter((task) => task.scoring ? task.scoring.adjusted_pass === true : task.evaluation_status === 'pass').length,
+      overrides: tasks.filter((task) => task.scoring && task.scoring.override).length };
+  }
+  function scoreText(passed, total) {
+    return integer(passed) + '/' + integer(total) + ' · ' + (total ? (passed / total * 100).toLocaleString('en-US', { maximumFractionDigits: 1 }) : '0') + '%';
+  }
+  function renderComparison() {
+    const cards = $('model-scorecards'); cards.replaceChildren();
+    for (const model of models) {
+      const score = scoreSummary(model.tasks), card = node('article', 'model-scorecard' + (model.id === state.modelId ? ' current' : ''));
+      card.dataset.modelId = model.id;
+      const heading = node('div', 'model-card-heading'); heading.appendChild(node('h3', '', model.label || titleCase(model.id)));
+      const choose = button(model.id === state.modelId ? 'Viewing traces' : 'Explore traces →', 'button quiet', () => selectModel(model.id));
+      choose.setAttribute('aria-pressed', String(model.id === state.modelId)); heading.appendChild(choose); card.appendChild(heading);
+      const scores = node('div', 'model-scores');
+      for (const [label, count, kind] of [['Strict', score.strict, 'strict'], ['Adjusted functional', score.adjusted, 'adjusted']]) {
+        const value = node('div', 'model-score ' + kind); value.append(node('span', '', label), node('strong', '', scoreText(count, score.total))); scores.appendChild(value);
+      }
+      card.appendChild(scores);
+      card.appendChild(node('p', 'model-card-note', integer(score.total - score.strict) + ' strict failures · ' + integer(score.overrides) + ' originally unresolved, counted as failures'));
+      cards.appendChild(card);
+    }
+    const table = node('table', 'comparison-table'), head = node('thead'), header = node('tr');
+    const domainHead = node('th', '', 'Domain'); domainHead.scope = 'col'; header.appendChild(domainHead);
+    for (const model of models) for (const label of ['strict', 'adjusted']) { const th = node('th', '', (model.label || titleCase(model.id)) + ' · ' + label); th.scope = 'col'; header.appendChild(th); }
+    head.appendChild(header); table.appendChild(head);
+    const body = node('tbody');
+    const domains = [...new Set(models.flatMap((model) => model.tasks.map((task) => task.domain)))].sort();
+    for (const domain of domains) {
+      const row = node('tr'), label = node('th', '', titleCase(domain)); label.scope = 'row'; row.appendChild(label);
+      for (const model of models) { const score = scoreSummary(model.tasks.filter((task) => task.domain === domain)); row.append(node('td', '', scoreText(score.strict, score.total)), node('td', '', scoreText(score.adjusted, score.total))); }
+      body.appendChild(row);
+    }
+    table.appendChild(body); $('domain-comparison').replaceChildren(table);
+  }
+  function refreshModelUi() {
+    $('model-select').value = state.modelId;
+    $('run-subtitle').textContent = (manifest.label || titleCase(manifest.id)) + ' · ' + manifest.meta.model + ' · ' + manifest.tasks.length + ' reviewed tasks';
+    const domains = $('domain-filter'); domains.replaceChildren();
+    const all = node('option', '', 'All domains'); all.value = 'all'; domains.appendChild(all);
+    [...new Set(manifest.tasks.map((task) => task.domain))].sort().forEach((domain) => { const option = node('option', '', titleCase(domain)); option.value = domain; domains.appendChild(option); });
+    if (![...domains.options].some((option) => option.value === state.domain)) state.domain = 'all';
+    domains.value = state.domain;
+    renderComparison();
+  }
+  async function selectModel(id, taskId, spanId) {
+    const next = models.find((model) => model.id === id);
+    if (!next) { showError('This model is not part of the saved comparison.'); return false; }
+    const wanted = taskId === undefined ? state.taskId : taskId;
+    const selected = wanted === 'all' || next.tasks.some((task) => task.task_id === wanted) ? wanted : 'all';
+    if (state.modelId !== id) {
+      ++requestNumber; manifest = next; state.modelId = id;
+      state.taskId = 'all'; state.payload = { overview: true }; state.selectedSpan = null; state.taskPanel = null;
+      configureSpans(overviewSpans(manifest.tasks.filter(matchesTask)), true);
+      refreshModelUi(); updateSummary(); renderTaskEvidence();
+    }
+    return selectTask(selected, spanId);
   }
   function operationType(span) {
     const service = String(span.service || '');
@@ -85,13 +150,13 @@
     return ['agent', 'model', 'tool', 'user', 'evaluation', 'action', 'task'].includes(type) ? type : 'action';
   }
   function matchesTask(task) {
-    const text = [task.task_id, task.domain, task.reason, task.reason_code].join(' ').toLowerCase();
+    const text = [task.task_id, task.domain, task.reason, task.reason_code, task.scoring && task.scoring.root_cause, task.scoring && task.scoring.reason].join(' ').toLowerCase();
     return (state.domain === 'all' || task.domain === state.domain) &&
-      (state.status === 'all' || task.evaluation_status === state.status) && text.includes(state.taskQuery);
+      (state.status === 'all' || state.status === 'override' && task.scoring && task.scoring.override || task.evaluation_status === state.status) && text.includes(state.taskQuery);
   }
   function updateTaskOptions() {
     const select = $('task-select'); select.replaceChildren();
-    const all = node('option', '', 'Entire run · ' + manifest.tasks.length + ' task attempts'); all.value = 'all'; select.appendChild(all);
+    const all = node('option', '', 'Entire run · ' + (manifest.label || titleCase(manifest.id)) + ' · ' + manifest.tasks.length + ' tasks'); all.value = 'all'; select.appendChild(all);
     const matched = manifest.tasks.filter(matchesTask);
     const groups = new Map();
     for (const task of matched) {
@@ -111,7 +176,7 @@
       id: task.task_id, parentId: null, name: task.task_id, service: 'sarj.task',
       startMs: task.startMs, durationMs: task.durationMs, status: task.status, task: task,
       attributes: { domain: task.domain, evaluationStatus: task.evaluation_status,
-        termination: task.termination, reason: task.reason_code || task.reason, sourceSpanStatus: 'UNSET' }
+        termination: task.termination, reason: task.reason_code || task.reason, sourceSpanStatus: task.sourceSpanStatus ?? 'Not recorded' }
     }));
   }
   function configureSpans(spans, reset) {
@@ -163,26 +228,26 @@
   }
   function updateSummary() {
     const all = state.taskId === 'all', meta = manifest.meta, task = state.payload;
-    $('metric-time-label').textContent = all ? 'Run duration' : 'Task duration';
+    const score = scoreSummary(manifest.tasks);
+    $('metric-time-label').textContent = all ? 'Total task time' : 'Task duration';
     $('metric-time').textContent = duration(all ? meta.elapsedMs : task.durationMs);
-    $('metric-time-note').textContent = all ? 'Elapsed across all attempts' : 'Includes evaluation / retention overhead';
+    $('metric-time-note').textContent = all ? 'Sum across the selected 100 attempts' : 'Includes evaluation / retention overhead';
     $('metric-tokens').textContent = integer(all ? meta.totalTokens : task.total_tokens);
-    $('metric-token-note').textContent = integer(all ? meta.inputTokens : task.input_tokens) + ' input · ' + integer(all ? meta.outputTokens : task.output_tokens) + ' output';
+    $('metric-token-note').textContent = integer(all ? meta.inputTokens : task.input_tokens) + ' input · ' + integer(all ? meta.outputTokens : task.output_tokens) + ' output · reported usage';
     $('metric-calls').textContent = integer(all ? meta.modelCalls : task.model_calls);
     $('metric-call-note').textContent = integer(all ? meta.toolCalls : task.tool_calls) + ' tool calls · ' + integer(all ? meta.userTurns : task.user_turns) + ' reported user turns';
-    $('metric-status-label').textContent = all ? 'Task attempts' : 'Evaluation';
-    $('metric-status').textContent = all ? integer(manifest.tasks.length) : evaluationLabel(task.evaluation_status);
-    const counts = meta.evaluationStatuses || {};
-    $('metric-status-note').textContent = all ? integer(counts.pending_review) + ' awaiting review · ' + integer(counts.scored) + ' failed · ' + integer(counts.unscored) + ' unscored' : task.reason || task.reason_code || 'Saved evaluation status';
+    $('metric-status-label').textContent = all ? 'Strict success' : 'Strict outcome';
+    $('metric-status').textContent = all ? scoreText(score.strict, score.total) : evaluationLabel(task.evaluation_status);
+    $('metric-status-note').textContent = all ? integer(score.total - score.strict) + ' failures · ' + scoreText(score.adjusted, score.total) + ' adjusted' : task.scoring && task.scoring.override ? 'Counted as a failure by requested policy; recorded cause retained.' : task.scoring ? 'Adjusted functional outcome: ' + (task.scoring.adjusted_pass ? 'Pass' : 'Failure') : task.reason || task.reason_code || 'Saved evaluation status';
     $('metric-status').classList.toggle('text-status', !all);
-    $('trace-domain').textContent = all ? 'RUN OVERVIEW' : titleCase(task.domain) + ' / TASK TRACE';
-    $('trace-heading').textContent = all ? 'All task attempts' : state.taskId;
+    $('trace-domain').textContent = (manifest.label || titleCase(manifest.id)).toUpperCase() + ' / ' + (all ? 'RUN OVERVIEW' : titleCase(task.domain) + ' / TASK TRACE');
+    $('trace-heading').textContent = all ? 'All 100 task attempts' : state.taskId;
     $('trace-status').textContent = all ? manifest.tasks.length + ' saved attempts' : evaluationLabel(task.evaluation_status);
     $('trace-status').className = 'status-badge ' + (all ? 'all' : evaluationClass(task.evaluation_status));
-    $('trace-description').textContent = all ? 'Select a row to review the outcome, then open its complete trace. The timeline starts at run start.' : 'Click any operation to inspect its inputs, returned values and saved evidence. The timeline starts at task start.';
+    $('trace-description').textContent = all ? meta.timelineNote || 'Select a row to review the outcome and open its complete trace. Tasks from the selected runs are arranged sequentially for comparison; this is not one original wall-clock session.' : 'Click any operation to inspect its inputs, returned values and saved evidence. The timeline starts at task start.';
     $('overview-button').hidden = all;
     $('task-evidence').hidden = all;
-    $('source-summary').textContent = all ? 'All-attempt totals · ' + integer(meta.simulatorTokens) + ' simulator tokens tracked separately · Cost unknown' : 'Trace ' + (task.traceId || 'ID not recorded') + ' · Cost unknown';
+    $('source-summary').textContent = all ? (manifest.label || titleCase(manifest.id)) + ' · All 100 attempts · ' + integer(meta.simulatorTokens) + ' simulator tokens tracked separately · Cost unknown' : (manifest.label || titleCase(manifest.id)) + ' · Trace ' + (task.traceId || 'ID not recorded') + ' · Cost unknown';
   }
 
   function directSegments(span) {
@@ -345,7 +410,8 @@
     if (selectedTab.format === 'overview') {
       if (state.taskId === 'all') {
         const task = span.task;
-        panel.appendChild(renderProperties({ domain: task.domain, evaluation: evaluationLabel(task.evaluation_status), reason: task.reason, termination: task.termination, agentTokens: integer(task.total_tokens), modelCalls: task.model_calls, toolCalls: task.tool_calls, userTurns: task.user_turns, traceId: task.traceId }));
+        panel.appendChild(renderScoreDetails(task));
+        panel.appendChild(renderProperties({ domain: task.domain, reason: task.reason, termination: task.termination, agentTokens: integer(task.total_tokens), modelCalls: task.model_calls, toolCalls: task.tool_calls, userTurns: task.user_turns, traceId: task.traceId }));
       } else {
         panel.appendChild(renderProperties(span.attributes || {}));
         if (detail.correlation) { const correlation = node('details', 'correlation'); correlation.appendChild(node('summary', '', 'Trace correlation')); correlation.appendChild(renderProperties(detail.correlation)); panel.appendChild(correlation); }
@@ -432,18 +498,19 @@
   function renderEvaluation(evaluation) {
     const wrapper = node('div', 'evaluation-view');
     const task = state.payload;
-    const summary = node('div', 'evaluation-summary'); summary.appendChild(node('strong', 'status-badge ' + evaluationClass(task.evaluation_status), evaluationLabel(task.evaluation_status)));
-    summary.appendChild(node('p', '', task.reason || task.reason_code || 'No reason recorded.'));
-    summary.appendChild(node('p', 'muted', task.evaluation_status === 'pending_review' ? 'This task still needs semantic review. Passing structural checks alone does not establish benchmark success.' : task.evaluation_status === 'unscored' ? 'This attempt is unscored. A simulator / infrastructure error is not an evaluated model failure.' : 'This is the saved evaluator outcome. Inspect each check and its evidence below.'));
-    wrapper.appendChild(summary);
-    if (evaluation && evaluation.checks && typeof evaluation.checks === 'object') {
+    wrapper.appendChild(renderScoreDetails(task));
+    const reviewed = task.reviewChecks || task.review && task.review.checks;
+    const checkRows = Array.isArray(reviewed) ? reviewed.map((check) => [check.id, { ...check, status: check.passed === true ? 'pass' : check.passed === false ? 'fail' : 'uncertain' }]) : Object.entries(evaluation && evaluation.checks || {});
+    wrapper.appendChild(node('h4', 'checks-heading', Array.isArray(reviewed) ? 'Reviewed check decisions' : 'Original evaluator checks'));
+    if (checkRows.length) {
       const checks = node('div', 'evaluation-checks');
-      Object.entries(evaluation.checks).forEach(([name, check]) => {
+      checkRows.forEach(([name, check]) => {
         const row = node('article', 'evaluation-check'), heading = node('div', 'check-heading');
         const status = check && check.status || 'not recorded';
         heading.append(node('strong', '', name), node('span', 'check-status ' + (status === 'pass' ? 'pass' : status === 'fail' ? 'fail' : 'pending'), titleCase(status)));
         row.appendChild(heading);
-        const reason = node('p', 'check-reason', check && check.reason || 'No reason recorded.'); reason.dir = 'auto'; row.appendChild(reason);
+        const reason = node('p', 'check-reason', check && (check.reason || check.explanation) || 'No reason recorded.'); reason.dir = 'auto'; row.appendChild(reason);
+        if (check && check.adjusted_passed === true && check.passed !== true) row.appendChild(node('p', 'check-evidence', 'Adjusted functional judgment: pass. The strict check remains failed.'));
         if (check && Array.isArray(check.evidence) && check.evidence.length) row.appendChild(node('p', 'check-evidence', 'Evidence references: ' + check.evidence.join(', ')));
         if (check && (check.review_material || check.reviews && check.reviews.length)) {
           const more = node('details', 'check-evidence'); more.appendChild(node('summary', '', 'Review evidence')); const pre = node('pre', 'json-view', pretty({ review_material: check.review_material, reviews: check.reviews })); pre.dir = 'auto'; more.appendChild(pre); row.appendChild(more);
@@ -451,9 +518,24 @@
         checks.appendChild(row);
       });
       wrapper.appendChild(checks);
+    } else wrapper.appendChild(node('p', 'muted', 'No completed evaluator checks were recorded for this attempt. Its failure count follows the scoring policy above.'));
+    if (task.review) {
+      const review = node('details', 'original-evaluation'); review.appendChild(node('summary', '', 'Complete AI review and adjudication')); review.appendChild(renderDataPanel({ id: 'review', label: 'Saved review', format: 'json', data: task.review }, state.taskId)); wrapper.appendChild(review);
     }
-    wrapper.appendChild(renderDataPanel({ id: 'evaluation', label: 'Recorded evaluation', format: 'json', data: evaluation }, state.taskId));
+    const original = node('details', 'original-evaluation'); original.appendChild(node('summary', '', 'Original evaluator output · unchanged'));
+    original.appendChild(renderDataPanel({ id: 'evaluation', label: 'Original saved evaluation', format: 'json', data: evaluation }, state.taskId)); wrapper.appendChild(original);
     return wrapper;
+  }
+  function renderScoreDetails(task) {
+    const box = node('div', 'evaluation-summary'), scoring = task.scoring || {};
+    const badges = node('div', 'score-badges');
+    badges.appendChild(node('strong', 'status-badge ' + evaluationClass(task.evaluation_status), 'Strict: ' + evaluationLabel(task.evaluation_status)));
+    if (typeof scoring.adjusted_pass === 'boolean') badges.appendChild(node('strong', 'status-badge ' + (scoring.adjusted_pass ? 'passed' : 'failed'), 'Adjusted: ' + (scoring.adjusted_pass ? 'Pass' : 'Failure')));
+    box.appendChild(badges);
+    box.appendChild(node('p', '', scoring.reason || task.reason || task.reason_code || 'No reason recorded.'));
+    if (scoring.override) box.appendChild(node('p', 'scoring-override', 'Counted as a model error for scoring under the requested policy. This attempt was originally unresolved; the recorded cause below is preserved.'));
+    if (scoring.root_cause || scoring.original_validity) box.appendChild(renderProperties({ recordedCause: scoring.root_cause, originalValidity: scoring.original_validity, originalEvaluatorStatus: task.original_evaluation_status }));
+    return box;
   }
   function renderTaskEvidence() {
     const body = $('task-evidence-body'); body.replaceChildren(); body.hidden = !state.taskPanel || state.taskId === 'all';
@@ -487,12 +569,13 @@
     setZoom(point - nextWidth * location, point + nextWidth * (1 - location));
   }
   function saveLocation() {
-    const params = new URLSearchParams(); params.set('task', state.taskId); if (state.selectedSpan) params.set('span', state.selectedSpan);
+    const params = new URLSearchParams(); params.set('model', state.modelId); params.set('task', state.taskId); if (state.selectedSpan) params.set('span', state.selectedSpan);
     try { history.replaceState(null, '', '#' + params.toString()); } catch (_) { /* local browser may restrict history */ }
-    try { localStorage.setItem('sarj-results-view-v1', JSON.stringify({ task: state.taskId, span: state.selectedSpan })); } catch (_) { /* private / file storage may be disabled */ }
+    try { localStorage.setItem('sarj-results-view-v2', JSON.stringify({ model: state.modelId, task: state.taskId, span: state.selectedSpan })); } catch (_) { /* private / file storage may be disabled */ }
   }
   let wasDragging = false, drag = null;
   function bindEvents() {
+    $('model-select').addEventListener('change', (event) => selectModel(event.target.value));
     $('task-select').addEventListener('change', (event) => selectTask(event.target.value));
     $('overview-button').addEventListener('click', () => selectTask('all'));
     $('task-search').addEventListener('input', (event) => { state.taskQuery = event.target.value.trim().toLowerCase(); updateTaskOptions(); });
@@ -533,28 +616,27 @@
       wasDragging = true; const delta = (drag.x - event.clientX) / drag.width * (drag.end - drag.start); setZoom(drag.start + delta, drag.end + delta);
     });
     window.addEventListener('pointerup', () => { drag = null; setTimeout(() => { wasDragging = false; }, 0); });
-    window.addEventListener('hashchange', () => { const params = new URLSearchParams(location.hash.slice(1)); if (params.has('task')) selectTask(params.get('task'), params.get('span')); });
+    window.addEventListener('hashchange', () => { const params = new URLSearchParams(location.hash.slice(1)); if (params.has('task') || params.has('model')) selectModel(params.get('model') || state.modelId, params.get('task') || 'all', params.get('span')); });
   }
 
   window.SarjExplorer = {
-    selectTask, selectSpan,
-    getState: () => ({ taskId: state.taskId, selectedSpan: state.selectedSpan, spanCount: state.spans.length, visibleSpanCount: state.visibleCount, mode: state.mode, zoom: [state.zoomStart, state.zoomEnd], detailTab: state.detailTab, loadedTasks: [...cache.keys()] }),
+    selectModel, selectTask, selectSpan,
+    getState: () => ({ modelId: state.modelId, taskId: state.taskId, selectedSpan: state.selectedSpan, spanCount: state.spans.length, visibleSpanCount: state.visibleCount, mode: state.mode, zoom: [state.zoomStart, state.zoomEnd], detailTab: state.detailTab, loadedTasks: [...cache.keys()] }),
+    getComparison: () => models.map((model) => ({ id: model.id, label: model.label, ...scoreSummary(model.tasks) })),
     directTime: (id) => state.byId.has(id) ? directTime(state.byId.get(id)) : null
   };
-  if (!manifest || !Array.isArray(manifest.tasks) || !manifest.meta) {
+  if (!manifest || models.some((model) => !model.id || !Array.isArray(model.tasks) || !model.meta)) {
     showError('The run manifest could not be loaded. Extract the complete website folder and keep data/manifest.js beside the app.');
     $('run-subtitle').textContent = 'Local data unavailable';
     return;
   }
-  $('run-subtitle').textContent = manifest.meta.run + ' · ' + manifest.meta.model + ' · ' + String(manifest.meta.startedAt || '').slice(0, 10);
-  [...new Set(manifest.tasks.map((task) => task.domain))].sort().forEach((domain) => {
-    const option = node('option', '', titleCase(domain)); option.value = domain; $('domain-filter').appendChild(option);
-  });
-  bindEvents();
-  let initial = { task: 'SARJ-ES2-MD-5000012-ar' };
-  try { const saved = JSON.parse(localStorage.getItem('sarj-results-view-v1') || 'null'); if (saved && saved.task) initial = saved; } catch (_) { /* ignore unavailable local state */ }
+  for (const model of models) { const option = node('option', '', model.label || titleCase(model.id)); option.value = model.id; $('model-select').appendChild(option); }
+  let initial = { model: models[0].id, task: 'all' };
+  try { const saved = JSON.parse(localStorage.getItem('sarj-results-view-v2') || 'null'); if (saved && saved.task) initial = saved; } catch (_) { /* ignore unavailable local state */ }
   const hash = new URLSearchParams(location.hash.slice(1));
-  if (hash.has('task')) initial = { task: hash.get('task'), span: hash.get('span') };
-  if (initial.task !== 'all' && !manifest.tasks.some((task) => task.task_id === initial.task)) initial = { task: manifest.tasks[0] ? manifest.tasks[0].task_id : 'all' };
+  if (hash.has('task') || hash.has('model')) initial = { model: hash.get('model') || models[0].id, task: hash.get('task') || 'all', span: hash.get('span') };
+  manifest = models.find((model) => model.id === initial.model) || models[0]; state.modelId = manifest.id;
+  if (initial.task !== 'all' && !manifest.tasks.some((task) => task.task_id === initial.task)) initial = { ...initial, task: 'all' };
+  refreshModelUi(); bindEvents();
   updateTaskOptions(); selectTask(initial.task, initial.span);
 }());

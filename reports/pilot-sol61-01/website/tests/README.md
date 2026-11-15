@@ -3,55 +3,35 @@
 Run from the unpacked site directory with Python 3.10 or newer:
 
 ```sh
-python3 tests/validate_site.py
+python3 tests/validate_comparison.py
+node tests/validate_ui_logic.cjs
 ```
 
-The validator uses only the Python standard library. It does not start the runner,
-contact providers, or execute the generated task scripts. A restricted literal
-parser reads their JSON and shared-value references as data.
+These checks are offline. They do not run the benchmark, call a provider, or use an API key.
 
-It checks:
+The Python validator reads generated task scripts as restricted data literals. It verifies:
 
-- 100 task attempts and all 2,110 original spans, including exact timings,
-  trace identifiers, OpenTelemetry attributes and recorded status.
-- Every one of the 638 model receipts and 638 delivered agent actions against
-  the values displayed in the corresponding span.
-- All 469 tool arguments and returned observations against canonical call IDs,
-  including the native-to-bridge ID translation.
-- The 67 recorded user dispatch replies, 22 dispatches with no recorded reply,
-  and both saved session boundaries.
-- Exact saved evaluations and final responses; unknown cost remains unknown.
-- All linked local files and the hashes of 85 government artifacts and retained
-  evidence files.
-- Local application assets and the absence of network-loading or executable
-  HTML insertion sinks in the application code.
+- Exactly 100 Sol and 100 Luna tasks, identical task IDs, and 20 tasks per domain.
+- Strict scores of 83/100 and 70/100; adjusted functional scores of 89/100 and 76/100.
+- Eight Sol and six Luna unresolved trials counted as failures by policy, with original causes preserved.
+- Unique model/task cache keys and data paths.
+- Every saved record/evaluation completion hash, final response, and original evaluation.
+- Actual OpenTelemetry span IDs, parentage, timing, attributes, and status in each selected trace.
+- All model request/result/delivery joins, tool arguments and returned values, saved artifact hashes, and retained raw-file hashes.
+- Local asset links and absence of external network loading or executable HTML insertion in the application.
 
-If the original export ZIP is available, enable an additional byte comparison:
+The Node validator executes the actual application code with a small DOM test double and the real local data scripts. It checks model selection, same-task model switching, cache separation, filters, stale-load races, URL fragments, scoring explanations, missing responses, waterfall controls, downloads, and inert text rendering.
+
+This is **not a browser visual or layout test**. It does not establish rendering quality, mobile widths, real browser event propagation, or browser-specific restrictions on local files. The current session did not expose the supported browser-control tool.
+
+Reports are saved to `comparison-validation.json` and `comparison-ui-validation.json` in this folder.
+
+For the repository checkout's bundle installer, run this from the repository root:
 
 ```sh
-SARJ_SOURCE_ZIP=/path/to/sarj-results.zip python3 tests/validate_site.py
+python3 reports/pilot-sol61-01/website/tests/test_install_bundle.py
 ```
 
-Without that variable, only the original-ZIP comparison is skipped. All other
-checks still run against the retained original evidence under `raw/`.
+All 13 installer regression tests passed. They use small synthetic archives to check fresh and repeated installation, explicit `--replace-old` upgrades, preservation of old evidence and application source, rejection of tampered archives and unsafe paths or symlinks, and rollback after extraction or publication failures. They need no downloaded private evidence or network access. The full pinned release ZIP was also imported into the checkout and passed the comparison and app logic checks above.
 
-## Browser checks
-
-Open `index.html` directly with a browser. No local server is required.
-
-1. Open an education task and select its agent, model, tool and user rows.
-   Confirm nested rows collapse, the selected row opens its details, and inputs,
-   responses and Arabic text remain readable.
-2. Open `COM-GI-003-ar`. Its failed user dispatch must show no recorded reply;
-   the task remains unscored.
-3. Open `GOV-TA-LB-011-ar`. Inspect its recorded session boundary, failed
-   evaluation, retained files and local download links.
-4. Search and filter tasks and spans, switch duration display, zoom the timeline,
-   reset it, then open the saved URL fragment in another local tab.
-5. Confirm long model requests can be expanded or downloaded without blocking
-   the waterfall and that unavailable evidence is labeled explicitly.
-
-Application code displays evidence with text nodes. Browser validation should
-also exercise a temporary in-memory string containing HTML/script syntax and
-confirm it appears as literal text without executing. Such a check must not
-modify the retained original evidence.
+`validate_site.py` retains helper parsers and the historical single-run validation suite. Use the comparison validator for the current two-model snapshot; the historical suite's fixed counts describe the earlier run.

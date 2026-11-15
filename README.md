@@ -14,7 +14,7 @@ through the same runner, including local models and Arabic/English tool conditio
 | HC2 | Retrieve records and calculate a specified-window mean | 100 |
 | HC3 | Verify details, obtain consent and save one BP record | 100 |
 
-Tools, process, state and permissions are verified. Semantic correctness and human approvals remain pending. [Education source/adaptation contracts](docs/EDUCATION_WORKFLOWS.md) describe exactly what is reused and what Sarj adds. Reports weight families/domains explicitly and leave incomplete results unscored.
+Tools, process, state and permissions are verified. Semantic correctness and human approvals remain pending. [Education source/adaptation contracts](docs/EDUCATION_WORKFLOWS.md) describe exactly what is reused and what Sarj adds. The default evaluation policy weights families/domains explicitly and leaves incomplete results unscored. The [current Sol/Luna comparison](reports/pilot-sol61-01/REPORT.md#scores-and-reporting-policy) applies the requested reporting override: all 100 tasks per model count, including unresolved attempts as failures; their recorded causes remain unchanged.
 
 ## Run from the repository root
 
@@ -37,7 +37,7 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 
 ## Inspect and verify
 
-- [100-task pilot report and offline results explorer (12 November 2026)](reports/pilot-sol61-01/README.md)
+- [Sol and Luna: 100-task comparison per model and offline results explorer (15 November 2026)](reports/pilot-sol61-01/README.md)
 - [All 500 active samples, source text and engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
 - [The 200 original education conversation versions](runs/education-workflows-20261104/original-education/INDEX.html)
 - [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)
