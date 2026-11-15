@@ -4,6 +4,8 @@ The 12 November 2026 pilot executed 100 Arabic task attempts. The saved outcomes
 
 This branch preserves the results explorer and this report before remediation. It introduces no runner fixes, new model inference, human review decisions, or changes to the recorded outcomes.
 
+**15 November follow-up:** the [case-by-case error review](error-review/README.md) documents all 31 failed or interrupted attempts and 23 nonterminal tool-error events. It distinguishes primary causes from downstream check failures and records the evidence needed to review each case. Stored outcomes remain unchanged.
+
 ## Run and evidence
 
 | Item | Recorded value |
@@ -64,7 +66,7 @@ These remain recorded failures under the declared run configuration. Improve tru
 
 | Task | Saved failure and interpretation |
 | --- | --- |
-| `COM-GI-028-ar` | The agent skipped the required `get_currency` evidence lookup. Correct-looking final arithmetic does not satisfy the authored `observe_units` trace requirement. |
+| `COM-GI-028-ar` | The agent skipped the `get_currency` call required by the private `observe_units` check. The deeper review confirms that both the observed guide and public policy already supplied the currency exponent, and the arithmetic matches the task values. Review whether equivalent observed evidence should satisfy the intended contract. |
 | `COM-TA-002-ar` | Cancellation followed a choice reply without the separate scoped approval receipt required by the contract. The combined choice/approval question creates dialogue ambiguity that merits human review. |
 | `GOV-TA-LB-011-ar` | The PDF failed placement checks. Visual inspection found official-only fields blank and suspected overly tight or misplaced reference rectangles, including the district field. A genuine placement problem remains: the date is left of the printed date slots. |
 

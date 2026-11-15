@@ -3,6 +3,7 @@
 This snapshot preserves the **12 November 2026** `pilot-sol61-01` run before any runner fixes. It contains 100 task attempts and 2,110 spans: **69 awaiting review, 9 recorded failures, and 22 unscored simulator interruptions**. There is no final benchmark score yet.
 
 - [Pilot-run report](REPORT.md): outcomes, confirmed issues, suspected grader defects, resource measurements, and proposed next steps.
+- [Case-by-case error review](error-review/README.md): all 31 failed or interrupted attempts and 23 nonterminal tool-error events, with causes, evidence, uncertainty, and recommended verification.
 - [Results explorer source](website/): dark nested waterfall with model requests/responses, tool inputs/returns, conversations, evaluation checks, and original artifacts.
 - [Complete website download](https://github.com/Sarj-Arabic-Harness/Sarj/releases/tag/pilot-sol61-01-results-v1): the private repository release containing the full offline site and retained evidence.
 - [Bundle metadata](bundle.json) and [SHA-256 checksum](bundle.sha256).
