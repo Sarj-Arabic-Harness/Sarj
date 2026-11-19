@@ -2,6 +2,7 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [19 November: 100 cases per domain](domain_selection/2026-11-19/REPORT.md) and [latest-main PR verification](domain_selection/2026-11-19/INTEGRATION.md) — 200 active Arabic cases, full 500 preserved, 501 software tests and 400 active + 15 native controls after alignment.
 - [10 November: government 100 integration](government-integration/README.md) — shared runner, local-model interface, both tool languages and explicit baseline blockers.
 
 - [4 November: original 500 restored as agent workflows](education_workflows/2026-11-04/REPORT.md) — 200 source-backed education workspaces, original data preserved, real state/permission grading and actual execution.

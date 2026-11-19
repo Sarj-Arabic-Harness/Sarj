@@ -186,7 +186,12 @@ if __name__ == "__main__":
         result=current_inventory()
         if args.render:
             from contextlib import redirect_stdout
-            if current_benchmark().get('translation_revision'):
+            if current_benchmark().get('data_manifest') == 'benchmark/domain200/manifest.json':
+                from scripts.prepare_domain_benchmark import load, render
+                selection = load('benchmark/domain200/manifest.json')
+                selected_ids = {row['task_id'] for row in selection['cases']}
+                render([t for t in load(selection['source_task_array']) if t['task_id'] in selected_ids], selection)
+            elif current_benchmark().get('translation_revision'):
                 from scripts.build_arabic_review import build
                 with redirect_stdout(sys.stderr):
                     build()

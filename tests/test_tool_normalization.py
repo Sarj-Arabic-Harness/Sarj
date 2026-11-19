@@ -64,9 +64,9 @@ class ToolNormalizationTests(unittest.TestCase):
     def test_current_paired_and_native_schemas_survive_real_provider_serialization(self):
         from scripts.audit_tool_interfaces import audit
         result = audit()
-        self.assertEqual(result["task_versions"], 1015)
+        self.assertEqual(result["task_versions"], 715)
         self.assertEqual(result['populations']['sarj-expanded100-en'], 500)
-        self.assertEqual(result['populations']['sarj-agent500-ar'], 500)
+        self.assertEqual(result['populations']['sarj-agent500-ar'], 200)
         self.assertGreater(result["offered_tool_versions"], 0)
         self.assertEqual(result["schema_differences"], 0)
 

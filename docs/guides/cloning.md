@@ -1,6 +1,6 @@
 # Fresh checkout: one data import and verification command
 
-The current benchmark has 500 underlying agent cases and 500 active Arabic versions. English is preserved separately for source/translation review and explicit reference diagnostics.
+The current benchmark has 200 underlying agent cases and 200 active Arabic versions: 100 education and 100 healthcare. The complete original 500-case pool and English source/reference material are preserved.
 [benchmark.current.json](../../benchmark.current.json) points to it. The repository
 retains code, source imports, selection/translation manifests and pack/config
 contracts. Full compiled clinical tasks, EHR source caches and private inspection
@@ -24,22 +24,22 @@ After cloning the PR branch (or `main` after merging), run from the repository r
 ```sh
 uv run --locked python scripts/setup_agent500.py \
   --github-release \
-  --verify-controls --output runs/my-agent500-setup
+  --verify-controls --output runs/my-domain200-setup
 ```
 
 `uv` installs the locked Python dependencies. The setup command verifies the
 archive and all member checksums, restores the missing data, validates the active
-intake, and executes **500 positive + 500 negative engineering controls** using
+intake, and executes **200 positive + 200 negative engineering controls** using
 the existing shared runner and graders. It writes `setup.json`, `receipt.json`,
 full traces and an inspection viewer under the chosen output. Use a fresh output
 directory. Human review remains pending; these controls are not model results.
 
 The [data manifest](../../benchmark/agent500/data.manifest.json) records every
-required file, its byte count and SHA-256, the 500-case population and the tracked
+required file, its byte count and SHA-256, the preserved 500-case source pool and the tracked
 Git dependencies. The [archive checksum](../../benchmark/agent500/data.bundle.sha256)
 binds the exact compressed bundle. It contains the task array, all 300 clinical
 initial states, and the frozen source observation/patient caches and manifests.
-The 200 education states, tools, policies and evaluators come from Git.
+The 200 education states, tools, policies and evaluators come from Git. The setup script's historical `agent500` filename describes this preserved bundle; current membership is selected separately by [the 200-case manifest](../../benchmark/domain200/manifest.json). Add `--preserved-500` to explicitly verify the old full intake rather than the default current cohort.
 
 For import/validation without running the controls, omit `--verify-controls`.
 To recheck an installed copy, omit `--github-release`. Identical imports are idempotent;
@@ -63,12 +63,12 @@ After setup:
 
 ```sh
 uv run --locked python scripts/sarj.py tasks
-uv run --locked python scripts/inspect_arabic_benchmark.py
+uv run --locked python scripts/benchmark_inventory.py --render
 ```
 
 The full runtime import intentionally does not restore every historical compiled
 population. Historical rebuilds and the full legacy software suite may require
-their own original caches. The active 500-case intake is independently validated.
+their own original caches. The active 200-case intake is independently validated.
 
 ## Recreate the owner-supplied bundle
 
@@ -115,7 +115,8 @@ uv run python scripts/build_teaching_workflows.py build
 uv run python scripts/build_capabilities.py
 uv run python scripts/build_education_workflows.py
 uv run python scripts/prepare_agent_benchmark.py
-uv run python scripts/inspect_arabic_benchmark.py
+uv run python scripts/prepare_domain_benchmark.py --render
+uv run python scripts/benchmark_inventory.py --render
 # Optional preserved source/translation review:
 uv run python scripts/inspect_final_translations.py
 uv run python scripts/benchmark.py freeze

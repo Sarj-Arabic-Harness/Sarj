@@ -16,6 +16,8 @@ VERIFY = 'runs/education-accepted-20261104/current'
 
 def prepare():
     old = load('benchmark.current.json')
+    if old.get('preserved_agent500_registry'):
+        raise ValueError('This historical 500-case activator cannot overwrite the current domain-balanced selection. Use prepare_domain_benchmark.py; the original source pool/configs remain intact.')
     archive = 'configs/archive/agents330/benchmark.current.json'
     if old['underlying_cases'] == 330 and not (ROOT / archive).exists():
         save(archive, old)

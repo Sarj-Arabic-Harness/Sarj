@@ -1,6 +1,6 @@
 # Documentation
 
-Start with [the current 500-case benchmark](BENCHMARK.md), selected by
+Start with [the current 100-per-domain benchmark](DOMAIN_BENCHMARK.md), selected by
 [benchmark.current.json](../benchmark.current.json).
 
 | Guide | Purpose |

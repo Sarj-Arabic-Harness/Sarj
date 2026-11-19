@@ -1,4 +1,4 @@
-> Preserved original 500-case interaction revision. All 500 underlying identities now have active workflow versions, including 200 new education workspaces; see [the current guide](AGENT_BENCHMARK.md).
+> Preserved original 500-case interaction revision. All 500 workflow versions remain available; the current selection contains 200 cases, 100 per domain. See [the current guide](DOMAIN_BENCHMARK.md).
 
 # Preserved interactive Arabic revision
 

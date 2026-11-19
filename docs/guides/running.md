@@ -2,7 +2,7 @@
 
 Start with [the benchmark guide](../BENCHMARK.md). All commands run at the repo root;
 [benchmark.current.json](../../benchmark.current.json) supplies the default Arabic
-500-case selection in Arabic only. English is retained outside active evaluation; an explicit reference diagnostic can use `--config configs/benchmark/en.json`.
+200-case selection in Arabic only: 100 education and 100 healthcare. English is retained outside active evaluation; an explicit reference diagnostic can use `--config configs/benchmark/en.json`. The original full 500-workflow configuration remains `configs/benchmark/agent500/ar.json`.
 
 ```sh
 uv run python scripts/sarj.py tasks
@@ -29,8 +29,8 @@ uv run python scripts/verify_system.py run --phase offline --output runs/my-veri
 uv run python scripts/verify_system.py report --output runs/my-verification
 ```
 
-The offline phase runs software tests and 2,077 controls, including 1,000 active Arabic positive/negative controls and 1,000 English source-reference controls. It performs no model inference.
-The separate model phase has 564 trials including 500 selected Arabic benchmark versions and explicit regressions/calibration. It requires explicit model/user
+The offline phase runs software tests and 415 controls: 400 active Arabic positive/negative controls and 15 native compatibility controls. It performs no model inference.
+The separate model phase has 200 trials, covering the selected Arabic cases. It requires explicit model/user
 provider settings. Keep all those populations separate in reporting.
 
 Outputs include actual records, evaluations, review templates, measured usage,

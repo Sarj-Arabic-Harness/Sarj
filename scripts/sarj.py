@@ -20,6 +20,29 @@ from runtime.paths import benchmark_config, read_config
 from evaluation.check_functions import review_template
 
 
+def refine_selection(config, *, families=None, task_ids=None):
+    """Narrow an explicit cohort; a CLI filter must not expand it to its source pool."""
+    config = deepcopy(config)
+    allowed = set(config.get('task_ids', []))
+    if families and allowed:
+        probe = {**deepcopy(config), 'agent': {'type': 'reference'}, 'user_simulator': {'mode': 'scripted'}}
+        rows = select_tasks(probe, registry_for(resolve_config(probe)))
+        def family(task):
+            return task.get('pilot_family', task.get('domain_context', {}).get('pilot_family'))
+        present = {family(t) for _, t in rows}
+        if not set(families) <= present:
+            raise ValueError('Requested family is absent from this active cohort')
+        allowed = {t['task_id'] for _, t in rows if family(t) in families}
+        config['task_ids'] = sorted(allowed)
+    if families:
+        config['families'] = families
+    if task_ids:
+        if allowed and not set(task_ids) <= allowed:
+            raise ValueError('Requested task is outside this cohort; select an explicit preserved config')
+        config['task_ids'] = task_ids
+    return config
+
+
 def main(argv=None):
     values = list(sys.argv[1:] if argv is None else argv)
     if values[:1] == ['benchmark']:
@@ -105,10 +128,7 @@ def main(argv=None):
         return 0
     if args.pack:
         config["packs"] = args.pack
-    if args.family:
-        config["families"] = args.family
-    if args.task:
-        config["task_ids"] = args.task
+    config = refine_selection(config, families=args.family, task_ids=args.task)
     if args.model:
         existing = config["agent"] if config["agent"]["type"] == "inspect" else {}
         config["agent"] = {"type": "inspect", "request_timeout": 60,
@@ -121,8 +141,18 @@ def main(argv=None):
     registry = registry_for(config)
     if args.command == "check":
         result = preflight(config, registry)
-        from scripts.benchmark_data import validate_corpus
-        result["corpus"] = validate_corpus(ROOT)
+        current_folder = benchmark_config().parent.resolve()
+        if Path(config_path).resolve().is_relative_to(current_folder):
+            # Current cohort checks bind its declared cases and source artifacts,
+            # not the obsolete 48-case repository-wide freeze inventory.
+            from runtime.paths import current_benchmark
+            from runtime.benchmark_intake import validate
+            validated, _, _ = validate(current_benchmark()['intake'], ROOT)
+            result['corpus'] = {key: value for key, value in validated.items() if key != 'binding'}
+            result['corpus']['scope'] = 'current_benchmark_intake'
+        else:
+            from scripts.benchmark_data import validate_corpus
+            result["corpus"] = validate_corpus(ROOT)
         result["versions"] = {name: importlib.metadata.version(name) for name in ("inspect-ai", "jsonschema", "openai", "anthropic")}
         print(json.dumps(result, ensure_ascii=False, indent=2))
         return 0

@@ -1,6 +1,6 @@
 # Bounded hosted execution of the current benchmark
 
-The default cohort is the [current benchmark](BENCHMARK.md): **500 Arabic agent workflows only**. English remains preserved source/reference material. `scripts/run_hosted_benchmark.py` uses the existing
+The default cohort is the [current benchmark](DOMAIN_BENCHMARK.md): **200 Arabic agent workflows, 100 per domain**. English and the full 500-case pool remain preserved source/reference material. `scripts/run_hosted_benchmark.py` uses the existing
 `run_experiment` path, native function calls and a shared monetary guard. It starts
 no local model or inference server. Provider credentials stay outside files.
 
@@ -17,7 +17,7 @@ uv run python scripts/run_hosted_benchmark.py --api-key-stdin \
   --budget-db runs/my-hosted-smoke/budget.sqlite --output runs/my-hosted-full
 ```
 
-The smoke selects one new case per family/profile combination in Arabic: **11 versions** across five agent families. Full execution selects all **500 Arabic agent versions**. Use repeated `--task ID` options for an explicitly identified rerun. Reusing the ledger
+The smoke selects one new case per family/profile combination in Arabic: **11 versions** across five agent families. Full execution selects all **200 active Arabic agent versions**. Use repeated `--task ID` options to narrow this cohort; other tasks require an explicit preserved configuration. Reusing the ledger
 shares the spending ceiling; it does not resume or merge trials. The cap can stop
 an incomplete run, and incomplete populations must be reported as such.
 

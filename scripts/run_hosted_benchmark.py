@@ -179,6 +179,8 @@ def main():
     try:
         for name, config in configurations(args.cohort):
             if args.task:
+                if config.get('task_ids') and not set(args.task) <= set(config['task_ids']):
+                    raise ValueError('Requested task is outside this cohort; use its explicit preserved configuration')
                 config['task_ids']=args.task
             elif args.smoke:
                 config["task_ids"] = smoke_selection(config, name, new_cases_only=args.cohort == "expanded100")
