@@ -24,7 +24,11 @@ If you already have the authorized data bundle, use `scripts/setup_agent500.py -
 | Amazon Bedrock | OpenAI GPT-6.1 Sol, OpenAI GPT-6 Luna, Anthropic Claude Sonnet 5.5, xAI Grok 4.7, Moonshot Kimi K3.1 Pro Highspeed |
 | GPU endpoints running vLLM | Jais 3 32B, K2 Horizon 7B, Fanar-2-27B-Instruct, Qwen3.8-27B |
 
-Set up AWS credentials with access to the roster's US Bedrock inference profiles and configure a supported source region. The separate conversational user simulator uses `openai/gpt-5.4-mini-2026-03-17` and needs `OPENAI_API_KEY`. Supply credentials through the environment or a repository-local `.env`. To use a different env file, set `SARJ_ENV_FILE` to its path.
+Every full-study run uses **GPT-5.6 Luna on Amazon Bedrock** (`bedrock/us.openai.gpt-5.6-luna`) as the conversational user in education, healthcare, Islamic services and commercial support. Government tasks use scripted user events.
+
+**GPU runs also require Bedrock access on the machine running the Sarj runner.** The runner sends agent requests to the model's vLLM endpoint and simulated-user requests to Bedrock. Set `AWS_BEARER_TOKEN_BEDROCK` to your Bedrock API key or use AWS credentials with permission to invoke the simulator's US inference profile. Set `AWS_DEFAULT_REGION` to a supported source region such as `us-east-1`. When evaluating a Bedrock agent, those credentials also need access to that agent's profile.
+
+Supply these settings through the environment or a repository-local `.env`. To use a different env file, set `SARJ_ENV_FILE` to its path.
 
 Start a tool-capable vLLM server for each GPU model, with its chat template and tool-call parser enabled as required by that model. Set the following variables to the respective OpenAI-compatible server URLs, including `/v1`. A model name served by vLLM must match the roster ID after the `vllm/` prefix. For deployment-specific aliases, copy `models.json` into `runs/models.local.json`, edit that copy, and pass its path to `--roster`.
 

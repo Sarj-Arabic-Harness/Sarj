@@ -71,8 +71,15 @@ class ConversationalCorePack(CorePack):
             return super().make_user(task, state)
         settings = self.user_settings
         factory = self.user_transport_factory
-        transport = factory() if factory else InspectTransport(settings['model'], base_url=settings.get('base_url'),
-            generation={'max_tokens': settings.get('max_output_tokens', 4096), 'temperature': 0})
+        if factory:
+            transport = factory()
+        else:
+            model = settings['model']
+            generation = {'max_tokens': settings.get('max_output_tokens', 4096)}
+            # Bedrock Converse rejects explicit temperature for GPT-5.6 Luna.
+            if not (model.startswith('bedrock/') and model.endswith('openai.gpt-5.6-luna')):
+                generation['temperature'] = 0
+            transport = InspectTransport(model, base_url=settings.get('base_url'), generation=generation)
         return ConversationalSourceUser(task, state, transport,
             request_timeout=settings.get('request_timeout', 60), max_attempts=settings.get('max_attempts', 2))
 

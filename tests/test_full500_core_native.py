@@ -10,7 +10,7 @@ from inspect_ai.model import ChatCompletionChoice, ChatMessageAssistant, ModelOu
 from inspect_ai.tool import ToolCall
 from examples.agent_control import action as engineering_action
 from integrations.full500_core.conversational_grading import replay
-from integrations.full500_core.pack import register
+from integrations.full500_core.pack import ConversationalCorePack, register
 from integrations.interactive500.user import QUESTIONS
 from integrations.pilot_native.pack import PortableNativePack, verified_source
 from integrations.pilot_native.conversational_scenarios import build_scenario
@@ -70,6 +70,19 @@ class FakeUserTransport:
 
 
 class CoreControls(unittest.TestCase):
+    def test_core_simulator_sampling(self):
+        pack = ConversationalCorePack(ROOT, {})
+        cases = {
+            "bedrock/us.openai.gpt-5.6-luna": {"max_tokens": 2048},
+            "openai/gpt-5.4-mini-2026-03-17": {"max_tokens": 2048, "temperature": 0},
+        }
+        for model, expected in cases.items():
+            with self.subTest(model=model), patch("integrations.full500_core.pack.InspectTransport") as transport, \
+                    patch("integrations.full500_core.pack.ConversationalSourceUser"):
+                pack.configure_user({"mode": "conversational", "model": model, "max_output_tokens": 2048})
+                pack.make_user({}, {})
+                transport.assert_called_once_with(model, base_url=None, generation=expected)
+
     def test_selected200_conversational_controls(self):
         bundle = json.loads((ROOT / "benchmark/agent500/data.manifest.json").read_text())
         self.assertIn("packs/agent500/ar/tasks.json", bundle["files"])
