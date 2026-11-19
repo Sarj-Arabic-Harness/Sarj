@@ -247,7 +247,16 @@ class ModelAgent:
         from inspect_ai.model import ChatMessageSystem, ChatMessageUser
         messages = [ChatMessageSystem(content=self.system_prompt),
                     ChatMessageUser(content=json.dumps(view, ensure_ascii=False, allow_nan=False))]
+        self.calls[-1]['request'] = {'interface':'inspect-json-v1',
+            'messages':[message.model_dump(mode='json',exclude_none=True) for message in messages]}
         return self.transport.generate(messages, timeout)
+
+    def reset_context(self):
+        """JSON-action requests use only the supplied view; no history is cached.
+
+        Keep aggregate calls and the original deadline across task sessions.
+        """
+        pass
 
     def _decode(self, output, view, entry):
         try:

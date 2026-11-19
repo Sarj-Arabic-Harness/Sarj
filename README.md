@@ -3,6 +3,9 @@
 **Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 
+The [100-task government pack](docs/GOVERNMENT_BENCHMARK.md) is available explicitly
+through the same runner, including local models and Arabic/English tool conditions.
+
 | Active family | Actual workflow | Cases |
 |---|---|---:|
 | ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 50 |

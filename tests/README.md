@@ -19,3 +19,10 @@ qids, readiness filtering, original rubric/history preservation, private input
 boundaries, translation/source locks, tampering and pending semantic scores.
 Its optional Parquet reconstruction check runs when the `source-import` extra is
 installed; normal source-bank verification needs no Arrow dependency.
+
+`test_government_integration.py` runs with the `government` extra and system
+Chromium. It checks pinned sources, condition parity, missing actual PDF evidence,
+session isolation and the real Inspect SDK against an authored loopback HTTP
+fixture. It makes no hosted model calls and is not a local-model performance test.
+The government intake separately executes all 400 positive/negative condition
+controls; see [the guide](../docs/GOVERNMENT_BENCHMARK.md).
