@@ -2,7 +2,7 @@
 
 | Item | Current 100-per-domain core | Karnib/native work |
 |---|---|---|
-| Cases | Education: ES2 50 + ET6 50; healthcare: HC1 34 + HC2 33 + HC3 33; 200 total | 200 authored native tasks preserved; 10 integrated team cases plus 5 government cases have explicit compatibility configs |
+| Cases | Education: ES2 50 + ET6 50; healthcare: HC1 34 + HC2 33 + HC3 33; 200 total | 200 authored native tasks preserved; 10 team + 5 government compatibility cases, plus the opt-in [100-task government integration](GOVERNMENT_BENCHMARK.md), which overlaps the old five |
 | Mode | All 200 selected cases are agent workflows; full 500-workflow pool and conversation versions preserved | Native policies, environments, permissions, simulators and graders retained |
 | Education | 50 source attempt/feedback workspaces + 50 evidence/teaching-plan workspaces; 30 supplementary S2 LMS workflows | Existing native domain coverage remains as authored |
 | Tools/state | Sarj education workspace adaptations and existing source-backed clinical tools | Existing native schemas and state contracts behind the preserved session adapter |

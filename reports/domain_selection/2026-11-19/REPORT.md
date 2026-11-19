@@ -1,6 +1,6 @@
 # 100 Arabic agent cases per domain
 
-19 November 2026. Local change on `integration/team-benchmark-alignment`, base `d01729001705779bd9c18746598f5e0eb8177f18`. No push. The independent harness project and Karnib's implementation are unchanged.
+19 November 2026. Initial local implementation on `integration/team-benchmark-alignment`, base `d01729001705779bd9c18746598f5e0eb8177f18`. The verification below predates publication and alignment with the latest main. See [the subsequent PR integration checks](INTEGRATION.md) for that separate run. The independent harness project and Karnib's implementation are unchanged.
 
 ## Result
 
