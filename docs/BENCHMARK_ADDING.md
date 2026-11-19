@@ -62,7 +62,7 @@ uv run python scripts/sarj.py tasks --benchmark my-benchmark-v1 --variant ar
 uv run python scripts/sarj.py run --benchmark my-benchmark-v1 --variant ar --model "$SARJ_MODEL" --output runs/my-model-run
 ```
 
-[The opt-in catalog](../benchmark_intake/catalog.json) preserves registration evidence and review status. **Registration never changes `benchmark.current.json`, the default 500-case selection, native registries, or candidate membership.** There is no automatic activation command. Fixtures have zero benchmark-case count. `--benchmark` rejects conflicting `--config`, `--control` and `--language` flags; choose a named variant instead. Model execution requires an explicit model/credential and existing runner budgets; use the bounded hosted runner when a monetary cap is required.
+[The opt-in catalog](../benchmark_intake/catalog.json) preserves registration evidence and review status. **Registration never changes `benchmark.current.json`, the current 100-per-domain selection, native registries, or candidate membership.** Activation of the current 200 cases is the user's explicit population-change request, implemented separately from registration. Fixtures have zero benchmark-case count. `--benchmark` rejects conflicting `--config`, `--control` and `--language` flags; choose a named variant instead. Model execution requires an explicit model/credential and existing runner budgets; use the bounded hosted runner when a monetary cap is required.
 
 A registration cannot silently replace another ID. Use a new revision ID for changed population/source semantics. After code changes or in a fresh prepared checkout, rerun verification. Rebind the **same intake** explicitly with `register --receipt NEW_RECEIPT --refresh`; previous pending entries remain in history, and existing human notes/approvals cannot be overwritten. Local detailed receipts, clinical state and author inspection stay in ignored `runs/`. A fresh clone fails closed until its required sources and a fresh local receipt exist. Existing direct configs remain supported for historical reproducibility.
 
@@ -72,7 +72,9 @@ A registration cannot silently replace another ID. Use a new revision ID for cha
 
 | Intake | Underlying cases | Versions | State |
 | --- | ---: | ---: | --- |
-| `arabic-interactive-500` | 500 | 500 Arabic | Current interactive adaptation, human approval pending |
+| `arabic-domain200` | 200 | 200 Arabic | Current 100-per-domain selection; human approval pending |
+| `arabic-agent500` | 500 | 500 Arabic | Preserved full workflow pool; explicit configuration |
+| `arabic-interactive-500` | 500 | 500 Arabic | Preserved original interactive adaptation |
 | `arabic-500` | Same 500 | 500 Arabic | Preserved pre-interaction source-task reference |
 | `paired-500` | Same 500 | 1,000 EN/AR | Preserved paired reference; not additional active cases |
 | `native-team` | 10 | 10 Arabic | Existing active native workflows |

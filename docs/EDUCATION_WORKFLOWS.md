@@ -1,11 +1,11 @@
 # Source-backed education workflows
 
-The active core contains the **same original 500 underlying case identities**:
-ES2, ET6, HC1, HC2 and HC3, 100 each. The 200 education identities now have real
-tool workflows. Their original conversation tasks, English records, Arabic text,
-source payloads and previous results remain unchanged. The additional 30
-TeachArena S2 LMS workflows remain runnable supplementary material, outside this
-balanced 500-case core.
+The preserved source pool contains **500 agent workflow identities**, 100 each
+for ES2, ET6, HC1, HC2 and HC3. The [current selection](DOMAIN_BENCHMARK.md) contains
+**100 education cases** (50 ES2 + 50 ET6) and **100 healthcare cases**. All 200
+education workflows and their original conversation tasks, English records,
+Arabic text, source payloads and previous results remain unchanged. The additional
+30 TeachArena S2 LMS workflows remain runnable supplementary material.
 
 ## What the sources provide
 
@@ -112,16 +112,16 @@ Administrative workspace/draft IDs are Sarj metadata, not new factual learners.
 
 ```sh
 uv run python scripts/build_education_workflows.py
-uv run python scripts/prepare_agent_benchmark.py
+uv run python scripts/prepare_domain_benchmark.py --render
 uv run python scripts/sarj.py tasks
 uv run python -m unittest discover -s tests
 uv run python scripts/sarj.py benchmark verify \
-  --intake benchmark_intake/submissions/arabic-agent500/intake.json \
-  --output runs/my-agent500-verification
-uv run python scripts/inspect_arabic_benchmark.py
+  --intake benchmark_intake/submissions/arabic-domain200/intake.json \
+  --output runs/my-domain200-verification
+uv run python scripts/benchmark_inventory.py --render
 ```
 
 Use a fresh output directory. The active configuration is reached through
 `benchmark.current.json`; English/original conversations and supplemental S2
 workflows remain explicit preserved views. Engineering controls, repeated trials
-and language versions never inflate the 500 underlying-case count.
+and language versions never inflate the 200 current underlying-case count. All 500 source workflows remain preserved.

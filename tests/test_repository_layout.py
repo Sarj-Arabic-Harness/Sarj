@@ -20,31 +20,32 @@ class RepositoryLayoutTests(unittest.TestCase):
         out=StringIO()
         with patch.dict('os.environ',{},clear=True),redirect_stdout(out):
             self.assertEqual(main(['tasks']),0)
-        rows=json.loads(out.getvalue());self.assertEqual(len(rows),500)
+        rows=json.loads(out.getvalue());self.assertEqual(len(rows),200)
         self.assertTrue(all(r['task_id'].endswith('-ar') for r in rows))
-        self.assertEqual(Counter(r['task_id'].split('-')[1] for r in rows),Counter({f:100 for f in ['ES2','ET6','HC1','HC2','HC3']}))
+        self.assertEqual(Counter(r['task_id'].split('-')[1] for r in rows),Counter({'ES2':50,'ET6':50,'HC1':34,'HC2':33,'HC3':33}))
         with self.assertRaisesRegex(ValueError,'Unsupported benchmark language'):
             main(['tasks','--language','en'])
         reference=read_config(current_benchmark()['source_baseline']['configs']['en'])
         reference['agent']={'type':'reference'}
         english=select_tasks(reference,registry_for(resolve_config(reference)))
-        self.assertEqual({r['task_id'][:-3] for r in rows},{t['task_id'][:-3] for _,t in english})
+        self.assertLessEqual({r['task_id'][:-3] for r in rows},{t['task_id'][:-3] for _,t in english})
+        self.assertEqual(len(english),500)
         self.assertEqual(benchmark_config(),ROOT/current_benchmark()['configs']['ar'])
 
     def test_inventory_and_hosted_plan_use_arabic_only(self):
         from scripts.benchmark_inventory import current_inventory
         from scripts.run_hosted_benchmark import configurations,smoke_selection
         inventory=current_inventory()
-        self.assertEqual(inventory['language_versions'],500)
+        self.assertEqual(inventory['language_versions'],200)
         for name,family in inventory['families'].items():
-            self.assertEqual(family['versions'],{'ar':100})
+            self.assertEqual(family['versions'],{'ar':current_benchmark()['families'][name]})
             self.assertEqual(set(family['configs']),{'ar'})
             self.assertTrue(all(set(c['task_ids'])=={'ar'} for c in family['cases']))
         configs=configurations()
         self.assertEqual([name for name,_ in configs],['arabic-ar'])
         config=configs[0][1]
         config['agent']={'type':'reference'}
-        self.assertEqual(len(select_tasks(config,registry_for(resolve_config(config)))),500)
+        self.assertEqual(len(select_tasks(config,registry_for(resolve_config(config)))),200)
         selected=smoke_selection(config,'arabic-ar',new_cases_only=True)
         self.assertEqual(len(selected),11)
         self.assertTrue(all(t.endswith('-ar') for t in selected))
@@ -69,10 +70,10 @@ class RepositoryLayoutTests(unittest.TestCase):
 
     def test_current_and_historical_suites_have_distinct_exact_populations(self):
         current=load_plan();old=load_plan('verification/pre_review.suite.json')
-        self.assertEqual(current['expected_trials'],1515)
+        self.assertEqual(current['expected_trials'],615)
         self.assertEqual(old['expected_trials'],1026)
         active=[g for g in current['groups'] if g['population']=='active_benchmark']
-        self.assertEqual(sum(g['expected_trials'] for g in active),500)
+        self.assertEqual(sum(g['expected_trials'] for g in active),200)
         self.assertTrue(all(g['id'].endswith('-ar') for g in active))
 
     def test_control_and_model_roles_cannot_be_confused(self):

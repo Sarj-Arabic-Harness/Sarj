@@ -1,6 +1,6 @@
 # Sarj education and healthcare development corpus
 
-> Legacy 48-case authoring/regression corpus. Current selection: [500-case benchmark](../docs/BENCHMARK.md).
+> Legacy 48-case authoring/regression corpus. Current selection: [100-per-domain benchmark](../docs/DOMAIN_BENCHMARK.md), 200 Arabic cases total. The original 500-workflow source pool remains preserved.
 
 For the implemented modular model/pack runner, start with [the operating guide](../docs/BENCHMARK.md). This corpus retains exactly 48 cases; conversation engineering fixtures and the team's ten commercial/Islamic records are separate packs.
 

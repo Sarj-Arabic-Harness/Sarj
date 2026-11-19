@@ -1,10 +1,10 @@
 # Current core and native team work
 
-| Item | Current original-500 core | Karnib/native work |
+| Item | Current 100-per-domain core | Karnib/native work |
 |---|---|---|
-| Cases | ES2/ET6/HC1/HC2/HC3, 100 each | 200 authored native tasks preserved; 10 integrated team cases plus 5 government cases have explicit compatibility configs |
-| Mode | All 500 are agent workflows; original conversation versions preserved | Native policies, environments, permissions, simulators and graders retained |
-| Education | 100 source attempt/feedback workspaces + 100 evidence/teaching-plan workspaces; 30 supplementary S2 LMS workflows | Existing native domain coverage remains as authored |
+| Cases | Education: ES2 50 + ET6 50; healthcare: HC1 34 + HC2 33 + HC3 33; 200 total | 200 authored native tasks preserved; 10 integrated team cases plus 5 government cases have explicit compatibility configs |
+| Mode | All 200 selected cases are agent workflows; full 500-workflow pool and conversation versions preserved | Native policies, environments, permissions, simulators and graders retained |
+| Education | 50 source attempt/feedback workspaces + 50 evidence/teaching-plan workspaces; 30 supplementary S2 LMS workflows | Existing native domain coverage remains as authored |
 | Tools/state | Sarj education workspace adaptations and existing source-backed clinical tools | Existing native schemas and state contracts behind the preserved session adapter |
 | Execution | Shared `runtime.lifecycle.run_session` | Same runner through the existing native session interface |
 | Grading | Deterministic state/process/permission checks; semantic source criteria require human review | Original native grading and review contracts |

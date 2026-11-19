@@ -28,11 +28,11 @@ class EducationWorkflowTests(unittest.TestCase):
     def successful(self, family='ES2'):
         t = self.task(family); r = self.pack.run(t, action); return t, r, self.pack.grade(t, r)
 
-    def test_all_500_original_identities_are_active_agent_workflows(self):
+    def test_all_500_original_workflow_identities_remain_in_the_preserved_source_pool(self):
         base = json.loads((ROOT / 'runs/interactive-500-20261104/tasks.ar.json').read_text())
         self.assertEqual({t['benchmark_metadata']['underlying_case_id'] for t in base},
                          {t['benchmark_metadata']['underlying_case_id'] for t in self.tasks})
-        self.assertEqual(len(self.ed), 200); self.assertEqual(current_benchmark()['underlying_cases'], 500)
+        self.assertEqual(len(self.ed), 200); self.assertEqual(current_benchmark()['underlying_cases'], 200)
         self.assertTrue(all(self.pack.mode(t) == 'agent_workflow' and t['environment']['allowed_tools'] for t in self.tasks))
 
     def test_all_200_education_positive_and_no_tool_controls_execute(self):

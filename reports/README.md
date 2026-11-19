@@ -2,6 +2,8 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [19 November: 100 cases per domain](domain_selection/2026-11-19/REPORT.md) — 200 active Arabic cases, full 500 preserved, source-group-aware selection, 493 software tests and 400 active + 15 native controls.
+
 - [4 November: original 500 restored as agent workflows](education_workflows/2026-11-04/REPORT.md) — 200 source-backed education workspaces, original data preserved, real state/permission grading and actual execution.
 
 - [4 November: focused Arabic agent assessment](agents/2026-11-04/REPORT.md) — current 330-case agent selection, preserved 200 conversation diagnostics, actual hosted smoke and engineering evidence.

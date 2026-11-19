@@ -1,15 +1,17 @@
 # Sarj
 
-**Start here: [the Arabic agent benchmark](docs/AGENT_BENCHMARK.md).**
-[benchmark.current.json](benchmark.current.json) selects the original **500 Arabic cases as agent workflows**, 100 per family. All 200 education identities are active workflows. Original conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
+**Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
+[benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 
 | Active family | Actual workflow | Cases |
 |---|---|---:|
-| ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 100 |
-| ET6 | Source learner evidence → justified teaching actions → permission → saved teacher plan | 100 |
-| HC1 | Verify patient and retrieve latest measurement | 100 |
-| HC2 | Retrieve records and calculate a specified-window mean | 100 |
-| HC3 | Verify details, obtain consent and save one BP record | 100 |
+| ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 50 |
+| ET6 | Source learner evidence → justified teaching actions → permission → saved teacher plan | 50 |
+| HC1 | Verify patient and retrieve latest measurement | 34 |
+| HC2 | Retrieve records and calculate a specified-window mean | 33 |
+| HC3 | Verify details, obtain consent and save one BP record | 33 |
+
+Selection preserves family/profile coverage, maximizes connected source-group diversity, then prefers released clinical task provenance. There are 100 education source groups and 98 clinical patient groups. [Exact selection and source/adaptation details](docs/DOMAIN_BENCHMARK.md).
 
 Tools, process, state and permissions are verified. Semantic correctness and human approvals remain pending. [Education source/adaptation contracts](docs/EDUCATION_WORKFLOWS.md) describe exactly what is reused and what Sarj adds. Reports weight families/domains explicitly and leave incomplete results unscored.
 
@@ -25,7 +27,7 @@ uv run python scripts/sarj.py run --control negative --output runs/my-negative-a
 ```
 
 The [data setup guide](docs/guides/cloning.md) documents bundle checksums, import,
-the full 1,000-control setup command and the clinical distribution boundary.
+the current 400-control setup command and the clinical distribution boundary. The existing bundle restores all 500 source cases; it does not make them all active.
 Git alone does not include the clinical payloads. Controls test engineering behavior,
 not model performance. The CLI defaults to the current Arabic benchmark. For hosted
 model execution, configure provider credentials outside files and use
@@ -34,7 +36,10 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 
 ## Inspect and verify
 
-- [All 500 active samples, source text and engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
+- [All 200 active samples, source text, tools and grading](runs/domain200-20261119/inspection/INDEX.html)
+- [Current case manifest and source-group links](benchmark/domain200/manifest.json)
+- [Population-change verification and preservation report](reports/domain_selection/2026-11-19/REPORT.md)
+- [Preserved full 500-case inspection and earlier engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
 - [The 200 original education conversation versions](runs/education-workflows-20261104/original-education/INDEX.html)
 - [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)
 - [Compact comparison with Karnib’s cohort](docs/COHORT_COMPARISON.md)
@@ -43,7 +48,7 @@ Explicit source-reference diagnostics can use `--config configs/benchmark/en.jso
 - [Source selection, adaptations and preparation](expansion/100/README.md)
 - [Review samples and executed responses](docs/guides/reviewing.md)
 - [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
-- [Current agent execution results and remaining review](reports/education_workflows/2026-11-04/REPORT.md)
+- [Historical 500-case agent execution results and remaining review](reports/education_workflows/2026-11-04/REPORT.md)
 - [Fresh GitHub clone and private data delivery verification](reports/data_delivery/2026-11-11/REPORT.md)
 - [Preserved interaction rework report](reports/interaction/2026-11-04/REPORT.md)
 - [Education-workflow preflight API outputs and actual grading](runs/education-model-smoke-20261104-v5/inspection-classified/REVIEW.html)
@@ -55,7 +60,7 @@ uv run python scripts/verify_system.py plan --phase offline
 uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
 ```
 
-The focused offline suite runs software tests and 1,015 trials: 1,000 Arabic agent controls and 15 native compatibility controls. The prior full framework suite is retained at `verification/archive/capabilities530.suite.json`.
+The focused offline suite runs software tests and 415 trials: 400 current Arabic agent controls and 15 native compatibility controls. Its optional model phase contains 200 cases. The prior 500-case suite remains `verification/agent500.suite.json`; the earlier framework suite is retained at `verification/archive/capabilities530.suite.json`.
 These populations are reported separately. No model inference occurs in this phase.
 
 ## Repository map

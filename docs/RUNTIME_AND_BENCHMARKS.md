@@ -1,6 +1,6 @@
 # Implemented architecture
 
-The [current benchmark](BENCHMARK.md) has 500 underlying agent cases and 500 active Arabic versions. English is preserved outside the active benchmark as source/translation reference material. [benchmark.current.json](../benchmark.current.json) selects it; framework
+The [current benchmark](DOMAIN_BENCHMARK.md) has 200 underlying agent cases and 200 active Arabic versions: 100 education and 100 healthcare. The complete 500-case workflow pool and English source/translation reference material are preserved. [benchmark.current.json](../benchmark.current.json) selects it; framework
 fixtures, native team/government scenarios and legacy corpora are separate populations.
 
 ```mermaid
@@ -25,7 +25,7 @@ flowchart TD
 | `runtime/packs.py` | Trusted pack interfaces and canonical execution identities |
 | `integrations/interactive500/` | Reused source-bound hybrid user and guarded FHIR sessions |
 | `integrations/teacharena/` | Pinned LMS tools, source runtime and structural/process grading |
-| `integrations/education_workflows/` | Current 500-case composition, real education workspace tools, state replay grading and scoped publication consent |
+| `integrations/education_workflows/` | Preserved 500-workflow source pack; the current registry selects 200 unchanged cases, with education tools/state grading and scoped consent |
 | `integrations/capabilities/` | Preserved clinical and supplemental LMS correction/recovery hooks |
 | `runtime/state_trace.py` | Lossless LMS state-delta storage and verification |
 | `integrations/expanded100/` | Preserved source-task views and grading |
@@ -49,7 +49,7 @@ and exact source hashes protect that boundary.
 
 ## Packs and modes
 
-The current `sarj-agent500-ar` pack composes 200 source-backed education workspaces and the preserved 300 clinical workflows. The same original 500 identities remain active, with a strict `assessment_mode`. Selection rejects non-agent modes and duplicate versions. Original education conversations and the 30 extra S2 LMS cases remain preserved explicit views. See [education source/adaptation details](EDUCATION_WORKFLOWS.md) and [agent scoring](AGENT_BENCHMARK.md).
+The `sarj-agent500-ar` source pack still contains 200 source-backed education workspaces and 300 clinical workflows. Current configs explicitly select 200 of those unchanged identities, 100 per domain, with a strict `assessment_mode`. The pack name identifies the preserved pool, not the active sample count. Selection rejects non-agent modes and duplicate versions. Original education conversations and the 30 extra S2 LMS cases remain preserved explicit views. See [education source/adaptation details](EDUCATION_WORKFLOWS.md) and [agent scoring](AGENT_BENCHMARK.md). The separate independent harness project is not imported or modified.
 
 The framework supports QA, conversation and agent workflows. ES2 saves a bounded learner feedback artifact; ET6 saves an evidence-cited private teaching action plan. Both retrieve real source case evidence, bind approval to the whole draft, commit one publication and verify its receipt. HC1–HC3 retain patient clarification, verification and guarded FHIR workflows. Temporary failures and clinical corrections remain labelled Sarj perturbations. Patient appointment coverage is still outside this core.
 
