@@ -139,6 +139,11 @@ class ConversationalUser:
             messages.append(cls(content=content))
         if not (isinstance(messages[-1], ChatMessageUser) and messages[-1].content == question):
             messages.append(ChatMessageUser(content=question))
+        # Role reversal makes the original user's opening an assistant message.
+        # Give Bedrock Converse a user turn first without changing the transcript.
+        if (isinstance(messages[1], ChatMessageAssistant)
+                and getattr(self.transport, "model_id", "").startswith("bedrock/")):
+            messages.insert(1, ChatMessageUser(content="ابدأ المحادثة وفق سيناريو المستخدم."))
         return messages
 
     def _call(self, messages, tools, turn, round_index, attempt):
