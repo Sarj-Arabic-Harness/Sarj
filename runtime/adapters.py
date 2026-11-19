@@ -144,6 +144,10 @@ class InspectTransport:
         self.generation = dict(generation or {})
         self.generation.setdefault("max_tokens", 1600)
         self.generation.setdefault("timeout", 60)
+        # Pinned Inspect probes the OpenAI endpoint with an unrecorded request
+        # when this is unset. Explicitly disable summaries to avoid that call.
+        if model.startswith("openai/"):
+            self.generation.setdefault("reasoning_summary", "none")
         # This outer runner is sequential and creates a fresh loop per trial.
         # Keep adaptive connection controllers out of those short-lived loops.
         self.generation.setdefault("max_connections", 1)
@@ -161,7 +165,11 @@ class InspectTransport:
 
     def generate(self, messages, timeout):
         async def invoke():
-            return await asyncio.wait_for(self.model.generate(messages, config=self.config, cache=False), timeout)
+            from inspect_ai.model._model import use_model_event_sink
+            from runtime.receipts import ProviderReceiptSink
+            self.provider_receipt = None
+            with use_model_event_sink(ProviderReceiptSink(self)):
+                return await asyncio.wait_for(self.model.generate(messages, config=self.config, cache=False), timeout)
         try:
             return self.runner.run(invoke())
         except Exception as exc:
@@ -173,7 +181,11 @@ class InspectTransport:
         """One provider-native function request, without repair or retry."""
         config = self.config.model_copy(update={"parallel_tool_calls": False})
         async def invoke():
-            return await asyncio.wait_for(self.model.generate(messages, tools=tools, tool_choice="auto", config=config, cache=False), timeout)
+            from inspect_ai.model._model import use_model_event_sink
+            from runtime.receipts import ProviderReceiptSink
+            self.provider_receipt = None
+            with use_model_event_sink(ProviderReceiptSink(self)):
+                return await asyncio.wait_for(self.model.generate(messages, tools=tools, tool_choice="auto", config=config, cache=False), timeout)
         try:
             return self.runner.run(invoke())
         except Exception as exc:
@@ -200,6 +212,8 @@ class BorrowedInspectTransport:
         self.retry_control = disable_sdk_retries(model)
         self.generation = dict(generation or {})
         self.generation.update(max_retries=0)
+        if self.model_id.startswith("openai/"):
+            self.generation.setdefault("reasoning_summary", "none")
         self.config = GenerateConfig(**self.generation)
 
     def generate(self, messages, timeout):
@@ -242,13 +256,45 @@ class ModelAgent:
         self.controller_language = controller_language
         self.calls = []
         self.deadline = None
+        self.excluded_user_seconds = 0.0
+        self.receipt_dir = None
+
+    def reset_session(self, boundary):
+        # Compatibility with sessions that report an explicit boundary instead
+        # of a context epoch. Both protocols preserve cumulative budgets.
+        self.reset_context()
+
+    def exclude_user_dispatch_time(self, seconds):
+        """Versioned conversational runs budget agent/environment time separately."""
+        if getattr(self, "user_reply_delivery", None) != "user_message":
+            return
+        if not math.isfinite(seconds) or seconds < 0:
+            raise ValueError("Invalid user dispatch duration")
+        self.excluded_user_seconds += seconds
+        if self.deadline is not None:
+            self.deadline += seconds
+
+    def _capture_request(self, messages, tools=(), *, interface="inspect-json-v1"):
+        from runtime.receipts import json_value, save, without_transport_secrets
+        entry = self.calls[-1]
+        entry.update(request_messages=json_value(messages), request_tools=json_value(list(tools)))
+        # Government session-isolation checks consume this canonical evidence;
+        # portable receipts retain the same actual SDK inputs on disk.
+        entry["request"] = {"interface": interface, "messages": deepcopy(entry["request_messages"])}
+        if interface == "inspect-native-v1":
+            entry["request"]["tools"] = deepcopy(entry["request_tools"])
+        if self.receipt_dir is not None:
+            save(self.receipt_dir / f"call-{len(self.calls):04d}" / "request.json", {
+                "capture_level": "inspect_sdk_input", "model": self.transport.model_id,
+                "messages": entry["request_messages"], "tools": entry["request_tools"],
+                "generation": without_transport_secrets(self.transport.generation)[0],
+                **({"telemetry": entry["telemetry"]} if entry.get("telemetry") else {})})
 
     def _generate(self, view, timeout):
         from inspect_ai.model import ChatMessageSystem, ChatMessageUser
         messages = [ChatMessageSystem(content=self.system_prompt),
                     ChatMessageUser(content=json.dumps(view, ensure_ascii=False, allow_nan=False))]
-        self.calls[-1]['request'] = {'interface':'inspect-json-v1',
-            'messages':[message.model_dump(mode='json',exclude_none=True) for message in messages]}
+        self._capture_request(messages)
         return self.transport.generate(messages, timeout)
 
     def reset_context(self):
@@ -268,6 +314,12 @@ class ModelAgent:
         return action
 
     def __call__(self, view):
+        from runtime.telemetry import span
+        with span("sarj.model", {"sarj.model": getattr(self.transport, "model_id", None),
+                                "sarj.model.call": len(self.calls) + 1}) as model_span:
+            return self._call(view, model_span)
+
+    def _call(self, view, model_span):
         if self.deadline is None:
             self.deadline = time.monotonic() + view["protocol"]["limits"]["max_wall_seconds"]
         timeout = min(self.request_timeout, self.deadline - time.monotonic())
@@ -277,6 +329,9 @@ class ModelAgent:
                  "output_tokens": None, "total_tokens": None, "cost_usd": None}
         entry.update(controller_language=self.controller_language,
                      controller_prompt_sha256=hashlib.sha256(self.system_prompt.encode()).hexdigest())
+        correlation = model_span.correlation()
+        if correlation:
+            entry["telemetry"] = correlation
         self.calls.append(entry)
         started = time.monotonic()
         try:
@@ -285,13 +340,37 @@ class ModelAgent:
             entry.update(reported_usage(usage))
             if entry["cost_usd"] is not None:
                 entry["cost_basis"] = "Inspect ModelUsage.total_cost, USD; see pinned inspect-ai version"
-            entry["stop_reason"] = getattr(output, "stop_reason", None)
+            entry["stop_reason"] = getattr(output, "stop_reason", None) if output.choices else None
             entry["returned_model"] = getattr(output, "model", None)
             content = output.completion
             entry["raw_response"] = content  # Host-only diagnostic; never gold/private inputs.
+            from runtime.receipts import json_value
+            entry["model_output"] = json_value(output)
+            reason = entry["stop_reason"]
+            provider = getattr(self.transport, "provider_receipt", None)
+            response = provider.get("response") if isinstance(provider, dict) else None
+            if isinstance(response, dict) and response.get("status") == "incomplete":
+                incomplete = response.get("incomplete_details") or {}
+                provider_reason = incomplete.get("reason") if isinstance(incomplete, dict) else None
+                entry["provider_incomplete_reason"] = provider_reason
+                if provider_reason == "max_output_tokens":
+                    raise AgentBudgetExceeded("Provider output-token limit truncated the response; no partial action executed")
+            if isinstance(response, dict) and response.get("status") not in {None, "completed"}:
+                entry["provider_response_status"] = response.get("status")
+                raise ModelTransportError("Provider response did not complete; no partial action executed",
+                                          cause_type="IncompleteProviderResponse")
+            if reason == "max_tokens":
+                raise AgentBudgetExceeded("Model response reached the configured output-token limit; no partial action executed")
+            if reason == "model_length":
+                raise ModelTransportError("Model context limit exceeded; no partial action executed", cause_type="ContextLimit")
+            if reason not in {"stop", "tool_calls"} or len(output.choices) != 1:
+                raise AgentProtocolError("Model response did not finish normally with exactly one choice")
             action = self._decode(output, view, entry)
             entry["status"] = "returned"
             return action
+        except AgentBudgetExceeded:
+            entry["status"] = "budget_exhausted"
+            raise
         except AgentProtocolError:
             entry["status"] = "invalid_action"
             raise
@@ -305,15 +384,25 @@ class ModelAgent:
             entry["http_status"] = getattr(exc, "http_status", None)
             raise
         finally:
+            model_span.set_attributes({"sarj.model." + name: entry.get(name) for name in (
+                "status", "stop_reason", "input_tokens", "output_tokens", "total_tokens", "cost_usd")})
             entry["wall_seconds"] = time.monotonic() - started
+            entry["provider_receipt"] = deepcopy(getattr(self.transport, "provider_receipt", None))
+            if self.receipt_dir is not None:
+                from runtime.receipts import save
+                save(self.receipt_dir / f"call-{len(self.calls):04d}" / "result.json", entry)
 
     def metadata(self):
+        from runtime.receipts import without_transport_secrets
         return {"adapter": "inspect-json-action-v1", "model": self.transport.model_id,
                 "controller": CONTROLLER_VERSION,
                 "controller_language": self.controller_language,
                 "prompt_sha256": hashlib.sha256(self.system_prompt.encode()).hexdigest(),
                 "usage_convention": "input_tokens includes uncached input, cache reads and cache writes; raw Inspect components retained",
-                "generation": self.transport.generation, "inference_calls": deepcopy(self.calls),
+                "generation": without_transport_secrets(self.transport.generation)[0], "inference_calls": deepcopy(self.calls),
+                "excluded_user_dispatch_seconds": self.excluded_user_seconds,
+                "wall_budget_policy": ("conversational-v1-excludes-user-dispatch" if
+                    getattr(self, "user_reply_delivery", None) == "user_message" else "legacy-whole-trial"),
                 "native_tool_calling": False, "retry_control": getattr(self.transport, "retry_control", {})}
 
     def close(self):

@@ -34,6 +34,31 @@ def view():
 
 
 class NativeWireTests(unittest.TestCase):
+    def test_unknown_stop_reason_cannot_dispatch_a_valid_native_tool_call(self):
+        from unittest.mock import patch
+        from runtime.lifecycle import run_session
+        from runtime.packs import builtin_registry
+
+        pack = builtin_registry().get("healthcare")
+        task = next(t for t in pack.tasks() if t["task_id"] == "HP1-DEV-001-ar")
+        reference = pack.reference(task)
+
+        def incomplete(v, tools):
+            action = reference(v)
+            self.assertEqual(action["type"], "tool_call")
+            call = ToolCall(id="partial", function=alias(action["name"]),
+                            arguments={"arguments": action["arguments"]})
+            return ModelOutput(model="control/native", choices=[ChatCompletionChoice(
+                message=ChatMessageAssistant(content="", tool_calls=[call]), stop_reason="unknown")])
+
+        transport = ControlTransport(incomplete)
+        session = pack.open_session(task)
+        with patch.object(session, "step", wraps=session.step) as dispatch:
+            record = run_session(session, NativeToolAgent(transport))
+        self.assertEqual(record["termination"], "agent_error")
+        self.assertEqual(len(transport.requests), 1)
+        dispatch.assert_not_called()
+
     def test_native_prompt_does_not_expose_internal_action_envelopes(self):
         v=view();v['protocol']['allowed_actions']=['ask_user','final']
         v['protocol']['action_schemas']={'ask_user':{'type':'object','properties':{'type':{'const':'ask_user'},'question':{'type':'string'}},'required':['type','question'],'additionalProperties':False}}
