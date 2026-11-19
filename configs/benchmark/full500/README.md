@@ -1,0 +1,55 @@
+# Run the 500-task Arabic Sarj study
+
+Each model attempts the same 500 Arabic tasks, with 100 each in education, healthcare, Islamic services, commercial support and government. The nine-model study produces 4,500 trials. The [task configuration](ar.json) fixes the task IDs and run conditions. The [model roster](models.json) identifies the five AWS models and four models served on GPUs.
+
+## Install from a fresh checkout
+
+Run these commands from the repository root on Linux or macOS, using Python 3.11+ and `uv`. Use an authenticated GitHub CLI account with access to the project's private data release.
+
+```sh
+uv sync --locked --extra government
+.venv/bin/python scripts/setup_agent500.py --github-release
+.venv/bin/python -m playwright install chromium
+.venv/bin/python scripts/full500.py check
+```
+
+If you already have the authorized data bundle, use `scripts/setup_agent500.py --bundle /path/to/sarj-agent500-ar-data-v1.tar.gz` in place of `--github-release`. The setup script verifies the archive and file digests before installing the education and healthcare fixtures. The repository supplies the Islamic, commercial and government task packages. On Linux, Playwright's `install --with-deps chromium` option also installs browser system dependencies. To use an existing Chromium installation, set `SARJ_CHROMIUM_PATH` to its executable. [Data setup](../../../docs/DOMAIN_BENCHMARK.md) · [Government browser requirements](../../../docs/GOVERNMENT_BENCHMARK.md)
+
+`check` makes zero generation requests. It should report 100 tasks per domain and a passing browser check. Six government tasks use a real Chromium process to render retained pages. Run this check on the machine that will execute the benchmark.
+
+## Connect the nine models
+
+| Inference service | Models under evaluation |
+| --- | --- |
+| Amazon Bedrock | OpenAI GPT-6.1 Sol, OpenAI GPT-6 Luna, Anthropic Claude Sonnet 5.5, xAI Grok 4.7, Moonshot Kimi K3.1 Pro Highspeed |
+| GPU endpoints running vLLM | Jais 3 32B, K2 Horizon 7B, Fanar-2-27B-Instruct, Qwen3.8-27B |
+
+Set up AWS credentials with access to the roster's US Bedrock inference profiles and configure a supported source region. The separate conversational user simulator uses `openai/gpt-5.4-mini-2026-03-17` and needs `OPENAI_API_KEY`. Supply credentials through the environment or a repository-local `.env`. To use a different env file, set `SARJ_ENV_FILE` to its path.
+
+Start a tool-capable vLLM server for each GPU model, with its chat template and tool-call parser enabled as required by that model. Set the following variables to the respective OpenAI-compatible server URLs, including `/v1`. A model name served by vLLM must match the roster ID after the `vllm/` prefix. For deployment-specific aliases, copy `models.json` into `runs/models.local.json`, edit that copy, and pass its path to `--roster`.
+
+| GPU model | Endpoint variable |
+|---|---|
+| Jais 3 32B | `SARJ_JAIS_BASE_URL` |
+| K2 Horizon 7B | `SARJ_K2_BASE_URL` |
+| Fanar-2-27B-Instruct | `SARJ_FANAR_BASE_URL` |
+| Qwen3.8-27B | `SARJ_QWEN_BASE_URL` |
+
+## Test endpoints and launch
+
+```sh
+roster=configs/benchmark/full500/models.json
+.venv/bin/python scripts/full500.py check --roster "$roster"
+.venv/bin/python scripts/full500.py smoke --roster "$roster" --output runs/endpoint-smoke
+.venv/bin/python scripts/full500.py run --roster "$roster" --output runs/study500
+```
+
+`check --roster` initializes the adapters. `smoke` makes live requests for five fixed tasks per model, one per domain. Inspect the saved tool results, user replies, provider errors and browser task before starting `run`. The full study launches one process per model concurrently, each running its 500 tasks sequentially. Smoke results stay separate and those five tasks run again during the full study. For one model, use `--model provider/model` instead of `--roster`; a GPU endpoint also takes `--base-url`.
+
+Each model gets its own output directory. Add `--resume` with the same settings and output root to continue. An interrupted attempt retains its evidence, including the possibility of a committed write.
+
+## Run conditions and results
+
+The assistant uses Arabic controller instructions, native tool calls and a 16,000-token output ceiling. Provider sampling defaults apply. In the four interactive domains, the simulator's reply reaches the assistant as a user message. Government uses authored user events and Arabic tool descriptions. Other domain tools retain their source languages.
+
+The runner saves per-call requests and responses, trial records, evaluations, and OpenTelemetry spans. `summary.json` distinguishes pending semantic reviews and infrastructure interruptions. The saved reference controls from setup completed 494 tasks. Six government controls were interrupted by Chromium startup restrictions in the verification environment. These are execution checks; model accuracy comes from the live trials and their subsequent review.

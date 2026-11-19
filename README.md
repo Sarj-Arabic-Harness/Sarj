@@ -1,5 +1,7 @@
 # Sarj
 
+The [five-domain study runner](configs/benchmark/full500/README.md) evaluates 100 Arabic tasks each in education, healthcare, Islamic services, commercial support, and government. The [nine-model roster](configs/benchmark/full500/models.json) covers five Amazon Bedrock models and four GPU-hosted models.
+
 **Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 

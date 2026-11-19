@@ -23,6 +23,8 @@ from evaluation.check_functions import digest, review_template
 from runtime.adapters import CommandAgent, InspectTransport, ModelAgent, attach_agent_usage, strict_json
 from runtime.packs import ROOT, builtin_registry, EvaluationPack, read_asset
 from runtime.simulators import DialogueUser
+from runtime.receipts import save as replace_json
+from runtime.telemetry import span, telemetry_session, validate_telemetry_config
 
 
 def write_json(path, value):
@@ -58,8 +60,10 @@ def resolve_config(config, root=ROOT):
             if parsed.scheme not in {"http", "https"} or not parsed.hostname or parsed.username or parsed.password or parsed.query or parsed.fragment:
                 raise ValueError("Model base URLs must be HTTP(S) endpoints without credentials, queries or fragments")
     agent = config["agent"]
-    if agent["type"] != "inspect" and any(k in agent for k in ("model", "base_url", "generation", "controller_language", "action_interface")):
+    if agent["type"] != "inspect" and any(k in agent for k in ("model", "base_url", "generation", "controller_language", "action_interface", "user_reply_delivery")):
         raise ValueError("Model options apply only to the inspect adapter")
+    if "user_reply_delivery" in agent and agent.get("action_interface", "json") != "native":
+        raise ValueError("user_reply_delivery applies only to native function calling")
     if agent["type"] != "command" and "command" in agent:
         raise ValueError("command applies only to the command adapter")
     if any(arg.lower().startswith(("--api-key", "--token", "--password")) for arg in agent.get("command", [])):
@@ -69,6 +73,7 @@ def resolve_config(config, root=ROOT):
     user = config.get("user_simulator", {})
     if user.get("mode") == "scripted" and any(key in user for key in ("model", "base_url")):
         raise ValueError("Scripted user simulation does not use model options")
+    validate_telemetry_config(config.get("telemetry"))
     return config
 
 
@@ -98,7 +103,9 @@ def registry_for(config, root=ROOT):
     for pack_id in config.get("packs", []):
         pack = registry.get(pack_id)
         if hasattr(pack, "configure_user"):
-            pack.configure_user(user)
+            # Packs with authored tool-triggered messages do not instantiate a
+            # generic user model merely because another domain needs one.
+            pack.configure_user(user if getattr(pack, "uses_user_simulator", True) else {"mode": "scripted"})
     return registry
 
 
@@ -183,13 +190,17 @@ def provenance(root):
     files = {}
     for folder in ("runtime", "evaluation", "domains", "scripts", "packs", "integrations", "configs", "examples", "verification"):
         for path in (root / folder).rglob("*"):
-            if path.is_file() and "__pycache__" not in path.parts and path.suffix != ".pyc":
+            relative_parts = path.relative_to(root).parts
+            if (path.is_file() and not any(p in {"__pycache__", ".venv", ".git", "runs"} for p in relative_parts)
+                    and path.suffix != ".pyc"):
                 files[path.relative_to(root).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
     for name in ("pyproject.toml", "uv.lock"):
         files[name] = hashlib.sha256((root / name).read_bytes()).hexdigest()
     if (root/'benchmark.current.json').is_file():
         files['benchmark.current.json']=hashlib.sha256((root/'benchmark.current.json').read_bytes()).hexdigest()
-    revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, check=True).stdout.strip()
+    revision = None
+    if (root / ".git").exists():
+        revision = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, text=True, capture_output=True, check=True).stdout.strip()
     return {"git_revision": revision, "working_files_sha256": files,
             "inspect_ai_version": importlib.metadata.version("inspect-ai")}
 
@@ -207,8 +218,13 @@ def make_agent(spec, pack, task, folder):
         adapter = NativeToolAgent
     else:
         adapter = ModelAgent
-    return adapter(transport, request_timeout=spec.get("request_timeout", 60),
-                      controller_language=spec.get("controller_language", "en"))
+    options = {}
+    if spec.get("action_interface", "json") == "native":
+        options["user_reply_delivery"] = spec.get("user_reply_delivery", "tool_result")
+    agent = adapter(transport, request_timeout=spec.get("request_timeout", 60),
+                    controller_language=spec.get("controller_language", "en"), **options)
+    agent.receipt_dir = folder / "inference"
+    return agent
 
 
 def grade_record(pack, task, record, reviews=None):
@@ -250,105 +266,216 @@ def _reliability(results, trials):
             "definition": "All k independently reset trials must pass; not at-least-one pass@k."}
 
 
-def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=make_agent, trial_observer=None):
+def reporting_family(task):
+    """Use authored families where present; adapter names are not task families."""
+    return task.get("pilot_family") or task.get("domain_context", {}).get("pilot_family") or task["domain"]
+
+
+def verify_retained_artifacts(record, folder):
+    retained = record.get("portable_artifacts", {})
+    if not retained.get("available"):
+        return
+    directory = (folder / retained["directory"]).resolve(strict=True)
+    if not directory.is_relative_to(folder.resolve()) or not directory.is_dir():
+        raise ValueError("Retained artifact directory is unsafe")
+    for name, expected in retained["files"].items():
+        path = directory / name
+        if (path.is_symlink() or not path.resolve().is_relative_to(directory)
+                or not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != expected):
+            raise ValueError("Retained artifact evidence changed")
+
+
+def run_experiment(config, output, *, root=ROOT, registry=None, agent_factory=make_agent, trial_observer=None, resume=False):
     config = resolve_config(config, root)
     registry = registry or registry_for(config, root)
     checked = preflight(config, registry)
     selected = select_tasks(config, registry)
     selected_packs = {pack.id: pack for pack, _ in selected}
     output = Path(output).resolve()
-    output.mkdir(parents=True, exist_ok=False)
+    output.mkdir(parents=True, exist_ok=resume)
     experiment = {"experiment_id": str(uuid.uuid4()), "created_at": datetime.now(timezone.utc).isoformat(),
                   "config": config, "config_sha256": digest(config), "preflight": checked,
                   "provenance": provenance(root),
                   "trusted_plugins": getattr(registry, "trusted_plugins", {}),
                   "packs": {pack_id: pack.provenance() for pack_id, pack in selected_packs.items()}}
-    write_json(output / "experiment.json", experiment)
-    results, attempts = [], []
-    stop_reason = None
-    for pack, task in selected:
-        for trial in range(1, config["trials_per_task"] + 1):
-            for attempt in range(1, config["infrastructure_retries"] + 2):
-                folder = output / pack.id / task["task_id"] / f"trial-{trial:03d}" / f"attempt-{attempt:03d}"
-                folder.mkdir(parents=True, exist_ok=False)
-                agent, record = None, None
-                try:
-                    agent = agent_factory(config["agent"], pack, task, folder)
-                    record = pack.run(task, agent)
-                except Exception as exc:
-                    # Never replay an uncertain, potentially committed run to reconstruct its state.
-                    record = {"run_id": str(uuid.uuid4()), "task_id": task["task_id"],
-                              "termination": "infrastructure_error", "error": "Host/adapter failure: " + type(exc).__name__,
-                              "initial_state": None, "final_state": None, "final_response": None,
-                              "trace": [], "state_recovery_status": "unavailable; no state/outcome inferred",
-                              "metrics": {"agent_calls": len(getattr(agent, "calls", [])) if isinstance(getattr(agent, "calls", None), list) else 0,
-                                          "tool_calls": None, "measurement_coverage": {}}}
-                finally:
-                    if agent is not None and hasattr(agent, "close"):
-                        try:
-                            agent.close()
-                        except Exception:
-                            if record is not None:
-                                record["termination"] = "infrastructure_error"
-                                record["error"] = "Adapter cleanup failed"
-                kind = ("engineering_control" if config.get("execution_purpose") == "engineering_control" else
-                        "authored_reference_replay" if config["agent"]["type"] == "reference" else
-                        "mock_model_integration" if config["agent"].get("model", "").startswith("mockllm/") else "evaluated_agent")
-                record.update(task_snapshot=deepcopy(task), execution_kind=kind,
-                              pack_id=pack.id, evaluation_mode=pack.mode(task), trial_index=trial,
-                              attempt_index=attempt, experiment_id=experiment["experiment_id"],
-                              config_sha256=experiment["config_sha256"],
-                              provenance_sha256=digest(experiment["provenance"]))
-                attach_agent_usage(record, agent)
-                result = grade_record(pack, task, record)
-                result.update(trial_index=trial, attempt_index=attempt)
-                write_json(folder / "record.json", record)
-                write_json(folder / "evaluation.json", result)
-                write_json(folder / "review_template.json", pack.review_template(task, record))
-                attempts.append({"pack_id": pack.id, "task_id": task["task_id"], "trial": trial,
-                                 "attempt": attempt, "run_id": record["run_id"], "termination": record["termination"],
-                                 "path": folder.relative_to(output).as_posix()})
-                if record["termination"] != "infrastructure_error" or attempt > config["infrastructure_retries"]:
+    if resume:
+        previous = strict_json((output / "experiment.json").read_text(encoding="utf-8"))
+        if previous["config_sha256"] != experiment["config_sha256"]:
+            raise ValueError("Cannot continue with a changed run configuration")
+        for key in ("working_files_sha256", "inspect_ai_version"):
+            if previous["provenance"][key] != experiment["provenance"][key]:
+                raise ValueError("Cannot continue with changed source files or dependencies")
+        # Source receipts include imported private data, which is outside the code tree.
+        if digest(previous["packs"]) != digest(experiment["packs"]):
+            raise ValueError("Cannot continue with changed task data or pack provenance")
+        experiment = previous
+    else:
+        write_json(output / "experiment.json", experiment)
+    # An invocation gets its own export folder; resumed attempts keep their old trace IDs.
+    with telemetry_session(config.get("telemetry"), output / "telemetry", experiment["experiment_id"]) as telemetry:
+        results, attempts = [], []
+        stop_reason = None
+        for pack, task in selected:
+            for trial in range(1, config["trials_per_task"] + 1):
+                trial_root = output / pack.id / task["task_id"] / f"trial-{trial:03d}"
+                existing = sorted(trial_root.glob("attempt-*")) if resume else []
+                if existing:
+                    # A disconnected trial might have committed a tool effect. Never
+                    # recreate or replay its actions automatically when continuing.
+                    for folder in existing:
+                        complete = folder / "complete.json"
+                        if complete.exists():
+                            marker = strict_json(complete.read_text())
+                            record = strict_json((folder / "record.json").read_text())
+                            result = strict_json((folder / "evaluation.json").read_text())
+                            if (digest(record) != marker["record_sha256"] or digest(result) != marker["evaluation_sha256"]
+                                    or record["config_sha256"] != experiment["config_sha256"]
+                                    or record["task_snapshot"] != task):
+                                raise ValueError("Retained attempt evidence changed")
+                            verify_retained_artifacts(record, folder)
+                        else:
+                            interrupted = folder / "interruption.json"
+                            if interrupted.exists():
+                                recovered = strict_json(interrupted.read_text())
+                                record, result = recovered["record"], recovered["evaluation"]
+                                if (recovered.get("config_sha256") != experiment["config_sha256"]
+                                        or recovered.get("task_sha256") != digest(task)
+                                        or record.get("task_id") != task["task_id"]
+                                        or record.get("termination") != "infrastructure_error"
+                                        or result.get("task_id") != task["task_id"]
+                                        or result.get("task_success") is not None
+                                        or result.get("status") != "unscored"
+                                        or result.get("run_id") != record.get("run_id")
+                                        or result.get("checks") != {}):
+                                    raise ValueError("Retained interruption evidence changed")
+                            else:
+                                record = {"run_id": str(uuid.uuid4()), "task_id": task["task_id"],
+                                          "termination": "infrastructure_error", "execution_kind": "interrupted_attempt",
+                                          "error": "Execution interrupted; no state or outcome inferred; no automatic replay"}
+                                result = grade_record(pack, task, record)
+                                if config.get("assessment_mode") == "agent_workflow":
+                                    result["source_evaluation_family"] = result.get("family")
+                                    result["family"] = reporting_family(task)
+                                result.update(trial_index=trial, attempt_index=int(folder.name.split("-")[-1]))
+                                write_json(interrupted, {"record": record, "evaluation": result,
+                                    "config_sha256": experiment["config_sha256"], "task_sha256": digest(task)})
+                        attempts.append({"pack_id": pack.id, "task_id": task["task_id"], "trial": trial,
+                                         "attempt": int(folder.name.split("-")[-1]), "run_id": record["run_id"],
+                                         "termination": record["termination"], "path": folder.relative_to(output).as_posix()})
                     results.append(result)
-                    if trial_observer is not None:
-                        stop_reason = trial_observer(record, result)
-                        if stop_reason is not None and not isinstance(stop_reason, str):
-                            raise ValueError("A trial observer stop reason must be text")
+                    continue
+                for attempt in range(1, config["infrastructure_retries"] + 2):
+                    folder = output / pack.id / task["task_id"] / f"trial-{trial:03d}" / f"attempt-{attempt:03d}"
+                    folder.mkdir(parents=True, exist_ok=False)
+                    with span("sarj.task", {"sarj.task.id": task["task_id"], "sarj.pack.id": pack.id,
+                                           "sarj.domain": task.get("domain"), "sarj.trial.index": trial,
+                                           "sarj.attempt.index": attempt,
+                                           "sarj.agent.type": config["agent"]["type"],
+                                           "sarj.model": config["agent"].get("model")}, root=True) as task_span:
+                        agent, record = None, None
+                        try:
+                            agent = agent_factory(config["agent"], pack, task, folder)
+                            record = pack.run(task, agent)
+                        except Exception as exc:
+                            # Never replay an uncertain, potentially committed run to reconstruct its state.
+                            record = {"run_id": str(uuid.uuid4()), "task_id": task["task_id"],
+                                      "termination": "infrastructure_error", "error": "Host/adapter failure: " + type(exc).__name__,
+                                      "initial_state": None, "final_state": None, "final_response": None,
+                                      "trace": [], "state_recovery_status": "unavailable; no state/outcome inferred",
+                                      "metrics": {"agent_calls": len(getattr(agent, "calls", [])) if isinstance(getattr(agent, "calls", None), list) else 0,
+                                                  "tool_calls": None, "measurement_coverage": {}}}
+                        finally:
+                            if agent is not None and hasattr(agent, "close"):
+                                try:
+                                    agent.close()
+                                except Exception:
+                                    if record is not None:
+                                        record["termination"] = "infrastructure_error"
+                                        record["error"] = "Adapter cleanup failed"
+                        kind = ("engineering_control" if config.get("execution_purpose") == "engineering_control" else
+                                "authored_reference_replay" if config["agent"]["type"] == "reference" else
+                                "mock_model_integration" if config["agent"].get("model", "").startswith("mockllm/") else "evaluated_agent")
+                        record.update(task_snapshot=deepcopy(task), execution_kind=kind,
+                                      pack_id=pack.id, evaluation_mode=pack.mode(task), trial_index=trial,
+                                      attempt_index=attempt, experiment_id=experiment["experiment_id"],
+                                      config_sha256=experiment["config_sha256"],
+                                      provenance_sha256=digest(experiment["provenance"]))
+                        attach_agent_usage(record, agent)
+                        if hasattr(pack, "retain_artifacts"):
+                            try:
+                                record["portable_artifacts"] = pack.retain_artifacts(record, folder)
+                            except Exception as exc:
+                                record.update(termination="infrastructure_error",
+                                              error="Artifact retention failed: " + type(exc).__name__, task_success=None)
+                        correlation = task_span.correlation()
+                        if correlation:
+                            record["telemetry"] = correlation
+                        with span("sarj.evaluation") as evaluation_span:
+                            result = grade_record(pack, task, record)
+                            evaluation_span.set_attributes({"sarj.evaluation.status": result.get("status"),
+                                                            "sarj.task.success": result.get("task_success")})
+                        if config.get("assessment_mode") == "agent_workflow":
+                            result["source_evaluation_family"] = result.get("family")
+                            result["family"] = reporting_family(task)
+                        result.update(trial_index=trial, attempt_index=attempt)
+                        write_json(folder / "record.json", record)
+                        write_json(folder / "evaluation.json", result)
+                        write_json(folder / "review_template.json", pack.review_template(task, record))
+                        write_json(folder / "complete.json", {"record_sha256": digest(record), "evaluation_sha256": digest(result)})
+                        attempts.append({"pack_id": pack.id, "task_id": task["task_id"], "trial": trial,
+                                         "attempt": attempt, "run_id": record["run_id"], "termination": record["termination"],
+                                         "path": folder.relative_to(output).as_posix()})
+                        task_span.set_attributes({"sarj.termination": record.get("termination"),
+                                                  "sarj.execution.kind": record.get("execution_kind"),
+                                                  "sarj.evaluation.status": result.get("status"),
+                                                  "sarj.task.success": result.get("task_success")})
+                        telemetry.record_trial(record, result)
+                    if record["termination"] != "infrastructure_error" or attempt > config["infrastructure_retries"]:
+                        results.append(result)
+                        replace_json(output / "progress.json", {"completed_trials": len(results),
+                            "planned_trials": len(selected) * config["trials_per_task"], "attempts": attempts})
+                        if trial_observer is not None:
+                            stop_reason = trial_observer(record, result)
+                            if stop_reason is not None and not isinstance(stop_reason, str):
+                                raise ValueError("A trial observer stop reason must be text")
+                        break
+                if stop_reason:
                     break
             if stop_reason:
                 break
-        if stop_reason:
-            break
-    summary = summarize(results)
-    if config.get('assessment_mode')=='agent_workflow':
-        from evaluation.agent_assessment import summarize_agents
-        expected=[{'task_id':t['task_id'],'case_id':t.get('benchmark_metadata',{}).get('underlying_case_id',t['task_id']),
-                   'domain':t['domain'],'family':t.get('domain_context',{}).get('pilot_family',t.get('pilot_family'))} for _,t in selected]
-        summary['agent_assessment']=summarize_agents(results,expected,trials=config['trials_per_task'])
-        summary['score_interpretation']='Agent headline rates are in agent_assessment; pending/missing/unscored trials prevent a completed headline score.'
-        if any(type(r.get('task_success')) is not bool for r in results) or len(results)!=len(selected)*config['trials_per_task']:
-            summary['strict_pass_rate']=None
-    summary.update(experiment_id=experiment["experiment_id"], total_attempts=len(attempts),
-                   planned_trials=len(selected) * config["trials_per_task"], stop_reason=stop_reason,
-                   infrastructure_attempts=sum(a["termination"] == "infrastructure_error" for a in attempts),
-                   by_pack={p: summarize([r for r in results if r["pack_id"] == p]) for p in sorted({r["pack_id"] for r in results})},
-                   by_evaluation_mode={mode: summarize([r for r in results if r["evaluation_mode"] == mode])
-                                       for mode in sorted({r["evaluation_mode"] for r in results})},
-                   reliability=_reliability(results, config["trials_per_task"]),
-                   attempts=attempts, human_validation="pending",
-                   notice="Reference/mock runs verify integration, not model performance; dialogue-smoke is excluded from benchmark claims.")
-    write_json(output / "summary.json", summary)
-    with (output / "results.csv").open("x", encoding="utf-8", newline="") as out:
-        fields = ["pack_id", "task_id", "evaluation_mode", "trial_index", "attempt_index", "execution_kind", "status", "task_success", "termination"]
-        writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore")
-        writer.writeheader()
-        writer.writerows(results)
-    report = f"# Sarj local run\n\nExperiment: {experiment['experiment_id']}\n\n" + "\n".join([
-        f"- Logical trials: {summary['trials']}; retained attempts: {len(attempts)}.",
-        f"- Strict scored: {summary['strict_scored']}; passed: {summary['strict_passed']}; pending review: {summary['pending_review']}.",
-        f"- Execution kinds: {json.dumps(summary['execution_kinds'])}.",
-        "- Per-pack results and attempt provenance: summary.json; flat results: results.csv.",
-        "- Full records contain private state. Never send them to evaluated models.",
-        "- Passing reference/mock runs establish software behavior only. Human validation remains pending."])
-    (output / "REPORT.md").write_text(report + "\n", encoding="utf-8")
+        summary = summarize(results)
+        if config.get('assessment_mode')=='agent_workflow':
+            from evaluation.agent_assessment import summarize_agents
+            expected=[{'task_id':t['task_id'],'case_id':t.get('benchmark_metadata',{}).get('underlying_case_id',t['task_id']),
+                       'domain':t['domain'],'family':reporting_family(t)} for _,t in selected]
+            summary['agent_assessment']=summarize_agents(results,expected,trials=config['trials_per_task'])
+            summary['score_interpretation']='Agent headline rates are in agent_assessment; pending/missing/unscored trials prevent a completed headline score.'
+            if any(type(r.get('task_success')) is not bool for r in results) or len(results)!=len(selected)*config['trials_per_task']:
+                summary['strict_pass_rate']=None
+        summary.update(experiment_id=experiment["experiment_id"], total_attempts=len(attempts),
+                       planned_trials=len(selected) * config["trials_per_task"], stop_reason=stop_reason,
+                       infrastructure_attempts=sum(a["termination"] == "infrastructure_error" for a in attempts),
+                       by_pack={p: summarize([r for r in results if r["pack_id"] == p]) for p in sorted({r["pack_id"] for r in results})},
+                       by_evaluation_mode={mode: summarize([r for r in results if r["evaluation_mode"] == mode])
+                                           for mode in sorted({r["evaluation_mode"] for r in results})},
+                       reliability=_reliability(results, config["trials_per_task"]),
+                       attempts=attempts, human_validation="pending",
+                       notice="Reference/mock runs verify integration, not model performance; dialogue-smoke is excluded from benchmark claims.")
+        replace_json(output / "summary.json", summary)
+        with (output / "results.csv").open("w", encoding="utf-8", newline="") as out:
+            fields = ["pack_id", "task_id", "evaluation_mode", "trial_index", "attempt_index", "execution_kind", "status", "task_success", "termination"]
+            writer = csv.DictWriter(out, fieldnames=fields, extrasaction="ignore")
+            writer.writeheader()
+            writer.writerows(results)
+        report = f"# Sarj local run\n\nExperiment: {experiment['experiment_id']}\n\n" + "\n".join([
+            f"- Logical trials: {summary['trials']}; retained attempts: {len(attempts)}.",
+            f"- Strict scored: {summary['strict_scored']}; passed: {summary['strict_passed']}; pending review: {summary['pending_review']}.",
+            f"- Execution kinds: {json.dumps(summary['execution_kinds'])}.",
+            "- Per-pack results and attempt provenance: summary.json; flat results: results.csv.",
+            "- Full records contain private state. Never send them to evaluated models.",
+            "- Passing reference/mock runs establish software behavior only. Human validation remains pending."])
+        (output / "REPORT.md").write_text(report + "\n", encoding="utf-8")
+    if config.get("telemetry", {}).get("enabled"):
+        summary["telemetry"] = telemetry.summary()
+        replace_json(output / "summary.json", summary)
     return summary
