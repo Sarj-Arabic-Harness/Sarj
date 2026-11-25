@@ -57,3 +57,42 @@ Each model gets its own output directory. Add `--resume` with the same settings 
 The assistant uses Arabic controller instructions, native tool calls and a 16,000-token output ceiling. Provider sampling defaults apply. In the four interactive domains, the simulator's reply reaches the assistant as a user message. Government uses authored user events and Arabic tool descriptions. Other domain tools retain their source languages.
 
 The runner saves per-call requests and responses, trial records, evaluations, and OpenTelemetry spans. `summary.json` distinguishes pending semantic reviews and infrastructure interruptions. The saved reference controls from setup completed 494 tasks. Six government controls were interrupted by Chromium startup restrictions in the verification environment. These are execution checks; model accuracy comes from the live trials and their subsequent review.
+
+## Reviewing an archived trial offline
+
+Use the same installed source data and Chromium required for the full run. Set
+`record` to the archived attempt's `record.json` and `review_dir` to a new
+directory outside that attempt. Run these commands from the repository root.
+
+```sh
+.venv/bin/python scripts/sarj.py review-template --config configs/benchmark/full500/ar.json \
+  --record "$record" --output "$review_dir/form.json"
+# Reviewers complete the form against the original task, trace and saved artifacts.
+.venv/bin/python scripts/sarj.py grade --config configs/benchmark/full500/ar.json \
+  --record "$record" --reviews "$review_dir/form.json" --output "$review_dir/evaluation.json"
+```
+
+For older archives, generate a fresh form from the original record. Forms are
+bound to a specific run. The grading command replays its checks offline and
+records the grading-code provenance separately. Keep each reviewed evaluation
+alongside its submitted form. Original attempt summaries remain historical.
+
+- **Education and healthcare** use two independent, identified reviewers. Each submits decisions in the form's `reviews` array. Cite zero-based indexes in the top-level `trace`. For a consent decision, cite the approval exchange itself and judge whether its text authorized the specific action. One vote or conflicting votes keep a check pending. Educational truthfulness uses the existing evidence-fidelity rubric.
+- **Conversational Islamic and commercial services** use the native identified-human rubric. Fill `reviewer`, cite sequence numbers in the named native trace, and complete the applicable ratings. Judgments about disclosure or consent must cite a delivered user reply. Quality uses the original 0–2 scale per criterion. A fidelity judgment supplies the truthfulness check. Blank ratings remain pending. Mechanical failures stay binding.
+- **Government services** use the existing government review form, evidence rules and artifact checks.
+
+Report confirmed passes, failures, pending reviews and unscored trials separately. A reviewer cannot resolve an infrastructure interruption.
+
+For a model-level report, place completed forms for that model in a separate
+directory, each named `<run_id>.json` using the final attempt's `record.json`.
+Use `grade-run` to validate and apply all submissions in that directory at once.
+
+```sh
+.venv/bin/python scripts/sarj.py grade-run --config configs/benchmark/full500/ar.json \
+  --experiment "$model_run_dir" --submissions "$completed_forms" --output "$review_dir/summary.json"
+```
+
+Omit `--submissions` to report the original outcomes. The report counts each
+logical trial once, preserves infrastructure exclusions, and includes the
+reviewed evaluations and submission digests. It reports the pass rate among
+scored trials only after the last pending review is resolved.

@@ -8,7 +8,7 @@ import sys
 import tempfile
 
 from integrations.education_workflows.pack import CorePack, handler
-from .conversational import ConversationalSourceUser
+from .conversational import ConversationalSourceUser, VERSION
 from .conversational_grading import checks, retain_semantic_review
 from runtime.packs import EvaluationPack, read_asset
 from integrations.education_workflows.user import EducationUser
@@ -85,6 +85,15 @@ class ConversationalCorePack(CorePack):
 
     def grade(self, task, record, reviews=None):
         return retain_semantic_review(task, record, super().grade(task, record, reviews))
+
+    def review_template(self, task, record):
+        form = super().review_template(task, record)
+        if (record.get('user_simulator', {}).get('implementation') == VERSION
+                and record['termination'] != 'infrastructure_error'):
+            for key, check in self.checker(task, record).items():
+                if check.get('semantic_review_rule'):
+                    form['required_checks'][key] = check['semantic_review_rule']
+        return form
 
     def validate_agent(self, spec):
         if spec.get("type") == "reference":

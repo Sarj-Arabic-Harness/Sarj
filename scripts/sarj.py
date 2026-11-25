@@ -17,7 +17,7 @@ from runtime.adapters import strict_json
 from runtime.experiments import resolve_config, registry_for, select_tasks, preflight, run_experiment, write_json, grade_record, provenance
 from runtime.packs import builtin_registry
 from runtime.paths import benchmark_config, read_config
-from evaluation.check_functions import review_template
+from evaluation.check_functions import digest
 
 
 def refine_selection(config, *, families=None, task_ids=None):
@@ -77,10 +77,17 @@ def main(argv=None):
         if name == "run":
             command.add_argument("--output", type=Path)
     grade = sub.add_parser("grade")
-    grade.add_argument("--record", type=Path, required=True)
     grade.add_argument("--reviews", type=Path)
-    grade.add_argument("--output", type=Path, required=True)
-    grade.add_argument("--config", type=Path, help="Defaults to the current Arabic pack; select a config for other backends")
+    form = sub.add_parser("review-template", help="Prepare a blank review form for an archived trial")
+    for cmd in (grade, form):
+        cmd.add_argument("--record", type=Path, required=True)
+        cmd.add_argument("--output", type=Path, required=True)
+        cmd.add_argument("--config", type=Path, help="Config that registers the archived pack")
+    batch = sub.add_parser("grade-run", help="Apply completed reviews to one archived model run")
+    batch.add_argument("--experiment", type=Path, required=True)
+    batch.add_argument("--submissions", type=Path, help="Completed review JSON files named by final run ID")
+    batch.add_argument("--output", type=Path, required=True)
+    batch.add_argument("--config", type=Path)
     args = parser.parse_args(argv)
     if getattr(args,"control",None) and (args.config or args.model):
         parser.error('Choose --control alone, or an explicit --config/--model')
@@ -109,17 +116,35 @@ def main(argv=None):
                           for p,t in selected], ensure_ascii=False, indent=2))
         return 0
     config = read_config(config_path)
-    if args.command == "grade":
+    if args.command in {"grade", "review-template", "grade-run"}:
         grading=deepcopy(config);grading['agent']={'type':'reference'}
         registry = registry_for(resolve_config(grading))
+        if args.command == "grade-run":
+            from evaluation.reviewed_run import reviewed_run
+            result = reviewed_run(args.experiment, args.submissions, registry)
+            result["grading_provenance"] = provenance(ROOT)
+            write_json(args.output, result)
+            print(json.dumps(result["outcomes"]))
+            return 0
         record = strict_json(args.record.read_text(encoding="utf-8"))
+        marker = args.record.parent / "complete.json"
+        if marker.is_file() and strict_json(marker.read_text())["record_sha256"] != digest(record):
+            raise ValueError("Archived record differs from its checkpoint")
         pack = registry.get(record["pack_id"])
         task = record["task_snapshot"]
+        if args.output.resolve() == args.record.resolve():
+            raise ValueError("Choose an output separate from the archived record")
+        if args.command == "review-template":
+            template = pack.review_template(task, record)
+            write_json(args.output, template)
+            print(str(args.output.resolve()))
+            return 0
+        if args.reviews and args.output.resolve() == args.reviews.resolve():
+            raise ValueError("Choose an output separate from the submitted review")
         reviews = strict_json(args.reviews.read_text(encoding="utf-8")) if args.reviews else None
         result = grade_record(pack, task, record, reviews)
         if result.get("termination") == "evaluator_error":
             raise ValueError("Review or grader validation failed; no new score written")
-        from evaluation.check_functions import digest
         current = provenance(ROOT)
         result["grading_provenance"] = current
         result["grading_environment_changed"] = bool(record.get("provenance_sha256") and digest(current) != record["provenance_sha256"])

@@ -77,3 +77,10 @@ class FullCurationTests(unittest.TestCase):
                 self.assertEqual(record["termination"], "final")
                 transport.generate.assert_called_once()
                 self.assertEqual(self.pack.grade(task, record)["checks"]["consent"]["status"], expected)
+                if expected == "fail":
+                    form = self.pack.review_template(task, record)
+                    self.assertNotIn("consent", form["checks"])
+                    form["reviewer"] = "engineering-control"
+                    form["checks"]["consent"] = {"passed": True, "reason": "Fixture", "evidence": [0]}
+                    with self.assertRaisesRegex(ValueError, "pending semantic"):
+                        self.pack.grade(task, record, form)
