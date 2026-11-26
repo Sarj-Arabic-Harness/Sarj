@@ -15,3 +15,5 @@ Each model ran the same 500 Arabic cases, with 100 each in education, healthcare
 **Configuration shared by all four runs.** The evaluated agents ran on vLLM. Education, healthcare, Islamic services and commercial support used the conversational user configured as `openai/gpt-5.4-mini-2026-03-17`. Government used the pack’s authored events and clarification tools. Its user interaction did not call an API model.
 
 **Benchmark and grading revisions.** Execution used Sarj commit [34372044](https://github.com/Sarj-Arabic-Harness/Sarj/commit/343720447fe35034a2daa805e5faa6e8a4adced8) with a local checkpoint and resume patch to `runtime/experiments.py` (archived patch SHA-256 `963faf382efd68a6f68ba8066b70ef8c5db20b3701b6c1f54e3b12642b1deca9`). The four summaries were reproduced offline at grading commit [eb517818](https://github.com/Sarj-Arabic-Harness/Sarj/commit/eb51781801cf8ecdb747dd6b55ab222e98bf8128) with no submitted reviews. Each JSON includes its experiment ID, original summary digest and grading provenance.
+
+The [private evidence exports](evidence/README.md) provide the 396 pending review packets and per-check diagnostics for all 2,000 trial IDs.
