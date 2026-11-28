@@ -2,6 +2,8 @@
 
 The [five-domain study runner](configs/benchmark/full500/README.md) evaluates 100 Arabic tasks each in education, healthcare, Islamic services, commercial support, and government. The [nine-model roster](configs/benchmark/full500/models.json) covers five Amazon Bedrock models and four GPU-hosted models.
 
+In the seven-model evaluation, 1,330 of 3,478 eligible trials passed every required check and completed normally. The study excluded 22 infrastructure interruptions from 3,500 assignments. The [results and evidence guide](runs/offline-eval-combined-all-trials-20261126/reports/RESULTS-RELEASE.md) links the per-model scores, tool-call checks and semantic judgments.
+
 **Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 

@@ -1,7 +1,8 @@
 # Private local data and execution artifacts
 
-Everything here except this README is ignored. Source clinical caches, compiled
-cases, owner notes, inspection files and actual trial records stay local.
+New runs are ignored by default. The [seven-model trial archive](offline-eval-combined-all-trials-20261126/trajectories/)
+contains the selected trial records for the combined study. Source clinical caches,
+compiled cases, owner notes, private state and raw provider envelopes stay local.
 [benchmark.current.json](../benchmark.current.json) links the current inspection;
 [the guide](../docs/BENCHMARK.md) explains preparation, execution and review.
 
