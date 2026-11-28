@@ -7,6 +7,7 @@ import sys
 import tempfile
 
 from runtime.adapters import CommandAgent, InspectTransport
+from integrations import conversational_review
 from integrations.team_engine.bridge import TeamPack, Worker as TeamWorker
 from integrations.team_engine.simulator_overlay import metadata as overlay_metadata
 
@@ -96,8 +97,6 @@ class PortableNativePack(TeamPack):
     def grade(self, task, record, reviews=None):
         if record.get("team_record", {}).get("simulator", {}).get("mode") != "conversational":
             return super().grade(task, record, reviews)
-        if reviews is not None:
-            raise ValueError("Natural native dialogue uses separate semantic review; do not submit canned-receipt ratings")
         from .conversational_grading import adapt_checks
         with self.worker(conversational=True) as worker:
             native = worker.request(op="grade", record=self.native_record(record))
@@ -116,7 +115,7 @@ class PortableNativePack(TeamPack):
             values = [checks[c]["passed"] for c in task["evaluation"]["axes"][axis]["check_ids"] if c in checks]
             value = None if unscored else False if False in values else None if not values or None in values else True
             axes[axis] = {"status": "unscored" if unscored else "pending_review" if value is None else "scored", "value": value}
-        return {"schema_version": "sarj-native-conversational-evaluation-v1", "task_id": task["task_id"],
+        result = {"schema_version": "sarj-native-conversational-evaluation-v1", "task_id": task["task_id"],
             "domain": task["domain"], "run_id": record["run_id"], "task_success": False if failed and not unscored else None,
             "status": "unscored" if unscored else "scored" if failed else "pending_review",
             "termination": record["termination"], "family": "TEAM", "execution_mode": "interactive_workflow",
@@ -126,20 +125,19 @@ class PortableNativePack(TeamPack):
             "review_protocol": "native-natural-language-review-v1",
             "notice": "Original checker output retained. Only fixed-reply/receipt semantics are deferred; independent tool/state/access/event checks and consent timing/scope guards remain enforced."}
 
+        if reviews is not None:
+            if task != record.get("task_snapshot", task) or task not in self.tasks():
+                raise ValueError("Review requires the registered task")
+            with self.worker(conversational=True) as worker:
+                return conversational_review.apply_review(task, record, result, reviews, worker, record["team_record"])
+        return result
+
     def review_template(self, task, record):
+        if record["termination"] == "infrastructure_error":
+            return {"status": "unavailable", "reason": "Infrastructure trial is unscored"}
         if record.get("team_record", {}).get("simulator", {}).get("mode") != "conversational":
             return super().review_template(task, record)
-        from evaluation.check_functions import digest
-        from .conversational_grading import DEPENDENT, mechanical_reason
-        semantic = {cid for cid in DEPENDENT[task["task_id"]]
-                    if mechanical_reason(task, cid, record["team_record"]) is None}
-        return {"schema_version": "sarj-native-conversational-review-template-v1", "task_id": task["task_id"],
-            "run_id": record["run_id"], "record_sha256": digest(record), "review_kind": "human",
-            "status": "pending_human_review", "review_protocol": "native-natural-language-review-v1",
-            "checks": {c["id"]: {"passed": None, "reason": "", "rubric": c["rule"]}
-                       for c in task["evaluation"]["checks"] if c["method"] == "rubric" or c["id"] in semantic},
-            "quality": {"rubric": deepcopy(task["evaluation"]["axes"]["quality"]), "scores": None},
-            "notice": "Judge actual generated text and native trace sequence IDs. No automatic ingestion or canned receipt labels are claimed."}
+        return conversational_review.template(task, record, self.grade(task, record), "team_record")
 
     def validate(self):
         verified_source(self.root)

@@ -13,10 +13,11 @@ import uuid
 from runtime.adapters import CommandAgent, InspectTransport, ModelTransportError
 from runtime.packs import EvaluationPack
 from runtime.runner import ReplayAgent, _json_bytes
+from integrations import conversational_review
 from integrations.team_engine.bridge import public_projection
 from .source import MANIFEST_REF, read, verified_source
 from .interpreter import QuestionInterpreter
-from .conversational_grading import adapt_checks, dependent_check_ids, semantic_review_ids
+from .conversational_grading import adapt_checks, dependent_check_ids
 from .discovery_repair import metadata as discovery_metadata
 
 
@@ -287,8 +288,8 @@ class CurationPack(EvaluationPack):
         return native
 
     def grade(self, task, record, reviews=None):
-        if reviews is not None:
-            raise ValueError("Curation semantic review ingestion is not implemented; keep original rubrics pending")
+        if reviews is not None and record["curation_record"].get("simulator_mode") != "conversational":
+            raise ValueError("This review format applies only to conversational curation")
         if record["task_id"] != task["task_id"] or record["curation_record"]["task"]["task_id"] != task["task_id"]:
             raise ValueError("Curation grading task/record identity mismatch")
         with Worker(self.root) as worker:
@@ -327,17 +328,25 @@ class CurationPack(EvaluationPack):
                                              if checks.get(cid, {}).get("status") == "pending_review"),
                 "receipt_dependent_check_ids": sorted(dependent_check_ids(task)),
                 "notice": "Native evaluation is a legacy diagnostic; adapted checks and recomputed axes are authoritative. Natural-language disclosure/consent requires semantic review; no fixed receipt is fabricated."}
+        if reviews is not None:
+            if task != record.get("task_snapshot", task) or task not in self.tasks():
+                raise ValueError("Review requires the registered task")
+            with Worker(self.root) as worker:
+                return conversational_review.apply_review(task, record, result, reviews, worker, record["curation_record"])
         return result
 
     def review_template(self, task, record):
+        if record["termination"] == "infrastructure_error":
+            return {"status": "unavailable", "reason": "Infrastructure trial is unscored"}
+        if record["curation_record"].get("simulator_mode") == "conversational":
+            return conversational_review.template(task, record, self.grade(task, record), "curation_record")
         return {"schema_version": "sarj-curation-review-template-v1", "task_id": task["task_id"],
             "run_id": record["run_id"], "status": "pending_human_review", "review_kind": "human",
             "notice": "Capture a separate review; automated ingestion is not implemented for this native source format.",
             "source_task_sha256": self.entry(task)["task_sha256"],
             "record_sha256": hashlib.sha256(json.dumps(record, sort_keys=True, ensure_ascii=False).encode()).hexdigest(),
             "checks": {c["id"]: {"passed": None, "reason": "", "rubric": c["rule"]}
-                       for c in task["evaluation"]["checks"] if c["method"] == "rubric" or
-                       (record["curation_record"].get("simulator_mode") == "conversational" and c["id"] in semantic_review_ids(task, record["curation_record"]))},
+                       for c in task["evaluation"]["checks"] if c["method"] == "rubric"},
             "quality": {"rubric": deepcopy(task["evaluation"]["axes"]["quality"]), "scores": None}}
 
     def provenance(self):

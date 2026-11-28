@@ -360,6 +360,11 @@ def main():
                 result = None
             elif op == "record":
                 result = trial.record()
+            elif request["op"] == "validate_semantic_review":
+                from evaluation.evaluate import _validate_review
+                record = request["record"]
+                result = _validate_review(record, request["review"], {e["seq"] for e in record["trace"]},
+                                          set(request["allowed"]))
             elif op == "grade":
                 record = request["record"]
                 entry = entries[record["task"]["task_id"]]

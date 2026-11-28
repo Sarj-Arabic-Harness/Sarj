@@ -75,6 +75,11 @@ def main():
                 result = trial.record()
                 result["run_type"] = "model_or_mock_agent_with_conversational_user"
                 result["simulator"]["adapter"] = "native-conversational-v1"
+            elif req["op"] == "validate_semantic_review":
+                from evaluation.evaluate import _validate_review
+                record = req["record"]
+                result = _validate_review(record, req["review"], {e["seq"] for e in record["trace"]},
+                                          set(req["allowed"]))
             elif req["op"] == "grade":
                 result = evaluator.evaluate_run(req["record"], req.get("reviews"))
                 result["mode_validation_adapter"] = "native-conversational-v1; envelope only; original checks unchanged"

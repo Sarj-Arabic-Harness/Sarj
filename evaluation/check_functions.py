@@ -78,7 +78,7 @@ def review_template(task, record):
     }
 
 
-def _validate_reviews(task, record, bundle):
+def _validate_reviews(task, record, bundle, *, additional_checks=()):
     if bundle is None:
         return []
     if bundle.get("schema_version") != "sarj-human-review-v1":
@@ -89,6 +89,7 @@ def _validate_reviews(task, record, bundle):
     if not isinstance(reviews, list):
         raise ValueError("reviews must be an array")
     allowed = {c["id"] for c in task["evaluation"]["checks"] if c["method"] == "rubric"}
+    allowed.update(additional_checks)
     names = set()
     for review in reviews:
         name = review.get("reviewer")
@@ -205,10 +206,13 @@ def evaluate(task, record, reviews=None, *, checker=None):
             raise ValueError("Task changed since this run; grade against its original revision")
     if checker is None and task["domain"] not in ("education", "healthcare"):
         raise ValueError("No pilot checker for domain")
-    human = _validate_reviews(task, record, reviews)
     if checker is None:
         checker = importlib.import_module("evaluation." + task["domain"]).evaluate
     bindings = checker(task, deepcopy(record))
+    # Only a trusted pack checker can defer the meaning of a mechanically verified action.
+    deferred = {key for key, binding in bindings.items()
+                if binding.get("status") == "pass" and binding.get("semantic_review_rule")}
+    human = _validate_reviews(task, record, reviews, additional_checks=deferred)
     declared = {c["id"]: c for c in task["evaluation"]["checks"]}
     if set(bindings) - set(declared):
         raise ValueError("Checker returned undeclared check IDs")
@@ -217,6 +221,13 @@ def evaluate(task, record, reviews=None, *, checker=None):
         if spec["method"] == "rubric":
             checks[key] = _human_check(key, human)
             checks[key]["review_material"] = bindings.get(key, {}).get("evidence", [])
+        elif key in deferred:
+            judgment = _human_check(key, human)
+            if any(not set(bindings[key]["approval_trace_indexes"]).intersection(vote["evidence"])
+                   for vote in judgment["reviews"]):
+                raise ValueError("A consent judgment must cite the associated approval dialogue")
+            checks[key] = {**bindings[key], "mechanical_status": "pass", "status": judgment["status"],
+                           "reason": judgment["reason"], "semantic_judgment": judgment}
         elif key not in bindings or bindings[key].get("status") not in ("pass", "fail"):
             raise ValueError("Missing deterministic binding: " + key)
         else:
