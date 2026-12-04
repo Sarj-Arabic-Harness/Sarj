@@ -10,14 +10,14 @@ This encrypted download restores the original `standalone-domain250-native-20261
 
 ## Restore
 
-Use the **GPU study age identity** on a machine that has access to it. From this directory in the private repository, set `identity` to its path and run the following in Bash or Zsh. The commands create a fresh private directory and print the evidence path when verification succeeds. They require `age`, `tar` and `shasum`.
+Both the teammate's age identity and the GPU study owner's identity can decrypt this Qwen download. If you previously downloaded the owner-only version, download all four parts and `SHA256SUMS` from this same revision. From this directory, set `identity` to the path of **your own private identity file** and run the following in Bash or Zsh. The commands were tested with age 1.4.0, which supports the post-quantum recipients used here. They use `tar` and `shasum` to restore the evidence into a fresh private directory and verify it.
 
 ```sh
 (
   set -e
   set -o pipefail
   umask 077
-  identity=/path/to/gpu-study.identity
+  identity=/path/to/your-own.agekey
   shasum -a 256 -c SHA256SUMS
   dest=$(mktemp -d "${TMPDIR:-/tmp}/sarj-qwen.XXXXXXXX")
   cat qwen-evidence.tar.gz.age.part-* | age --decrypt --identity "$identity" | tar -xz -C "$dest"
