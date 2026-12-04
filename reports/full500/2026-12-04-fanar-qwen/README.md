@@ -1,22 +1,32 @@
-# Fanar and Qwen on 250 paired Arabic cases
+# Sol, Sonnet, Qwen and Fanar on 250 matched Arabic tasks
 
-Both models completed 50 cases in each of five domains on the team’s NVIDIA RTX PRO 6000 Blackwell Server Edition. Education and healthcare account for 100 cases. Commercial, government and Islamic services account for the other 150. Each model ran the same cases once.
+Each model contributes its first recorded attempt on the same 250 tasks, 50 each in commercial support, education, government, healthcare and Islamic services. The December 4 Fanar–Qwen study defines the task list. Sol and Sonnet traces come from the matching cases in their corrected 500-task runs.
 
 | Evaluated model | Trials | Passed | Failed | Pending review | Unscored |
 |---|---:|---:|---:|---:|---:|
-| QCRI/Fanar-2-27B-Instruct | 250 | 0 | 211 | 37 | 2 |
+| OpenAI GPT-6.1 Sol | 250 | 0 | 34 | 216 | 0 |
+| Anthropic Claude Sonnet 5.5 | 250 | 0 | 99 | 145 | 6 |
 | Qwen/Qwen3.8-27B | 250 | 0 | 101 | 139 | 10 |
+| QCRI/Fanar-2-27B-Instruct | 250 | 0 | 211 | 37 | 2 |
 
-The standalone Sarj harness used version 0.4.0 and passed each tool’s public parameter schema directly to the model. GPT-5.4 mini (2026-03-17) supplied the user role in four domains. Government used its authored interactions. Pending outcomes await semantic review. An unscored trial has no benchmark verdict.
+These are the grades saved with each trial. Across all four models, 537 trials await semantic review and 18 have no benchmark verdict. A normal final response records how the interaction ended. Confirming task success also requires passing every required check.
+
+Fanar and Qwen ran on the team’s NVIDIA RTX PRO 6000 Blackwell Server Edition. Their standalone Sarj harness (0.4.0) exposed each tool’s public parameter schema directly. Sol and Sonnet ran through Amazon Bedrock with the corrected structured harness, which wrapped business-tool inputs in an `arguments` field and used an explicit `sarj_final` action. All four models used GPT-5.4 mini as the simulated user in four domains and authored interactions in government. Differences in outcomes can reflect both model and harness behavior.
 
 ## Inspect the results
 
-- [Domain results and matched comparisons](RESULTS.md) include the unequal baseline coverage for the two models.
-- [Trial CSV](outputs/selected-trials.csv) lists the 500 selected attempts with run ID, termination, native grade, tool calls and model request count. The healthcare task IDs use the same stable aliases as the earlier seven-model export. Each alias is the first 20 hex digits of SHA-256 over the UTF-8 prefix `sarj-release-task-v1`, a null byte and the original ID, prefixed with `healthcare-`.
-- [Machine-readable results](outputs/verified-summary.json) and [paired comparison](outputs/paired-summary.json) retain the original aggregate values.
-- [Archive inventory](archive/index.json) gives per-directory file counts, the base commit, and the byte size and SHA-256 of every encrypted part.
+- [Results by domain](RESULTS.md) include the earlier Fanar and Qwen comparisons.
+- [Four-model trial CSV](outputs/four-model-trials.csv) lists all 1,000 attempts. Join the rows on pack, public task ID and trial index. Healthcare uses the same stable aliases as the earlier seven-model release. Each alias begins with `healthcare-`, followed by the first 20 hex digits of SHA-256 over the UTF-8 prefix `sarj-release-task-v1`, a null byte and the original task ID.
+- [Four-model summary](outputs/four-model-summary.json) gives the aggregate counts. [Sol and Sonnet receipts](outputs/hosted-receipts.csv) identify the underlying records by checksum.
+- The original GPU study retains its [500 selected attempts](outputs/selected-trials.csv), [aggregate counts](outputs/verified-summary.json), [comparison with the earlier run](outputs/paired-summary.json) and [archive inventory](archive/index.json).
 
-## Restore the full evidence
+For Sol and Sonnet, `tool_calls` counts benchmark tool calls recorded by the runner. `model_requests` counts evaluated-agent request attempts and excludes user-simulator requests. It includes one Sonnet request that ended before the provider returned a model ID. The GPU rows preserve the original study’s counters.
+
+## Restore Sol and Sonnet evidence
+
+The hosted archive contains the 500 selected Sol and Sonnet attempts, including their traces and evaluations. Authorized readers can verify the encrypted parts and restore the underlying files using the [hosted archive instructions](hosted-archive/README.md).
+
+## Restore Fanar and Qwen evidence
 
 The encrypted archive includes the original requests, tool calls and observations, trial and grader records, harness traces, benchmark checkout and fixtures, engineering controls, model-serving configuration, frozen harness wheel, and the two preceding study conditions. It includes 77,254 regular files from the GPU and 38 client or verification files. Files already in benchmark commit `343720447fe35034a2daa805e5faa6e8a4adced8` are recovered from Git. Additional contents are stored once by SHA-256. Clinical records and private simulator state are inside the encrypted archive. Authorized readers need the matching age identity from the study owner through a private channel.
 
@@ -42,6 +52,16 @@ The restore verifies the encrypted parts, manifest, Git objects and archive memb
 
 The snapshot covers the study directories and shared run helper. It records the three external virtual-environment links as metadata. Model weights and the vLLM image are identified by revision and digest in the final study’s `serving.json`. Machine caches and PID files are omitted. The preceding conditions and engineering controls contribute zero rows to the final 500.
 
-## Verification
+## Verify the four-model release
+
+Run the following from the repository root to check the public files. With the corrected Sol and Sonnet run available, pass `--run-root /path/to/sol-sonnet-structured-final-500` to also check the source records.
+
+```sh
+python3 reports/full500/2026-12-04-fanar-qwen/build_four_model.py
+```
+
+The hosted counts use per-trial completion receipts. Both hosted manifests recorded Chrome `158.0.8127.89` before execution. A later check found `158.0.8127.108` installed. The exact browser version for each government trial is unknown.
+
+## Verification of the original GPU study
 
 A fresh local restore reproduced all 77,254 GPU file hashes, sizes and executable flags. All 6,672 files in the earlier final-results receipt also matched. Running the final study’s original `audit_results.py --final` against the restored checkpoints reproduced the original selected-trial CSV byte for byte and all aggregate grades. The published CSV retains all 500 run IDs and 250 matched tasks after healthcare aliasing.
