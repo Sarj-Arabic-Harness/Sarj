@@ -11,6 +11,7 @@ The standalone Sarj harness used version 0.4.0 and passed each tool’s public p
 
 ## Inspect the results
 
+- [Qwen evidence download and restore instructions](qwen-evidence/README.md) cover the 250 selected Qwen trials and their referenced government artifacts. The download uses the same GPU study identity as the full archive.
 - [Domain results and matched comparisons](RESULTS.md) include the unequal baseline coverage for the two models.
 - [Trial CSV](outputs/selected-trials.csv) lists the 500 selected attempts with run ID, termination, native grade, tool calls and model request count. The healthcare task IDs use the same stable aliases as the earlier seven-model export. Each alias is the first 20 hex digits of SHA-256 over the UTF-8 prefix `sarj-release-task-v1`, a null byte and the original ID, prefixed with `healthcare-`.
 - [Machine-readable results](outputs/verified-summary.json) and [paired comparison](outputs/paired-summary.json) retain the original aggregate values.
