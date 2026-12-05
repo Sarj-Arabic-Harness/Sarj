@@ -1,103 +1,83 @@
-# Sarj
+<p align="center">
+  <img src="https://avatars.githubusercontent.com/u/339485135?s=200&amp;v=4" width="100" height="100" alt="Sarj horse logo">
+</p>
 
-The [five-domain study runner](configs/benchmark/full500/README.md) evaluates 100 Arabic tasks each in education, healthcare, Islamic services, commercial support, and government. The [nine-model roster](configs/benchmark/full500/models.json) covers five Amazon Bedrock models and four GPU-hosted models.
+# Sarj | Arabic agent benchmark
 
-In the seven-model evaluation, 1,330 of 3,478 eligible trials passed every required check and completed normally. The study excluded 22 infrastructure interruptions from 3,500 assignments. The [results and evidence guide](runs/offline-eval-combined-all-trials-20261126/reports/RESULTS-RELEASE.md) links the per-model scores, tool-call checks and semantic judgments.
+Sarj evaluates whether an AI agent can complete a service request in Arabic when the user corrects a detail, withdraws permission, or asks to approve a change. Its 500 scenarios span education, healthcare, Islamic services, commercial support, and government services, with 100 tasks per domain.
 
-On 100 selected tasks that both models previously failed, Arabic-Harness recovered 13 tasks for Fanar and 43 for Qwen. The December 5 report includes scored denominators, all 400 trial results, and the tool-use, authorization, and Arabic response-quality comparisons. [Matched 100-task results](reports/full500/2026-12-05-matched-100/README.md)
+[Dataset on Hugging Face](https://huggingface.co/datasets/Sarj-Arabic-Harness/Sarj) · [Arabic-Harness repository](https://github.com/Sarj-Arabic-Harness/Sarj-Harness) · [Run the benchmark](#run-and-reproduce) · [Research rubric evidence](#research-rubric-evidence)
 
-**Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
-[benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
+## Research question
 
-The [100-task government pack](docs/GOVERNMENT_BENCHMARK.md) is available explicitly
-through the same runner, including local models and Arabic/English tool conditions.
+**How reliably can Arabic AI agents handle a service request end to end when the user's instructions change?** For teams choosing an agent or runner, Sarj distinguishes a correctly formatted tool call from a completed, authorized outcome.
 
-| Active family | Actual workflow | Cases |
-|---|---|---:|
-| ES2 | Source student attempt → draft bounded feedback → permission → saved private feedback | 50 |
-| ET6 | Source learner evidence → justified teaching actions → permission → saved teacher plan | 50 |
-| HC1 | Verify patient and retrieve latest measurement | 34 |
-| HC2 | Retrieve records and calculate a specified-window mean | 33 |
-| HC3 | Verify details, obtain consent and save one BP record | 33 |
+In the shirt-order example, a customer corrects their choice to blue, size L, and asks to see the revised quote before approving it. The agent gets the right quote and updates the right item, but acts before the customer approves. The saved conversation, tool calls, and order history let a reviewer locate the missed approval. [Inspect the example trial](results-viewer/data/tasks/commercial-099.json)
 
-Selection preserves family/profile coverage, maximizes connected source-group diversity, then prefers released clinical task provenance. There are 100 education source groups and 98 clinical patient groups. [Exact selection and source/adaptation details](docs/DOMAIN_BENCHMARK.md).
+## How scoring works
 
-Tools, process, state and permissions are verified. Semantic correctness and human approvals remain pending. [Education source/adaptation contracts](docs/EDUCATION_WORKFLOWS.md) describe exactly what is reused and what Sarj adds. Reports weight families/domains explicitly and leave incomplete results unscored.
+One trial is one model attempting one task. Strict success requires a final answer and a pass on every required check. The grader checks the recorded actions and resulting state. For requirements involving meaning, the judge cites evidence from the trial. Four domains also score Arabic communication on accuracy against evidence, essential information, and clarity, each from 0 to 2. Healthcare uses a separate rubric for structured answers. Flagged judgments received AI-assisted review. Independent human validation was pending at presentation time. [Arabic communication rubric](evaluation/quality_rubric.json) · [Task-specific grading example](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/checks.py)
 
-## Run from the repository root
+## Presentation results
 
-```sh
-uv sync --locked
-# Requires gh authenticated with access to this private repository:
-uv run --locked python scripts/setup_agent500.py --github-release
-uv run python scripts/sarj.py tasks
-uv run python scripts/sarj.py run --control positive --output runs/my-controls-ar
-uv run python scripts/sarj.py run --control negative --output runs/my-negative-ar
-```
+### Sarj basic runner · 500 tasks
 
-The [data setup guide](docs/guides/cloning.md) documents bundle checksums, import,
-the current 400-control setup command and the clinical distribution boundary. The existing bundle restores all 500 source cases; it does not make them all active.
-Git alone does not include the clinical payloads. Controls test engineering behavior,
-not model performance. The CLI defaults to the current Arabic benchmark. For hosted
-model execution, configure provider credentials outside files and use
-`uv run python scripts/sarj.py run --model "$SARJ_MODEL" --output runs/my-model-ar`.
-Explicit source-reference diagnostics can use `--config configs/benchmark/en.json`; English is outside the active benchmark. No local model is required.
+Each cell shows strict passes / eligible trials. Seven models attempted 3,500 trials. The study excluded 22 trials after infrastructure interruptions.
 
-## Inspect and verify
+| Model | Education | Healthcare | Islamic services | Commercial support | Government services | Overall |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| GPT-6.1 Sol | 98/100 | 100/100 | 75/100 | 78/100 | 82/100 | **433/500 (86.6%)** |
+| Qwen4 Max | 40/100 | 82/100 | 65/100 | 63/100 | 34/100 | **284/500 (56.8%)** |
+| Claude Sonnet 5.5 | 79/100 | 45/100 | 36/100 | 34/100 | 46/100 | **240/500 (48.0%)** |
+| Qwen3.8-27B | 16/100 | 63/100 | 67/100 | 72/100 | 2/94 | **220/494 (44.5%)** |
+| Jais-3-32B | 5/100 | 25/100 | 20/99 | 23/99 | 0/89 | **73/487 (15.0%)** |
+| Fanar-2-27B-Instruct | 4/100 | 12/99 | 29/100 | 29/100 | 0/100 | **74/499 (14.8%)** |
+| K2-Horizon-7B | 0/100 | 0/100 | 3/100 | 3/100 | 0/98 | **6/498 (1.2%)** |
+| **All models** | **242/700** | **327/699** | **295/699** | **302/699** | **164/681** | **1,330/3,478 (38.2%)** |
 
-- [All 200 active samples, source text, tools and grading](runs/domain200-20261119/inspection/INDEX.html)
-- [Current case manifest and source-group links](benchmark/domain200/manifest.json)
-- [Population-change verification and preservation report](reports/domain_selection/2026-11-19/REPORT.md)
-- [Preserved full 500-case inspection and earlier engineering dialogues](runs/education-workflows-20261104/inspection/INDEX.html)
-- [The 200 original education conversation versions](runs/education-workflows-20261104/original-education/INDEX.html)
-- [Preserved English–Arabic translation-review references](runs/translation-final-500-20261102/INDEX.html)
-- [Compact comparison with Karnib’s cohort](docs/COHORT_COMPARISON.md)
-- [Exact Arabic before/after and original translation methods](runs/translation-review-20261101/REVIEW.html)
-- [Translation revision history](translations/review-20261101/README.md)
-- [Source selection, adaptations and preparation](expansion/100/README.md)
-- [Review samples and executed responses](docs/guides/reviewing.md)
-- [Architecture](docs/RUNTIME_AND_BENCHMARKS.md) and [tool contract](docs/TOOL_INTERFACE.md)
-- [Historical 500-case agent execution results and remaining review](reports/education_workflows/2026-11-04/REPORT.md)
-- [Fresh GitHub clone and private data delivery verification](reports/data_delivery/2026-11-11/REPORT.md)
-- [Preserved interaction rework report](reports/interaction/2026-11-04/REPORT.md)
-- [Education-workflow preflight API outputs and actual grading](runs/education-model-smoke-20261104-v5/inspection-classified/REVIEW.html)
-- [Execution and verification reports](reports/README.md)
+- **Tool use.** 98.7% of recorded calls had valid argument formats. Agents called every required tool in 1,811/3,478 trials (52.1%). Of those, 1,330/1,811 (73.4%) passed the whole task.
+- **User instructions.** Agents met every applicable approval or authorization requirement in 821/1,631 trials (50.3%), and every applicable correction or recovery requirement in 794/1,349 (58.9%).
+- **Failures.** Of 2,148 failed trials, 1,463 (68.1%) ended before a final answer. In the other 685 (31.9%), the agent delivered a final answer but missed a requirement.
+- **Arabic responses.** Communication averaged 3.36/6 across 2,779 scored trials and 5.59/6 across the 1,621 that delivered a final answer.
+
+### Arabic-Harness · 100 previously failed tasks
+
+Fanar and Qwen each retried the same 100 tasks that both had failed on the Sarj basic runner. Arabic-Harness recovered **13 tasks for Fanar** and **43 for Qwen**. Infrastructure interruptions left 12 Fanar and 43 Qwen trials unscored, so each rate below shows its own denominator. This comparison measures recovery on the selected tasks.
+
+| Metric | Fanar · Sarj basic runner | Fanar · Arabic-Harness | Qwen · Sarj basic runner | Qwen · Arabic-Harness |
+| --- | ---: | ---: | ---: | ---: |
+| Strict task success | 0/100 | **13/88** | 0/100 | **43/57** |
+| Recorded calls with valid argument format | 391/395 | 668/682 | 367/369 | 237/238 |
+| Trials calling every required tool | 27/100 | 41/88 | 22/100 | 54/57 |
+| Full passes among trials calling every required tool | 0/27 | 13/41 | 0/22 | 43/54 |
+| All approval and authorization checks passed | 15/53 | 23/47 | 10/53 | 29/33 |
+| All correction, event or retry checks passed | 21/52 | 26/44 | 26/52 | 26/30 |
+
+## Run and reproduce
+
+To run new trials, follow the [500-task setup guide](configs/benchmark/full500/README.md). It covers the authorized data bundle, model endpoints, browser setup, and a five-domain smoke test. To check the published comparisons offline, run these commands from the repository root with Python 3.11 or later.
 
 ```sh
-uv run python scripts/benchmark_inventory.py
-uv run python scripts/verify_system.py plan --phase offline
-uv run python scripts/verify_system.py run --phase offline --output runs/my-verification
+python3 -B scripts/verify_seven_model_release.py
+python3 -B reports/full500/2026-12-05-matched-100/verify.py
 ```
 
-The focused offline suite runs software tests and 415 trials: 400 current Arabic agent controls and 15 native compatibility controls. Its optional model phase contains 200 cases. The prior 500-case suite remains `verification/agent500.suite.json`; the earlier framework suite is retained at `verification/archive/capabilities530.suite.json`.
-These populations are reported separately. No model inference occurs in this phase.
+## Research rubric evidence
 
-## Repository map
+The EECE 503P/798S research rubric assesses the project. The task graders above assess individual agent trials.
 
-```text
-benchmark.current.json    Current population, configs and verification entry
-runtime/                  Shared loop, adapters, budgets and simulators
-packs/, integrations/     Pack contracts and local/native backend bridges
-domains/, evaluation/     Domain handlers and grading
-configs/benchmark/        Current models, controls and family configurations
-configs/native/           Current team/government configurations
-configs/fixtures/         Learner engineering configurations
-configs/archive/          Prior configurations, hashes and compatibility aliases
-expansion/100/            Preserved selection, original translations and provenance
-translations/             Current Arabic editorial revision and change history
-curated/                  Preserved 150-case baseline and original owner notes
-source_bank/, coverage/   Original imports and staging; outside active counts
-benchmark/, pilot/        Preserved legacy corpora and regression material
-scripts/, tests/          Preparation/CLI utilities and software regressions
-verification/             Current and archived suite definitions
-docs/, docs/archive/      Maintained guides and historical documentation
-reports/, runs/           Dated reports and ignored private execution artifacts
-```
-
-The original English imports, all samples and review notes are preserved. Clinical
-additions are labelled Sarj adaptations of released records. Karnib's native source,
-permissions and graders stay behind the existing bridge. See [native integration](integrations/native_engine/README.md).
-Old CLI configuration paths resolve through the [archive map](configs/archive/aliases.json);
-they keep their original population and never silently select the current benchmark.
-
-Adding a benchmark: use [the shared intake and opt-in registration workflow](docs/BENCHMARK_ADDING.md). Human approval remains pending; registration never changes the default cohort.
+| # | Course criterion | Where to inspect the evidence |
+| ---: | --- | --- |
+| 1 | Question and audience | The [research question](#research-question) identifies the service decision under study. The [commercial task policy](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/policy.md) shows why the user's latest instruction matters. |
+| 2 | Outcome and measurement | The [scoring protocol](docs/SEVEN_MODEL_EVALUATION.md) defines the trial, success gate, and review procedure. The [Arabic rubric](evaluation/quality_rubric.json) gives the anchors for each communication score. |
+| 3 | Agentic mechanism | The [trial lifecycle](runtime/lifecycle.py) shows where the agent chooses an action, the simulator supplies a reply, and the runtime executes a tool. |
+| 4 | Baselines and controls | The [basic-runner configuration](configs/benchmark/full500/ar.json) defines the five-domain study. The [matched-task selection](reports/full500/2026-12-05-matched-100/selection.csv) records which tasks both runners attempted. |
+| 5 | Empirical result | The [presentation tables](#presentation-results) show strict success by model and domain, then compare the two runners on previously failed tasks. |
+| 6 | Data and experimental state | An [example scenario package](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/README.md) identifies its source notes, initial database, user events, and checks on the resulting order. |
+| 7 | Trajectory evidence | The [shirt-order traces](results-viewer/data/tasks/commercial-099.json) align each model's messages, tool calls, and verdict for the same request. |
+| 8 | Operating constraint and cost | The [run conditions](configs/benchmark/full500/README.md#run-conditions-and-results) specify execution limits. The [hosted budget guard](runtime/hosted_budget.py) reserves a spending allowance before dispatch. |
+| 9 | Robustness of the finding | The [matched-study verifier](reports/full500/2026-12-05-matched-100/verify.py) checks task identities and exclusions. The comparison uses one trial per model, task, and runner on a subset selected for earlier failures. |
+| 10 | Failure and threat analysis | The [correction and recovery tests](tests/test_capability_workflows.py) check that a corrected value needs consent and that a simulated tool failure leaves the recorded state unchanged. |
+| 11 | Rival explanations | The [tool-call analysis](scripts/report_tool_calling_study.py) distinguishes calling every required tool from completing the task. The two-runner comparison changes several conditions together, so it cannot isolate one harness component. |
+| 12 | Research engineering | The [scoring tests](tests/test_offline_reporting.py) and [release-integrity tests](tests/test_seven_model_release.py) check the grading logic, evidence coverage, and handling of missing or altered inputs. |
+| 13 | Reproducibility and paper | The [reproduction guide](docs/SEVEN_MODEL_EVALUATION.md) maps the study inputs, judge decisions, review steps, and verification commands to the reported comparison. |
