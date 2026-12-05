@@ -1,0 +1,26 @@
+{{ '<bos>' }}{% if messages[0]['role'] == 'system' %}{% set loop_messages = messages[1:] %}{% set system_message = messages[0]['content'] %}{% else %}{% set loop_messages = messages %}{% endif %}{% if system_message is defined %}{{ system_message }}{% endif %}
+{%- if tools %}
+    {{- "# Tools\n\nFollow the controller instructions about when to call functions and when to wait for a result.\n\nYou are provided with function signatures within <tools></tools> XML tags:\n<tools>" }}
+    {%- for tool in tools %}
+        {{- "
+" }}
+        {{- tool | tojson }}
+    {%- endfor %}
+{% raw %}
+</tools>
+
+Wrap each permitted function call in <tool_call></tool_call> tags. Put the full input object matching that function's parameters inside the transport arguments field. Preserve all declared nesting.
+<tool_call>
+{"name": <function-name>, "arguments": <args-json-object>}
+</tool_call>
+
+{% endraw %}
+{%- endif %}{% for message in loop_messages %}{% set content = message['content'] %}{% set is_last = loop.index == loop_messages|length %}{% set next_role = (loop_messages[loop.index]['role'] if not is_last else None) %}{% if message['role'] == 'user' %}{{ '<start_of_turn>user
+' + content + '<end_of_turn>
+<start_of_turn>model
+' }}{% if is_last and (no_thinking is defined and no_thinking) %}{{ '<think>
+
+</think>
+
+' }}{% endif %}{% elif message['role'] == 'assistant' %}{{ content or '' }}{% if message.get('tool_calls') %}{% for call in message['tool_calls'] %}{{ '<tool_call>\n' }}{{ '{"name": ' }}{{ call['function']['name'] | tojson }}{{ ', "arguments": ' }}{% if call['function']['arguments'] is string %}{{ call['function']['arguments'] }}{% else %}{{ call['function']['arguments'] | tojson }}{% endif %}{{ '}\n</tool_call>\n' }}{% endfor %}{% endif %}{{ '<end_of_turn>
+' }}{% elif message['role'] == 'tool' %}{{ '<start_of_turn>tool\n' + content + '<end_of_turn>\n' }}{% if is_last or next_role == 'assistant' %}{{ '<start_of_turn>model\n' }}{% endif %}{% endif %}{% endfor %}
