@@ -4,6 +4,8 @@ The [five-domain study runner](configs/benchmark/full500/README.md) evaluates 10
 
 In the seven-model evaluation, 1,330 of 3,478 eligible trials passed every required check and completed normally. The study excluded 22 infrastructure interruptions from 3,500 assignments. The [results and evidence guide](runs/offline-eval-combined-all-trials-20261126/reports/RESULTS-RELEASE.md) links the per-model scores, tool-call checks and semantic judgments.
 
+On 100 selected tasks that both models previously failed, Arabic-Harness recovered 13 tasks for Fanar and 43 for Qwen. The December 5 report includes scored denominators, all 400 trial results, and the tool-use, authorization, and Arabic response-quality comparisons. [Matched 100-task results](reports/full500/2026-12-05-matched-100/README.md)
+
 **Start here: [100 Arabic agent cases per domain](docs/DOMAIN_BENCHMARK.md).**
 [benchmark.current.json](benchmark.current.json) selects **200 underlying cases: 100 education and 100 healthcare**. The complete original 500-workflow pool, conversation versions, English sources, translations, previous results and Karnib's work are preserved. Thirty additional TeachArena S2 workflows remain supplements.
 
