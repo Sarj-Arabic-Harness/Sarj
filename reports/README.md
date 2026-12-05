@@ -2,6 +2,7 @@
 
 Start with [the current benchmark guide](../docs/BENCHMARK.md).
 
+- [5 December 2026 · Fanar and Qwen on 100 matched tasks](full500/2026-12-05-matched-100/README.md) — reviewed strict scores and four comparisons between the Sarj basic runner and Arabic-Harness.
 - [19 November: 100 cases per domain](domain_selection/2026-11-19/REPORT.md) and [latest-main PR verification](domain_selection/2026-11-19/INTEGRATION.md) — 200 active Arabic cases, full 500 preserved, 501 software tests and 400 active + 15 native controls after alignment.
 - [10 November: government 100 integration](government-integration/README.md) — shared runner, local-model interface, both tool languages and explicit baseline blockers.
 
