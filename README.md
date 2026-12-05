@@ -20,6 +20,8 @@ One trial is one model attempting one task. Strict success requires a final answ
 
 ## Results
 
+**For the professor.** Open the [Sarj Trial Explorer](https://sarj-trial-explorer.mohamad-karnib22.chatgpt.site) to compare the seven models on individual tasks and inspect their conversations, tool calls, and grading evidence.
+
 ### Sarj basic runner · 500 tasks
 
 Each cell shows strict passes / eligible trials. Seven models attempted 3,500 trials. The study excluded 22 trials after infrastructure interruptions.
