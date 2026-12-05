@@ -35,10 +35,24 @@ Each cell shows strict passes / eligible trials. Seven models attempted 3,500 tr
 | K2-Horizon-7B | 0/100 | 0/100 | 3/100 | 3/100 | 0/98 | **6/498 (1.2%)** |
 | **All models** | **242/700** | **327/699** | **295/699** | **302/699** | **164/681** | **1,330/3,478 (38.2%)** |
 
-- **Tool use.** 98.7% of recorded calls had valid argument formats. Agents called every required tool in 1,811/3,478 trials (52.1%). Of those, 1,330/1,811 (73.4%) passed the whole task.
 - **User instructions.** Agents met every applicable approval or authorization requirement in 821/1,631 trials (50.3%), and every applicable correction or recovery requirement in 794/1,349 (58.9%).
 - **Failures.** Of 2,148 failed trials, 1,463 (68.1%) ended before a final answer. In the other 685 (31.9%), the agent delivered a final answer but missed a requirement.
 - **Arabic responses.** Communication averaged 3.36/6 across 2,779 scored trials and 5.59/6 across the 1,621 that delivered a final answer.
+
+#### Tool calling and task completion
+
+Argument validity is measured per recorded call. The final column counts trials that completed the full task after calling every required tool.
+
+| Model | Recorded calls with valid argument format | Trials calling every required tool | Full task passes among trials calling every required tool |
+| --- | ---: | ---: | ---: |
+| GPT-6.1 Sol | 99.7% | 477/500 (95.4%) | 433/477 (90.8%) |
+| Qwen4 Max | 99.4% | 343/500 (68.6%) | 284/343 (82.8%) |
+| Claude Sonnet 5.5 | 100.0% | 319/500 (63.8%) | 240/319 (75.2%) |
+| Qwen3.8-27B | 99.7% | 275/494 (55.7%) | 220/275 (80.0%) |
+| Jais-3-32B | 97.9% | 158/487 (32.4%) | 73/158 (46.2%) |
+| Fanar-2-27B-Instruct | 95.6% | 202/499 (40.5%) | 74/202 (36.6%) |
+| K2-Horizon-7B | 94.0% | 37/498 (7.4%) | 6/37 (16.2%) |
+| **All models** | **98.7%** | **1,811/3,478 (52.1%)** | **1,330/1,811 (73.4%)** |
 
 ### Arabic-Harness · 100 previously failed tasks
 
@@ -47,9 +61,9 @@ Fanar and Qwen each retried the same 100 tasks that both had failed on the Sarj 
 | Metric | Fanar · Sarj basic runner | Fanar · Arabic-Harness | Qwen · Sarj basic runner | Qwen · Arabic-Harness |
 | --- | ---: | ---: | ---: | ---: |
 | Strict task success | 0/100 | **13/88** | 0/100 | **43/57** |
-| Recorded calls with valid argument format | 391/395 | 668/682 | 367/369 | 237/238 |
-| Trials calling every required tool | 27/100 | 41/88 | 22/100 | 54/57 |
-| Full passes among trials calling every required tool | 0/27 | 13/41 | 0/22 | 43/54 |
+| Recorded calls with valid argument format | 391/395 (99.0%) | 668/682 (97.9%) | 367/369 (99.5%) | 237/238 (99.6%) |
+| Trials calling every required tool | 27/100 (27.0%) | 41/88 (46.6%) | 22/100 (22.0%) | 54/57 (94.7%) |
+| Full passes among trials calling every required tool | 0/27 (0.0%) | 13/41 (31.7%) | 0/22 (0.0%) | 43/54 (79.6%) |
 | All approval and authorization checks passed | 15/53 | 23/47 | 10/53 | 29/33 |
 | All correction, event or retry checks passed | 21/52 | 26/44 | 26/52 | 26/30 |
 
