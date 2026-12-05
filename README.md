@@ -18,7 +18,7 @@ In the shirt-order example, a customer corrects their choice to blue, size L, an
 
 One trial is one model attempting one task. Strict success requires a final answer and a pass on every required check. The grader checks the recorded actions and resulting state. For requirements involving meaning, the judge cites evidence from the trial. Four domains also score Arabic communication on accuracy against evidence, essential information, and clarity, each from 0 to 2. Healthcare uses a separate rubric for structured answers. Flagged judgments received AI-assisted review. Independent human validation was pending at presentation time. [Arabic communication rubric](evaluation/quality_rubric.json) · [Task-specific grading example](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/checks.py)
 
-## Presentation results
+## Results
 
 ### Sarj basic runner · 500 tasks
 
@@ -86,7 +86,7 @@ The EECE 503P/798S research rubric assesses the project. The task graders above 
 | 2 | Outcome and measurement | The [scoring protocol](docs/SEVEN_MODEL_EVALUATION.md) defines the trial, success gate, and review procedure. The [Arabic rubric](evaluation/quality_rubric.json) gives the anchors for each communication score. |
 | 3 | Agentic mechanism | The [trial lifecycle](runtime/lifecycle.py) shows where the agent chooses an action, the simulator supplies a reply, and the runtime executes a tool. |
 | 4 | Baselines and controls | The [basic-runner configuration](configs/benchmark/full500/ar.json) defines the five-domain study. The [matched-task selection](reports/full500/2026-12-05-matched-100/selection.csv) records which tasks both runners attempted. |
-| 5 | Empirical result | The [presentation tables](#presentation-results) show strict success by model and domain, then compare the two runners on previously failed tasks. |
+| 5 | Empirical result | The [results tables](#results) show strict success by model and domain, then compare the two runners on previously failed tasks. |
 | 6 | Data and experimental state | An [example scenario package](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/README.md) identifies its source notes, initial database, user events, and checks on the resulting order. |
 | 7 | Trajectory evidence | The [shirt-order traces](results-viewer/data/tasks/commercial-099.json) align each model's messages, tool calls, and verdict for the same request. |
 | 8 | Operating constraint and cost | The [run conditions](configs/benchmark/full500/README.md#run-conditions-and-results) specify execution limits. The [hosted budget guard](runtime/hosted_budget.py) reserves a spending allowance before dispatch. |
