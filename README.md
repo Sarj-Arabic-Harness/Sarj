@@ -56,6 +56,21 @@ Argument validity is measured per recorded call. The final column counts trials 
 | K2-Horizon-7B | 94.0% | 37/498 (7.4%) | 6/37 (16.2%) |
 | **All models** | **98.7%** | **1,811/3,478 (52.1%)** | **1,330/1,811 (73.4%)** |
 
+### Arabic-Harness · 500 tasks
+
+On the same 500 tasks per model, the assisted Arabic harness passed **202 more trials** than the Sarj basic runner across three models. Qwen4-Max gained 118 passes and Sonnet gained 87. Sol passed three fewer tasks.
+
+| Model | Arabic-Harness | Sarj basic runner | Difference |
+| --- | ---: | ---: | ---: |
+| GPT-6.1 Sol | **430/500 (86.0%)** | 433/500 (86.6%) | −0.6 pp |
+| Claude Sonnet 5.5 | **327/500 (65.4%)** | 240/500 (48.0%) | +17.4 pp |
+| Qwen4-Max | **402/500 (80.4%)** | 284/500 (56.8%) | +23.6 pp |
+| **Overall** | **1,159/1,500 (77.3%)** | **957/1,500 (63.8%)** | **+13.5 pp** |
+
+Sol initially passed 427/500 (85.4%). GPT-5.4 mini rejudged six of the 15 tasks that Sol failed with Arabic-Harness and passed with the basic runner. Three became passes for Arabic-Harness. The basic runner scores are unchanged. Sol and Sonnet used different providers across runs, so the comparison cannot isolate the effect of the harness.
+
+[Study details and all six decisions](reports/full500/2026-12-25-arabic-harness/README.md) · [Paired trial outcomes](reports/full500/2026-12-25-arabic-harness/paired-trials.csv)
+
 ### Arabic-Harness · 100 previously failed tasks
 
 Fanar and Qwen each retried the same 100 tasks that both had failed on the Sarj basic runner. Arabic-Harness recovered **13 tasks for Fanar** and **43 for Qwen**. Infrastructure interruptions left 12 Fanar and 43 Qwen trials unscored, so each rate below shows its own denominator. This comparison measures recovery on the selected tasks.
@@ -76,6 +91,7 @@ To run new trials, follow the [500-task setup guide](configs/benchmark/full500/R
 ```sh
 python3 -B scripts/verify_seven_model_release.py
 python3 -B reports/full500/2026-12-05-matched-100/verify.py
+python3 -B reports/full500/2026-12-25-arabic-harness/verify.py
 ```
 
 ## Research rubric evidence
@@ -88,11 +104,11 @@ The EECE 503P/798S research rubric assesses the project. The task graders above 
 | 2 | Outcome and measurement | The [scoring protocol](docs/SEVEN_MODEL_EVALUATION.md) defines the trial, success gate, and review procedure. The [Arabic rubric](evaluation/quality_rubric.json) gives the anchors for each communication score. |
 | 3 | Agentic mechanism | The [trial lifecycle](runtime/lifecycle.py) shows where the agent chooses an action, the simulator supplies a reply, and the runtime executes a tool. |
 | 4 | Baselines and controls | The [basic-runner configuration](configs/benchmark/full500/ar.json) defines the five-domain study. The [matched-task selection](reports/full500/2026-12-05-matched-100/selection.csv) records which tasks both runners attempted. |
-| 5 | Empirical result | The [results tables](#results) show strict success by model and domain, then compare the two runners on previously failed tasks. |
+| 5 | Empirical result | The [results tables](#results) compare the runners on all 500 tasks for three models and on 100 previously failed tasks for two other models. |
 | 6 | Data and experimental state | An [example scenario package](integrations/native_engine/source/curation/batch_20/commercial/eg_corrected_variant_atomic_stock/README.md) identifies its source notes, initial database, user events, and checks on the resulting order. |
 | 7 | Trajectory evidence | The [shirt-order traces](results-viewer/data/tasks/commercial-099.json) align each model's messages, tool calls, and verdict for the same request. |
 | 8 | Operating constraint and cost | The [run conditions](configs/benchmark/full500/README.md#run-conditions-and-results) specify execution limits. The [hosted budget guard](runtime/hosted_budget.py) reserves a spending allowance before dispatch. |
-| 9 | Robustness of the finding | The [matched-study verifier](reports/full500/2026-12-05-matched-100/verify.py) checks task identities and exclusions. The comparison uses one trial per model, task, and runner on a subset selected for earlier failures. |
+| 9 | Robustness of the finding | The [500-task verifier](reports/full500/2026-12-25-arabic-harness/verify.py) checks every pair against the published basic runner outcomes. The [100-task verifier](reports/full500/2026-12-05-matched-100/verify.py) checks task identities and exclusions in the recovery study. |
 | 10 | Failure and threat analysis | The [correction and recovery tests](tests/test_capability_workflows.py) check that a corrected value needs consent and that a simulated tool failure leaves the recorded state unchanged. |
 | 11 | Rival explanations | The [tool-call analysis](scripts/report_tool_calling_study.py) distinguishes calling every required tool from completing the task. The two-runner comparison changes several conditions together, so it cannot isolate one harness component. |
 | 12 | Research engineering | The [scoring tests](tests/test_offline_reporting.py) and [release-integrity tests](tests/test_seven_model_release.py) check the grading logic, evidence coverage, and handling of missing or altered inputs. |
